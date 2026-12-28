@@ -8,7 +8,7 @@ _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` ·
 ### State of the game right now
 - **Deep playtest of takeovers and the whole game (2026-12-28, newest entry, web only):** money and logic bugs in buying rivals fixed; old saves from six earlier versions load.
 - **Growth rules by business, and rivals you can buy (web only, live 2026-12-28):** `BIZ_KIND` and `BIZ_TOP` in `web/src/work.js` set how hard each business is to break into and how big it can get before growth gets dearer (`bizDrag`). Rivals: `coList`, `coAct`, `coYear`, screen `bizco`, test `web/test/takeover.js`.
-- **iPhone catching up (2026-12-28):** pay quality, growth rules and rivals are on iPhone too. Still web only: other playtest fixes, the developer console groups and search, the new Hold'em rules.
+- **iPhone catching up (2026-12-28):** pay quality, growth rules and rivals are on iPhone too. Hold'em and the developer console too.
 - **The iPhone app was level with the web game as of 2026-12-27, Investments included.** `Tests/Fixtures/business.txt` (made by `python3 web/build.py` and then `node web/tools/biz_fixture.js`) holds what the web game shows for all 90 businesses; `testBusinessesMatchTheWeb` must get the same lines. Run the tool again after changing anything in the businesses, then fix Swift until the test passes.
 - **Opening locations hires nobody (web + Swift):** the Facilities popup shows the cost to open and to keep them each year (`bizKeep`, `SLIDE_SUM`, `sumRows`), and staff is hired only under Hire Staff, which says how many people you are short (`bizHeadsText`). Test: `web/test/open_slider.js`.
 - **Investments (web + Swift):** bonds, crypto, funds, penny stocks, stocks, a financial advisor, a newspaper and opinions, in Assets > Investments (no longer locked). Market, prompts and pictures are at the end of `web/src/loans.js` (`mkt`, `mktStep`, `invYear`, `invAction`), screens in `web/src/ui.js`. The market is `S.mkt`, holdings are `c.inv`, and Whole Market Fund money is still `c.invest`. Count invested money with `invAll()`, never `c.invest` alone. In Swift: `Core/Invest.swift` (market, year), `Core/InvestMenu.swift` (prompts, pages), `Views/InvestViews.swift` (coin and bond pictures, chart, newspaper, price strip), saves `s.mkt` and `c.inv`, count with `invAll`. After any change on web: `python3 web/build.py`, `node web/tools/invest_fixture.js`, then fix Swift until `testInvestmentsMatchTheWeb` passes. Test: `web/test/investments.js`.
@@ -260,6 +260,51 @@ _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` ·
 
 **Not done / follow-ups:** None.
 
+### Changed (iPhone gets the new Hold'em rules and keeps hands in play) – 2026-12-28, Claude
+**What the owner asked for:** the last part of bringing the iPhone app up to date.
+
+**What changed for the player:** on iPhone, as on web: raise only before the flop, folding loses the stake, the house keeps 15% of wins, and a hand in play (Hold'em, blackjack, craps, high-low) comes back after closing the game instead of cancelling the bet. The developer drawer remembers its open group.
+
+**How it works (code):** `Core/Casino.swift` (rules, `holdemWin`, `Codable` session), `GameState.table` (optional), `GameStore.save/unreadCards`, `RootView` buttons. `GameStore.devOpen/devSection/devQuery` so the screen tour can open the drawer; tour steps added for rivals, the drawer and Hold'em.
+
+**Web ↔ Swift parity:** both.
+
+**Tests:** new `testHoldemFoldCostsTheStakeAndTheHouseTakesACut`; full `swift test` 205 pass.
+
+**Files touched:** `TrueLife/Core/{Casino,Models}.swift`, `TrueLife/App/GameStore.swift`, `TrueLife/Views/{RootView,MainView,DevConsole}.swift`, `Tests/`.
+
+**Not done / follow-ups:** iPhone SE screen tour (this push starts it).
+
+### Changed (iPhone developer console: closed groups and search) – 2026-12-28, Claude
+**What the owner asked for:** the new developer console on iPhone too.
+
+**What changed for the player:** the iPhone console has the web's 11 closed groups (one open at a time), a search box over every shortcut and all business types (40 hits at most), a kind-of-business filter, notes saying why a shortcut won't work, and the three Rivals shortcuts.
+
+**How it works (code):** `Views/DevConsole.swift` rewritten around a list of groups; `Core/Dev.swift` `devBizCo`; `coBuys` public.
+
+**Web ↔ Swift parity:** both. iPhone picks a business type or list entry from a menu where web uses a dropdown and a button.
+
+**Tests:** dev tests pass; the view is checked only by the Mac build.
+
+**Files touched:** `TrueLife/Views/DevConsole.swift`, `TrueLife/Core/{Dev,Rivals}.swift`.
+
+**Not done / follow-ups:** Hold'em rules.
+
+### Fixed (iPhone gets the rest of the playtest fixes) – 2026-12-28, Claude
+**What the owner asked for:** the second part of bringing the iPhone app up to date.
+
+**What changed for the player:** on iPhone, as on web: leaving the app saves what a screen had just dealt out, so it can't be re-rolled; a second loan of the same kind paid off in a year reads "You paid off another ... too."; a friend who drifts apart is named in full when another friend shares the first name. The judge campaign list and takeover fixes were already right.
+
+**How it works (code):** `GameStore.leaving()` called on `scenePhase` change in `TrueLifeApp`; `Aging.swift`, `Loans.swift`.
+
+**Web ↔ Swift parity:** both.
+
+**Tests:** loan, judge and aging tests pass. App files are checked only by the Mac build.
+
+**Files touched:** `TrueLife/App/{GameStore,TrueLifeApp}.swift`, `TrueLife/Core/{Aging,Loans}.swift`.
+
+**Not done / follow-ups:** developer console groups and search, Hold'em rules.
+
 ### Changed (iPhone gets pay quality, growth rules and buying rivals) – 2026-12-28, Claude
 **What the owner asked for:** "Yes", to bringing the iPhone app up to date with the playtest fixes, takeovers and the new developer console. This is the first part.
 
@@ -272,7 +317,7 @@ _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - Swift: new `Core/Rivals.swift` (kind rules, drag, trust, rivals, pages `bizco`); `Business.swift`, `BizSites.swift`, `BizPlay.swift` (pay, drag, opening costs); `BusinessScreens.swift` (Rivals row). New optional saves `known`, `riv`, `coPay`, `BizWeb.big`.
 - `export_world.js` now exports `BIZ_KIND`, `BIZ_TOP`, `CO_NAME`, `CO_TAIL`, `PAY_WORK`.
 
-**Web ↔ Swift parity:** pay, growth and rivals are in both. Still to port: the other playtest fixes, the developer console groups and search (with its Rivals shortcuts), and the new Hold'em rules.
+**Web ↔ Swift parity:** pay, growth and rivals are in both. Still to port: the the developer console groups and search (with its Rivals shortcuts), and the new Hold'em rules.
 
 **Tests:** `biz_fixture.js` now walks rivals in three businesses and two countries, and `testBusinessesMatchTheWeb` passes (95,000 lines). `testZeroHealthIsFatal` could fail by luck (an illness changes the cause of death); the test now clears illnesses. Full `swift test`: 204 tests, that one the only failure, and it passes now. SwiftUI files are checked only by the Mac build.
 

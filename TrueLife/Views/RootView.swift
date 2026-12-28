@@ -676,7 +676,7 @@ struct CasinoPopup: View {
                 if i < vis { faceCard(cs.board[i][0], cs.board[i][1], deal: Double(max(0, i - prev)) * 0.3, id: "\(r)b\(i)") }
                 else { RoundedRectangle(cornerRadius: 7).strokeBorder(Color.white.opacity(0.3), style: StrokeStyle(lineWidth: 2, dash: [4])).frame(width: 46, height: 64) }
             } }
-            label("You · stake \(Fmt.money(Int(Double(cs.bet) * cs.mult)))")
+            label("You · stake \(Fmt.money(Int(Double(cs.bet) * cs.mult))) · house takes 15% of wins")
             HStack(spacing: 6) { ForEach(0..<2, id: \.self) { i in faceCard(cs.me[i][0], cs.me[i][1], deal: Double(i * 2) * 0.3, id: "\(r)m\(i)") } }
         } else if cs.game == "sports" || cs.game == "fights" {
             matchTable
@@ -789,10 +789,10 @@ struct CasinoPopup: View {
             if cs.streak > 0 { Button("Cash out · +\(Fmt.money(max(1, jsRound(Double(cs.bet) * (cs.mult - 1)))))") { act("cash") }.font(Theme.font(16, .semibold)).foregroundStyle(Theme.green).padding(.top, 2) }
         } else if cs.phase == "play" && cs.game == "holdem" {
             HStack(spacing: 10) {
-                BlueButton(text: "Fold") { act("fold") }
+                BlueButton(text: "Fold · lose \(Fmt.money(Int(Double(cs.bet) * cs.mult)))") { act("fold") }
                 BlueButton(text: ["See the flop", "See the turn", "See the river", "Showdown"][min(cs.stage, 3)]) { act("call") }
             }
-            if cs.mult == 1 && money >= cs.bet * 2 { Button("Raise · double the stake") { act("raise") }.font(Theme.font(16, .semibold)).foregroundStyle(Theme.blue).padding(.top, 2) }
+            if cs.stage == 0 && cs.mult == 1 && money >= cs.bet * 2 { Button("Raise · double the stake") { act("raise") }.font(Theme.font(16, .semibold)).foregroundStyle(Theme.blue).padding(.top, 2) }
         } else if cs.phase == "pick" && cs.game == "keno" {
             HStack(spacing: 10) {
                 BlueButton(text: "Quick pick") { var s = Set<Int>(); while s.count < 10 { s.insert(Int.random(in: 1...80)) }; kSel = s.sorted() }

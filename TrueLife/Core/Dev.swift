@@ -184,6 +184,16 @@ extension Game {
         let t = P.dev(self, &b, k); c.biz = b; return R(t)
     }
     /// Warehouses, online shops and the rules by country.
+    /// Money for a takeover, or a piece of the smallest rival you don't control already.
+    public func devBizCo(_ k: String) -> Result {
+        guard var b = c.biz, coBuys(b) else { return NO("This company has no rivals to buy.") }
+        let L = coList(&b).sorted { $0.n < $1.n }
+        if k == "cash" { let n = coPrice(b, L[L.count - 2], 75); b.capital += n; c.biz = b; return R("Company capital +\(Fmt.money(n)).") }
+        guard let x = L.first(where: { $0.own <= 50 }), let at = b.riv?.firstIndex(where: { $0.id == x.id }) else { c.biz = b; return NO("You own them all.") }
+        let own = k == "own" ? 100 : 30
+        b.riv![at].own = own; b.riv![at].paid = coStakeCost(b, b.riv![at], own); c.biz = b
+        return R("\(b.name) now holds \(own)% of \(x.name).")
+    }
     public var devBizSites: [(String, String)] { c.biz.map { bizSite($0) == nil ? [] : [("web", "Max online shop"), ("full", "No room to ship"), ("room", "Enough " + siteNames($0)), ("land", "Move to another country")] } ?? [] }
     public func devBizSite(_ k: String) -> Result {
         guard var b = c.biz, bizSite(b) != nil else { return NO("This business has no warehouse or online shop.") }

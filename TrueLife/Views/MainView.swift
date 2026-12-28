@@ -3,7 +3,6 @@ import SwiftUI
 struct MainView: View {
     @Environment(GameStore.self) private var store
     @State private var path: [Route] = []
-    @State private var devOpen = false
 
     var body: some View {
         let _ = store.rev
@@ -31,16 +30,16 @@ struct MainView: View {
         .tint(Theme.yellow)
         .environment(\.barsHeld, store.popupKey != nil)
         .overlay(alignment: .leading) {
-            if devOpen {
+            if store.devOpen {
                 HStack(spacing: 0) {
-                    DevConsole(open: $devOpen).transition(.move(edge: .leading))
-                    Color.black.opacity(0.35).onTapGesture { devOpen = false }
+                    DevConsole(open: Binding(get: { store.devOpen }, set: { store.devOpen = $0 })).transition(.move(edge: .leading))
+                    Color.black.opacity(0.35).onTapGesture { store.devOpen = false }
                 }.ignoresSafeArea()
             }
         }
         .overlay(alignment: .leading) {
-            if !devOpen {
-                Button { withAnimation { devOpen = true } } label: {
+            if !store.devOpen {
+                Button { withAnimation { store.devOpen = true } } label: {
                     Text("DEV").font(Theme.font(11, .bold)).foregroundStyle(Theme.background)
                         .rotationEffect(.degrees(-90)).fixedSize()
                         .frame(width: 22, height: 54).background(Theme.yellow, in: RoundedRectangle(cornerRadius: 6))

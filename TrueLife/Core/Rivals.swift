@@ -52,7 +52,7 @@ extension Game {
     }
 
     // MARK: Rivals: buy their shares, take them over, and run them as a parent company
-    func coBuys(_ b: Business) -> Bool { b.ind != "streaming" }
+    public func coBuys(_ b: Business) -> Bool { b.ind != "streaming" }
     func coList(_ b: inout Business) -> [BizRival] {
         if let L = b.riv { return L }
         let i = bizInd(b.ind), top = bizTopN(i); var used: Set<String> = [b.name]
