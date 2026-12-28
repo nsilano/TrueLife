@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- **A store down the road for big shops (web only, 2026-12-28):** grocery, pet, sports, furniture and kitchen stores. `roadFix`, `roadPull` above `WAY.shelf`, test `web/test/road.js`.
 - **Farm, ranch, fishing, oil and mining (web only, 2026-12-28):** locked prices, a silo, a herd with a vet, a fishing quota, metals. `landFix`, `WAY.land.extra`, `digFix`, `ORE` in `web/src/work.js`, test `web/test/land_dig.js`.
 - **Device and vehicle makers (web only, 2026-12-28):** "Make the Next One", a rising technology standard, batch sizes, console games, big orders for chips and planes, two-year chip factories. `MK_X`, `mkFix`, `motorSettle` in `web/src/work.js`, test `web/test/devices.js`.
 - **Airline, taxi, trucking, delivery and cruise each decide different things (web only, 2026-12-28):** plane leasing; driver pay, shifts and ride apps; big-client contracts; cruise routes and cleaning. `fltFix`, `extra` in `WAY.fleet`, `SAIL`/`crFix` above `WAY.guests`, test `web/test/fares.js`.
@@ -242,6 +243,29 @@ _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Added (a rival store down the road for the bigger shops) – 2026-12-28, Claude
+**What the owner asked for:** every business type run like the real thing (batch 5: grocery and shops; price against the store down the road).
+
+**What changed for the player:**
+- Grocery, pet, sports, furniture and kitchen stores have one named rival. Its prices are Bargain, Normal or Fancy. Each step it is dearer than you brings 10% more customers; each step cheaper takes 10%.
+- If you sit on Bargain it matches you 70% of the time; otherwise it mostly charges Normal. A news row says when it cuts.
+- A new row with its name, and the price prompt says where it stands. Small local shops are unchanged.
+- Dev console: "They undercut you".
+
+**How it works (code):**
+- Web: `web/src/work.js` → `roadFix`, `roadPull`; `WAY.shelf` `start`, `sum`, `turn`, `screen`, `act` (`road`, `price`); `wayAdd` data `road`.
+- Swift: nothing.
+- Save field: `play.them`; old saves start at Normal.
+
+**Web ↔ Swift parity:** web only (Swift TODO: all of the above).
+
+**Tests:** new `web/test/road.js` (12 pass). business_ways for grocery, pets, sports, furniture, kitchen, flowers passes (median yearly return 18% to 26%, none of 40 went under). dev_business, popup_fit, business, business_events, art_filled, icon_audit pass. Swift not touched.
+
+**Files touched:** web/src/work.js, web/test/road.js, web/dist/index.html, web/dist/version.txt, CHANGELOG.md.
+
+**Not done / follow-ups:** iPhone port of all the 2026-12-28 business batches.
+
 
 ### Added (farm, ranch, fishing, oil and mining each get their own selling and risk decisions) – 2026-12-28, Claude
 **What the owner asked for:** every business type should run by its own means (batch 4: farming and mining; what to grow or dig, then sell now, store or lock a price).
