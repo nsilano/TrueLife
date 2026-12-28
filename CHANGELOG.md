@@ -241,6 +241,21 @@ _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` ·
 
 ## [Unreleased]
 
+### Fixed (military playtest) – 2026-12-28, Claude
+**What the owner asked for:** stress test the new military career.
+
+**What changed for the player:** refusing orders at the lowest rank no longer says "Demotion" (there is nothing to drop to), and a medal given after you've left the service no longer talks about the promotion board or your career.
+
+**How it works (code):** Web: `work.js` `milOrders`, `milMedal`. Swift: none.
+
+**Web ↔ Swift parity:** web only (part of the military iPhone TODO).
+
+**Tests:** one check added to `web/test/military.js`; all pass.
+
+**Files touched:** `web/src/work.js`, `web/test/military.js`, `web/dist/`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** None.
+
 ### Fixed (AI company playtest) – 2026-12-28, Claude
 **What the owner asked for:** stress test the new AI company and fix what breaks.
 

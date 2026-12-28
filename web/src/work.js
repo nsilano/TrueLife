@@ -7237,7 +7237,7 @@ function milOrders(x){const c=C(),j=c.job,L=MIL_MISSIONS.filter(m=>m[0]!==c.coun
  queueP({kind:"depl",id:"deploy",step:"orders",m,cat:"Military",tone:"no",title:"Deployment Orders",
   text:`Orders came down. Your unit is shipping out to ${M[2]} in ${M[0]}.\n\n${M[3]} You're on the team that clears it.`,
   rows:[["Destination",`${M[1]} ${M[0]}`],["Your Rank",jobTitle(j)],["Branch",milBr(j).n]],
-  choices:[{i:0,text:"Ship out",ok:true},{i:1,text:"Refuse the orders",ok:true,note:again?"You refused once already. This ends your service.":"Demotion and a mark on your record"}]})}
+  choices:[{i:0,text:"Ship out",ok:true},{i:1,text:"Refuse the orders",ok:true,note:again?"You refused once already. This ends your service.":j.level>0?"Demotion and a mark on your record":"A mark on your record"}]})}
 const milPlace=p=>`${MIL_MISSIONS[p.m][2]} in ${MIL_MISSIONS[p.m][0]}`;
 
 // The minefield: 8 by 8 with 10 mines. Mines are laid at the first tap, around it, so that it is always safe and the field can be solved by logic.
@@ -7271,9 +7271,9 @@ function mfMove(kind,i){const p=S.pending;if(p?.step!=="field"||!(i>=0&&i<MF_CEL
  else if(f.mines.includes(i))return milHit(p,i);
  mfFlood(f.mines,f.open,i);for(let k=0;k<MF_CELLS;k++)if(f.open[k])f.flag[k]=0;
  return mfSafeLeft(f)?null:milWin(p)}
-function milMedal(name,p){queueP({kind:"depl",id:"medal",step:"medal",m:p.m,medal:name,cat:"Military",title:"Medal",icon:"star",
+function milMedal(name,p){const on=isMil(C().job);queueP({kind:"depl",id:"medal",step:"medal",m:p.m,medal:name,cat:"Military",title:"Medal",icon:"star",
  text:`You've been awarded the ${name} for your service in ${MIL_MISSIONS[p.m][0]}.`,
- choices:[{i:0,text:"Wear it with pride",ok:true,note:"Mood up, and the promotion board notices"},{i:1,text:"Pawn it",ok:true,note:"Quick cash that costs you karma and standing"},{i:2,text:"Refuse the award",ok:true,note:"Good for karma, bad for your career"}]})}
+ choices:[{i:0,text:"Wear it with pride",ok:true,note:on?"Mood up, and the promotion board notices":"Mood and charm up"},{i:1,text:"Pawn it",ok:true,note:on?"Quick cash that costs you karma and standing":"Quick cash that costs you karma"},{i:2,text:"Refuse the award",ok:true,note:on?"Good for karma, bad for your career":"Good for karma"}]})}
 function milWin(p){const c=C(),j=c.job,d=milD(),where=milPlace(p),bonus=4000;S.pending=null;
  d.tours++;d.log.push({m:p.m,age:c.age,r:"Completed"});c.money+=bonus;if(isMil(j)){j.perf=clamp(j.perf+15);j.boost=true}add("mood",8);add("stress",8);
  write(`You completed a deployment to ${where}. Every safe square was cleared.`,`+${money(bonus)} combat pay · +8 Mood`);
