@@ -269,6 +269,42 @@ _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` ·
 **Not done / follow-ups:** farming and mining, shops.
 
 
+### Fixed (military playtest) – 2026-12-28, Claude
+**What the owner asked for:** stress test the new military career.
+
+**What changed for the player:** refusing orders at the lowest rank no longer says "Demotion" (there is nothing to drop to), and a medal given after you've left the service no longer talks about the promotion board or your career.
+
+**How it works (code):** Web: `work.js` `milOrders`, `milMedal`. Swift: none.
+
+**Web ↔ Swift parity:** web only (part of the military iPhone TODO).
+
+**Tests:** one check added to `web/test/military.js`; all pass.
+
+**Files touched:** `web/src/work.js`, `web/test/military.js`, `web/dist/`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** None.
+
+### Fixed (AI company playtest) – 2026-12-28, Claude
+**What the owner asked for:** stress test the new AI company and fix what breaks.
+
+**What changed for the player:**
+- One training run a year. Rushed runs finished at once, so any number could be bought in a year and every skill maxed. The rows now say "Next year".
+- Shutting a model down and bringing it back no longer adds trust each time (+3 once per model) or hands you more subscribers than you had (at most 60% of what the model had when you switched your only one off).
+- Rented computing and "How many" data centers are counted in users and buildings, not shown as dollars.
+- An unadopted breakthrough is now mentioned on the training screen and in the "falling behind" warnings (without adopting, an owner fails even when training every year). Coding says it wins companies on the business plan.
+- The shutdown announcement says the model goes "when this year is out", which is when it does.
+
+**How it works (code):**
+- Web: `work.js` `WAY.ai` (`p.ran`, `m.had`, `m.missed`, slider `each`), `aiRetire`, `AI.skill` text.
+- Swift: none.
+
+**Web ↔ Swift parity:** web only (part of the AI company iPhone TODO).
+
+**Tests:** three checks added to `web/test/ai_company.js`; it, `business_ways.js` and `achievements.js` pass.
+
+**Files touched:** `web/src/work.js`, `web/test/ai_company.js`, `web/dist/`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** a business-only specialist (coding and reasoning, no writing) stays far smaller than an all-rounder; raising the business market is a balance call for the owner.
 ### Added (airline, taxi, trucking, delivery and cruise each get their own decisions) – 2026-12-28, Claude
 **What the owner asked for:** every business type should need its own means of running, not the same screen with a price slider.
 
