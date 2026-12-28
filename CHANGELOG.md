@@ -266,6 +266,20 @@ _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` ·
 
 **Not done / follow-ups:** grocery and shops.
 
+### Fixed (heirs inherit company dates correctly) – 2026-12-28, Claude
+**What the owner asked for:** finish the playtest of death, heirs and going back a year for an AI company.
+
+**What changed for the player:** after an heir takes over, an announced model shutdown happens when it should (it never did, because it was dated by the parent's age), retired models show the heir's ages, and a record label's studio and a restaurant's chef and critic events no longer stay locked for decades.
+
+**How it works (code):** Web: `extras.js` `continueAs` shifts `models[].born/end/bye`, `mad`, `critic`, `mine` by the age difference; `work.js` retired-model text. Swift: none.
+
+**Web ↔ Swift parity:** web only (check `continueAs` when porting).
+
+**Tests:** one check added to `web/test/ai_company.js`; it passes. Going back a year was tapped through and restores the company exactly.
+
+**Files touched:** `web/src/extras.js`, `web/src/work.js`, `web/test/ai_company.js`, `web/dist/`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** None.
 
 ### Added (successors, technology race, batch sizes, games and big orders) – 2026-12-28, Claude
 **What the owner asked for:** other business types each run by their own means, with successors that replace old products (batch 3: phones, consoles, chips and other devices).
