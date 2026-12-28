@@ -8760,7 +8760,7 @@ function motorYear(b,M,luck=()=>1){const same={},L=motorOn(b).map(m=>({m,d:motor
 const mkAn=w=>(/^[aeiou]/i.test(w)?"an ":"a ")+w;
 const motorName=b=>{const used=new Set([...(b.play?.used||[]),...(b.play?.models||[]).map(m=>m.name)]),L=mkD().names.filter(n=>!used.has(n));return L.length?pick(L):pick(mkD().names)+" "+pick(["II","GT","Plus","Mini"])};
 const motorCar=(b,kind,o={})=>({id:uid(),name:motorName(b),kind,fuel:"gas",parts:Object.fromEntries(Object.keys(mkD().part).map(k=>[k,1])),price:1,buzz:0,age:null,...o});
-function motorStart(b,kind){const K=mkD().kind[kind]?kind:mkD().first||"family";b.play={models:[],used:[],lines:2,bots:0,green:ri(20,55),hot:pick(Object.keys(mkD().part)),next:pick(Object.keys(mkD().part)),want:pick(Object.keys(mkD().kind)),boss:true,draft:null,last:null};
+function motorStart(b,kind){const K=mkD().kind[kind]?kind:mkD().first||"family";b.play={models:[],used:[],lines:2,bots:0,green:ri(20,55),hot:pick(Object.keys(mkD().part)),next:pick(Object.keys(mkD().part)),want:pick(Object.keys(mkD().kind)),boss:!MK_X[b.ind]?.tech&&!MK_X[b.ind]?.run,draft:null,last:null};
  const I=mkD().kind[K][4],parts={};for(const k in mkD().part)parts[k]=Math.max(0,Math.min(2,I[k]-(I[k]>1?1:0)));b.play.models.push(motorCar(b,K,{parts,buzz:35,age:0,tech:0}));mkFix(b)}
 const motorDevCost=(b,m,test)=>Math.round(bizK(b)*.05*(.7+Object.values(m.parts).reduce((t,n)=>t+n,0)*.04)*mkD().test[test][1]);
 const motorRisk=(b,test)=>Math.max(.01,mkD().test[test][2]*(1.45-cineCrew(b,mkCrew(2))/100*.6-bizUp(b)/400));
@@ -11864,13 +11864,13 @@ WAY.guests={bar:"guest reviews",matters:"the right rooms, season prices, stars",
  aim(b){return Math.max(1,Math.min(5,1.2+wGear(b,"bed")*.42+wGear(b,"food")*.42+this.funs(b)*.16+(bizMorale(b)-50)/90+(bizUp(b)-50)/110))},
  want(b,k,s,M){const p=b.play,r=this.room[k],f=this.fee[p.fee[s]][1];return r[2]*Math.pow(p.stars/3,r[3]*2)*this.busy[s]*(1+Math.pow(this.funs(b),.75)*.085+(p.fun[p.want]?.08:0))*(p.hot===k?1.3:1)*(1+(p.rev-55)/260)*Math.pow(f/(rivAvg(rivFix(b))/100),-1.35)*Math.pow(this.total(b)/10,.55)*(wd(b).sail?SAIL[crFix(b).sail][1]:1)},
  sum(b,M,luck){const p=b.play;let t=0;const full=[0,1].map(s=>{let got=0;for(const k in this.room){const n=Math.min(p.mix[k],this.want(b,k,s)*(luck?ri(88,112)/100:1));got+=n;t+=n*this.room[k][1]*this.fee[p.fee[s]][1]}return Math.min(100,Math.round(got/this.total(b)*100))}),D=wd(b),S0=D.sail?SAIL[crFix(b).sail]:null,rev=wPool(b,M)*1.15*Math.pow(t/20.5,.8)*(S0?S0[2]:1);
-  return{rev,cogs:rev*(S0?S0[3]:.24)+bizK(b)*(this.funs(b)*.007+(S0?CLEAN[p.clean][2]:0)),full,rows:D.season.map((n,s)=>[n,full[s]+"% full"])}},
+  return{rev,cogs:rev*(S0?S0[3]-.06:.205)+bizK(b)*(this.funs(b)*.007+(S0?CLEAN[p.clean][2]:0)),full,rows:D.season.map((n,s)=>[n,full[s]+"% full"])}},
  turn(b,M,y,rows){const p=b.play,D=wd(b),aim=this.aim(b),was=p.stars;p.full=y.full;p.stars=Math.max(1,Math.min(5,aim>=was+.35?was+.5:aim<=was-.45?was-.5:was));if(p.stars!==was)rows.push(["The inspector",(p.stars>was?"Up":"Down")+" to "+p.stars+" stars"]);p.rev=clamp(Math.round(p.rev*.6+.4*(35+(bizMorale(b)-50)*.4+p.stars*6+this.funs(b)*1.5+(bizUp(b)-55)*.25-(p.fee[0]+p.fee[1]-4)*7)));p.hot=pick(Object.keys(this.room));p.want=pick(Object.keys(D.fun));rivMove(b,(this.fee[p.fee[0]][1]+this.fee[p.fee[1]][1])*50,rows);
   if(D.sail){crFix(b);const bug=ch(CLEAN[p.clean][1]+(p.sail==="party"?.07:0)),storm=ch(SAIL[p.sail][4]);if(bug){const n=Math.round(y.rev*.12);b.capital-=n;p.rev=clamp(p.rev-16);bizBrand(b,-8);rows.push(["Stomach bug on board","Refunds "+money(n)+", reviews −16"])}if(storm){const n=Math.round(y.rev*.07);b.capital-=n;p.rev=clamp(p.rev-6);rows.push(["A hurricane in the way","Refunds "+money(n)+", reviews −6"])}}
   return(p.rev-50)/6+(p.stars-was)*6},
  auto(b){const p=b.play;if(!p.full)return;for(const s of [0,1]){if(p.full[s]<62&&p.fee[s]>0)p.fee[s]--;else if(p.full[s]>=97&&p.fee[s]<3)p.fee[s]++}},
  bars:b=>({"Guest reviews":b.play.rev}),nudge:(b,n)=>{b.play.rev=clamp(b.play.rev+n)},words:b=>{const D=wd(b),k=b.play?.fun&&Object.keys(b.play.fun)[0];return{fun:k?wLow(D.fun[k][0]):"the lobby",ship:D.place}},
- open:b=>.05*Math.max(0,WAY.guests.total(b)-10),rent:b=>.03*Math.max(0,WAY.guests.total(b)-10),
+ open:b=>.05*Math.max(0,WAY.guests.total(b)-10),rent:b=>.03*Math.max(0,WAY.guests.total(b)-10)-(wd(b).sail?.4:.24),
  screen(b){const p=b.play,D=wd(b);return (D.sail?sec("The voyage")+wRow("sail","Where You Sail",SAIL[crFix(b).sail][0],"map","island")+wRow("clean","Health and Cleaning",CLEAN[p.clean][0],"spark","microscope",{bar:[25,60,100][p.clean]}):"")+sec(D.sec)+wRow("stars","Stars",this.star(p.stars)+" · "+(this.aim(b)>=p.stars+.35?"on the way up":this.aim(b)<=p.stars-.45?"about to lose half a star":"holding steady"),"star","fame_star",{bar:p.stars*20})+wRow("rev","Guest Reviews",p.rev>=75?"\"We never wanted to leave\"":p.rev>=55?"\"Nice towels\"":p.rev>=35?"\"The brochure was lovely\"":"\"We slept in the car\"","chat","critic_review",{bar:p.rev})
   +sec("The rooms")+Object.keys(this.room).map(k=>wRow("room|"+k,D.rooms[k][0],p.mix[k]+" of "+this.total(b)+(p.hot===k?" · in demand this year":""),"home",D.rooms[k][1],{bar:Math.round(p.mix[k]/this.total(b)*100)})).join("")+wRow("wing",D.wing,"Room for more guests","hammer","tl26_130",{off:this.total(b)>=24})+[0,1].map(s=>wRow("fee|"+s,D.season[s]+" Prices",this.fee[p.fee[s]][0]+(p.full?" · last year "+p.full[s]+"% full":""),s?"cloud":"sun",s?"storm":"sun")).join("")
   +sec("Things to do")+wGo("fun","What Guests Can Do",this.funs(b)+" things · they're asking for "+wLow(D.fun[p.want][0]),"party",D.fun[p.want][2])+wRow("host",D.host||"Host Something Big",yrCount("bizhost")?"Done for this year":"One big booking a year","party","Weddings",{off:!!yrCount("bizhost")})},
@@ -12608,7 +12608,7 @@ WAY.land={bar:"how healthy the land is",matters:"what you plant, the forecast, l
  start(b,p,D){const L=Object.keys(D.crop);p.plots=[0,1,2,3].map(i=>({id:uid(),n:D.spots[i],crop:L[i%3],soil:ri(62,78),last:""}));this.fore(b);p.sells=this.mkt(D);p.last_=null;landFix(b)},
  fore(b){const p=b.play,a=ri(25,60),d=ri(10,90-a);p.fc={good:a,dry:d,wild:100-a-d}},mkt:D=>Object.fromEntries(Object.keys(D.crop).map(k=>[k,ri(70,140)/100])),
  // One spot's harvest in one kind of weather. Cover softens the bad years, never the good ones.
- crop(b,s,w){const D=wd(b),x=D.crop[s.crop];if(!x)return 0;const y=x.w[w],soft=wGear(b,"cover")*.17;return x.v*(y<1?y+(1-y)*soft:y)*(.35+s.soil/100*.95)*b.play.sells[s.crop]*(s.last===s.crop?.88:1.05)},
+ crop(b,s,w){const D=wd(b),x=D.crop[s.crop];if(!x)return 0;const y=x.w[w],soft=wGear(b,"cover")*.17;return x.v*(y<1?y+(1-y)*soft:y)*(.35+s.soil/100*.95)*(s.soil<20?.08:1)*b.play.sells[s.crop]*(s.last===s.crop?.88:1.05)},
  exp(b,s){const f=b.play.fc;return(this.crop(b,s,"good")*f.good+this.crop(b,s,"dry")*f.dry+this.crop(b,s,"wild")*f.wild)/100},
  sum(b,M,luck){const p=landFix(b),D0=wd(b),sw=D0.silo&&!p.keep?(p.lock?.95:luck?ri(70,132)/100:1):1,r=ri(1,100),w=!luck?null:p.force||(r<=p.fc.good?"good":r<=p.fc.good+p.fc.dry?"dry":"wild"),L=p.plots.map(s=>({s,n:w?this.crop(b,s,w):this.exp(b,s)})),T0=L.reduce((t,x)=>t+x.n,0),all=wPool(b,M)*.95*Math.pow(T0/3.9+.02,.72)*(1+(cineCrew(b,wd(b).maker)-55)/420)*sw*landMult(b),top=L.slice().sort((x,y)=>y.n-x.n)[0],rev=p.keep?0:all;
   return{rev,all,cogs:all*(.21-wGear(b,"tool")*.012)+(D0.herd&&p.vet?bizK(b)*.012:0)+wPool(b,M)*.028*p.plots.filter(s=>s.crop).length*Math.pow(4/Math.max(4,p.plots.length),.4),w,L,rows:[["The weather",w?this.sky[w][0]:"?"],...(top&&top.n?[["Best",wd(b).crop[top.s.crop][0]]]:[])]}},
@@ -15377,7 +15377,7 @@ document.addEventListener("touchend",ev=>{if(!ui.riot||!riotTouch)return;const t
 
 // A phone can keep an old copy of the game open for days. Coming back to it asks the website for the newest build and reloads if there is one.
 // BUILD is filled in by build.py. The life is saved first, and nothing happens in the middle of a game, an exam or setting up a new life.
-const BUILD="9514951f0178";
+const BUILD="b580b97ebafc";
 async function freshen(){if(!BUILD||!/^http/.test(location.protocol)||document.hidden||ui.freshing)return;ui.freshing=true;
  try{const r=await fetch("version.txt?"+Date.now(),{cache:"no-store"}),v=r.ok?(await r.text()).trim():"",busy=ui.setup||ui.blank||ui.casino||ui.race||ui.riot||ui.exam||ui.emi||ui.busy||/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName||"");
   // One try per version, so a half-finished deploy can never cause a loop.

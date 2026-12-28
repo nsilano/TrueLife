@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- **Business survival tuned (web only, 2026-12-28):** hotel and cruise eased; neglect costs more for device makers, farms, ranches and fishing.
 - **Grocery, pet, sports, furniture and kitchen shops each have their own main decision (web only, 2026-12-28):** `SHOPW` in `web/src/work.js`, test `web/test/road.js`.
 - **Trucking chooses driver hours; delivery chooses its speed promise and holiday plan (web only, 2026-12-28):** `DUTY`, `PROMISE`, `PEAK` in `web/src/work.js`, test `web/test/fares.js`.
 - **Phones, drones, robots, batteries, toys and electronics each have their own main decision (web only, 2026-12-28):** `DEVW` in `web/src/work.js`, test `web/test/devices.js`.
@@ -248,6 +249,27 @@ _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Changed (hotel and cruise easier; neglect costs more for device makers, farms, ranches and boats) – 2026-12-28, Claude
+**What the owner asked for:** hotels and cruises failed about 1 in 4 ordinary owners; careless device makers and farm or ranch owners almost never failed.
+
+**What changed for the player:**
+- Hotels' yearly premises cost is 24% lower and cruises' 40% lower; food and fuel costs are about 4 to 6 points of takings lower.
+- Phones, consoles, chips, electronics, drones, robotics, batteries and toys: a new company has no Chief Designer until you hire one.
+- Farm, ranch, fishing: ground (or water) worn below 20 gives only 8% of a harvest, so never resting or changing anything now ruins it.
+
+**How it works (code):**
+- Web: `web/src/work.js` → `WAY.guests` `sum`, `rent`; `motorStart` (`boss`); `WAY.land.crop`.
+- Swift: nothing.
+
+**Web ↔ Swift parity:** web only (Swift TODO: all of the above).
+
+**Tests:** `web/test/business_ways.js` lets the eight device makers lose a little in six careless years. business_ways for the changed types, kinds, fares, devices, land_dig, road, software_company, dev_business, popup_fit, business, business_events, car_maker, biz_loops pass. 20-year owner simulation (100 to 150 companies each): careful owners survive 100%, ordinary 90 to 100%, careless 42 to 75%. Swift not touched.
+
+**Files touched:** web/src/work.js, web/test/business_ways.js, web/dist/, CHANGELOG.md.
+
+**Not done / follow-ups:** iPhone port of all the business batches.
+
 
 ### Changed (grocery, pet, sports, furniture and kitchen shops each get their own main decision) – 2026-12-28, Claude
 **What the owner asked for:** every type run by its own means; these five still shared one screen.
