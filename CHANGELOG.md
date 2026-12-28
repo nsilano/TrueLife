@@ -7,6 +7,7 @@ _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` ·
 
 ### State of the game right now
 - **Apps, software and security on iPhone (web + Swift, 2026-12-28):** level with the web, including monthly price against rivals, New Version and break-ins. `TrueLife/Core/WaySoft.swift`.
+- **Transport, hotels and cruise lines on iPhone (web + Swift, 2026-12-28):** level with the web: fares and room rates against rivals, leasing, cab drivers and ride apps, trucking and delivery contracts, driver hours, delivery promises, cruise routes and cleaning. `TrueLife/Core/WayFleet.swift`, `WayGuests.swift`.
 - **AI companies on iPhone (web + Swift, 2026-12-28):** level with the web. `TrueLife/Core/WayAI.swift`. `web/tools/biz_fixture.js` leaves out the businesses iPhone hasn't caught up on yet (listed at its end).
 - **Military on iPhone (web + Swift, 2026-12-28):** ranks, promotions, deployments, the minefield, medals and retirement at 62 are level with the web. `TrueLife/Core/Military.swift`, `TrueLife/Views/MilitaryViews.swift`, `Tests/Fixtures/military.txt` (from `node web/tools/mil_fixture.js`). The newer business decisions are still web only and being ported next.
 - **Soldiers retire at 62 with a pension (web only, 2026-12-28, owner said yes):** `MIL_END`, `milAge` in `web/src/work.js`, test `web/test/military.js`.
@@ -253,6 +254,26 @@ _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Changed (iPhone: transport, hotels and cruise lines match the web) – 2026-12-28, Claude
+**What the owner asked for:** "Yes do it all": bring today's web work to iPhone.
+
+**What changed for the player:**
+- iPhone taxis, delivery, trucking, airlines, hotels and cruise lines now set prices against three rivals who cut and raise their own.
+- Planes can be leased; used vehicles sell for less; cabs have drivers, shifts and ride apps; trucking and delivery have big clients, driver hours, delivery speed and holiday plans; cruises choose a route and a cleaning standard. Fuel is decided for the year so a lock means something. Same numbers and words as the web.
+- Old iPhone saves get rivals and the new decisions when opened.
+
+**How it works (code):**
+- Swift: `WayFleet.swift` and `WayGuests.swift` extended to mirror `WAY.fleet` and `WAY.guests`; `BizWay.swift` gains `fix` (old saves, run from `tidyOldSave` as `wayFix`), `prepare` (year's fuel price) and the shared rival helpers.
+- Web tools: `export_world.js` also exports `SAIL CLEAN DUTY PROMISE PEAK LEASE SPLIT CAB_HOURS`; `biz_fixture.js` includes the six businesses.
+
+**Web ↔ Swift parity:** level for these six.
+
+**Tests:** `testOldTransportAndHotelSaveGetsRivals` (new); `testBusinessesMatchTheWeb` with the six added. All 211 pass on Linux.
+
+**Files touched:** `TrueLife/Core/WayFleet.swift`, `WayGuests.swift`, `WaySoft.swift`, `BizWay.swift`, `Acting.swift`, `TrueLife/Resources/Content/world.json`, `web/tools/export_world.js`, `web/tools/biz_fixture.js`, `Tests/`.
+
+**Not done:** device and vehicle makers, farming, oil and mining, shops.
 
 ### Changed (iPhone: apps, software and security match the web) – 2026-12-28, Claude
 **What the owner asked for:** "Yes do it all": bring today's web work to iPhone.

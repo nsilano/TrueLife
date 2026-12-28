@@ -22,14 +22,6 @@ public struct SoftRun: Codable, Equatable {
 extension Business {
     var sft: SoftRun { get { way?.soft ?? SoftRun() } set { way?.soft = newValue } }
 }
-extension Game {
-    /// Old saves get the price, the rivals and each kind's own worry.
-    func softFix() {
-        guard var b = c.biz, b.way?.soft != nil, let P = bizOwn(b) as? BizSoft else { return }
-        P.fix(self, &b); c.biz = b
-    }
-}
-
 final class BizSoft: BizWay {
     override var way: String { "soft" }
     static let how = ["", "It exists", "It's good", "It's the best there is"]
@@ -83,7 +75,7 @@ final class BizSoft: BizWay {
         }
         if threats(g) && b.sft.threat == nil { threat(g, &b) }
     }
-    func fix(_ g: Game, _ b: inout Business) { price(g, &b); more(g, &b) }
+    override func fix(_ g: Game, _ b: inout Business) { price(g, &b); more(g, &b) }
     func threat(_ g: Game, _ b: inout Business) { let was = b.sft.threat?.k; b.sft.threat = SoftThreat(k: g.pickS(feats(g).keys.filter { $0 != was })) }
     func covered(_ b: Business) -> Bool { guard let t = b.sft.threat else { return false }; return !t.did.isEmpty || b.sft.l(t.k) >= 2 }
     func kept(_ g: Game, _ b: Business) -> Double { clients(g) ? (b.sft.cli ?? []).reduce(0.0) { $0 + $1.size } : 0 }

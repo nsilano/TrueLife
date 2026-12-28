@@ -4064,6 +4064,22 @@ extension CoreTests {
             if id == "cyber" { XCTAssertNotNil(now.threat) }
         }
     }
+    /// Fleets, hotels and cruise lines saved before their own decisions get rivals and everything else when opened.
+    func testOldTransportAndHotelSaveGetsRivals() throws {
+        for id in ["hotel", "cruise", "taxi", "trucking"] {
+            let g = try makeGame(); g.plainBiz = []; g.newLife("Ana", "Reed", "female", country: "United States"); g.c.age = 40; g.c.money = 100_000_000
+            g.bizCreate(id, "Test Co", 1, 40_000_000, 1000, at: "United States", kind: 0)
+            if var o = g.c.biz?.way?.guests { o.riv = nil; o.sail = nil; o.clean = nil; g.c.biz?.way?.guests = try JSONDecoder().decode(GuestsRun.self, from: JSONEncoder().encode(o)) }
+            if var o = g.c.biz?.way?.fleet { o.riv = nil; o.fare = nil; o.split = nil; o.deals = nil; o.offers = nil; g.c.biz?.way?.fleet = try JSONDecoder().decode(FleetRun.self, from: JSONEncoder().encode(o)) }
+            g.tidyOldSave()
+            if id == "hotel" || id == "cruise" { XCTAssertEqual(g.c.biz?.way?.guests?.riv?.count, 3) }
+            if id == "cruise" { XCTAssertEqual(g.c.biz?.way?.guests?.sail, "sun") }
+            if id == "taxi" || id == "trucking" { XCTAssertEqual(g.c.biz?.way?.fleet?.riv?.count, 3); XCTAssertEqual(g.c.biz?.way?.fleet?.fare, 100) }
+            if id == "taxi" { XCTAssertEqual(g.c.biz?.way?.fleet?.split, 1) }
+            if id == "trucking" { XCTAssertEqual(g.c.biz?.way?.fleet?.offers?.count, 3) }
+        }
+    }
+
     /// Every business with its own way to play, walked page by page, button by button and year by year with fixed luck, against the web game (Tests/Fixtures/business.txt, made by web/tools/biz_fixture.js).
     func testBusinessesMatchTheWeb() throws {
         let g = try makeGame(); g.plainBiz = []; let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Fixtures/business.txt")

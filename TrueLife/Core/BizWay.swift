@@ -44,6 +44,11 @@ class BizWay: BizPlay {
     /// The choice a company starts with: a question and its answers.
     func starts(_ g: Game) -> (String, [String])? { nil }
 
+    /// Puts an older save of this way right.
+    func fix(_ g: Game, _ b: inout Business) {}
+    /// Anything decided before the year's sums that has to still be there when the year turns.
+    func prepare(_ g: Game, _ b: inout Business) {}
+
     // MARK: Tables
     func D(_ g: Game) -> JSON { g.T("BIZ_PLAY")[id]["data"] }
     func W(_ g: Game) -> JSON { g.T("WAY")[way] }
@@ -132,7 +137,7 @@ class BizWay: BizPlay {
     }
     override func year(_ g: Game, _ b: inout Business, _ m: BizMarket) -> BizTurn {
         var rows: [[String]] = []; if b.way?.boss == true || b.run == true { manage(g, &b, &rows) }
-        var y = sum(g, b, m, true); let was = b.way?.spent ?? 0; b.way?.spent = nil; y.cogs += Double(was)
+        prepare(g, &b); var y = sum(g, b, m, true); let was = b.way?.spent ?? 0; b.way?.spent = nil; y.cogs += Double(was)
         let word = turn(g, &b, m, y, &rows)
         b.way?.last = Array(([["Sales", Fmt.money(jsRound(y.rev))], [W(g)["costs"].stringOpt ?? "Direct costs", Fmt.money(jsRound(y.cogs))]] + y.rows).prefix(6))
         return BizTurn(rev: jsRound(y.rev), cogs: jsRound(y.cogs), paid: was, word: word, rows: Array((y.rows.prefix(2) + rows).prefix(5)))
@@ -150,5 +155,37 @@ class BizWay: BizPlay {
     override func dev(_ g: Game, _ b: inout Business, _ k: String) -> String {
         if k == "gear" { for x in D(g)["gear"].keys { b.way?.gear[x] = 3 }; return "The best of everything." }
         return test(g, &b, k)
+    }
+}
+
+// MARK: - Fares and room rates against the others
+
+/// Another company's price next to yours, where 100 is ordinary.
+public struct FareRival: Codable, Equatable { public var n: String, k: Int }
+extension Game {
+    /// Old saves of the ways to play get whatever they're missing.
+    func wayFix() {
+        guard var b = c.biz, b.way != nil, let P = bizOwn(b) as? BizWay else { return }
+        P.fix(self, &b); c.biz = b
+    }
+}
+extension BizWay {
+    static let usual = [115.0, 100.0, 86.0]
+    func newRivals(_ g: Game) -> [FareRival] {
+        D(g)["rivals"].string.components(separatedBy: ",").prefix(3).enumerated().map { i, n in FareRival(n: n, k: Int(BizWay.usual[i]) + g.ri(-4,4)) }
+    }
+    func rivAvg(_ L: [FareRival]?) -> Double { let L = L ?? []; return L.isEmpty ? 100 : Double(L.reduce(0) { $0 + $1.k }) / Double(L.count) }
+    /// What a price on that scale comes to in money.
+    func fareOf(_ g: Game, _ k: Double) -> Int { max(1, jsRound(Double(g.bizPx(D(g)["fare"].int)) * k / 100)) }
+    /// They drift back toward their own habits, cut when you undercut them hard, and creep up when you charge a lot.
+    func rivMove(_ g: Game, _ L: inout [FareRival]?, _ mine: Double, _ rows: inout [[String]]) {
+        guard var list = L else { return }
+        let was = rivAvg(list), cut = mine < was * 0.85, high = mine > was * 1.2
+        for i in list.indices {
+            let home: Double = BizWay.usual[min(2, i)], luck = Double(g.ri(-5,5)), now = Double(list[i].k)
+            let next: Double = now + (home - now) * 0.25 + luck - (cut ? 9 : 0) + (high ? 4 : 0)
+            list[i].k = max(62, min(165, jsRound(next)))
+        }
+        L = list; if cut { rows.append(["Price war", "The others cut their prices too"]) }
     }
 }
