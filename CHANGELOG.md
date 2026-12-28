@@ -239,6 +239,25 @@ _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` ·
 
 ## [Unreleased]
 
+### Changed (Apps, business software and security: price against rivals, versions, break-ins) – 2026-12-28, Claude
+**What the owner asked for:** every business type run by its own cause and effect, with prices set against competitors and successors that replace old products.
+
+**What changed for the player:**
+- "How You Charge" is now a price a month (0 is free with ads; up to 4 times the usual $5 apps, $40 software, $25 security). Three rivals with their own price, strength and users are listed under The Others. A better product can charge about 12% more per step ahead.
+- Code ages: after 4 years it falls behind, after 3 it gathers bugs. New Version costs 14% of the company's size and takes a year; then move everyone (lose 6 to 12 users out of 100) or keep the old one running for 3 years (more costs and bugs).
+- Buggy or old code can be broken into (up to 30% a year): users and brand drop, twice as much for a security company.
+
+**How it works (code):**
+- Web `web/src/work.js`: `swFix` (old saves get a price and rivals), `swFair`, `swPull`, `swRivals`, `swBreach`, `WAY.soft`; `swver` card in `bizResolve0`. New fields `b.play.ver/old/legacy/price/riv`.
+
+**Web ↔ Swift parity:** web only. Swift TODO: all of the above.
+
+**Tests:** new `web/test/software_company.js` (37 checks, pass); `business_ways.js soft` passes.
+
+**Files touched:** `web/src/work.js`, `web/dist/`, `web/test/software_company.js`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** iPhone port; airlines, hotels, devices, farms, mines and shops next.
+
 ### Changed (The AI company is run like a real one) – 2026-12-28, Claude
 **What the owner asked for:** train models that get better, more people subscribe at a price you set and can compare, demand needs data centers, successors replace old models, choose which skills to train, and fall behind (and go under) if you don't keep up.
 
