@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- **Grocery, pet, sports, furniture and kitchen shops each have their own main decision (web only, 2026-12-28):** `SHOPW` in `web/src/work.js`, test `web/test/road.js`.
 - **Trucking chooses driver hours; delivery chooses its speed promise and holiday plan (web only, 2026-12-28):** `DUTY`, `PROMISE`, `PEAK` in `web/src/work.js`, test `web/test/fares.js`.
 - **Phones, drones, robots, batteries, toys and electronics each have their own main decision (web only, 2026-12-28):** `DEVW` in `web/src/work.js`, test `web/test/devices.js`.
 - **Oil has an output club; mines choose depth and safety (web only, 2026-12-28):** `SAFETY`, `caveOdds` above `WAY.dig`, test `web/test/kinds.js`.
@@ -247,6 +248,30 @@ _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Changed (grocery, pet, sports, furniture and kitchen shops each get their own main decision) – 2026-12-28, Claude
+**What the owner asked for:** every type run by its own means; these five still shared one screen.
+
+**What changed for the player:** "The Shop Window" is replaced on these five (other shops keep it):
+- Grocery, "Freshness": bin old food; mark it down (recovers 24% of a unit's sales on leftovers, costs 2% margin); daily deliveries (10% more shoppers, 3% of sales); food bank (brand +3, karma +2).
+- Pet, "Animals and Vet": supplies only; adoption corner (7% more visitors, brand +2, 1% of sales); sell puppies and kittens (+12% sales, 15% a year a sick litter: 8% of startup cost, brand −12, karma −4). A vet clinic: 15% of startup cost once, 3% to 5.5% a year in fees.
+- Sports, "Team Deals": local team (1.2% of startup cost a year, 8% more buyers); pro team (7% a year, 45% they win: sales +35%, else −5%).
+- Furniture, "How You Sell It": stock; made to order (no leftovers, 15% fewer buyers); pay later at 0% (22% more buyers, 3% to 11% of sales never paid).
+- Kitchen, "Brands": a mix; a famous chef's range (4.5% of startup cost a year, 35% more buyers while the chef is hot); your own label (stock 16% cheaper, 10% fewer buyers).
+
+**How it works (code):**
+- Web: `web/src/work.js` → `FRESH`, `LIVE`, `DEAL`, `HOW`, `SHOPBRAND`, `SHOPW`; `WAY.shelf` `sum`, `turn`, `auto`, `screen`, `act` (`deal`, `dealDo`).
+- Swift: nothing.
+- Save fields: `play.fresh`, `live`, `clinic`, `team`, `how`, `brand`, `hot`. Old saves get the plain choice.
+
+**Web ↔ Swift parity:** web only (Swift TODO: all of the above).
+
+**Tests:** `web/test/road.js` extended (33 pass); business_ways (the five and flowers), dev_business, popup_fit, business, business_events, art_filled, icon_audit, biz_loops pass. Swift not touched.
+
+**Files touched:** web/src/work.js, web/test/road.js, web/dist/, CHANGELOG.md.
+
+**Not done / follow-ups:** hotel, cruise, device and farm tuning.
+
 
 ### Changed (trucking and delivery play differently) – 2026-12-28, Claude
 **What the owner asked for:** every type run by its own means; trucking and delivery still shared one screen.
