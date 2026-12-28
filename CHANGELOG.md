@@ -8,7 +8,7 @@ _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` ·
 ### State of the game right now
 - **Deep playtest of takeovers and the whole game (2026-12-28, newest entry, web only):** money and logic bugs in buying rivals fixed; old saves from six earlier versions load.
 - **Growth rules by business, and rivals you can buy (web only, live 2026-12-28):** `BIZ_KIND` and `BIZ_TOP` in `web/src/work.js` set how hard each business is to break into and how big it can get before growth gets dearer (`bizDrag`). Rivals: `coList`, `coAct`, `coYear`, screen `bizco`, test `web/test/takeover.js`.
-- **iPhone catching up (2026-12-28):** pay quality, growth rules and rivals are on iPhone too. Still web only: the developer console groups and search, the new Hold'em rules.
+- **iPhone catching up (2026-12-28):** pay quality, growth rules and rivals are on iPhone too. Still web only: the new Hold'em rules.
 - **The iPhone app was level with the web game as of 2026-12-27, Investments included.** `Tests/Fixtures/business.txt` (made by `python3 web/build.py` and then `node web/tools/biz_fixture.js`) holds what the web game shows for all 90 businesses; `testBusinessesMatchTheWeb` must get the same lines. Run the tool again after changing anything in the businesses, then fix Swift until the test passes.
 - **Opening locations hires nobody (web + Swift):** the Facilities popup shows the cost to open and to keep them each year (`bizKeep`, `SLIDE_SUM`, `sumRows`), and staff is hired only under Hire Staff, which says how many people you are short (`bizHeadsText`). Test: `web/test/open_slider.js`.
 - **Investments (web + Swift):** bonds, crypto, funds, penny stocks, stocks, a financial advisor, a newspaper and opinions, in Assets > Investments (no longer locked). Market, prompts and pictures are at the end of `web/src/loans.js` (`mkt`, `mktStep`, `invYear`, `invAction`), screens in `web/src/ui.js`. The market is `S.mkt`, holdings are `c.inv`, and Whole Market Fund money is still `c.invest`. Count invested money with `invAll()`, never `c.invest` alone. In Swift: `Core/Invest.swift` (market, year), `Core/InvestMenu.swift` (prompts, pages), `Views/InvestViews.swift` (coin and bond pictures, chart, newspaper, price strip), saves `s.mkt` and `c.inv`, count with `invAll`. After any change on web: `python3 web/build.py`, `node web/tools/invest_fixture.js`, then fix Swift until `testInvestmentsMatchTheWeb` passes. Test: `web/test/investments.js`.
@@ -236,6 +236,21 @@ _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Changed (iPhone developer console: closed groups and search) – 2026-12-28, Claude
+**What the owner asked for:** the new developer console on iPhone too.
+
+**What changed for the player:** the iPhone console has the web's 11 closed groups (one open at a time), a search box over every shortcut and all business types (40 hits at most), a kind-of-business filter, notes saying why a shortcut won't work, and the three Rivals shortcuts.
+
+**How it works (code):** `Views/DevConsole.swift` rewritten around a list of groups; `Core/Dev.swift` `devBizCo`; `coBuys` public.
+
+**Web ↔ Swift parity:** both. iPhone picks a business type or list entry from a menu where web uses a dropdown and a button.
+
+**Tests:** dev tests pass; the view is checked only by the Mac build.
+
+**Files touched:** `TrueLife/Views/DevConsole.swift`, `TrueLife/Core/{Dev,Rivals}.swift`.
+
+**Not done / follow-ups:** Hold'em rules.
 
 ### Fixed (iPhone gets the rest of the playtest fixes) – 2026-12-28, Claude
 **What the owner asked for:** the second part of bringing the iPhone app up to date.
