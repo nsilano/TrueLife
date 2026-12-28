@@ -17,6 +17,6 @@ for(const ind of ["apps","software","cyber"]){await ev(`mkco("${ind}")`);await h
  await ev("year()");ok(ind+": it arrives",await ev("C().biz.play.ver===2&&C().biz.play.old<=1"));
  await ev(`const b=C().biz;b.play.swap=1;b.play.crash=0;ui.modal=null;ui.buy=null;S.pending=null;S.pq=[];WAY.soft.first(b);renderMain()`);await p.waitForTimeout(200);await fits(ind+" old version card");await p.click('#mdl [data-a="choose"][data-x="1"]');await p.waitForTimeout(150);ok(ind+": the old one can be kept running",await ev("C().biz.play.legacy===3"));
  ok(ind+": old code falls behind",await ev(`(()=>{const b=C().biz,p=b.play,a=WAY.soft.good(b);p.old=10;const z=WAY.soft.good(b);p.old=0;return z<a})()`));
- ok(ind+": a break-in costs users and brand",await ev(`(()=>{const b=C().biz;b.play.users=60;b.brand=30;swBreach(b,[],1);return b.play.users<60&&b.brand<30})()`));
+ ok(ind+": a break-in hurts, or asks what to say",await ev(`(()=>{const b=C().biz;b.play.users=60;b.brand=30;swBreach(b,[],1);return b.ind==="cyber"?b.play.broke===1:b.play.users<60&&b.brand<30})()`));
  ok(ind+": an old company gets a price",await ev(`(()=>{const b=C().biz,p=b.play;delete p.ver;p.plan=1;swFix(b);return p.price>0&&p.riv.length===3&&p.plan===undefined})()`));}
 ok("no page errors",!errs.length,errs.slice(0,3));console.log(f?f+" FAILED":"all passed");await b.close();process.exit(f?1:0)})();

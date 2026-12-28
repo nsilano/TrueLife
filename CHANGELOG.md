@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- **Apps, business software and security each have their own main decision (web only, 2026-12-28):** money model; big clients; yearly threat. `APPMODE`, `softMore` above `WAY.soft`, test `web/test/kinds.js`.
 - **A store down the road for big shops (web only, 2026-12-28):** grocery, pet, sports, furniture and kitchen stores. `roadFix`, `roadPull` above `WAY.shelf`, test `web/test/road.js`.
 - **Farm, ranch, fishing, oil and mining (web only, 2026-12-28):** locked prices, a silo, a herd with a vet, a fishing quota, metals. `landFix`, `WAY.land.extra`, `digFix`, `ORE` in `web/src/work.js`, test `web/test/land_dig.js`.
 - **Device and vehicle makers (web only, 2026-12-28):** "Make the Next One", a rising technology standard, batch sizes, console games, big orders for chips and planes, two-year chip factories. `MK_X`, `mkFix`, `motorSettle` in `web/src/work.js`, test `web/test/devices.js`.
@@ -243,6 +244,29 @@ _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Changed (apps, business software and security each get their own main decision) – 2026-12-28, Claude
+**What the owner asked for:** every type run by its own means; look-alikes still shared one screen.
+
+**What changed for the player:**
+- Apps: the price row is now "How It Makes Money": a few ads, lots of ads, sell what users do (16% a year it hits the news: users −14, brand −12), subscription through the app store (it keeps 12%, or 24% once big), or your own site (no cut, fewer buyers, 10% a year the store pulls you). Apps start free with ads. Any year an app can go viral (about 6%, more with buzz).
+- Business software: "Big Clients" replaces "Get More Users". Two signed at the start, two offers a year, at most four, each worth 7% to 17% of a typical year. Each wants one custom feature (3.5% of startup cost, bugs +5, mood +18; otherwise −9; bugs 45+ −16). At renewal they leave if mood is under 50 (brand −4). Revenue from everyone else is 18% lower.
+- Security: "This Year's Threat" replaces "Get More Users". A threat needs one feature: covered at level 2+, or by a rushed patch (3.5%, bugs +14) or doing it properly (7.5%, the feature goes up a level). Uncovered: 60% the clients are hit (users −13, brand −9). Covered: users +5, brand +3.
+- Security break-ins now ask what to say: tell everyone (users −5, brand −8) or keep quiet (45% it comes out: users −18, brand −20).
+
+**How it works (code):**
+- Web: `web/src/work.js` → `APPMODE`, `cliNew`, `softMore`, `softThreat`, `softCovered`, `softKept`; `WAY.soft` `start`, `aim`, `sum`, `turn`, `auto`, `screen`, `view` (`clients`), `act` (`cli`, `custom`, `offer`, `sign`, `threat`, `patch`, `proper`, `plan`), `first`; `swBreach`, `bizResolve0` (`swbreach`).
+- Swift: nothing.
+- Save fields: `play.mode`, `cli`, `offers`, `threat`, `broke`. Old saves get defaults.
+
+**Web ↔ Swift parity:** web only (Swift TODO: all of the above).
+
+**Tests:** new `web/test/kinds.js`; `software_company.js` updated for the security card. Both pass, with ai_company, business_ways (apps, software, cyber), dev_business, popup_fit, business, business_events, art_filled, icon_audit, biz_loops. Swift not touched.
+
+**Files touched:** web/src/work.js, web/test/kinds.js, web/test/software_company.js, web/dist/, CHANGELOG.md.
+
+**Not done / follow-ups:** oil and mining, devices, trucking and delivery, shops, and the hotel, cruise, device and farm tuning.
+
 
 ### Fixed (money loops and wrong text in the business types) – 2026-12-28, Claude
 **What the owner asked for:** stress test the new business features and fix bugs.
