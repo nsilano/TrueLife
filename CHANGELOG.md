@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-27 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- **Growth rules by business, and rivals you can buy (web only, 2026-12-28; NOT on the dev branch yet, waiting for Nic's OK):** `BIZ_KIND` and `BIZ_TOP` in `web/src/work.js` set how hard each business is to break into and how big it can get before growth gets dearer (`bizDrag`). Rivals: `coList`, `coAct`, `coYear`, screen `bizco`, test `web/test/takeover.js`.
 - **The iPhone app is level with the web game as of 2026-12-27, Investments included.** `Tests/Fixtures/business.txt` (made by `python3 web/build.py` and then `node web/tools/biz_fixture.js`) holds what the web game shows for all 90 businesses; `testBusinessesMatchTheWeb` must get the same lines. Run the tool again after changing anything in the businesses, then fix Swift until the test passes.
 - **Opening locations hires nobody (web + Swift):** the Facilities popup shows the cost to open and to keep them each year (`bizKeep`, `SLIDE_SUM`, `sumRows`), and staff is hired only under Hire Staff, which says how many people you are short (`bizHeadsText`). Test: `web/test/open_slider.js`.
 - **Investments (web + Swift):** bonds, crypto, funds, penny stocks, stocks, a financial advisor, a newspaper and opinions, in Assets > Investments (no longer locked). Market, prompts and pictures are at the end of `web/src/loans.js` (`mkt`, `mktStep`, `invYear`, `invAction`), screens in `web/src/ui.js`. The market is `S.mkt`, holdings are `c.inv`, and Whole Market Fund money is still `c.invest`. Count invested money with `invAll()`, never `c.invest` alone. In Swift: `Core/Invest.swift` (market, year), `Core/InvestMenu.swift` (prompts, pages), `Views/InvestViews.swift` (coin and bond pictures, chart, newspaper, price strip), saves `s.mkt` and `c.inv`, count with `invAll`. After any change on web: `python3 web/build.py`, `node web/tools/invest_fixture.js`, then fix Swift until `testInvestmentsMatchTheWeb` passes. Test: `web/test/investments.js`.
@@ -233,6 +234,28 @@ _Last updated: 2026-12-27 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Added (Growth rules by what a company sells, and buying rivals) – 2026-12-28, Claude
+**What the owner asked for:** no one soft cap for all companies: rules by what a company sells, pricier goods harder to break into; buy shares of competitors, hostile takeovers, be their parent company.
+
+**What changed for the player:**
+- Five kinds of market. Small and local (a new name sells 100% from day one; a private company's next location costs 8% more each time), everyday goods (90%, about 2 years, 6%), pricey goods (80%, about 4 years, 7%), software and media (75%, about 4 years, 5%), big-ticket industry such as cars, planes, phones, medicine, oil (65%, about 6 years, 6%). Performance, brand and know-how shorten the years. Companies you buy, and old saves, are trusted already.
+- No fixed soft cap. Each business has the yearly sales of the world's biggest company of its kind; past a small part of that (2 to 5%), opening more gets steadily dearer, and dearer again past the biggest. Online-only growth slows the same way. Nothing ever stops it.
+- Company page > Rivals: four rivals from small to giant. Buy up to 49% on the market, sell again (3% fee), offer to buy the whole company (20 to 75% over its worth), or make a hostile bid. A hostile bid can meet a poison pill, a white knight or a staff revolt, answered in court, by outbidding, by a promise or by a shareholder vote. The bank lends up to half the target's worth. Above 30% of the whole trade the regulator objects: sell part off or argue in court.
+- A company you control pays you its profit each year (or takes its loss). You can put money in, send your people, cut costs or sell it. A small stake pays a dividend. Each company you control adds 3% to your own sales (at most 10%). Holdings count in your company's value.
+- The Facilities popup no longer repeats the normal opening price, so it fits small screens in every currency.
+
+**How it works (code):**
+- Web `web/src/work.js`: `BIZ_KIND`, `BIZ_TOP`, `bizDrag`, `bizDragSum`, `bizKnown`, `bizTrusted`, `bizKnownUp` (in `bizPool`, `bizOpenCost`, `bizOpenSum`, `bizWebYear`, `bizYear`); rivals `coList`, `coAct`, `coFight`, `coLaw`, `coYear`, `bizCoScreen`, `coRunRow`. `WEB_BIG` removed. `dev.js` `devBizCo`; `screens2.js` screen `bizco` and console buttons; `ui.js` slider sums `stake` and `unstake`.
+- New save fields `b.known`, `b.riv`, `b.coPay`; old saves need nothing.
+
+**Web ↔ Swift parity:** web only. Swift TODO: all of the above; `world.json` and the business fixture not made again.
+
+**Tests:** new `web/test/takeover.js` (53 checks, all pass); `payroll.js` and `ceo_deep.js` adjusted and pass; `business_ways.js` and the other business tests pass. Outside the repository: 770,000 random business taps, no crash, and 40-year growth runs of 28 businesses.
+
+**Files touched:** `web/src/work.js`, `web/src/ui.js`, `web/src/dev.js`, `web/src/screens2.js`, `web/dist/index.html`, `web/dist/version.txt`, `web/test/takeover.js`, `payroll.js`, `ceo_deep.js`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** the owner's OK, then the push to the dev branch; the iPhone port. The streaming service keeps its own rivals.
 
 ### Changed (Low pay gets you worse workers, and huge online shops grow a little slower) – 2026-12-28, Claude
 **What the owner asked for:** a soft limit that slows online growth a little once a size is crossed, without stopping it, since trillion-dollar companies exist. And lower pay should mean worse employees who don't sell or work as hard, making it much harder to grow.

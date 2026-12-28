@@ -12,7 +12,7 @@ window.pub=(b=C().biz,o={})=>{b.own=70;b.holders=[{name:"Public shareholders",pc
 window.show=(s=[{id:"work"},{id:"biz"}])=>{ui.modal=null;ui.buy=null;S.pending=null;S.pq=[];ui.stack=s;renderMain()};0`);
 const tap=async x=>{await p.click(`#pgbody [data-x="${x}"]`);await p.waitForTimeout(80)},press=async x=>{await p.click(`#mdl [data-x="${x}"]`);await p.waitForTimeout(120)};
 // ---- Growth ----
-ok("private: each new location costs more, also inside one order",await ev(`(()=>{const b=fresh("chocolate",{capital:1e9}),one=bizPx(640000);const a=bizOpenCost(b)===one;bizAction("openDo",{bzn:2});return a&&b.locs===3&&b.capital===1e9-one*2.08&&bizOpenCost(b)===Math.round(one*1.16)&&bizAction("openDo",{bzn:7}).ok&&b.locs===10})()`));
+ok("private: each new location costs more, also inside one order",await ev(`(()=>{const b=fresh("chocolate",{capital:1e9}),one=bizPx(640000);const a=bizOpenCost(b)===one;bizAction("openDo",{bzn:2});return a&&b.locs===3&&Math.abs(b.capital-(1e9-one*(2+BIZ_KIND.mass.step)))<2&&bizOpenCost(b)===Math.round(one*(1+2*BIZ_KIND.mass.step))&&bizAction("openDo",{bzn:7}).ok&&b.locs===10})()`));
 ok("public: cheaper, and no yearly limit",await ev(`(()=>{const b=fresh("chocolate",{capital:1e12,locs:50}),priv=bizOpenCost(b);pub(b);const k=bizOpenCost(b);return priv>k*3&&bizPace(b)===50&&bizAction("openDo",{bzn:450}).ok&&b.locs===500&&b.capital>0})()`));
 ok("an heir's pace resets next year",await ev(`(()=>{const b=fresh("chocolate",{capital:1e9});bizAction("openDo",{bzn:2});C().age++;return bizOpenLeft(b)===2})()`));
 ok("products and ads cost more in a bigger company",await ev(`(()=>{const go=l=>{const b=fresh("chocolate",{locs:l,capital:1e12});bizAction("newDo",{});return 1e12-b.capital};return go(100)>go(1)*30})()`));

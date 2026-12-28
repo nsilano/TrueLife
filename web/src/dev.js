@@ -59,6 +59,8 @@ function devFameEvent(){const c=C();if(S.pending)return R("Answer the event that
 function devBizOpen(id){const c=C(),i=bizInd(id);if(!i)return R("Pick a business.",false);if(c.age<18)return R("Jump to age 18 or older first.",false);if(!c.alive)return R("This life is over.",false);
  if(c.job)endJob();c.prison=null;c.fugitive=false;c.retired=false;c.biz=null;const b=bizCreate(i.id,bizName(i.id),1,Math.round(bizK({ind:i.id,locs:1})*3),bizPx(i.cost));b.years=1;S.pending=null;S.pq=[];return R("You now run "+b.name+", "+bizKind(i)+", for free. Capital: "+money(b.capital)+".")}
 function devBizCash(){const b=C().biz;if(!b)return R("You don't run a company.",false);const n=Math.round(bizK(b)*3);b.capital+=n;return R("Company capital +"+money(n)+".")}
+function devBizCo(k){const b=C().biz;if(!b||!coBuys(b))return R("This company has no rivals to buy.",false);const L=coList(b).slice().sort((x,y)=>x.n-y.n),x=L.find(y=>!coSub(y));
+ if(k==="cash"){const n=coPrice(b,L[L.length-2],75);b.capital+=n;return R("Company capital +"+money(n)+".")}if(!x)return R("You own them all.",false);x.own=k==="own"?100:30;x.paid=coStakeCost(b,x,x.own);return R(b.name+" now holds "+x.own+"% of "+x.name+".")}
 // Warehouses, online shops and the rules by country.
 const DEV_LAND=["United States","Germany","Brazil","Sweden","India","Canada"];
 function devBizSite(k){const b=C().biz;if(!b||!bizSite(b))return R("This business has no warehouse or online shop.",false);siteFix(b);
