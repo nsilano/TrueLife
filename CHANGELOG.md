@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- **Trucking chooses driver hours; delivery chooses its speed promise and holiday plan (web only, 2026-12-28):** `DUTY`, `PROMISE`, `PEAK` in `web/src/work.js`, test `web/test/fares.js`.
 - **Phones, drones, robots, batteries, toys and electronics each have their own main decision (web only, 2026-12-28):** `DEVW` in `web/src/work.js`, test `web/test/devices.js`.
 - **Oil has an output club; mines choose depth and safety (web only, 2026-12-28):** `SAFETY`, `caveOdds` above `WAY.dig`, test `web/test/kinds.js`.
 - **Apps, business software and security each have their own main decision (web only, 2026-12-28):** money model; big clients; yearly threat. `APPMODE`, `softMore` above `WAY.soft`, test `web/test/kinds.js`.
@@ -246,6 +247,28 @@ _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Changed (trucking and delivery play differently) – 2026-12-28, Claude
+**What the owner asked for:** every type run by its own means; trucking and delivery still shared one screen.
+
+**What changed for the player:**
+- Trucking keeps big-client contracts and gets "Driver Hours": by the book; two drivers a truck (carries 35% more, wages 9% of takings); push the hours (22% more, 16% a year an accident: 10% of startup cost, brand −10, on-time −6).
+- Delivery drops big clients. "Delivery Speed": 3 to 5 days; next day (price ×1.2, each parcel takes ×1.15 room, riders ×1.08); same day (×1.5, ×1.45, ×1.05). If more is wanted than the vans hold, a fast promise costs on-time −6 or −11 and brand −3.
+- Delivery, "The Holiday Rush": turn parcels away; holiday drivers (takings +14%, pay 5%); everybody works doubles (+10%, pay 1%, on-time −9, wear +6).
+
+**How it works (code):**
+- Web: `web/src/work.js` → `DUTY`, `PROMISE`, `PEAK`, `fltCap`; `WAY.fleet` `lines`, `sum`, `turn`, `extra`, `act` (`duty`, `promise`, `peak`); `wayAdd` data `duty`, `speed`.
+- Swift: nothing.
+- Save fields: `play.duty`, `promise`, `peak`. A delivery company's old contracts are ignored.
+
+**Web ↔ Swift parity:** web only (Swift TODO: all of the above).
+
+**Tests:** `web/test/fares.js` updated (55 pass); business_ways (trucking, delivery), dev_business, popup_fit, business, business_events, art_filled, icon_audit, biz_loops pass. Swift not touched.
+
+**Files touched:** web/src/work.js, web/test/fares.js, web/dist/, CHANGELOG.md.
+
+**Not done / follow-ups:** shops, and the hotel, cruise, device and farm tuning.
+
 
 ### Changed (phones, drones, robots, batteries, toys and electronics each get their own main decision) – 2026-12-28, Claude
 **What the owner asked for:** every type run by its own means; the device makers still shared one screen.
