@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- **Device and vehicle makers (web only, 2026-12-28):** "Make the Next One", a rising technology standard, batch sizes, console games, big orders for chips and planes, two-year chip factories. `MK_X`, `mkFix`, `motorSettle` in `web/src/work.js`, test `web/test/devices.js`.
 - **Airline, taxi, trucking, delivery and cruise each decide different things (web only, 2026-12-28):** plane leasing; driver pay, shifts and ride apps; big-client contracts; cruise routes and cleaning. `fltFix`, `extra` in `WAY.fleet`, `SAIL`/`crFix` above `WAY.guests`, test `web/test/fares.js`.
 - **Fares and room rates against rivals (web only, 2026-12-28):** airline, taxi, delivery, trucking, hotel and cruise. `rivFix`, `rivMove`, `fareOf` above `WAY.fleet` in `web/src/work.js`, test `web/test/fares.js`.
 - **The AI company plays like a real one (web only, 2026-12-28):** models with six skills, successors, breakthroughs, subscriptions, rented or owned computing and rivals. `AI` and `WAY.ai` in `web/src/work.js`, test `web/test/ai_company.js`. More business types get their own cause-and-effect next (not started).
@@ -240,6 +241,33 @@ _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Added (successors, technology race, batch sizes, games and big orders) – 2026-12-28, Claude
+**What the owner asked for:** other business types each run by their own means, with successors that replace old products (batch 3: phones, consoles, chips and other devices).
+
+**What changed for the player:**
+- All drawn-and-built products (cars, motorcycles, bikes, boats, planes, drones, robots, electronics, batteries, consoles, phones, chips, toys): a model page has "Make the Next One". It starts from the same parts, is named "X 2", takes the old one's place when it launches and keeps about a third of its buzz plus a bonus for a good review.
+- Phones, consoles, chips, electronics, drones, robotics, batteries: about a 33% chance a year of "New technology". Every step a design is behind sells 15% less (up to 4 steps); its page says "Behind".
+- Phones, consoles, electronics, toys: after "Build it" you pick the first batch: Careful (70%), Our best guess, or Go big (145%). Real demand lands between 60% and 145% of the guess. Unsold ones lose 70% of their cost.
+- Consoles: a Games library (starts 40, −12 a year). Small studios +10 (2% of startup cost), a big exclusive +28 (7%), your own game +38 or +5 (5%, odds by smarts). More games sell more consoles and you earn a cut every year from consoles already out there. Prices can go down to 60% of fair, below cost.
+- Chips and planes: "Big Orders". Two buyers a year offer 12% to 28% of a year's sales at 84% to 98% of fair price for 2 or 3 years, signed while the design is being built. It cancels (brand −5) if the finished product scores below their minimum or falls 2 steps behind. At most 3.
+- Chips: a new production line costs 1.6 times more and takes 2 years.
+- Chief designer also signs cheap games when the library is nearly empty and replaces out-of-date designs.
+- Dev console: "New technology".
+
+**How it works (code):**
+- Web: `web/src/work.js` → `MK_X`, `mkX`, `mkBehind`, `RUNS`, `CON_GAMES`, `mkFix`, `mkOffers`, `mkNextName`, `mkGuess`, `motorClamp`; changed `motorBuild`, `motorFull`, `motorDraw`, `motorSettle`, `motorLaunch`, `motorBoss`, `motorStart`, `motorScreen`, `bizCarScreen`, `motorAct` (`next`, `games`, `gamesDo`, `orders`, `orderDo`, `make`).
+- Swift: nothing.
+- Save fields: `play.tech`, `games`, `base`, `orders`, `offers`, `fab`; model `tech`, `next`, `run`, `guess`. Old saves get defaults.
+
+**Web ↔ Swift parity:** web only (Swift TODO: all of the above).
+
+**Tests:** new `web/test/devices.js` (27 pass). business_ways for the 12 device and vehicle makers passes (median yearly return 12% to 25%, none of 40 went under). car_maker, dev_business, popup_fit, business, business_events, art_filled, icon_audit, achievements, takeover pass. Swift not touched.
+
+**Files touched:** web/src/work.js, web/test/devices.js, web/dist/index.html, web/dist/version.txt, CHANGELOG.md.
+
+**Not done / follow-ups:** farming and mining, shops.
+
 
 ### Added (airline, taxi, trucking, delivery and cruise each get their own decisions) – 2026-12-28, Claude
 **What the owner asked for:** every business type should need its own means of running, not the same screen with a price slider.
