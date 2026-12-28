@@ -3,7 +3,7 @@
 Everything that has changed in TrueLife, newest first. **Rule:** every push to GitHub adds an entry here covering everything changed in the whole conversation since the previous entry (see `CLAUDE.md`).
 
 ## Handoff (keep this block current; rewrite it on every push)
-_Last updated: 2026-12-27 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
+_Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
 - **The iPhone app is level with the web game as of 2026-12-27, Investments included.** `Tests/Fixtures/business.txt` (made by `python3 web/build.py` and then `node web/tools/biz_fixture.js`) holds what the web game shows for all 90 businesses; `testBusinessesMatchTheWeb` must get the same lines. Run the tool again after changing anything in the businesses, then fix Swift until the test passes.
@@ -233,6 +233,25 @@ _Last updated: 2026-12-27 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Changed (Shorter project guide in CLAUDE.md) – 2026-12-28, Claude
+**What the owner asked for:** a concise CLAUDE.md (under 100 lines): what the app is, the folder structure, which files handle each major system and how to build it, plus rules to show only errors from build output and to search for code instead of reading whole large files.
+
+**What changed for the player:**
+- Nothing.
+
+**How it works (code):**
+- Web: none.
+- Swift: none.
+- `CLAUDE.md` now holds the overview, folder table, system-to-file map, build and test commands that print only errors, and the token-saving rules. It still imports `AGENTS.md`, which keeps the changelog, style, content and git rules that the old `CLAUDE.md` repeated.
+
+**Web ↔ Swift parity:** not affected.
+
+**Tests:** `python3 web/build.py` and `web/test/judge.js` passed, as a check of the documented commands. The Swift, iPhone and Android commands were not run here.
+
+**Files touched:** `CLAUDE.md`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** None.
 
 ### Changed (Low pay gets you worse workers, and huge online shops grow a little slower) – 2026-12-28, Claude
 **What the owner asked for:** a soft limit that slows online growth a little once a size is crossed, without stopping it, since trillion-dollar companies exist. And lower pay should mean worse employees who don't sell or work as hard, making it much harder to grow.
