@@ -43,7 +43,7 @@ function devJudge(x){const[k,v]=String(x||"").split("|"),c=C(),d=judD(),news=f=>
  if(k==="papers")return devLaw();if(k==="seat"){const r=Math.max(0,Math.min(3,+v||0));if(c.age<JUD.need[r][0])return R("Jump to age "+JUD.need[r][0]+" first.",false);if(c.age>=75)return R("Judges must step down at 75.",false);devLaw();c.record=0;d.know=Math.max(d.know,[45,55,70,80][r]);d.rep=Math.max(d.rep,[35,50,65,80][r]);judSeatTake(r);return R("You are now "+aOrAn(JUD.rank[r])+" "+JUD.rank[r]+".")}
  if(k==="max"){d.know=100;d.rep=100;d.trust=100;d.cc=0;judBar();for(const p of[...d.staff,...d.bar])p.rel=100;return R("Judge bars are maxed out.")}
  if(!onBench())return R("Take a seat on the bench first.",false);const low=judRank()<2,need=()=>R("Only local and trial judges hear these. Take one of those seats.",false);
- if(k==="docket"){d.docket=[];c.yr={};judDocket();return R("New docket, and every yearly limit is reset.")}
+ if(k==="docket"){d.docket=[];c.yr=newYear();judDocket();return R("New docket, and every yearly limit is reset.")}
  if(k==="case"){if(!low)return need();const id=String(x).split("|")[2]||document.getElementById("devcase")?.value,q=judCase(judRank(),judT(id)?id:null);d.docket.unshift(q);return R("Added "+judName(q)+" to your trials.")}
  if(k==="hears"){if(!low)return need();for(const t of["bail","war","vio","fta","cont"])judHearing(d.docket,t);for(let i=0,n=0;i<60&&n<3;i++)if(judHearing(d.docket,"hear"))n++;return R("Added one of every kind of hearing.")}
  if(k==="test"){if(S.pending)return R("Answer the event on screen first.",false);judTest(Math.max(0,Math.min(JUD.eth.length-1,+(String(x).split("|")[2]??document.getElementById("devtest")?.value)||0)));dev.open=false;return R("Test of character sent.")}

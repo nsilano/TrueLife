@@ -182,6 +182,7 @@ _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - **Playable build:** GitHub Pages, https://nsilano.github.io/TrueLife/ (deployed by `.github/workflows/deploy-pages.yml` on every push to the dev branch). The claude.ai artifact is retired and frozen at commit `7029537`.
 
 ### Known bugs and failing tests
+- Casino Hold'em (`web/src/casino.js`, `holdem`) can be played for unlimited money: raising is optional and the dealer never raises or folds a good hand. Waiting on the owner (2026-12-28).
 - `web/test/meet.js` fails now and then (4 of 20 runs, also before 2026-12-26) with a timeout on `#cover [data-a="newlife"]`: when the test character happens to die, it looks for a button that the headstone screen no longer shows that way. The game itself is fine.
 - Swift `testZeroHealthIsFatal` failed once on 2026-12-25 (the random life had asthma, so the cause of death read differently). 178 of 179 passed in that run.
 - Swift `testDevConsole` fails now and then: it uses a random life, which can die before 30. Not caused by the director work.
@@ -235,6 +236,27 @@ _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Fixed (second pass: judge election in debt, two small ones) – 2026-12-28, Claude
+**What the owner asked for:** the deepest playtest possible, every bug and logic issue fixed.
+
+**What changed for the player:**
+- A judge in debt running for a seat saw an empty "Campaign budget" box. It now offers "Nothing".
+- Going back a screen now saves, so things drawn up on that screen (seats open this year, who is in your cell block) can't be rerolled by closing the game.
+- Developer console: "new docket" no longer breaks the Jobs screen afterwards.
+
+**How it works (code):**
+- Web: `web/src/work.js` judge `run`; `web/src/ui.js` `H.back` calls `save()`; `web/src/dev.js` new docket uses `newYear()`.
+- Swift: nothing.
+- New data: none.
+
+**Web ↔ Swift parity:** web only (Swift not checked).
+
+**Tests:** judge, takeover, meet and open_slider pass. Fresh pass on the fixed version: several hundred thousand years of actor, judge and ordinary lives, 1,200 director lives, 2,400 random lives, random tapping on real screens. Nothing else new found.
+
+**Files touched:** `web/src/work.js`, `web/src/ui.js`, `web/src/dev.js`, `web/dist/index.html`, `web/dist/version.txt`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** Casino Hold'em pays a careful player more than they bet (about 10 to 16% a hand). Waiting for the owner to pick a rule change.
 
 ### Fixed (takeovers and a second look at the whole game) – 2026-12-28, Claude
 **What the owner asked for:** "Yes add it all and run a deeeep playtest. Like I want every logic issue and bug reported and fixed."
