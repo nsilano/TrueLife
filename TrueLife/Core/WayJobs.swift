@@ -54,7 +54,7 @@ final class BizJobs: BizWay {
         let rev: Double = pool(g, b, M) * 1.05 * pow(all / 0.72, 0.64), n = p.jobs.count
         return WaySum(rev: rev, cogs: rev * (0.2 - gearD(b, "buy") * 0.015) + g.bizK(b) * 0.024 * Double(max(0, p.crews - 1)), rows: [["Jobs", n == 0 ? "Only odd jobs" : "\(n)" + (late.isEmpty ? " · all on time" : " · \(late.count) ran late")]], late: late)
     }
-    override func turn(_ g: Game, _ b: inout Business, _ M: BizMarket, _ y: WaySum, _ rows: inout [[String]]) -> Double {
+    override func turn(_ g: Game, _ b: inout Business, _ M: BizMarket, _ y: inout WaySum, _ rows: inout [[String]]) -> Double {
         let once = once(g), P = paces(g)[b.job.pace]; var p = b.job, word = 0.0
         for i in p.jobs.indices {
             var j = p.jobs[i]; j.late = y.late.contains(j.id)

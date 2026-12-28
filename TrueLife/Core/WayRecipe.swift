@@ -44,7 +44,7 @@ final class BizRecipe: BizWay {
         let fees: Double = shops(g).pairs.reduce(0.0) { $0 + (p.shelf.contains($1.0) ? $1.1[2].double : 0) } + (p.face?.fee ?? 0)
         return WaySum(rev: rev, cogs: rev * (0.33 - gearD(b, "lab") * 0.025) + K * fees, rows: [["Best seller", L.first?.0.n ?? "None"]])
     }
-    override func turn(_ g: Game, _ b: inout Business, _ M: BizMarket, _ y: WaySum, _ rows: inout [[String]]) -> Double {
+    override func turn(_ g: Game, _ b: inout Business, _ M: BizMarket, _ y: inout WaySum, _ rows: inout [[String]]) -> Double {
         let T = types(g), S = shops(g), good = best(g, b); var p = b.rec
         for k in S.keys where p.shelf.contains(k) && k != "corner" && k != "web" && Double(good) + Double(p.force) / 4 < 52 && g.ch(0.5) { p.shelf.removeAll { $0 == k }; rows.append(["Off the shelf", S[k][0].string + " dropped you"]) }
         if g.ch(0.55), let k = g.pick(p.items)?.k {

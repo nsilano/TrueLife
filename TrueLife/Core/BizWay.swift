@@ -30,7 +30,7 @@ class BizWay: BizPlay {
     /// `luck` is off for next year's guess.
     func sum(_ g: Game, _ b: Business, _ M: BizMarket, _ luck: Bool) -> WaySum { WaySum(rev: 0, cogs: 0) }
     /// What a year changes. Returns word of mouth.
-    func turn(_ g: Game, _ b: inout Business, _ M: BizMarket, _ y: WaySum, _ rows: inout [[String]]) -> Double { 0 }
+    func turn(_ g: Game, _ b: inout Business, _ M: BizMarket, _ y: inout WaySum, _ rows: inout [[String]]) -> Double { 0 }
     /// What the hired manager does before the year ends.
     func manage(_ g: Game, _ b: inout Business, _ rows: inout [[String]]) {}
     func geared(_ g: Game, _ b: inout Business, _ k: String) {}
@@ -138,7 +138,7 @@ class BizWay: BizPlay {
     override func year(_ g: Game, _ b: inout Business, _ m: BizMarket) -> BizTurn {
         var rows: [[String]] = []; if b.way?.boss == true || b.run == true { manage(g, &b, &rows) }
         prepare(g, &b); var y = sum(g, b, m, true); let was = b.way?.spent ?? 0; b.way?.spent = nil; y.cogs += Double(was)
-        let word = turn(g, &b, m, y, &rows)
+        let word = turn(g, &b, m, &y, &rows)
         b.way?.last = Array(([["Sales", Fmt.money(jsRound(y.rev))], [W(g)["costs"].stringOpt ?? "Direct costs", Fmt.money(jsRound(y.cogs))]] + y.rows).prefix(6))
         return BizTurn(rev: jsRound(y.rev), cogs: jsRound(y.cogs), paid: was, word: word, rows: Array((y.rows.prefix(2) + rows).prefix(5)))
     }

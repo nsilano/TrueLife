@@ -7,6 +7,8 @@ public struct ShelfRun: Codable, Equatable {
     public var on: [String] = [], left: [String: Double] = [:], order: [String: Int]? = nil, price = 1, win: String? = nil, show = 40
     /// What people will really want (1 is ordinary), how far off your feeling is, and what you know for sure.
     public var want: [String: Double] = [:], off: [String: Double] = [:], tip: [String] = []
+    /// The other store's price, and each big shop's own decision.
+    public var them: Int? = nil, fresh: String? = nil, live: String? = nil, clinic: Bool? = nil, team: String? = nil, how: String? = nil, brand: String? = nil, hot: Bool? = nil
 }
 struct ShelfLine { var k: String, have: Double, want: Double, over: Double, rev: Double }
 extension Business {
@@ -19,7 +21,11 @@ final class BizShelf: BizWay {
     func name(_ g: Game, _ k: String) -> String { cats(g)[k]["n"].string }
     func lv(_ g: Game) -> [JSON] { W(g)["lv"].array }
     func prices(_ g: Game) -> [JSON] { W(g)["price"].array }
-    override func begin(_ g: Game, _ b: inout Business, _ kind: Int) { b.shp = ShelfRun(on: Array(cats(g).keys.prefix(4))); season(g, &b) }
+    override func begin(_ g: Game, _ b: inout Business, _ kind: Int) { b.shp = ShelfRun(on: Array(cats(g).keys.prefix(4))); fix(g, &b); season(g, &b) }
+    override func fix(_ g: Game, _ b: inout Business) { if road(g) != nil && b.way?.shelf != nil && b.shp.them == nil { b.shp.them = 1 } }
+    func road(_ g: Game) -> String? { D(g)["road"].stringOpt }
+    /// Cheaper than the store down the road brings more people in.
+    func pull(_ g: Game, _ b: Business) -> Double { road(g) == nil ? 1 : 1 + Double((b.shp.them ?? 1) - b.shp.price) * 0.1 }
     func season(_ g: Game, _ b: inout Business) {
         b.shp.want = [:]; b.shp.off = [:]; b.shp.tip = []
         for (k, x) in cats(g).pairs {
@@ -39,7 +45,7 @@ final class BizShelf: BizWay {
     override func sum(_ g: Game, _ b: Business, _ M: BizMarket, _ luck: Bool) -> WaySum {
         let p = b.shp, u = unit(g, b, M), O = p.order ?? safe(g, b), P = prices(g)[p.price], lv = lv(g)
         let L = p.on.map { k -> ShelfLine in
-            let want: Double = (luck ? p.want[k] ?? 1 : guess(g, b, k)) * P[2].double * (p.win == k ? 1.4 : 1) * (1 + Double(p.show - 40) / 300)
+            let want: Double = (luck ? p.want[k] ?? 1 : guess(g, b, k)) * P[2].double * pull(g, b) * demand(b) * (p.win == k ? 1.4 : 1) * (1 + Double(p.show - 40) / 300)
             let have: Double = lv[O[k] ?? 2][1].double + (p.left[k] ?? 0), n = min(have, want); return ShelfLine(k: k, have: have, want: want, over: have - n, rev: n * u * P[1].double)
         }
         var rows: [[String]] = []
@@ -48,16 +54,22 @@ final class BizShelf: BizWay {
         if let x = L.filter({ $0.over > 0.35 }).top({ $0.over }) { rows.append(["Nobody wanted", name(g, x.k)]) }
         return WaySum(rev: L.reduce(0) { $0 + $1.rev }, cogs: cost(g, b, u, O), rows: rows, shelf: L)
     }
-    override func turn(_ g: Game, _ b: inout Business, _ M: BizMarket, _ y: WaySum, _ rows: inout [[String]]) -> Double {
-        let keep = D(g)["keep"].double, L = y.shelf, all = Double(max(1, L.count)); var p = b.shp
+    override func turn(_ g: Game, _ b: inout Business, _ M: BizMarket, _ y: inout WaySum, _ rows: inout [[String]]) -> Double {
+        let keep = D(g)["keep"].double; settle(g, &b, &y, &rows, unit(g, b, M))
+        let L = y.shelf, all = Double(max(1, L.count)); var p = b.shp
         for r in L { let n = Double(jsRound(r.over * keep * 100)) / 100; p.left[r.k] = n > 0.08 ? n : nil }
         let miss = L.reduce(0.0) { $0 + max(0, $1.want - $1.have) } / all, over = L.reduce(0.0) { $0 + $1.over } / all
         p.order = nil; p.win = nil; p.show = clamp(jsRound(Double(p.show) * 0.8 + 8 + gearD(b, "window") * 3)); if y.rows.count > 2 && rows.isEmpty { rows.append(y.rows[2]) }
-        b.shp = p; season(g, &b); return 3 - miss * 7 - over * 2 + prices(g)[p.price][3].double + Double(p.show - 40) / 15
+        b.shp = p; season(g, &b)
+        if let them = road(g) {
+            let was = p.them ?? 1, now: Int = p.price == 0 && g.ch(0.7) ? 0 : g.ch(0.55) ? 1 : g.ri(0,2)
+            b.shp.them = now; if now != was && now < p.price { rows.append([them, "Cut their prices"]) }
+        }
+        return 3 - miss * 7 - over * 2 + prices(g)[p.price][3].double + Double(p.show - 40) / 15
     }
     override func manage(_ g: Game, _ b: inout Business, _ rows: inout [[String]]) {
         if b.shp.order == nil { b.shp.order = safe(g, b) }
-        if b.run == true && b.shp.win == nil { b.shp.win = fav(g, b).first }
+        if b.run == true && b.shp.win == nil && big(b) == nil { b.shp.win = fav(g, b).first }
     }
     override func assets(_ g: Game, _ b: Business) -> Int { jsRound(b.shp.left.values.reduce(0, +) * g.bizK(b) * 0.03) }
     override func bars(_ g: Game, _ b: Business) -> [(String, Int?)] { [("Window appeal", b.way?.shelf?.show)] }
@@ -73,16 +85,27 @@ final class BizShelf: BizWay {
         let p = b.shp, n = p.left.values.reduce(0, +), hot = fav(g, b)[0]
         var L: [Block] = [.section("This season"), row("order", p.order != nil ? "Change the Order" : "Order for the Season…", p.order.map { "Ordered · " + Fmt.money(jsRound(cost(g, b, unit(g, b, g.bizMarket()), $0))) } ?? "Nothing ordered yet", "cart", D(g)["art"].stringOpt ?? "cart")]
         L.append(row("tips", "What People Will Want", g.capFirst(low(name(g, hot))) + ", you think", "people", "chart_arrow"))
-        L.append(row("win", "The Shop Window", (p.win.map { name(g, $0) } ?? "Nothing in it yet") + " · appeal", "star", "tl26_108", bar: p.show))
+        if let x = dealRow(g, b) { L.append(row("deal", x.0, x.1, "contract", x.2)) }
+        else { L.append(row("win", "The Shop Window", (p.win.map { name(g, $0) } ?? "Nothing in it yet") + " · appeal", "star", "tl26_108", bar: p.show)) }
         L.append(row("left", "Leftovers", n > 0.1 ? "\(p.on.filter { p.left[$0] != nil }.count) kinds from last year" : "The back room is empty", "box", "box", off: n <= 0.1))
         L.append(.section("The shelves"))
         for k in p.on { let x = guess(g, b, k); L.append(row("cat|" + k, name(g, k), say(x), icon(g), cats(g)[k]["art"].string, bar: jsRound(min(100, x * 42)))) }
         if p.on.count < cats(g).keys.count { L.append(row("add", "Sell Something New…", "Another kind of customer", "spark", "tl26_138")) }
-        return L + [row("price", "Prices", prices(g)[p.price][0].string, "coin", "payday")]
+        L.append(row("price", "Prices", prices(g)[p.price][0].string, "coin", "payday"))
+        if let them = road(g) { L.append(row("road", them, "Down the road · " + prices(g)[p.them ?? 1][0].string.lowercased(), "people", "chart_arrow")) }
+        return L
     }
     override func does(_ g: Game, _ b: inout Business, _ op: String, _ a: String, _ v: [Int]) -> Result? {
         let p = b.shp, D = D(g), K = g.bizK(b), u = unit(g, b, g.bizMarket()), x = cats(g)[a], lv = lv(g), keep = D["keep"].double, look = [("Window appeal", p.show)], pet = D["pet"].stringOpt ?? "goose"
         switch op {
+        case "deal", "dealDo":
+            if big(b) == nil { return nil }
+            return deal(g, &b, op, v)
+        case "road" where road(g) != nil:
+            let them = road(g)!, n = jsRound((pull(g, b) - 1) * 100), P = prices(g)
+            let effect: String = n != 0 ? "You get \(abs(n))% \(n > 0 ? "more" : "fewer") customers" : "Nothing either way"
+            let facts: [(String, String)] = [("Their prices", P[p.them ?? 1][0].string), ("Yours", P[p.price][0].string), ("Because of that", effect), ("Watch out", "Go cheap and they usually follow")]
+            return g.bizAsk(them, "The other store. Their manager waves, and counts your customers.", facts, [("Change your prices", "pl_price"), back], art: art("chart_arrow"))
         case "order":
             return g.bizAsk("Order for the season", "You pay when the year ends, sold or not. What you guess wrong stays with you.", [("The usual of one thing", "About \(Fmt.money(jsRound(u * 0.4)))")], [("Place the order", "pl_orderDo"), no],
                 forms: p.on.map { k in FormPick("\(name(g, k)) · \(say(guess(g, b, k)))", lv.map { $0[0].string }, val: p.order?[k] ?? best(g, max(0, guess(g, b, k) - (p.left[k] ?? 0)))) })
@@ -120,7 +143,8 @@ final class BizShelf: BizWay {
             b.shp.left = [:]; b.capital += n; g.bizBrand(&b, -1)
             return g.bizDone("Everything went", g.pickS(["Two people fought over the last one, and both lost.", "A man bought all of it. He wouldn't say why.", "The banner said CLOSING DOWN. You're not. It worked."]) + " You got \(Fmt.money(n)). Brand −1.")
         case "price":
-            return g.bizAsk("Prices", "Cheap brings a crowd. Fancy brings fewer people, and better shoes.", prices(g).map { q in (q[0].string, q[2].double > 1 ? "18% more customers, 14% less each" : q[2].double < 1 ? "26% fewer customers, 20% more each" : "What everyone else asks") }, [("Set them", "pl_priceDo"), no], forms: [FormPick("From now on", prices(g).map { $0[0].string }, val: p.price)])
+            let said: String = road(g).map { $0 + " down the road is on " + prices(g)[p.them ?? 1][0].string.lowercased() + "." } ?? "Cheap brings a crowd. Fancy brings fewer people, and better shoes."
+            return g.bizAsk("Prices", said, prices(g).map { q in (q[0].string, q[2].double > 1 ? "18% more customers, 14% less each" : q[2].double < 1 ? "26% fewer customers, 20% more each" : "What everyone else asks") }, [("Set them", "pl_priceDo"), no], forms: [FormPick("From now on", prices(g).map { $0[0].string }, val: p.price)])
         case "priceDo":
             let n = max(0, min(2, v.first ?? p.price)); if n == p.price { return g.bizNo("The price tags stay.") }
             b.shp.price = n; return g.bizDone("New price tags", prices(g)[n][0].string + " from now on.")
@@ -152,11 +176,134 @@ final class BizShelf: BizWay {
     }
     override func test(_ g: Game, _ b: inout Business, _ k: String) -> String {
         switch k {
+        case "road":
+            guard let them = road(g) else { return "No rival down the road for this shop." }
+            b.shp.them = 0; return them + " cut their prices."
         case "know": b.shp.tip = cats(g).keys; return "You know what everyone wants."
         case "hot": for x in b.shp.want.keys { b.shp.want[x] = 2.7 }; return "Order trucks."
         case "cold": for x in b.shp.want.keys { b.shp.want[x] = 0.15 }; return "Quiet out there."
         case "pile": for x in b.shp.on { b.shp.left[x] = 1.4 }; return "You can't close the door."
         default: return "That isn't available."
+        }
+    }
+}
+
+// Each big shop has its own headache, and it takes the window's place. Mirrors SHOPW.
+extension BizShelf {
+    func big(_ b: Business) -> String? { ["grocery", "pets", "sports", "furniture", "kitchen"].contains(b.ind) ? b.ind : nil }
+    func demand(_ b: Business) -> Double {
+        let p = b.shp
+        switch b.ind {
+        case "grocery": return p.fresh == "daily" ? 1.1 : 1
+        case "pets": return p.live == "adopt" ? 1.07 : 1
+        case "sports": return p.team == "local" ? 1.08 : 1
+        case "furniture": return p.how == "order" ? 0.85 : p.how == "credit" ? 1.22 : 1
+        case "kitchen": return p.brand == "own" ? 0.9 : p.brand == "chef" ? p.hot == true ? 1.35 : 1 : 1
+        default: return 1
+        }
+    }
+    private func table(_ b: Business) -> (name: String, key: String) {
+        let p = b.shp
+        switch b.ind {
+        case "grocery": return ("FRESH", p.fresh ?? "bin")
+        case "pets": return ("LIVE", p.live ?? "none")
+        case "sports": return ("DEAL", p.team ?? "none")
+        case "furniture": return ("HOW", p.how ?? "stock")
+        default: return ("SHOPBRAND", p.brand ?? "mix")
+        }
+    }
+    func dealRow(_ g: Game, _ b: Business) -> (String, String, String)? {
+        guard let kind = big(b) else { return nil }
+        let T = table(b); var sub: String = g.T(T.name)[T.key][0].string
+        switch kind {
+        case "grocery": return ("Freshness", sub, "Fresh Produce")
+        case "pets": if b.shp.clinic == true { sub += " · with a vet" }; return ("Animals and Vet", sub, "tl26_138")
+        case "sports": return ("Team Deals", sub, "golf")
+        case "furniture": return ("How You Sell It", sub, "beach_chair")
+        default: if T.key == "chef" { sub += b.shp.hot == true ? " · the chef is hot" : " · the chef is not" }; return ("Brands", sub, "tv_reality")
+        }
+    }
+    func deal(_ g: Game, _ b: inout Business, _ op: String, _ v: [Int]) -> Result? {
+        guard let row = dealRow(g, b) else { return nil }
+        let T = table(b), t = g.T(T.name), keys = t.keys, p = b.shp, K = g.bizK(b)
+        if op == "deal" {
+            var facts: [(String, String)] = keys.map { (t[$0][0].string, t[$0][1].string) }, text = "", label = ""
+            var more: FormPick? = nil
+            switch b.ind {
+            case "grocery": text = "Half of what you sell is slowly going off."; label = "Near its date"
+            case "pets":
+                text = "The animals are what people come to see, and what goes wrong."; label = "Live animals"
+                let cost: String = p.clinic == true ? "Open" : Fmt.money(jsRound(K * 0.15)) + " once, then fees every year"
+                facts.append(("A vet in the back", cost))
+                if p.clinic != true { more = FormPick("Add a vet", ["Not now", "Open a clinic"], val: 0) }
+            case "sports":
+                text = "People buy the shirt of whoever's winning."; label = "Sponsor"
+                let near: String = Fmt.money(jsRound(K * 0.012)) + " a year", top: String = Fmt.money(jsRound(K * 0.07)) + " a year"
+                facts.append(("The local team", near)); facts.append(("A pro team", top))
+            case "furniture": text = "A sofa nobody wants sits there for years."; label = "Sell it"
+            default:
+                text = "Nobody needs a new pan. They need the pan they saw on television."; label = "On the shelves"
+                let fee: String = Fmt.money(jsRound(K * 0.045)) + " a year"
+                facts.append(("The chef's fee", fee))
+            }
+            var forms: [FormPick] = [FormPick(label, keys.map { t[$0][0].string }, val: keys.firstIndex(of: T.key) ?? 0)]
+            if let more { forms.append(more) }
+            return g.bizAsk(row.0, text, facts, [("Do that", "pl_dealDo"), ("Never mind", "cancel")], forms: forms, art: art(row.2))
+        }
+        let nothing = g.bizNo("Nothing changed.")
+        guard let n = v.first, keys.indices.contains(n) else { return nothing }
+        let k = keys[n], vet = b.ind == "pets" && p.clinic != true && v.count > 1 && v[1] == 1
+        if k == T.key && !vet { return nothing }
+        switch b.ind {
+        case "grocery": b.shp.fresh = k
+        case "pets":
+            if vet { if let r = buy(g, &b, jsRound(K * 0.15)) { return r }; b.shp.clinic = true }
+            b.shp.live = k
+        case "sports": b.shp.team = k
+        case "furniture": b.shp.how = k
+        default: b.shp.brand = k; if k == "chef" { b.shp.hot = true }
+        }
+        var said: String = t[k][1].string
+        if vet { said += ". The vet has moved in" }
+        return g.bizDone(t[k][0].string, said + ".")
+    }
+    /// What the big shop's own choice does to the year.
+    func settle(_ g: Game, _ b: inout Business, _ y: inout WaySum, _ rows: inout [[String]], _ u: Double) {
+        let p = b.shp, K = g.bizK(b)
+        switch b.ind {
+        case "grocery":
+            let k = p.fresh ?? "bin", over = y.shelf.reduce(0.0) { $0 + $1.over }
+            if k == "mark" { let n: Double = over * u * 0.24; y.rev += n; y.cogs += y.rev * 0.02; rows.append(["Marked down and sold", Fmt.money(jsRound(n))]) }
+            if k == "daily" { y.cogs += y.rev * 0.03 }
+            if k == "give" && over > 0.1 { g.bizBrand(&b, 3); g.add("karma", 2); rows.append(["The food bank", "Thanked you in the paper"]) }
+        case "pets":
+            if p.live == "adopt" { y.cogs += y.rev * 0.01; g.bizBrand(&b, 2) }
+            if p.live == "breed" {
+                y.rev *= 1.12
+                if g.ch(0.15) { let n = jsRound(K * 0.08); b.capital -= n; g.bizBrand(&b, -12); g.add("karma", -4); rows.append(["A sick litter", "Vet bills \(Fmt.money(n)), brand −12"]) }
+            }
+            if p.clinic == true { let n = jsRound(K * Double(g.ri(30,55)) / 1000); y.rev += Double(n); rows.append(["The vet's fees", Fmt.money(n)]) }
+        case "sports":
+            if p.team == "local" { y.cogs += K * 0.012 }
+            if p.team == "pro" {
+                let won = g.ch(0.45); y.cogs += K * 0.07; y.rev *= won ? 1.35 : 0.95
+                rows.append(["Your team", won ? "Won it all. Shirts flew off the shelf" : "Lost. Nobody wants the shirt"])
+            }
+        case "furniture":
+            if p.how == "order" {
+                let over = y.shelf.reduce(0.0) { $0 + $1.over }; let saved: Double = over * u * 0.36
+                y.cogs = max(0, y.cogs - saved); b.shp.left = [:]
+                for i in y.shelf.indices { y.shelf[i].over = 0 }
+            }
+            if p.how == "credit" { let n: Double = y.rev * Double(g.ri(3,11)) / 100; y.cogs += n; rows.append(["Never paid", Fmt.money(jsRound(n))]) }
+        case "kitchen":
+            if p.brand == "own" { y.cogs *= 0.84 }
+            if p.brand == "chef" {
+                y.cogs += K * 0.045
+                let was = p.hot == true, now = g.ch(was ? 0.7 : 0.35); b.shp.hot = now
+                if was && !now { rows.append(["Your chef", "Threw a pan at a judge. Out of fashion"]) }
+            }
+        default: break
         }
     }
 }

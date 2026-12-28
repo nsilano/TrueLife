@@ -49,7 +49,7 @@ final class BizClub: BizWay {
         let p = b.clb, n: Double = mix(g, b) * 0.72 + Double(max(0, 18 - p.stale * 6)) + door(g, b)[2].double * 1.4 + tables(g)[p.tab][2].double
         return clamp(jsRound(n + gearD(b, "light") * 4 + Double(b.brand ?? 0) / 12))
     }
-    override func turn(_ g: Game, _ b: inout Business, _ M: BizMarket, _ y: WaySum, _ rows: inout [[String]]) -> Double {
+    override func turn(_ g: Game, _ b: inout Business, _ M: BizMarket, _ y: inout WaySum, _ rows: inout [[String]]) -> Double {
         let was = b.clb.heat, S = W(g)["sound"].keys, to = target(g, b); var p = b.clb
         p.heat = clamp(jsRound(Double(was) * 0.45 + Double(to) * 0.55 + Double(g.ri(-6,6)))); p.stale += 1
         rows.append(["Heat", "\(p.heat)/100, " + (p.heat > was ? "up from " : p.heat < was ? "down from " : "still ") + "\(was)"])
@@ -197,7 +197,7 @@ final class BizCasino: BizWay {
         let steal: Double = luck && g.ch(max(0.02, 0.22 - gearD(b, "eyes") * 0.065)) ? Double(g.ri(4,9)) / 100 : 0
         return WaySum(rev: rev * (1 - steal), cogs: rev * (0.34 - gearD(b, "eyes") * 0.012), rows: [["Best game", best?.0 ?? "None"]] + (steal > 0 ? [["Cheats took", Fmt.money(jsRound(rev * steal))]] : []))
     }
-    override func turn(_ g: Game, _ b: inout Business, _ M: BizMarket, _ y: WaySum, _ rows: inout [[String]]) -> Double {
+    override func turn(_ g: Game, _ b: inout Business, _ M: BizMarket, _ y: inout WaySum, _ rows: inout [[String]]) -> Double {
         let was = b.csn.trust, O = odds(g, b), n: Double = Double(was) + O[3].double * 0.8 + Double(g.bizUp(b) - 55) / 10 + Double(62 - was) * 0.1; var p = b.csn
         p.trust = clamp(jsRound(n)); p.hot = p.next; p.next = g.pickS(games(g).keys.filter { $0 != p.hot }); p.whales = guests(g)
         if abs(p.trust - was) >= 6 { rows.append(["Regulators", "Trust " + (p.trust > was ? "up" : "down") + " to \(p.trust)"]) }

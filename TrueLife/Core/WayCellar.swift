@@ -46,7 +46,7 @@ final class BizCellar: BizWay {
         let rev: Double = pool(g, b, M) * 1.08 * pow(all / 3, 0.58), keep = Double(b.cel.cask.count - L.count)
         return WaySum(rev: rev, cogs: rev * 0.13 + keep * g.bizK(b) * 0.004, rows: [["Batches sold", L.top { worth(g, b, $0) }.map { "\(L.count) · best: \($0.n)" } ?? "None"]])
     }
-    override func turn(_ g: Game, _ b: inout Business, _ M: BizMarket, _ y: WaySum, _ rows: inout [[String]]) -> Double {
+    override func turn(_ g: Game, _ b: inout Business, _ M: BizMarket, _ y: inout WaySum, _ rows: inout [[String]]) -> Double {
         let D = D(g), K = styles(g).keys, L = b.cel.cask.filter { $0.sell }, wild = D["wild"].ints
         let word = L.isEmpty ? -4 : L.reduce(0.0) { $0 + Double($1.q - 52) / 7 + (old(g, $1) - 1) * 2 } / Double(L.count)
         b.cel.cask.removeAll { $0.sell }; for i in b.cel.cask.indices { b.cel.cask[i].age += 1 }

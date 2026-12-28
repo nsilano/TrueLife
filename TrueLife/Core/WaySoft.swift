@@ -134,7 +134,7 @@ final class BizSoft: BizWay {
         b.sft.users = clamp(b.sft.users - 9); g.bizBrand(&b, -8)
         g.tell("biz", "Somebody broke into " + b.name + " and walked off with what your users trusted you with.", h: "A break-in", p: 60, tone: "no", rows: [["Users", "-9"], ["Brand", "-8"]], rep: true)
     }
-    override func turn(_ g: Game, _ b: inout Business, _ M: BizMarket, _ y: WaySum, _ rows: inout [[String]]) -> Double {
+    override func turn(_ g: Game, _ b: inout Business, _ M: BizMarket, _ y: inout WaySum, _ rows: inout [[String]]) -> Double {
         fix(g, &b)
         let was = b.sft.users, F = feats(g).keys
         var u = y.u

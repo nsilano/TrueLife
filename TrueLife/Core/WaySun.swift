@@ -43,7 +43,7 @@ final class BizSun: BizWay {
         let v: Double = p.deals.reduce(0.0) { $0 + $1.need * $1.pay * ($1.night ? 0.62 + bat * 0.14 : 1) } + max(0, m - n) * p.grid * (0.8 + bat * 0.12), rev: Double = P * 0.94 * pow(max(0.02, v) / 1.6, 0.5)
         return WaySum(rev: rev, cogs: rev * 0.2 + P * short * 0.62 + g.bizK(b) * 0.005 * Double(p.farms.count), rows: [["Power", pct(min(9, m / max(0.1, n))) + " of what you promised"]], u: short)
     }
-    override func turn(_ g: Game, _ b: inout Business, _ M: BizMarket, _ y: WaySum, _ rows: inout [[String]]) -> Double {
+    override func turn(_ g: Game, _ b: inout Business, _ M: BizMarket, _ y: inout WaySum, _ rows: inout [[String]]) -> Double {
         var p = b.sol; let out = y.u > 0.12; p.trust = clamp(jsRound(Double(p.trust + (out ? -14 : 3)) + Double(55 - p.trust) * 0.06)); if out { rows.append(["You ran out", "You bought power to keep your promises"]) }
         for i in p.farms.indices { p.farms[i].dust = clamp(p.farms[i].dust + g.ri(8,18)) }
         for i in p.deals.indices { p.deals[i].yrs -= 1 }

@@ -132,7 +132,7 @@ final class BizFleet: BizWay {
         let cogs: Double = parts + Double(n) * K * 0.006 + (luck ? Double(broke.count) * K * 0.008 : 0)
         return WaySum(rev: all, cogs: cogs, rows: rows, late: broke, n: [full ? 1 : 0, need > room ? 1 : 0])
     }
-    override func turn(_ g: Game, _ b: inout Business, _ M: BizMarket, _ y: WaySum, _ rows: inout [[String]]) -> Double {
+    override func turn(_ g: Game, _ b: inout Business, _ M: BizMarket, _ y: inout WaySum, _ rows: inout [[String]]) -> Double {
         fix(g, &b)
         let R0 = routes(g), n = b.flt.v.count, was = b.flt.fuel, K = g.bizK(b), full = y.n.first == 1, short = y.n.count > 1 && y.n[1] == 1
         var p = b.flt

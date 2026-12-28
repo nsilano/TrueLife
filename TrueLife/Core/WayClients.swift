@@ -41,7 +41,7 @@ final class BizClients: BizWay {
         let paid = p.team.reduce(0) { $0 + fee(g, b, $1) }, top = p.team.top { Double($0.regs) }
         return WaySum(rev: rev, cogs: rev * (0.11 - gearD(b, "kit") * 0.01) + Double(paid), rows: [["Regulars", regs(g, b, p.team.reduce(0) { $0 + $1.regs })]] + (top.map { [["Most wanted", $0.n]] } ?? []))
     }
-    override func turn(_ g: Game, _ b: inout Business, _ M: BizMarket, _ y: WaySum, _ rows: inout [[String]]) -> Double {
+    override func turn(_ g: Game, _ b: inout Business, _ M: BizMarket, _ y: inout WaySum, _ rows: inout [[String]]) -> Double {
         var p = b.cli; let lure = prices(g)[p.price][2].double * 0.7, room = gearD(b, "room")
         for i in p.team.indices {
             var x = p.team[i]; let up: Double = Double(x.skill - 42) / 4.5 + Double(x.mood - 50) / 14 + Double(b.brand ?? 0) / 16 + room * 2 + lure

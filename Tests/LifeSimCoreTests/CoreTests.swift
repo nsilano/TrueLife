@@ -4095,6 +4095,22 @@ extension CoreTests {
         }
     }
 
+    func testOldShopLandAndMineSaveIsFilledIn() throws {
+        for id in ["grocery", "mining", "farm", "ranch", "fishing"] {
+            let g = try makeGame(); g.plainBiz = []; g.newLife("Ana", "Reed", "female", country: "United States"); g.c.age = 40; g.c.money = 100_000_000
+            g.bizCreate(id, "Test Co", 1, 40_000_000, 1000, at: "United States", kind: 0)
+            if var o = g.c.biz?.way?.shelf { o.them = nil; g.c.biz?.way?.shelf = o }
+            if var o = g.c.biz?.way?.dig { o.orep = nil; for i in o.sites.indices { o.sites[i].ore = nil }; g.c.biz?.way?.dig = o }
+            if var o = g.c.biz?.way?.land { o.silo = nil; o.herd = nil; o.plan = nil; o.fish = nil; o.effort = nil; g.c.biz?.way?.land = o }
+            g.tidyOldSave()
+            if id == "grocery" { XCTAssertEqual(g.c.biz?.way?.shelf?.them, 1) }
+            if id == "mining" { XCTAssertEqual(g.c.biz?.way?.dig?.sites.first?.ore, "copper") }
+            if id == "farm" { XCTAssertEqual(g.c.biz?.way?.land?.silo, 0) }
+            if id == "ranch" { XCTAssertEqual(g.c.biz?.way?.land?.herd, 100) }
+            if id == "fishing" { XCTAssertEqual(g.c.biz?.way?.land?.fish, 70) }
+        }
+    }
+
     /// Every business with its own way to play, walked page by page, button by button and year by year with fixed luck, against the web game (Tests/Fixtures/business.txt, made by web/tools/biz_fixture.js).
     func testBusinessesMatchTheWeb() throws {
         let g = try makeGame(); g.plainBiz = []; let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Fixtures/business.txt")

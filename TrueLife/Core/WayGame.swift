@@ -42,7 +42,7 @@ final class BizGames: BizWay {
         let rev: Double = pool(g, b, M) * 0.98 * pow(t / 1.15, 0.6), top = b.gam.lib.top(n)
         return WaySum(rev: rev, cogs: rev * (0.2 - gearD(b, "tools") * 0.01), rows: [["Best seller", top.flatMap { n($0) > 0.05 ? $0.t : nil } ?? "Old games and odd jobs"]])
     }
-    override func turn(_ g: Game, _ b: inout Business, _ M: BizMarket, _ y: WaySum, _ rows: inout [[String]]) -> Double {
+    override func turn(_ g: Game, _ b: inout Business, _ M: BizMarket, _ y: inout WaySum, _ rows: inout [[String]]) -> Double {
         var p = b.gam, word = 0.0
         for i in p.lib.indices { if p.lib[i].age == 0 { word += Double(p.lib[i].sc - 55) / 4 }; p.lib[i].age += 1 }
         p.lib.removeAll { $0.age >= 5 }

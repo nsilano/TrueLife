@@ -33,7 +33,7 @@ final class BizRunway: BizWay {
         let rev: Double = pool(g, b, M) * 1.18 * pow(good, 0.72) * more, make: Double = 0.24 + Double(c.m) * 0.045 + (c.r == 3 ? 0.03 : 0)
         return WaySum(rev: rev, cogs: rev * make + K * (p.face?.fee ?? 0), rows: [[c.n, c.hit >= 85 ? "A sensation" : c.hit >= 65 ? "People loved it" : c.hit >= 45 ? "It did fine" : "Nobody wore it"]])
     }
-    override func turn(_ g: Game, _ b: inout Business, _ M: BizMarket, _ y: WaySum, _ rows: inout [[String]]) -> Double {
+    override func turn(_ g: Game, _ b: inout Business, _ M: BizMarket, _ y: inout WaySum, _ rows: inout [[String]]) -> Double {
         let T = themes(g).keys; var p = b.rwy; let c = p.cur
         p.fame = clamp(jsRound(Double(p.fame) * 0.9 + 3 + runs(g)[c.r][4].double + Double(c.hit - 50) / 6 + (p.face != nil ? 1 : 0)))
         if c.hit >= 80 && !p.past.contains(where: { $0.n == c.n }) { p.past = Array(([RunwayClassic(n: c.n, t: c.t, hit: c.hit)] + p.past).prefix(4)); rows.append(["A classic is born", c.n + " will sell for years"]) }

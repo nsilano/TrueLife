@@ -46,7 +46,7 @@ final class BizRocket: BizWay {
         let p = b.rkt, P = pool(g, b, M), rev: Double = P * 1.1 * (0.34 + 0.66 * pow(up / 1.15, 0.6)) * (1 + Double(p.rep - 50) / 320), n = luck ? p.up + p.down : max(1, usedPads(b))
         return WaySum(rev: rev, cogs: rev * 0.17 + P * 0.11 * Double(n), rows: [["Launches", luck ? "\(p.up) up" + (p.down > 0 ? " · \(p.down) back down, in pieces" : "") : "?"]], after: b)
     }
-    override func turn(_ g: Game, _ b: inout Business, _ M: BizMarket, _ y: WaySum, _ rows: inout [[String]]) -> Double {
+    override func turn(_ g: Game, _ b: inout Business, _ M: BizMarket, _ y: inout WaySum, _ rows: inout [[String]]) -> Double {
         if let x = y.after { b.rkt = x.rkt; b.capital = x.capital }
         var p = b.rkt; let w: Double = Double(p.rep - 52) / 7 + Double(p.up) * 1.5 - Double(p.down) * 3
         p.flown = 0; p.up = 0; p.down = 0; p.sky = g.pick([0, 0, 1, 2]) ?? 0; p.rep = clamp(jsRound(Double(p.rep) + Double(50 - p.rep) * 0.04)); b.rkt = p; b.rkt.board = offer(g, b); return w

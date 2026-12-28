@@ -55,7 +55,7 @@ final class BizGuests: BizWay {
         let part: Double = sea.map { $0[3].double - 0.06 } ?? 0.205, care: Double = sea == nil ? 0 : clean(g, p.clean)[2].double
         return WaySum(rev: rev, cogs: rev * part + g.bizK(b) * (Double(p.fun.count) * 0.007 + care), rows: [0, 1].map { [season(g, $0), "\(full[$0])% full"] }, full: full)
     }
-    override func turn(_ g: Game, _ b: inout Business, _ M: BizMarket, _ y: WaySum, _ rows: inout [[String]]) -> Double {
+    override func turn(_ g: Game, _ b: inout Business, _ M: BizMarket, _ y: inout WaySum, _ rows: inout [[String]]) -> Double {
         let to = aim(g, b), was = b.gst.stars; var p = b.gst; p.full = y.full
         p.stars = max(1, min(5, to >= was + 0.35 ? was + 0.5 : to <= was - 0.45 ? was - 0.5 : was))
         if p.stars != was { rows.append(["The inspector", (p.stars > was ? "Up" : "Down") + " to \(num(p.stars)) stars"]) }

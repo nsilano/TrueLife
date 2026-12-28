@@ -7,6 +7,7 @@ _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` ·
 
 ### State of the game right now
 - Old saves: every company is brought up to date as it loads, and one failing screen part no longer blanks the game (web only).
+- **Shops, farming, mines and oil on iPhone (web + Swift, 2026-12-28):** level with the web. Every one of the 90 businesses now passes the web match check.
 - **Device and vehicle makers on iPhone (web + Swift, 2026-12-28):** level with the web for cars, motorcycles, bikes, boats, planes, drones, robotics, electronics, batteries, consoles, phones, chips and toys. `TrueLife/Core/CarMaker.swift`.
 - **Apps, software and security on iPhone (web + Swift, 2026-12-28):** level with the web, including monthly price against rivals, New Version and break-ins. `TrueLife/Core/WaySoft.swift`.
 - **Transport, hotels and cruise lines on iPhone (web + Swift, 2026-12-28):** level with the web: fares and room rates against rivals, leasing, cab drivers and ride apps, trucking and delivery contracts, driver hours, delivery promises, cruise routes and cleaning. `TrueLife/Core/WayFleet.swift`, `WayGuests.swift`.
@@ -256,6 +257,25 @@ _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Changed (iPhone: shops, farming, mines and oil match the web) – 2026-12-28, Claude
+**What the owner asked for:** "Yes do it all": bring the new business decisions to iPhone now.
+
+**What changed for the player:**
+- iPhone: grocery, pet, sports, furniture and kitchen shops have a rival store down the road and their own decision (freshness, live animals and a vet, team deals, how to sell, brands). Mines have metals, safety and deeper seams; oil has the output club; both can sell a year early. Farms have a silo and a price lock, ranches a herd and vet, fishing a quota. Same numbers, odds and text as the web.
+- Web: fixed two periods after the pet shop's answer, and a half-step bar for the herd.
+
+**How it works (code):**
+- Swift: `WayShelf.swift`, `WayDig.swift`, `WayLand.swift`; `BizWay.turn` now takes the year's sums `inout` so a decision can change them; old saves are filled in by `fix`.
+- Web: `export_world.js` exports `ORE SAFETY CLUB RANCH FISH FRESH LIVE DEAL HOW SHOPBRAND`.
+
+**Web ↔ Swift parity:** Done in both.
+
+**Tests:** `testBusinessesMatchTheWeb` now covers all 90 businesses; new `testOldShopLandAndMineSaveIsFilledIn`. All 213 Swift tests, `web/test/road.js` and `land_dig.js` pass. SwiftUI not compiled here; the Mac build checks it.
+
+**Files touched:** `TrueLife/Core/`, `TrueLife/Resources/Content/world.json`, `Tests/`, `web/src/work.js`, `web/tools/`, `web/dist/`.
+
+**Not done:** achievements and developer console shortcuts for this batch.
 
 ### Changed (iPhone: device and vehicle makers match the web) – 2026-12-28, Claude
 **What the owner asked for:** "Yes do it all": bring the new business decisions to iPhone now.

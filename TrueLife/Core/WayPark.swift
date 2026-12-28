@@ -27,7 +27,7 @@ final class BizPark: BizWay {
         let run: Double = p.rides.reduce(0.0) { $0 + ($1.shut ? 0 : info(g, $1.k)["cost"].double * 0.055) }
         return WaySum(rev: rev, cogs: rev * 0.15 + g.bizK(b) * run, rows: [["Visitors", n >= 1.5 ? "Lines around the block" : n >= 0.95 ? "A good crowd" : n >= 0.6 ? "Some" : "Pigeons, mostly"]], u: n)
     }
-    override func turn(_ g: Game, _ b: inout Business, _ M: BizMarket, _ y: WaySum, _ rows: inout [[String]]) -> Double {
+    override func turn(_ g: Game, _ b: inout Business, _ M: BizMarket, _ y: inout WaySum, _ rows: inout [[String]]) -> Double {
         var p = b.prk; let busy = min(1.4, y.u), fix = gear(b, "fix") * 2
         for i in p.rides.indices {
             var r = p.rides[i]; if r.shut { p.rides[i].shut = false; continue }

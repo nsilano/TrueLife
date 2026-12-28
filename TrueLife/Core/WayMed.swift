@@ -49,7 +49,7 @@ final class BizMed: BizWay {
         let rev: Double = pool(g, b, M) * 0.98 * pow((t + 0.16) / 0.42, 0.55) * (1 + gearD(b, "sales") * 0.04)
         return WaySum(rev: rev, cogs: rev * 0.2 + g.bizK(b) * b.med.pipe.reduce(0.0) { $0 + costs(g, $1) }, rows: [["Best seller", L.first?.0 ?? "None"]])
     }
-    override func turn(_ g: Game, _ b: inout Business, _ M: BizMarket, _ y: WaySum, _ rows: inout [[String]]) -> Double {
+    override func turn(_ g: Game, _ b: inout Business, _ M: BizMarket, _ y: inout WaySum, _ rows: inout [[String]]) -> Double {
         var p = b.med, word = 0.0; let P = prices(g)
         for i in p.meds.indices {
             let m = p.meds[i], q = P[m.price][2].double

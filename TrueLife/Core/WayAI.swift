@@ -250,7 +250,7 @@ final class BizAI: BizWay {
         let second = y.lost > 0.03 ? ["Turned away", pct(y.lost) + " of the demand"] : ["Computing", Fmt.money(jsRound(rent + pw))]
         return WaySum(rev: rev, cogs: cogs, rows: [["Subscribers", n(y.paid) + (y.biz >= 1 ? " + " + n(y.biz) + " at work" : "")], second], n: [y.paid, y.biz, y.free, y.lost])
     }
-    override func turn(_ g: Game, _ b: inout Business, _ M: BizMarket, _ y: WaySum, _ rows: inout [[String]]) -> Double {
+    override func turn(_ g: Game, _ b: inout Business, _ M: BizMarket, _ y: inout WaySum, _ rows: inout [[String]]) -> Double {
         var p = b.aiRun
         let x = y.n.count == 4 ? y.n : { let z = next(g, b, false); return [z.paid, z.biz, z.free, z.lost] }()
         let was = p.subs
