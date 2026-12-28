@@ -135,7 +135,7 @@ struct Tour {
         add("inv_yen") { g.c.country = "Japan"; g.mkt(); store.navRequest = .page("invlist|penny"); store.changed() }
         add("inv_yen_done") { g.c.country = "United States"; g.mkt(); store.changed() }
         // Businesses with their own way to play: the company page, each page of theirs and a few prompts
-        for (id, cheat, pages, asks) in [("cinema", "", 3, 5), ("cars", "", 2, 5), ("coffee", "", 2, 5), ("recordlabel", "star", 3, 5), ("streaming", "s50", 7, 8), ("drones", "", 2, 3)] + ["brewery", "softdrinks", "nightclub", "casino", "flowers", "clothing", "salon", "construction", "hotel", "airline", "apps", "games", "pharma", "mining", "solar", "farm", "themepark", "rockets"].map({ ($0, "", 2, 4) }) {
+        for (id, cheat, pages, asks) in [("cinema", "", 3, 5), ("cars", "", 2, 5), ("coffee", "", 2, 5), ("recordlabel", "star", 3, 5), ("streaming", "s50", 7, 8), ("drones", "", 2, 3)] + ["brewery", "softdrinks", "nightclub", "casino", "flowers", "clothing", "salon", "construction", "hotel", "airline", "apps", "software", "cyber", "ai", "games", "pharma", "mining", "solar", "farm", "themepark", "rockets"].map({ ($0, "", 2, 4) }) {
             func rows() -> [PageRow] { (g.bizPlayBlocks ?? []).compactMap { if case .row(let r) = $0 { return r }; return nil } }
             add("bizplay_" + id) { g.c.age = 35; _ = g.devBizOpen(id); if !cheat.isEmpty { _ = g.devBizPlay(cheat) }; clean(); store.navRequest = .biz("company"); store.changed() }
             for k in 0..<pages { add("bizplay_\(id)_page_\(k)") { if let r = rows().filter({ !$0.to.isEmpty })[safe: k] { store.navRequest = .page(r.to); store.changed() } } }
@@ -197,12 +197,14 @@ struct Tour {
         add("mil_list") { life(24); g.c.job = nil; g.c.mil = nil; store.navRequest = .military; store.changed() }
         add("mil_promotion") { _ = g.devMil("join|navy"); _ = g.devMil("promote"); if !g.notices.isEmpty { store.modal = g.notices.removeFirst() }; store.changed() }
         add("mil_orders") { g.milOrders(2); store.changed() }
-        add("mil_field") { store.choose(0) }
-        add("mil_dug") { store.mine("dig", 27) }
-        add("mil_flag") { if let m = g.s.pending?.field?.mines { store.mine("flag", m[0]); if let i = (0..<64).first(where: { !m.contains($0) && g.s.pending?.field?.open[$0] == 0 }) { store.mine("flag", i) } }; if let m = g.s.pending?.field?.mines, let k = m.dropFirst().first { g.mineMode("detect"); store.mine("detect", k); g.mineMode("detect"); store.changed() } }
-        add("mil_wounded") { if let p = g.s.pending, let i = p.field?.mines?[1] { store.modal = g.milHit(p, i, "hurt"); store.changed() } }
-        add("mil_medal") { store.modal = nil; store.changed() }
-        add("mil_record") { store.choose(0); store.modal = nil; store.navRequest = .military; store.changed() }
+        // Every step starts from a clean screen, so each one ships out again.
+        func field() { g.milOrders(2); store.choose(0); store.mine("dig", 27) }
+        add("mil_field") { g.milOrders(2); store.choose(0); store.changed() }
+        add("mil_dug") { field() }
+        add("mil_flag") { field(); if let m = g.s.pending?.field?.mines { store.mine("flag", m[0]); if let i = (0..<64).first(where: { !m.contains($0) && g.s.pending?.field?.open[$0] == 0 }) { store.mine("flag", i) }; if let k = m.dropFirst().first { g.mineMode("detect"); store.mine("detect", k); g.mineMode("detect") } }; store.changed() }
+        add("mil_wounded") { field(); if let p = g.s.pending, let i = p.field?.mines?[1] { store.modal = g.milHit(p, i, "hurt"); store.changed() } }
+        add("mil_medal") { field(); let m = g.s.pending?.field?.mines ?? []; for i in 0..<64 where !m.contains(i) && g.s.pending?.field != nil { store.mine("dig", i) }; store.changed() }
+        add("mil_record") { store.navRequest = .military; store.changed() }
         add("mil_field_again") { g.s.pending = nil; g.s.pq = nil; g.milOrders(5); store.choose(0); store.mine("dig", 0); store.changed() }
         add("mil_dev") { g.s.pending = nil; store.devOpen = true; store.devSection = "mil"; store.devQuery = ""; store.changed() }
         // Prison and death
