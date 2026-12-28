@@ -244,9 +244,10 @@ _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - A judge in debt running for a seat saw an empty "Campaign budget" box. It now offers "Nothing".
 - Going back a screen now saves, so things drawn up on that screen (seats open this year, who is in your cell block) can't be rerolled by closing the game.
 - Developer console: "new docket" no longer breaks the Jobs screen afterwards.
+- Two loans paid off in one year, or two friends with the same first name drifting apart, no longer print the same line twice.
 
 **How it works (code):**
-- Web: `web/src/work.js` judge `run`; `web/src/ui.js` `H.back` calls `save()`; `web/src/dev.js` new docket uses `newYear()`.
+- Web: `web/src/work.js` judge `run`; `web/src/ui.js` `H.back` calls `save()`; `web/src/dev.js` new docket uses `newYear()`; `web/src/loans.js` payoff line; `web/src/engine.js` drifted-apart line.
 - Swift: nothing.
 - New data: none.
 
@@ -254,7 +255,7 @@ _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` ·
 
 **Tests:** judge, takeover, meet and open_slider pass. Fresh pass on the fixed version: several hundred thousand years of actor, judge and ordinary lives, 1,200 director lives, 2,400 random lives, random tapping on real screens. Nothing else new found.
 
-**Files touched:** `web/src/work.js`, `web/src/ui.js`, `web/src/dev.js`, `web/dist/index.html`, `web/dist/version.txt`, `CHANGELOG.md`.
+**Files touched:** `web/src/work.js`, `web/src/ui.js`, `web/src/dev.js`, `web/src/loans.js`, `web/src/engine.js`, `web/dist/index.html`, `web/dist/version.txt`, `CHANGELOG.md`.
 
 **Not done / follow-ups:** Casino Hold'em pays a careful player more than they bet (about 10 to 16% a hand). Waiting for the owner to pick a rule change.
 

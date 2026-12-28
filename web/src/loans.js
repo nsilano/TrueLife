@@ -40,7 +40,7 @@ function loanPayoff(kind,i){const c=C(),l=loanList()[+i];if(!l)return R("That lo
 // Called once a year from the finance step: interest, scheduled payments, credit history. Returns expense rows.
 function loanYear(exp){const c=C(),rows=loanList(),cr=c.cred||(c.cred={ok:0,miss:0});
  for(let i=rows.length-1;i>=0;i--){const l=rows[i];l.bal=Math.round(l.bal*(1+l.rate));const pay=Math.min(l.pay,l.bal);exp.push(["Loan payment: "+l.name,pay]);l.bal-=pay;l.left--;
-  if(l.bal<=0){rows.splice(i,1);write(`You made the final payment on your ${l.name.toLowerCase()}.`)}else if(l.left<=0){l.left=2;l.pay=loanPay(l.bal,l.rate,2)}}}
+  if(l.bal<=0){rows.splice(i,1);{const t=`You made the final payment on your ${l.name.toLowerCase()}.`;write((S.log.at(-1)?.e||[]).some(e=>e[0]===t)?`You paid off another ${l.name.toLowerCase()} too.`:t)}}else if(l.left<=0){l.left=2;l.pay=loanPay(l.bal,l.rate,2)}}}
 function loanAfterYear(exp){const c=C(),reported=exp.some(([n,v])=>v>0&&(/^(Mortgage|Car payment|Student loan payment|Loan payment:)/.test(n)||(n==="Rent"&&c.cred?.rentReporting)));
  if(!reported||c.age<18)return;const before=creditScore(),cr=creditRecord();cr.misses=cr.misses.filter(y=>c.age-y<7);cr.inquiries=cr.inquiries.filter(y=>c.age-y<2);
  if(c.money<0){cr.misses.push(c.age);cr.miss=cr.misses.length;write("You fell behind on reported payments."+creditDelta(before))}else{cr.ok=Math.min(20,(cr.ok||0)+1);write("Your on-time payments built your credit history."+creditDelta(before))}}

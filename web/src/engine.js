@@ -618,7 +618,7 @@ function yPeople(){const c=C(),notes=[];let hit=0;
   if(p.rel==="child"&&p.age===18)notes.push([`Your ${relLabel(p).toLowerCase()} ${p.first} turned 18 and moved out.`,{h:"All grown up",ic:"home",who:[clone(p)]}])}
  const leaving=new Set();
  for(const p of alive()){
-  if(p.rel==="friend"&&p.close<=5){leaving.add(p.id);write(`You and ${p.first} drifted apart.`)}
+  if(p.rel==="friend"&&p.close<=5){leaving.add(p.id);write(`You and ${p.first}${alive().some(q=>q!==p&&q.first===p.first)&&p.last?" "+p.last:""} drifted apart.`)}
   else if(isRomantic(p.rel)&&(p.close<=12||(c.prison&&ch(.25)))&&ch(.5)){leaving.add(p.id);hit+=10;notes.push([p.rel==="spouse"?`${p.first} filed for divorce.`:`${p.first} broke up with you.`,{h:p.rel==="spouse"?"Divorce papers":"It's over",p:80,tone:"no",ic:"heartx",who:[clone(p)]}]);if(p.rel==="spouse")splitCompany(p)}}
  c.people=c.people.filter(p=>!leaving.has(p.id));add("mood",-hit);notes.forEach(n=>typeof n==="string"?tell("family",n,{h:"An inheritance",p:55,ic:"wallet"}):tell("family",...n));for(const p of alive())if(p.grudge){p.close=clamp(p.close-3);if(ch(.25))delete p.grudge}yHeat();yFamily()}
 
