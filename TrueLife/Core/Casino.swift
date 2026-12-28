@@ -1,7 +1,7 @@
 import Foundation
 
 /// One sitting at a casino table. Blackjack, craps, roulette and slots are played hand by hand.
-public struct CasinoSession: Equatable {
+public struct CasinoSession: Codable, Equatable {
     public var game: String
     public var name: String
     public var bet = 0
@@ -41,11 +41,11 @@ public struct CasinoSession: Equatable {
     public var res: CasinoResult? = nil
 }
 
-public struct CasinoMatch: Equatable {
+public struct CasinoMatch: Codable, Equatable {
     public var a: String, b: String
     public var pa: Double, payA: Double, payB: Double
 }
-public struct CasinoResult: Equatable {
+public struct CasinoResult: Codable, Equatable {
     public var i: Int, side: String, aWins: Bool
     public var A: [Int] = [], B: [Int] = []     // sports: points per quarter
     public var ko = false, rounds = 0, how = ""  // fights
@@ -84,7 +84,7 @@ extension Game {
         case "shuffle": return "Follow the queen as the dealer shuffles, then point at her. Pays 1.85 to 1, but street dealers are quick."
         case "highlow": return "Call whether the next card is higher or lower. Each right call raises your payout, and you can cash out any time. A tie loses."
         case "keno": return "Mark 10 numbers out of 80. The house draws 20. More hits pay more, and 0 hits pays too."
-        case "holdem": return "Heads-up hold'em against the dealer. Fold, see the next cards, or raise once to double your stake. Best five-card hand wins."
+        case "holdem": return "Heads-up hold'em against the dealer. Best five-card hand wins. You can raise once, before the flop, to double your stake. Folding loses your stake. The house keeps 15% of what you win."
         case "sports": return "Pick a matchup and a side. Favorites pay less, underdogs pay more."
         case "fights": return "Pick a fighter. Underdogs pay more, but favorites win more often."
         default: return "Pull the lever. Three matching symbols win big (a 💎 jackpot pays 100 times your bet); cherries give part of your bet back."
@@ -158,7 +158,7 @@ extension Game {
             var deck: [[Int]] = []; for r in 2...14 { for s in 0..<4 { deck.append([r, s]) } }
             var d: [[Int]] = []; while d.count < 9 { d.append(deck.remove(at: ri(0, deck.count - 1))) }
             cs.me = Array(d[0..<2]); cs.opp = Array(d[2..<4]); cs.board = Array(d[4..<9]); cs.stage = 0; cs.mult = 1; cs.reveal = false
-            cs.phase = "play"; cs.msg = "Your hole cards are dealt. Fold, or play on?"; casino = cs
+            cs.phase = "play"; cs.msg = "Your hole cards are dealt. Raise now or not at all."; casino = cs
         default: // sports, fights
             cs.games = mkMatches(cs.game); cs.res = nil; cs.phase = "pick"; cs.msg = "Pick a side. The odds show what each one pays."; casino = cs
         }
@@ -271,16 +271,16 @@ extension Game {
             cs.mine = mine; cs.draw = draw; cs.hits = hits; casino = cs
             casinoSettle(p, "You hit \(hits) of 10. \(p > 0 ? "That pays \(Fmt.money(p))!" : p < 0 ? "You lose \(Fmt.money(-p))." : "No change.")")
         } else if cs.game == "holdem" && cs.phase == "play" {
-            if a == "fold" { casinoSettle(-Int((Double(cs.bet) * cs.mult / 2).rounded(.up)), "You folded and lost half your stake.") }
+            if a == "fold" { casinoSettle(-Int(Double(cs.bet) * cs.mult), "You folded and lost your stake.") }
             else if a == "call" || a == "raise" {
                 if a == "raise" {
-                    if cs.mult > 1 || c.money < cs.bet * 2 { return "You can't raise right now." }
+                    if cs.stage > 0 || cs.mult > 1 || c.money < cs.bet * 2 { return "You can only raise before the flop." }
                     cs.mult = 2; casino = cs
-                    let vis = [0, 3, 4, 5][cs.stage], cards = cs.opp + Array(cs.board.prefix(vis))
-                    let paired = Set(cards.map { $0[0] }).count < cards.count, hi = max(cs.opp[0][0], cs.opp[1][0])
+                    let paired = Set(cs.opp.map { $0[0] }).count < cs.opp.count, hi = max(cs.opp[0][0], cs.opp[1][0])
                     if !paired && hi <= 10 && ch(0.5) {
                         cs.reveal = true; casino = cs
-                        casinoSettle(Int((Double(cs.bet) / 2).rounded(.up)), "The dealer folds to your raise. You take the pot."); return nil
+                        let w = Game.holdemWin(cs.bet / 2)
+                        casinoSettle(w, "The dealer folds to your raise. You take the pot: \(Fmt.money(w)) after the house's 15%."); return nil
                     }
                 }
                 if cs.stage < 3 {
@@ -289,7 +289,7 @@ extension Game {
                     let x = best7((cs.me + cs.board).map { ($0[0], $0[1]) }), y = best7((cs.opp + cs.board).map { ($0[0], $0[1]) }), cm = cmpScore(x, y), st = Int(Double(cs.bet) * cs.mult)
                     let t = "You had \(Game.handNames[x[0]].lowercased()); the dealer had \(Game.handNames[y[0]].lowercased())."
                     cs.stage = 4; cs.reveal = true; casino = cs
-                    if cm > 0 { casinoSettle(st, t + " You win.") } else if cm < 0 { casinoSettle(-st, t + " The dealer wins.") } else { casinoSettle(0, t + " It's a split pot.") }
+                    if cm > 0 { let w = Game.holdemWin(st); casinoSettle(w, t + " You win \(Fmt.money(w)) after the house's 15%.") } else if cm < 0 { casinoSettle(-st, t + " The dealer wins.") } else { casinoSettle(0, t + " It's a split pot.") }
                 }
             }
         } else if (cs.game == "sports" || cs.game == "fights") && cs.phase == "pick" && a == "pick" {
@@ -344,6 +344,8 @@ extension Game {
         return out
     }
 
+    /// The house takes 15% of everything you win at hold'em.
+    static func holdemWin(_ n: Int) -> Int { n - Int((Double(n) * 0.15).rounded(.up)) }
     public func casinoSetPass(_ pass: Bool) { casino?.pass = pass }
     public func casinoChangeBet() { casino?.phase = "bet" }
     public func casinoAgain() {

@@ -8,8 +8,6 @@ struct DevConsole: View {
     @State private var age = ""
     @State private var safe = true
     @State private var status = ""
-    @State private var section = ""
-    @State private var query = ""
     @State private var sect = ""
 
     /// One shortcut: a button, or one choice in a list. `words` is what search shows when that differs from the button.
@@ -231,14 +229,14 @@ struct DevConsole: View {
         if hits.count > 40 { note("Showing 40 of \(hits.count). Type more to narrow it down.") } else if hits.isEmpty { note("No shortcut matches that.") }
     }
     @ViewBuilder private func drawer(_ q: DevGroup) -> some View {
-        Button { section = section == q.id ? "" : q.id } label: {
+        Button { store.devSection = store.devSection == q.id ? "" : q.id } label: {
             HStack {
                 Text(q.title).font(Theme.font(15, .bold)).foregroundStyle(Theme.text)
                 Spacer()
-                Image(systemName: section == q.id ? "chevron.down" : "chevron.right").foregroundStyle(Theme.muted)
+                Image(systemName: store.devSection == q.id ? "chevron.down" : "chevron.right").foregroundStyle(Theme.muted)
             }.padding(.horizontal, 12).padding(.vertical, 11).background(Theme.panel, in: RoundedRectangle(cornerRadius: 10))
         }.buttonStyle(.plain)
-        if section == q.id {
+        if store.devSection == q.id {
             VStack(alignment: .leading, spacing: 10) { ForEach(q.parts.indices, id: \.self) { i in show(q.parts[i]) } }.padding(.horizontal, 4).padding(.bottom, 6)
         }
     }
@@ -246,7 +244,7 @@ struct DevConsole: View {
     var body: some View {
         let _ = store.rev
         let g = store.game
-        let words = query.lowercased().split(separator: " ")
+        let words = store.devQuery.lowercased().split(separator: " ")
         VStack(alignment: .leading, spacing: 8) {
             HStack {
                 Text("Developer console").font(Theme.font(20, .bold)).foregroundStyle(Theme.text)
@@ -254,7 +252,7 @@ struct DevConsole: View {
                 Button { open = false } label: { Image(systemName: "xmark").foregroundStyle(Theme.text) }
             }
             note("\(g.c.first) \(g.c.last) · age \(g.c.age) · \(Fmt.money(g.c.money))\(g.c.alive ? "" : " · deceased")")
-            TextField("Search shortcuts", text: $query).textFieldStyle(.roundedBorder).autocorrectionDisabled()
+            TextField("Search shortcuts", text: Binding(get: { store.devQuery }, set: { store.devQuery = $0 })).textFieldStyle(.roundedBorder).autocorrectionDisabled()
             if !status.isEmpty { note(status, Theme.green) }
             ScrollView {
                 VStack(alignment: .leading, spacing: 8) {

@@ -60,6 +60,8 @@ final class GameStore {
     private var pendingHits = 0
     private var hpAt: (h: Int, age: Int, who: String)?
     var needsSetup: Bool
+    /// The developer drawer: open or not, its open group and what was typed in its search.
+    var devOpen = false, devSection = "", devQuery = ""
     let contentError: String?
     private let saveURL: URL
     private let undoURL: URL
@@ -257,7 +259,7 @@ final class GameStore {
         unreadCards(); changed()
     }
     /// Birthday cards are saved until you close them, so quitting the app doesn't lose any.
-    private func unreadCards() { modalQueue = game.c.alive ? game.s.mq ?? [] : []; modal = modalQueue.isEmpty ? nil : modalQueue.removeFirst() }
+    private func unreadCards() { game.casino = game.c.alive ? game.s.table : nil; modalQueue = game.c.alive ? game.s.mq ?? [] : []; modal = modalQueue.isEmpty ? nil : modalQueue.removeFirst() }
     private func readCard(_ m: Modal) {
         guard let i = game.s.mq?.firstIndex(of: m) else { return }
         game.s.mq!.removeFirst(i + 1); if game.s.mq!.isEmpty { game.s.mq = nil }
@@ -378,7 +380,7 @@ final class GameStore {
         statNet(); hurtCheck()
         save()
     }
-    private func save() { if let data = try? JSONEncoder().encode(game.s) { try? data.write(to: saveURL, options: .atomic) } }
+    private func save() { game.s.table = game.casino?.phase == "play" ? game.casino : nil; if let data = try? JSONEncoder().encode(game.s) { try? data.write(to: saveURL, options: .atomic) } }
     /// Leaving the app keeps what a screen drew up (rivals, seats, inmates), so closing it can't deal them again.
     func leaving() { if !needsSetup && !blank { save() } }
 }

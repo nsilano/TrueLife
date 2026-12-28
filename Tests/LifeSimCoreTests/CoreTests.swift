@@ -3333,6 +3333,14 @@ extension CoreTests {
         company(g); g.c.biz?.heat = 1; g.bizGone("sold"); XCTAssertNotNil(g.c.bizHeat)
         company(g); let m = g.bizMorale(g.c.biz!); XCTAssertTrue(g.bizAction("bonusStaff", 50_000).ok); XCTAssertGreaterThan(g.bizMorale(g.c.biz!), m); XCTAssertEqual(g.c.biz?.capital, 9_950_000)
     }
+    func testHoldemFoldCostsTheStakeAndTheHouseTakesACut() throws {
+        let g = try makeGame(); adult(g); g.c.money = 100_000; g.s.pending = nil; XCTAssertTrue(g.casinoOpen("holdem").ok)
+        XCTAssertNil(g.casinoBet(100)); g.casinoAct("fold"); XCTAssertEqual(g.c.money, 99_900)
+        g.casinoAgain(); g.casinoAct("call"); XCTAssertNotNil(g.casinoAct("raise"), "no raising after the flop")
+        XCTAssertEqual(Game.holdemWin(200), 170)
+        // A hand in play survives being saved and loaded.
+        let back = try JSONDecoder().decode(CasinoSession.self, from: JSONEncoder().encode(g.casino!)); XCTAssertEqual(back, g.casino)
+    }
     // MARK: Bugs found by the 20,000-life playtest
     func testZeroHealthIsFatal() throws {
         let g = try makeGame(); adult(g); g.c.people = []; g.c.conds = []; g.c.st.health = 0; g.ageUp(); XCTAssertFalse(g.c.alive); XCTAssertEqual(g.c.cause, "failing health")

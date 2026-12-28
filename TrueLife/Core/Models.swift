@@ -598,6 +598,8 @@ public struct GameState: Codable, Equatable {
     public var pq: [Pending]? = nil
     /// Birthday cards you haven't closed yet.
     public var mq: [Modal]? = nil
+    /// A casino hand in the middle of being played, so closing the game can't cancel the bet.
+    public var table: CasinoSession? = nil
     /// A street fight in progress (nil when not fighting).
     public var fight: FightState? = nil
     public var bizM: BizMarket? = nil
