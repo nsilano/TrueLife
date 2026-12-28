@@ -237,6 +237,29 @@ _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` ·
 
 ## [Unreleased]
 
+### Fixed (buying shares and takeovers, played tap by tap) – 2026-12-28, Claude
+**What the owner asked for:** "Also stress test all the new business features just added such as the hostile overtakes. Buying shares and stuff like that."
+
+**What changed for the player:**
+- Sliders that show a price or a total now update as you drag or tap minus and plus. The Buy Shares and Sell Shares popups stayed on the opening price, then charged for what the slider really said.
+- A board's fight no longer has "Never mind", and a fight left open (for example by closing the game) can be picked up from the rival's page with "Finish the Fight". A lawsuit you can't pay for is shown as "Can't pay" instead of ending the fight silently.
+- A takeover offer says what part you are buying when you already hold shares, and starts on a price you can pay.
+- Selling your company says the price includes the companies and shares it owns.
+- A rival's page explains what under and over half get you.
+
+**How it works (code):**
+- Web: `web/src/ui.js` input listener includes `data-sum` sliders. `web/src/work.js` `coFight`, `coAct` (`resume`), `bizCoScreen`, `coGoes`, sell prompt.
+- Swift: nothing.
+- New data: none.
+
+**Web ↔ Swift parity:** web only (Swift TODO: check the same points).
+
+**Tests:** `web/test/takeover.js` covers the slider and an unfinished fight; takeover, payroll, slider, business, menu and popup tests pass.
+
+**Files touched:** `web/src/ui.js`, `web/src/work.js`, `web/test/takeover.js`, `web/dist/index.html`, `web/dist/version.txt`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** None.
+
 ### Changed (iPhone gets pay quality, growth rules and buying rivals) – 2026-12-28, Claude
 **What the owner asked for:** "Yes", to bringing the iPhone app up to date with the playtest fixes, takeovers and the new developer console. This is the first part.
 
