@@ -63,12 +63,12 @@ const riv=(id,at)=>{
  for(const k of [0,1,2]){S.pending=null;S.pq=[];FLAT=[.5,.88,.12][k];coYear(b);FLAT=.5;say("year "+b.coPay);state()}
  b.capital=-Math.round(coValue(b,b.riv[0])*.5);coSellForDebt(b);state();b.capital=-1e13;coSellForDebt(b);state();S.pending=null;S.pq=[]};
 // The businesses iPhone has. Add an id here when it is ported.
-// Still to catch up with the web (2026-12-28): cars motorcycles bikes boats planes drones robotics electronics batteries consoles phones chips toys pets sports furniture kitchen grocery mining oil farm ranch fishing.
-const DONE="cinema foodtruck bakery icecream health pizzeria coffee steakhouse fastfood recordlabel publishing streaming brewery distillery winery softdrinks chocolate vitamins perfume beauty nightclub casino flowers gift novelty books romance music cannabis clothing shoes lingerie eyewear jewelry watches salon tattoo spa gym daycare vet dental funeral carwash construction cleaning security paper hotel cruise taxi delivery trucking airline apps software cyber ai games pharma biotech meddev solar themepark arcade bowling rockets".split(" ");
+// Still to catch up with the web (2026-12-28): pets sports furniture kitchen grocery mining oil farm ranch fishing.
+const DONE="cinema cars foodtruck bakery icecream health pizzeria coffee steakhouse fastfood recordlabel publishing streaming motorcycles bikes boats planes drones robotics electronics batteries consoles phones chips toys brewery distillery winery softdrinks chocolate vitamins perfume beauty nightclub casino flowers gift novelty books romance music cannabis clothing shoes lingerie eyewear jewelry watches salon tattoo spa gym daycare vet dental funeral carwash construction cleaning security paper hotel cruise taxi delivery trucking airline apps software cyber ai games pharma biotech meddev solar themepark arcade bowling rockets".split(" ");
 for(const id of DONE){const L=kinds(id);run(id,L[0],"United States",2);run(id,L[L.length-1],"India",1)}
 run("streaming","all","United States",4);
 for(const id of DONE)for(const at of ["United States","Sweden",...(id==="cars"||id==="winery"?["Brazil"]:[])])co(id,at);
-for(const at of ["United States","India"])for(const id of ["bakery","software"])riv(id,at);
+for(const at of ["United States","India"])for(const id of ["bakery","software","boats"])riv(id,at);
 return OUT}
 `;
 const elements={},document={getElementById(id){return elements[id]??={}},addEventListener(){},querySelectorAll(){return []}};

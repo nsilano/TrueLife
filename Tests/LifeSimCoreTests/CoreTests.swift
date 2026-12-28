@@ -4080,6 +4080,21 @@ extension CoreTests {
         }
     }
 
+    func testOldDeviceMakerSaveStillPlays() throws {
+        for id in ["cars", "consoles", "chips", "robotics"] {
+            let g = try makeGame(); g.plainBiz = []; g.newLife("Ana", "Reed", "female", country: "United States"); g.c.age = 40; g.c.money = 100_000_000
+            g.bizCreate(id, "Test Co", 1, 40_000_000, 1000, at: "United States", kind: 0)
+            var b = try XCTUnwrap(g.c.biz), o = try XCTUnwrap(b.motor)
+            o.tech = nil; o.games = nil; o.base = nil; o.orders = nil; o.offers = nil
+            b.motor = try JSONDecoder().decode(MotorRun.self, from: JSONEncoder().encode(o))
+            let P = try XCTUnwrap(g.bizPlay(id))
+            _ = P.screen(g, b); _ = P.year(g, &b, g.bizMarket())
+            XCTAssertNotNil(b.motor?.tech, id)
+            if id == "consoles" { XCTAssertNotNil(b.motor?.games) }
+            if id == "chips" { XCTAssertNotNil(b.motor?.offers) }
+        }
+    }
+
     /// Every business with its own way to play, walked page by page, button by button and year by year with fixed luck, against the web game (Tests/Fixtures/business.txt, made by web/tools/biz_fixture.js).
     func testBusinessesMatchTheWeb() throws {
         let g = try makeGame(); g.plainBiz = []; let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Fixtures/business.txt")

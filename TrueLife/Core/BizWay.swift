@@ -165,7 +165,9 @@ public struct FareRival: Codable, Equatable { public var n: String, k: Int }
 extension Game {
     /// Old saves of the ways to play get whatever they're missing.
     func wayFix() {
-        guard var b = c.biz, b.way != nil, let P = bizOwn(b) as? BizWay else { return }
+        guard var b = c.biz else { return }
+        if b.motor != nil { mkFix(&b); c.biz = b }
+        guard b.way != nil, let P = bizOwn(b) as? BizWay else { return }
         P.fix(self, &b); c.biz = b
     }
 }

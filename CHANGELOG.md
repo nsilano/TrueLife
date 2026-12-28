@@ -7,6 +7,7 @@ _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` ·
 
 ### State of the game right now
 - Old saves: every company is brought up to date as it loads, and one failing screen part no longer blanks the game (web only).
+- **Device and vehicle makers on iPhone (web + Swift, 2026-12-28):** level with the web for cars, motorcycles, bikes, boats, planes, drones, robotics, electronics, batteries, consoles, phones, chips and toys. `TrueLife/Core/CarMaker.swift`.
 - **Apps, software and security on iPhone (web + Swift, 2026-12-28):** level with the web, including monthly price against rivals, New Version and break-ins. `TrueLife/Core/WaySoft.swift`.
 - **Transport, hotels and cruise lines on iPhone (web + Swift, 2026-12-28):** level with the web: fares and room rates against rivals, leasing, cab drivers and ride apps, trucking and delivery contracts, driver hours, delivery promises, cruise routes and cleaning. `TrueLife/Core/WayFleet.swift`, `WayGuests.swift`.
 - **AI companies on iPhone (web + Swift, 2026-12-28):** level with the web. `TrueLife/Core/WayAI.swift`. `web/tools/biz_fixture.js` leaves out the businesses iPhone hasn't caught up on yet (listed at its end).
@@ -255,6 +256,25 @@ _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Changed (iPhone: device and vehicle makers match the web) – 2026-12-28, Claude
+**What the owner asked for:** "Yes do it all": bring the new business decisions to iPhone now.
+
+**What changed for the player:**
+- iPhone: all 13 maker businesses now play as on the web: next model that keeps fans, technology that moves on, how many to build in the first batch, console games, big orders, the two-year chip line, and each maker's own decision (carriers and trade-ins, drone buyers, factory pilots, materials, toy fads, shelf space). Same numbers, odds and text.
+- Web: the value of models still in development is rounded to whole dollars.
+
+**How it works (code):**
+- Swift: `CarMaker.swift` gains the new `MotorRun`/`MotorCar` fields (all optional), `mkFix`, `devSettle`, `devDeal`; `BizWay.wayFix` also fills in a maker loaded from an old save.
+- Web: `work.js` rounds `assets` for makers and draws battery prices from `rnd()` so the match check can fix the luck. `export_world.js` exports `MK_X RUNS CON_GAMES CARRIER BUYER SUPPLY SHELF`.
+
+**Web ↔ Swift parity:** Done in both.
+
+**Tests:** `testBusinessesMatchTheWeb` now covers the 13 makers; new `testOldDeviceMakerSaveStillPlays`. All 212 Swift tests and `web/test/devices.js` pass. SwiftUI not compiled here; the Mac build checks it.
+
+**Files touched:** `TrueLife/Core/CarMaker.swift`, `TrueLife/Core/BizWay.swift`, `TrueLife/Resources/Content/world.json`, `Tests/`, `web/src/work.js`, `web/tools/biz_fixture.js`, `web/tools/export_world.js`, `web/dist/`.
+
+**Not done:** farming, oil and mining, shops, achievements and console shortcuts.
 
 ### Fixed (the game would not open for a life with an AI company from before the rebuild) – 2026-12-28, Claude
 **What the owner asked for:** "The website is broken" (screenshot: empty home screen, "evaluating 'b.play.dcs.reduce'").
