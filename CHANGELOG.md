@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- **Fares and room rates against rivals (web only, 2026-12-28):** airline, taxi, delivery, trucking, hotel and cruise. `rivFix`, `rivMove`, `fareOf` above `WAY.fleet` in `web/src/work.js`, test `web/test/fares.js`.
 - **The AI company plays like a real one (web only, 2026-12-28):** models with six skills, successors, breakthroughs, subscriptions, rented or owned computing and rivals. `AI` and `WAY.ai` in `web/src/work.js`, test `web/test/ai_company.js`. More business types get their own cause-and-effect next (not started).
 - **Military career with real rank ladders and played deployments (web only, newest entry):** five branches, enlisted and officer, US basic pay; deployments are a minefield (tap, hold to flag, metal detector, desert), medals are kept. Code: `MIL_*` and `mil...` at the end of `web/src/work.js`, `mf...` in `web/src/ui.js`, ask for the field with `milOrders()`. Test: `web/test/military.js`.
 - **Deep playtest of takeovers and the whole game (2026-12-28, newest entry, web only):** money and logic bugs in buying rivals fixed; old saves from six earlier versions load.
@@ -238,6 +239,31 @@ _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Added (fares and room rates against three rivals) – 2026-12-28, Claude
+**What the owner asked for:** every business type should need its own means of running, with its own cause and effect like real life (batch 2: airline, hotel, cruise).
+
+**What changed for the player:**
+- Airline, taxi, delivery and trucking: a new "Average ..." price row under "On the road" (ticket $180, ride $18, parcel $12, load $1,800, in local money scale). Slider from 60% to 170% of normal. The prompt lists three rivals' prices and how full you are.
+- Cheaper means more customers (elasticity 1.7 against the rivals' average); dearer earns more per customer.
+- Hotel and cruise: the season price prompt shows your rate in money ($180 and $1,400 normal) beside three rivals'; demand now compares your price with theirs (elasticity 1.35).
+- Rivals drift back to their habits (about 115/100/86%). Undercut their average by more than 15% and they cut about 9 points a year ("Price war" news row); charge more than 20% over and they creep up.
+- Fleet reputation: +1 a year when priced under 90% of the average, −1 over 125%.
+- Dev console: "Rivals cut prices" for these six businesses.
+
+**How it works (code):**
+- Web: `web/src/work.js` → `rivAvg`, `rivFix`, `rivMove`, `fareOf`; `WAY.fleet` `start`, `lines`, `turn`, `screen`, `act` (`fare`, `fareDo`); `WAY.guests` `start`, `want`, `turn`, `act` (`fee`); `wayAdd` data gained `fare`, `rivals` (and `fname` for fleet).
+- Swift: nothing.
+- Save fields: `play.riv`, `play.fare`; old companies get rivals and the normal price.
+
+**Web ↔ Swift parity:** web only (Swift TODO: all of the above).
+
+**Tests:** new `web/test/fares.js` (31 pass). business_ways for fleet and guests passes (median yearly return 8% to 29%, none of 40 went under); dev_business, popup_fit, business, business_events, business_sites, achievements, payroll, open_slider pass. Swift not touched.
+
+**Files touched:** web/src/work.js, web/test/fares.js, web/dist/index.html, web/dist/version.txt, CHANGELOG.md.
+
+**Not done / follow-ups:** phones and other devices, farming and mining, shops (batches 3 to 5).
+
 
 ### Changed (Apps, business software and security: price against rivals, versions, break-ins) – 2026-12-28, Claude
 **What the owner asked for:** every business type run by its own cause and effect, with prices set against competitors and successors that replace old products.
