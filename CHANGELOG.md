@@ -250,6 +250,21 @@ _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` ·
 
 ## [Unreleased]
 
+### Added (military retirement at 62) – 2026-12-28, Claude
+**What the owner asked for:** proposed by the playtest; the owner said yes on 2026-12-28 ("Yes do it all").
+
+**What changed for the player:** a warning card at 61, then forced retirement at 62 with full honors and a military pension (2.5% of pay a year served, at least 40%, at most 75%), paid alongside any later job. Nobody can enlist at 62 or older or after retiring from the military. A save already past 62 gets the warning first and retires a year later.
+
+**How it works (code):** Web: `work.js` `MIL_END`, `milPension`, `milAge`, `milStop`; pension income in `engine.js`, shown in `ui.js` and `screens2.js`; new fields `c.mil.warned`, `c.mil.pension`. Swift: none.
+
+**Web ↔ Swift parity:** web only (Swift TODO).
+
+**Tests:** one check added to `web/test/military.js`; all pass.
+
+**Files touched:** `web/src/{work,engine,ui,screens2}.js`, `web/test/military.js`, `web/dist/`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** Swift, with the rest of the military career.
+
 ### Changed (hotel and cruise easier; neglect costs more for device makers, farms, ranches and boats) – 2026-12-28, Claude
 **What the owner asked for:** hotels and cruises failed about 1 in 4 ordinary owners; careless device makers and farm or ranch owners almost never failed.
 
@@ -481,7 +496,6 @@ _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` ·
 **Files touched:** web/src/work.js, web/test/land_dig.js, web/dist/index.html, web/dist/version.txt, CHANGELOG.md.
 
 **Not done / follow-ups:** grocery and shops.
-
 ### Fixed (heirs inherit company dates correctly) – 2026-12-28, Claude
 **What the owner asked for:** finish the playtest of death, heirs and going back a year for an AI company.
 

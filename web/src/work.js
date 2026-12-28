@@ -7397,7 +7397,15 @@ function milPromote(){const c=C(),j=c.job,ot=jobTitle(j),os=j.salary;j.level++;j
  const pct=((j.salary/os-1)*100).toFixed(1);write(`You were promoted to ${jobTitle(j)}!`,`Salary ${money(j.salary)} · +8 Mood`);
  return{kicker:"Military",art:"medal",tone:"yes",title:"New Stripes",body:`Your promotion came through. You were ${aOrAn(ot)} ${ot}. As of today you are ${aOrAn(jobTitle(j))} ${jobTitle(j)}.`,
   rows:[["New Rank",jobTitle(j)],["New Salary",`${money(j.salary)} (+${pct}%)`],["Branch",milBr(j).n]]}}
-function milYear(j){j.salary=Math.max(j.salary,tr(milPay(j)*(1+Math.min(.12,j.yal*.015))));
+// Nobody serves past 62 (the real US rule). One year's warning, then retirement with a pension: 2.5% of pay a year served, never under the 40% an ordinary retirement pays, at most 75%.
+const MIL_END=62,milPension=j=>Math.round(j.salary*Math.max(.4,Math.min(.75,.025*j.years)));
+/** Retires them if their time is up. A save already past the age gets the same year's warning first. */
+function milAge(j){const c=C(),d=milD();
+ if(c.age>=MIL_END&&d.warned!=null&&d.warned<c.age){const n=milPension(j),r=jobTitle(j),y=j.years;d.pension=n;endJob();add("mood",6);
+  tell("work",`You turned ${c.age}, and your time in uniform is over. You retired as ${aOrAn(r)} ${r}, with full honors and a cake with a tank on it.`,{h:"Retired",p:80,tone:"yes",rows:[["Years served",String(y)],["Military pension",money(n)+" a year"]]});return true}
+ if(c.age>=MIL_END-1&&d.warned==null){d.warned=c.age;tell("work",`${MIL_END} is the oldest anyone can serve. ${c.age<MIL_END?"Next year you turn "+MIL_END+" and retire":"You're past it, so next year is your last"}.`,{h:"Retirement ahead",p:70,rows:[["Your pension would be",money(milPension(j))+" a year"]]})}
+ return false}
+function milYear(j){if(milAge(j))return;j.salary=Math.max(j.salary,tr(milPay(j)*(1+Math.min(.12,j.yal*.015))));
  if(ch(milOdds(j)))NOTICES.push(milPromote());
  const c=C(),d=milD();
  if(j.years>=2&&c.age<=55&&!c.prison&&c.age-(d.last??-9)>=2&&ch(milBr(j).chance*(milKind(j)==="off"?.8:1)*1.25))milOrders()}
@@ -7405,7 +7413,7 @@ function milAsk(){const j=C().job;if(!canPromote(j))return R("You're already at 
  if(j.yal<milTime(j)){const n=milTime(j)-j.yal;return R(`The board won't look at you yet. You need ${n} more year${n>1?"s":""} as ${aOrAn(jobTitle(j))} ${jobTitle(j)}.`,false)}
  return act(0,()=>{j.asked=true;if(ch(milOdds(j)*.6)){const m=milPromote();return R(`You asked to go before the board early, and it worked. You're now ${aOrAn(jobTitle(j))} ${jobTitle(j)}.`,true,m)}
   j.perf=clamp(j.perf-2);add("mood",-3);return R("You asked to go before the board. They said your time will come.")})}
-function milStop(){return C().mil?.dishonor?"The military won't take you back after how you left.":null}
+function milStop(){const c=C();return c.mil?.dishonor?"The military won't take you back after how you left.":c.mil?.pension?"You've retired from the military.":c.age>=MIL_END?`The military takes nobody over ${MIL_END-1}.`:null}
 
 // ---- Deployments ----
 // Own places and words. [country, flag, where, why]
