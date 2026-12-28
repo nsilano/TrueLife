@@ -13,7 +13,7 @@ enum Screens {
         case .work: WorkScreen()
         case .sector(let s): SectorScreen(sector: s)
         case .partTime: JobBoardScreen(partTime: true)
-        case .military: SectorScreen(sector: "military")
+        case .military: MilitaryScreen()
         case .special: CastingScreen(page: "special")
         case .casting(let page): CastingScreen(page: page)
         case .biz(let page): BizScreen(page: page)

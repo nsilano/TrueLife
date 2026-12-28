@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- **Military on iPhone (web + Swift, 2026-12-28):** ranks, promotions, deployments, the minefield and medals are level with the web. `TrueLife/Core/Military.swift`, `TrueLife/Views/MilitaryViews.swift`, `Tests/Fixtures/military.txt` (from `node web/tools/mil_fixture.js`). AI companies and the newer business decisions are still web only and being ported next.
 - **Business survival tuned (web only, 2026-12-28):** hotel and cruise eased; neglect costs more for device makers, farms, ranches and fishing.
 - **Grocery, pet, sports, furniture and kitchen shops each have their own main decision (web only, 2026-12-28):** `SHOPW` in `web/src/work.js`, test `web/test/road.js`.
 - **Trucking chooses driver hours; delivery chooses its speed promise and holiday plan (web only, 2026-12-28):** `DUTY`, `PROMISE`, `PEAK` in `web/src/work.js`, test `web/test/fares.js`.
@@ -249,6 +250,26 @@ _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Added (Military ranks, deployments and minefield on iPhone) – 2026-12-28, Claude
+**What the owner asked for:** "Yes do it all", to bringing the military, AI companies and new business decisions to the iPhone app. This is the first part.
+
+**What changed for the player (iPhone):**
+- Same as the web: five branches with enlisted and officer ladders on US basic pay, promotion cards, deployment orders, medals, veterans disability pay and a service record on the Military screen. Old saves keep their rank title and never lose pay.
+- The minefield: tap to clear, hold to flag (with a light vibration when Vibration is on), a Flag mode button, the metal detector and "Desert my post". Squares are about 40 points on an iPhone SE. The board is saved, so closing the app brings it back.
+- Developer console has a Military group. Four new achievements (Boots on the Ground, Pinned, Old Hand, Top Brass).
+
+**How it works (code):**
+- Web: `web/tools/mil_fixture.js` added (no game change).
+- Swift: `Core/Military.swift` (tables, promotions, deployments, minefield, medals), `Views/MilitaryViews.swift` (screen, minefield, small field on the mine card); `Job.refused/boost`, `Character.mil`, `Pending.field`, `Modal.field` (all optional); hooks in Aging, Careers, Actions, Events, Dev, Achievements, Acting.tidyOldSave.
+
+**Web ↔ Swift parity:** Done in both. Retirement at 62 is not on the web's live branch yet.
+
+**Tests:** `testMilitaryMatchesTheWeb` (ladders, 250 solver cases, 35 mine layouts, 400 odds cases, old saves) and `testDeploymentFromOrdersToMedal` pass on Linux. SwiftUI files are checked by the Mac build.
+
+**Files touched:** TrueLife/Core/{Military,Models,Game,Acting,Careers,Actions,Aging,Events,Dev,Achievements}.swift, TrueLife/Views/{MilitaryViews,RootView,Screens,WorkScreens,DevConsole}.swift, TrueLife/App/GameStore.swift, Tests/{LifeSimCoreTests/CoreTests.swift,Fixtures/military.txt,ScreenTour/ScreenTour.swift}, web/tools/mil_fixture.js, CHANGELOG.md
+
+**Not done / follow-ups:** AI companies, the reworked businesses, the stress test fixes and their achievements on iPhone.
 
 ### Changed (hotel and cruise easier; neglect costs more for device makers, farms, ranches and boats) – 2026-12-28, Claude
 **What the owner asked for:** hotels and cruises failed about 1 in 4 ordinary owners; careless device makers and farm or ranch owners almost never failed.

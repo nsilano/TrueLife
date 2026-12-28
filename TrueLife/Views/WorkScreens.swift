@@ -86,12 +86,14 @@ struct SectorScreen: View {
     @Environment(GameStore.self) private var store
     var sector: String
     var body: some View {
+        if sector == "military" { MilitaryScreen() } else { list }
+    }
+    @ViewBuilder private var list: some View {
         let _ = store.rev
         let g = store.game
         let title = sector == "board" ? "Job Board" : g.T("SECTORS")[sector]["name"].string
         Page(title: title) {
             if sector == "board" { ForEach(g.listings(partTime: false).sorted { $0.salary > $1.salary }, id: \.id) { JobRow(j: $0) } }
-            else if sector == "military" { ForEach(g.milJobs, id: \.id) { JobRow(j: $0) } }
             else { ForEach(g.careersIn(sector).sorted { $0.salary > $1.salary }, id: \.id) { JobRow(j: $0) } }
         }
     }

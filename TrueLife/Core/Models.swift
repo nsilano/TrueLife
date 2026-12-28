@@ -124,6 +124,8 @@ public struct Job: Codable, Equatable {
     public var since: Int? = nil
     /// A seat on the bench: the judge career runs this job.
     public var bench: Bool? = nil
+    /// Military: you refused orders once, and a medal or deployment has the board's eye.
+    public var refused: Bool? = nil, boost: Bool? = nil
 }
 
 /// One line of the resume: a job the player used to hold.
@@ -385,6 +387,7 @@ public struct Character: Codable, Equatable {
     public var biz: Business? = nil
     /// Movie director career, and directing pay already deposited this year, still to be listed and taxed.
     public var dir: Directing? = nil
+    public var mil: MilRecord? = nil
     public var dirPay: Int? = nil
     /// Natural writing talent, and when you last gave an awards speech.
     public var knack: Int? = nil, spoke: Int? = nil
@@ -558,6 +561,8 @@ public struct Pending: Codable, Equatable {
     public var sl: [Int]? = nil
     /// The names typed for new babies.
     public var names: [String]? = nil
+    /// The minefield of a deployment in progress.
+    public var field: MineField? = nil
 }
 
 // MARK: - Market (shop stock, regenerated every year)
@@ -648,6 +653,7 @@ public struct Modal: Codable, Equatable {
     public var icon: String? = nil
     /// The faces on a news card.
     public var folks: [Person]? = nil
+    public var field: MiniField? = nil
 }
 
 public struct ModalMeter: Codable, Equatable, Identifiable {

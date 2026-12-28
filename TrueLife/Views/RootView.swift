@@ -128,6 +128,7 @@ struct PopupHost: View {
                 Color.black.opacity(0.6).ignoresSafeArea().transition(.opacity)
                 if p.kind == "babyname" { BabyNamePopup(p: p).id(p.text).transition(Motion.popup("yes")) }
                 else if p.kind == "moveout", p.mo != nil { MoveOutPopup(p: p).id(p.text).transition(Motion.popup()) }
+                else if p.kind == "depl", p.mode == "field", p.field != nil { MinefieldPopup(p: p).id(store.popupKey).transition(Motion.popup()) }
                 else if p.kind == "award", p.step == 2 { SpeechPopup(p: p).transition(Motion.popup()) }
                 else { EventPopup(p: p).id(store.popupKey).transition(Motion.popup(p.type == "love" ? "love" : p.tone ?? "")) }
             } else if let rc = store.game.race {
@@ -203,7 +204,7 @@ struct EventPopup: View {
         let isLove = p.type == "love", isMeet = p.kind == "meet"
         let border = isMeet ? (isLove ? Theme.pink : Theme.yellow) : (p.tone == "friend" ? Theme.yellow : p.tone == "yes" ? Color(hex: 0x2FB36B) : Theme.ember)
         PopupBox(border: border, banner: p.who != nil ? (p.whoRel ?? "") : (p.cat.isEmpty ? "Life" : p.cat), bannerName: p.who, faces: eventFaces, bannerColor: border, title: p.title.isEmpty ? "Something happened" : p.title, icon: isMeet ? (isLove ? "heart" : "chat") : p.kind == "house" ? "home" : p.kind == "tuition" ? "school" : "spark",
-                 art: p.kind == "judp" ? p.ctx?["art"] : p.kind == "legacy" ? Art.legacy(p.mode) : p.kind == "fan" ? (p.mode == "mail" ? "actor_fan_mail" : "actor_private_security") : ["trial": "gavel", "arrest": "police_badge", "lawyer": "lawyer", "plea": "plea", "riot": "riot", "nolicense": "pulled_over", "carpet": "red_carpet", "award": "award_trophy", "scandal": "paparazzi", "fan": "fame_star"][p.kind]) {
+                 art: p.kind == "depl" ? (p.mode == "medal" ? "medal" : "helmet") : p.kind == "judp" ? p.ctx?["art"] : p.kind == "legacy" ? Art.legacy(p.mode) : p.kind == "fan" ? (p.mode == "mail" ? "actor_fan_mail" : "actor_private_security") : ["trial": "gavel", "arrest": "police_badge", "lawyer": "lawyer", "plea": "plea", "riot": "riot", "nolicense": "pulled_over", "carpet": "red_carpet", "award": "award_trophy", "scandal": "paparazzi", "fan": "fame_star"][p.kind]) {
             VStack(spacing: 9) {
                     Text(p.text).font(Theme.font(14)).foregroundStyle(Theme.text).multilineTextAlignment(.center).padding(.horizontal, 14)
                     if let rows = p.rows { PopupRows(rows: rows) }
@@ -352,6 +353,7 @@ struct ResultPopup: View {
                 }
                 if m.money != 0 { Text(Fmt.signedMoney(m.money)).font(Theme.font(20, .bold)).foregroundStyle(m.money > 0 ? Theme.green : Theme.coral) }
                 if !m.rows.isEmpty { PopupRows(rows: m.rows) }
+                if let f = m.field { MiniMineField(f: f) }
                 PopupMeters(items: m.meters.map { ($0.label, $0.value) }, tones: Dictionary(m.meters.compactMap { meter in meter.tone.map { (meter.label, $0) } }, uniquingKeysWith: { first, _ in first }), deltas: Dictionary(m.meters.compactMap { meter in meter.delta.map { (meter.label, $0) } }, uniquingKeysWith: { first, _ in first }), inverted: Set(m.meters.filter { $0.inverted }.map { $0.label }))
                 BlueButton(text: "OK") { store.modal = nil }.padding(.horizontal, 28)
             }

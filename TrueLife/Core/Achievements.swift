@@ -55,6 +55,10 @@ extension Game {
         y("job", "work", "b", "First Paycheck", "Get a job.", "payday") { g, f in f.c.job != nil }
         n("gigs", "work", "b", "Side Hustle", "Finish 10 freelance gigs, across all your lives.", "headset", goal: 10) { g, f in g.ach.count("gig") }
         y("uniform", "work", "b", "In Uniform", "Serve in the military.", "helmet") { g, f in f.c.job?.sector == "military" }
+        y("tour", "work", "b", "Boots on the Ground", "Complete a deployment.", "helmet") { g, f in (f.c.mil?.log ?? []).contains { $0.r == "Completed" } }
+        y("medal", "work", "s", "Pinned", "Earn a military medal.", "medal") { g, f in !(f.c.mil?.medals.isEmpty ?? true) }
+        n("tours", "work", "s", "Old Hand", "Complete 4 deployments in one life.", "helmet", goal: 4) { g, f in (f.c.mil?.log ?? []).filter { $0.r == "Completed" }.count }
+        y("topbrass", "work", "g", "Top Brass", "Reach the highest rank in a military branch.", "medal") { g, f in f.c.job.map { g.isMil($0) && !g.canPromote($0) } ?? false }
         y("retire", "work", "b", "Out of Office", "Retire.", "beach_chair") { g, f in f.c.retired }
         y("ladder", "work", "s", "Top of the Ladder", "Climb to the highest title of a job with at least 3 ranks.", "job_executive") { g, f in f.c.job.map { $0.titles.count > 2 && !g.canPromote($0) } ?? false }
         n("salary", "work", "s", "Name Your Price", "Earn a salary of $250,000 a year.", "take_home_pay", goal: 250000, money: true) { g, f in f.c.job?.salary ?? 0 }

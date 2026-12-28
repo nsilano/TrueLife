@@ -151,6 +151,20 @@ struct DevConsole: View {
         let g = store.game
         return DevGroup(id: "director", title: "Movie director", parts: [.chips([Shortcut("Max director bars") { g.devMaxDir() }]), .note("Also adds three past films, so every script is open.")])
     }
+    private var militaryGroup: DevGroup {
+        let g = store.game, c = store.c
+        let why = c.prison != nil ? "Military shortcuts don't work from prison." : c.age < 17 ? "Jump to age 18 first." : ""
+        var line = "Not serving"
+        if let j = c.job, g.isMil(j) { line = "\(g.milBranch(j).n) · \(g.jobTitle(j)) · \(c.mil?.tours ?? 0) deployments" }
+        var join: [Shortcut] = Game.milIds.map { id in
+            let title = Game.milNames[id]?.0 ?? id
+            return Shortcut(title, "Join: \(title)") { g.devMil("join|\(id)") }
+        }
+        join += [("Promote me", "promote"), ("Start a deployment", "deploy"), ("Clear the minefield", "win"), ("Hit a mine: wounded", "hurt"), ("Hit a mine: discharged", "discharge"), ("Hit a mine: killed", "die")].map { x in
+            Shortcut(x.0) { g.devMil(x.1) }
+        }
+        return DevGroup(id: "mil", title: "Military", parts: [.why(why), .note(line), .chips(join)])
+    }
     private var judgeGroup: DevGroup {
         let g = store.game, c = store.c
         var why = ""
@@ -191,7 +205,7 @@ struct DevConsole: View {
     }
     private var groups: [DevGroup] {
         var L = [moneyGroup, ageGroup, statsGroup, schoolGroup, bizGroup]
-        L += [investGroup, actingGroup, directorGroup, judgeGroup, fameGroup, achGroup]
+        L += [investGroup, actingGroup, directorGroup, judgeGroup, militaryGroup, fameGroup, achGroup]
         return L
     }
     /// Every button and list choice in the console, plus all business types, as one flat list.

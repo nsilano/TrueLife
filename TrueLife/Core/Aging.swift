@@ -134,7 +134,7 @@ extension Game {
         if let d = j.danger, ch(d * 6) {
             if ch(0.1) { die("injuries sustained in the line of duty"); return }
             add("health", -ri(6, 14)); add("mood", -6)
-            tell("health", pickS(["You were hurt during a training exercise.", "A deployment left you with scars you can't see and a few you can.", "You took a hard hit on duty and spent weeks recovering."]), "Health down", h: "Hurt on duty", p: 60, tone: "no")
+            tell("health", pickS(["You were hurt during a training exercise.", "The job left you with scars you can't see and a few you can.", "You took a hard hit on duty and spent weeks recovering."]), "Health down", h: "Hurt on duty", p: 60, tone: "no")
         }
         var d = ri(-8, 5) + drift(pull("work") * 10)
         if c.st.mood < 30 { d -= 4 }; if c.st.energy < 25 { d -= 4 }; if c.addict.alcohol > 60 { d -= 6 }
@@ -146,11 +146,11 @@ extension Game {
         // Pay follows performance: strong years earn real raises, average years only keep up with living costs, bad years earn nothing.
         let base = jobs.first { $0.id == j.id }
         let capped = base.map { Double(j.salary) >= Double($0.salary) * pow(j.mult, Double(j.level)) * 1.4 } ?? false
-        let pr = capped ? 0 : j.perf >= 80 ? ri(2, 3) : j.perf >= 65 ? ri(1, 2) : j.perf >= 45 ? 1 : 0
+        let pr = isMil(j) || capped ? 0 : j.perf >= 80 ? ri(2, 3) : j.perf >= 65 ? ri(1, 2) : j.perf >= 45 ? 1 : 0
         if pr > 0 {
             j.salary = j.salary * (100 + pr) / 100; c.job = j
             if pr >= 3 { write(j.perf >= 80 ? "Your boss was thrilled with your work. You got a \(pr)% raise and now earn \(Fmt.money(j.salary)) a year." : "Solid reviews earned you a \(pr)% raise. You now earn \(Fmt.money(j.salary)) a year.") }
-        } else if j.perf < 30 && !capped { c.job = j; write("Your pay didn't change this year. Your reviews were poor.") }
+        } else if j.perf < 30 && !capped && !isMil(j) { c.job = j; write("Your pay didn't change this year. Your reviews were poor.") }
         c.job = j
         // Poor performance has consequences: a warning first, then discipline (military, because you're under contract) or the sack.
         if j.perf < 35 {
@@ -158,7 +158,7 @@ extension Game {
             if mil {
                 if low == 1 { add("stress", 8); add("mood", -6); j.perf = clamp(j.perf + 8); c.job = j; write("Your commanding officer gave you extra duty for poor performance.", "Stress up · " + MINUS + "6 Mood") }
                 else if low == 2 { j.salary = j.salary * 92 / 100; c.job = j; add("mood", -8); tell("work", "You were disciplined and lost part of your pay. You now earn \(Fmt.money(j.salary)) a year.", MINUS + "8 Mood", h: "Pay cut", p: 60, tone: "no") }
-                else if j.level > 0 { j.level -= 1; j.salary = Int(Double(j.salary) / j.mult); j.low = 1; c.job = j; add("mood", -12); tell("work", "You were demoted to \(jobTitle(j)) for repeated poor performance.", MINUS + "12 Mood", h: "Demoted", p: 65, tone: "no", row: ["New salary", Fmt.money(j.salary)]) }
+                else if j.level > 0 { j.level -= 1; j.salary = isMil(j) ? milPay(j) : Int(Double(j.salary) / j.mult); j.low = 1; c.job = j; add("mood", -12); tell("work", "You were demoted to \(jobTitle(j)) for repeated poor performance.", MINUS + "12 Mood", h: "Demoted", p: 65, tone: "no", row: ["New salary", Fmt.money(j.salary)]) }
                 else { endJob(); add("mood", -15); tell("work", "Your contract was ended with an administrative discharge for poor performance.", MINUS + "15 Mood", h: "Discharged", p: 75, tone: "no"); return }
             } else if low == 1 && j.perf >= 15 {
                 c.job = j; add("stress", 6); write("Your boss gave you a written warning about your performance. Improve or risk losing your job as \(jobTitle(j).lowercased()).", "Stress up")
@@ -166,6 +166,7 @@ extension Game {
                 endJob(); add("mood", -12); tell("work", "You were fired from your job as \(jobTitle(j).lowercased()) for poor performance.", MINUS + "12 Mood", h: "You're fired", p: 75, tone: "no"); return
             } else { c.job = j; write("Your boss is watching your performance closely. Your job is on the line.") }
         } else { j.low = 0; c.job = j }
+        if isMil(j) { milYear(); return }
         if j.perf >= 75 && j.yal >= 2 && canPromote(j) && ch(min(0.9, j.promo * swing("promo", 0.6) * (j.perf >= 90 ? 1.4 : 1) * (c.ed.diploma ? 1 : 0.7) * (c.ed.degree != nil || c.ed.grades >= 85 ? 1.15 : 1))) {
             let ot = jobTitle(j), os = j.salary
             j.level += 1; j.yal = 0; j.salary = Int(Double(j.salary) * j.mult); c.job = j
@@ -385,6 +386,7 @@ extension Game {
         var royal = 0
         if var y = c.royal { royal = y.pay; inc.append(FinRow(name: "Residuals from " + y.from, amount: royal)); y.left -= 1; c.royal = y.left <= 0 ? nil : y }
         if iv.cash > 0 { inc.append(FinRow(name: "Dividends and interest", amount: iv.cash)) }
+        if let va = c.mil?.va, va > 0 { inc.append(FinRow(name: "Veterans disability", amount: va)) }
         if c.retired && c.pension > 0 { inc.append(FinRow(name: "Pension", amount: c.pension)) }
         if statePension > 0 { inc.append(FinRow(name: a >= 65 ? "Senior benefits" : "State pension", amount: statePension)) }
         else if a >= 18 && ci["un"].int > 0 && !hasWork && c.biz == nil && !c.retired && !inCollege && c.prison == nil && homeKind != "parents" && a < ci["pen"][0].int { inc.append(FinRow(name: "Unemployment assistance", amount: ci["un"].int)) }

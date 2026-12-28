@@ -72,6 +72,39 @@ extension Game {
         if let miss = t.sorted().first(where: { !canBind($0, e.id) }) { return NO("This one needs a living \(miss).") }
         present(e); return R("The prompt is open.")
     }
+    // Military
+    /// `x` is what to do, with a job id after a bar for join.
+    public func devMil(_ x: String) -> Result {
+        let w = x.components(separatedBy: "|"), k = w[0], v = w.count > 1 ? w[1] : ""
+        if c.prison != nil { return NO("Get out of prison first.") }; if c.age < 17 { return NO("Jump to age 18 first.") }
+        if k == "join" {
+            guard let j = jobs.first(where: { $0.id == v }), Game.milJobMap[v] != nil else { return NO("Pick a branch.") }
+            if c.job != nil { endJob() }
+            c.ed.diploma = true; c.mil?.dishonor = nil
+            var job = Job(id: v, titles: j.titles, partTime: false, salary: j.salary, emp: pickS(T("EMP")[j.emp].strings), sector: "military")
+            job.since = c.age; job.perf = 70; job.years = 2; job.mult = 1.3; job.promo = 0; job.hours = "normal"
+            c.job = job; c.job!.team = makeTeam(c.job!)
+            return R("You're now \(Fmt.aOrAn(jobTitle(c.job!))) \(jobTitle(c.job!)) in the \(milBranch(c.job!).n).")
+        }
+        if ["win", "hurt", "discharge", "die"].contains(k) {
+            var p = s.pending
+            if p?.kind != "depl" || p?.mode != "field" {
+                if p != nil { return NO("Answer the event on screen first.") }
+                if !isMil(c.job) { return NO("Join a branch first.") }
+                milShipOut(ri(0, Game.milMissions.count - 1)); p = s.pending
+            }
+            guard var q = p else { return NO("Join a branch first.") }
+            if q.field?.mines == nil { q.field?.mines = mfLay(0) }
+            let card = k == "win" ? milWin(q) : milHit(q, q.field?.mines?.first ?? 0, k)
+            if let card { notices.append(card) }
+            return R("Done.")
+        }
+        if !isMil(c.job) { return NO("Join a branch first.") }
+        if k == "promote" { if !canPromote(c.job!) { return NO("You're already at the top rank.") }; notices.append(milPromote()); return R("Promoted.") }
+        if k == "deploy" { if s.pending != nil { return NO("Answer the event on screen first.") }; milOrders(); return R("Deployment orders sent.") }
+        return NO("Pick a shortcut.")
+    }
+
     // Judge career
     func devLaw() {
         if !hasDeg("jd") { c.ed.degrees.append(Degree(id: "jd", name: "Law Degree", field: "Law", level: 4)) }

@@ -329,6 +329,17 @@ final class GameStore {
         game.verdict = nil; game.verdictRows = nil; game.verdictMeters = []; game.verdictArt = nil; game.verdictKicker = nil
         changed()
     }
+    /// One move on a deployment minefield: "dig", "flag" or "detect".
+    func mine(_ kind: String, _ i: Int, held: Bool = false) {
+        guard modal == nil, let f = game.s.pending?.field else { return }
+        #if canImport(UIKit)
+        if held && settings.buzz && i < f.open.count && f.open[i] == 0 { UIImpactFeedbackGenerator(style: .medium).impactOccurred() }
+        #endif
+        if let card = game.mineMove(kind, i) { modal = card; statActed = true }
+        changed()
+    }
+    func mineMode(_ mode: String) { game.mineMode(mode); changed() }
+    func mineDesert() { if let card = game.mineDesert() { modal = card; statActed = true }; changed() }
     /// Plays one fight round; when the fight ends, shows the result popup.
     func fightDo(_ f: () -> FightEnd?) {
         let before = game.c

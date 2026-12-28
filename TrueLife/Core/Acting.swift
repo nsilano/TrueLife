@@ -448,7 +448,7 @@ extension Game {
     }
     /// Puts an older save right when it is opened.
     public func tidyOldSave() {
-        repairActorNames(); bizPayFix()
+        repairActorNames(); bizPayFix(); milFix()
         c.conds.removeAll { !Game.condAge($0, c.age) } // small children used to be able to get anxiety or depression
     }
     public func repairActorNames() {

@@ -820,6 +820,7 @@ extension Game {
     }
     func askPromotion(bonus: Double = 0) -> Result {
         guard let j = c.job else { return NO("You don't have a job.") }
+        if isMil(j) { return milAsk() }
         if !canPromote(j) { return NO("You're already at the top here.") }
         if j.asked { return NO("You already asked this year.") }
         return act(0) {

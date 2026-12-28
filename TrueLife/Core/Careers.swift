@@ -47,6 +47,7 @@ extension Game {
     func jobQualified(_ j: JobDef) -> Bool { jobReqs(j).allSatisfy { $0.ok || $0.soft } }
 
     public func jobStop(_ j: JobDef) -> String? {
+        if j.sector == "military", let stop = milStop() { return stop }
         if c.biz != nil && c.biz?.run != true && !j.partTime { return c.biz?.hired == true ? "You're running a company. Step down first." : "You're running a company. Sell it first." }
         if c.prison != nil { return "You can't apply for jobs from prison." }
         if c.fugitive { return "No employer will hire someone who is on the run." }
@@ -144,6 +145,7 @@ extension Game {
             if !ch(p) { return reject(rejectLine(j, nil, emp), nil) }
             let old = c.job; if let o = old { recordJob(o) }
             c.job = Job(id: j.id, titles: j.titles, partTime: j.partTime, salary: j.salary * ri(92, 108) / 100 * (100 + schoolEdge.pay) / 100, emp: emp, sector: j.sector, grants: j.grants, vol: j.vol ?? false, mult: j.mult ?? 1.3, promo: j.promo ?? 0.35, danger: j.danger)
+            if isMil(c.job) { c.job!.salary = milPay(c.job!) }
             c.job!.hours = "normal"; c.job!.since = c.age; c.job!.team = makeTeam(c.job!)
             c.retired = false; s.jobsHeld += 1; add("mood", 6); glow(3)
             let m = (old != nil ? "You left your job as \(jobTitle(old!).lowercased()). " : "") + "You got hired as \(Fmt.aOrAn(title)) \(title.lowercased()) at \(emp)!"

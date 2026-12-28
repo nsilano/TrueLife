@@ -4222,3 +4222,75 @@ extension CoreTests {
 }
 private extension Result { var buttonsPitch: Bool { ask?.buttons.contains { $0.1.hasPrefix("pitch") } ?? false } }
 private extension Pending { func with(_ x: [String: String]) -> Pending { var p = self; p.ctx = x; return p } }
+
+extension CoreTests {
+    /// Ranks, pay, promotion and mine odds, the minefield layouts and the solver, against the web game (Tests/Fixtures/military.txt, made by web/tools/mil_fixture.js).
+    func testMilitaryMatchesTheWeb() throws {
+        let g = try makeGame(); let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Fixtures/military.txt")
+        let web = try String(contentsOf: url, encoding: .utf8).split(separator: "\n").map(String.init)
+        var out: [String] = [], seed = 7
+        func next(_ n: Int) -> Int { seed = (seed * 48271) % 2147483647; return seed % n }
+        g.newLife("Ana", "Reed", "female", country: "United States"); g.c.people = []; g.c.age = 30
+        for id in Game.milIds { let j = g.jobs.first { $0.id == id }!; out.append("job \(id) " + j.titles.joined(separator: ",") + " " + Game.milPayTable[Game.milJobMap[id]!.kind]!.map(String.init).joined(separator: ",")) }
+        for m in Game.milMissions { out.append("mission " + m.joined(separator: "|")) }
+        for _ in 0..<250 {
+            let first = next(64); var mines: [Int] = []
+            while mines.count < 10 { let k = next(64); if k != first && !Game.mfNear(first).contains(k) && !mines.contains(k) { mines.append(k) } }
+            var open = Array(repeating: 0, count: 64); Game.mfFlood(mines, &open, first)
+            out.append("field \(first) " + mines.map(String.init).joined(separator: ",") + " \(Game.mfSolvable(mines, first) ? 1 : 0) \(open.filter { $0 != 0 }.count)")
+        }
+        for (luck, name) in [(0.02, ".02"), (0.12, ".12"), (0.31, ".31"), (0.5, ".5"), (0.67, ".67"), (0.88, ".88"), (0.97, ".97")] {
+            for first in [0, 9, 27, 56, 63] { g.flat = luck; out.append("lay 0\(name) \(first) " + g.mfLay(first).map(String.init).joined(separator: ",")) }
+        }
+        g.flat = 0.5
+        for _ in 0..<400 {
+            let id = Game.milIds[next(10)], J = g.jobs.first { $0.id == id }!
+            let level = next(J.titles.count), yal = next(8), perf = 30 + next(71), boost = next(2), fit = next(101), smarts = next(101), tours = next(9), health = next(101), mood = next(101), charm = next(101), karma = next(101), stress = next(101)
+            g.c.st.smarts = smarts; g.c.st.charm = charm; g.c.st.mood = mood; g.c.st.health = health; g.c.st.energy = 80; g.c.karma = karma; g.c.stress = stress; g.c.fit = fit
+            var d = MilRecord(); d.tours = tours; g.c.mil = d
+            var j = Job(id: id, titles: J.titles, partTime: false, salary: 30000, emp: "x", sector: "military"); j.level = level; j.yal = yal; j.perf = perf; j.boost = boost == 1; j.years = 5; g.c.job = j
+            out.append("odds \(id) \(level) \(yal) \(perf) \(boost) \(fit) \(smarts) \(tours) \(health) \(mood) \(charm) \(karma) \(stress) = " + String(format: "%.6f %.6f", g.milOdds(j), g.milDeathOdds()) + " \(g.milPay(j)) \(g.milDetectors(j)) \(g.milTime(j))")
+        }
+        for b in ["army", "navy", "air_force", "marines", "coast_guard", "officer"] {
+            let short: [(String, Int)] = Game.milOld[b]!.sorted { $0.value < $1.value }.map { ($0.key, $0.value) }
+            for (title, _) in short {
+                var j = Job(id: b, titles: short.map { $0.0 }, partTime: false, salary: 1000, emp: "x", sector: "military")
+                j.level = short.firstIndex { $0.0 == title }!; j.perf = 60; j.years = 3; g.c.job = j; g.milFix()
+                out.append("old \(b) \(title) = \(g.c.job!.level) \(g.c.job!.salary)")
+            }
+        }
+        XCTAssertEqual(out.count, web.count)
+        let bad = zip(out, web).filter { $0 != $1 }
+        XCTAssertTrue(bad.isEmpty, "\(bad.count) lines differ. First:\n swift \(bad.first?.0 ?? "")\n web   \(bad.first?.1 ?? "")")
+    }
+
+    /// Join, get orders, clear the field, be wounded and keep the board through a save.
+    func testDeploymentFromOrdersToMedal() throws {
+        let g = try makeGame(); g.s.rng = Mulberry(seed: 11)
+        g.c.age = 22; g.c.ed.diploma = true; g.c.prison = nil
+        XCTAssertTrue(g.devMil("join|navy").ok); XCTAssertEqual(g.jobTitle(g.c.job!), "Seaman Recruit")
+        g.s.pending = nil; g.s.pq = nil
+        g.milOrders(0); XCTAssertEqual(g.s.pending?.title, "Deployment Orders")
+        g.choose(0); XCTAssertEqual(g.s.pending?.mode, "field")
+        XCTAssertNil(g.mineMove("dig", 27))
+        let saved = try JSONDecoder().decode(GameState.self, from: JSONEncoder().encode(g.s))
+        XCTAssertEqual(saved.pending?.field, g.s.pending?.field)
+        let money = g.c.money, mines = g.s.pending!.field!.mines!
+        var card: Modal? = nil
+        for i in 0..<64 where !mines.contains(i) && card == nil { card = g.mineMove("dig", i) }
+        XCTAssertEqual(card?.title, "Field Cleared"); XCTAssertEqual(g.c.money, money + 4000); XCTAssertEqual(g.c.mil?.tours, 1)
+        if g.s.pending?.mode == "medal" { g.choose(0); XCTAssertEqual(g.c.mil?.medals.count, 1) }
+        XCTAssertNil(g.s.pending)
+        // A mine: wounded, and the board shows on the card.
+        g.milOrders(1); g.choose(0); _ = g.mineMove("dig", 0)
+        if g.s.pending?.mode == "field" {
+            let hit = g.milHit(g.s.pending!, g.s.pending!.field!.mines![0], "hurt")
+            XCTAssertEqual(hit?.title, "Mine!"); XCTAssertNotNil(hit?.field); XCTAssertEqual(g.s.pending?.mode, "medal")
+        }
+        // Refusing twice ends the service and bars you from coming back.
+        g.s.pending = nil; g.s.pq = nil
+        g.milOrders(2); g.choose(1); XCTAssertEqual(g.c.job?.refused, true)
+        g.milOrders(2); g.choose(1); XCTAssertNil(g.c.job); XCTAssertEqual(g.c.mil?.dishonor, "refusing orders")
+        XCTAssertNotNil(g.jobStop(g.jobs.first { $0.id == "army" }!))
+    }
+}

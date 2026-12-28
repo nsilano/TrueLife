@@ -193,6 +193,18 @@ struct Tour {
         for n in ["judcases", "judhears", "judstaff", "judseat", "judlog", "judprep", "judlaw"] { open("judge_" + n, .page(n)) }
         add("judge_case") { if let x = g.judToday.first(where: { $0.kind == "c" }) { store.navRequest = .page("judcase|" + x.id); store.changed() } }
         add("judge_test") { _ = g.devJudge("test|0"); store.changed() }
+        // Military and the minefield
+        add("mil_list") { life(24); g.c.job = nil; g.c.mil = nil; store.navRequest = .military; store.changed() }
+        add("mil_promotion") { _ = g.devMil("join|navy"); _ = g.devMil("promote"); if !g.notices.isEmpty { store.modal = g.notices.removeFirst() }; store.changed() }
+        add("mil_orders") { g.milOrders(2); store.changed() }
+        add("mil_field") { store.choose(0) }
+        add("mil_dug") { store.mine("dig", 27) }
+        add("mil_flag") { if let m = g.s.pending?.field?.mines { store.mine("flag", m[0]); if let i = (0..<64).first(where: { !m.contains($0) && g.s.pending?.field?.open[$0] == 0 }) { store.mine("flag", i) } }; if let m = g.s.pending?.field?.mines, let k = m.dropFirst().first { g.mineMode("detect"); store.mine("detect", k); g.mineMode("detect"); store.changed() } }
+        add("mil_wounded") { if let p = g.s.pending, let i = p.field?.mines?[1] { store.modal = g.milHit(p, i, "hurt"); store.changed() } }
+        add("mil_medal") { store.modal = nil; store.changed() }
+        add("mil_record") { store.choose(0); store.modal = nil; store.navRequest = .military; store.changed() }
+        add("mil_field_again") { g.s.pending = nil; g.s.pq = nil; g.milOrders(5); store.choose(0); store.mine("dig", 0); store.changed() }
+        add("mil_dev") { g.s.pending = nil; store.devOpen = true; store.devSection = "mil"; store.devQuery = ""; store.changed() }
         // Prison and death
         add("prison_main") { life(32); g.c.prison = Prison(total: 9, left: 7, crime: "burglary"); store.changed() }
         for (n, r) in [("activities", Route.activities), ("prison", .prison), ("mind", .pmind), ("jobs", .pjobs), ("gangs", .pgangs), ("letter", .pletter), ("yard", .pyard)] { open("prison_" + n, r) }

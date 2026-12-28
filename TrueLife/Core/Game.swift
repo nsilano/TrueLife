@@ -113,7 +113,7 @@ public final class Game {
     public var race: RaceSession?
 
     public init(catalog: Catalog, seed: UInt32? = nil) {
-        events = catalog.events; jobs = catalog.jobs; W = catalog.world; W0 = catalog.world; events0 = catalog.events; jobs0 = catalog.jobs
+        events = catalog.events; jobs = Game.milSetup(catalog.jobs); W = catalog.world; W0 = catalog.world; events0 = catalog.events; jobs0 = Game.milSetup(catalog.jobs)
         s = GameState(rng: Mulberry(seed: seed ?? UInt32.random(in: 1...UInt32.max)))
         newLife(nil, nil, nil)
     }
