@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- **Military career with real rank ladders and played deployments (web only, newest entry):** five branches, enlisted and officer, US basic pay; deployments are a minefield (tap, hold to flag, metal detector, desert), medals are kept. Code: `MIL_*` and `mil...` at the end of `web/src/work.js`, `mf...` in `web/src/ui.js`, ask for the field with `milOrders()`. Test: `web/test/military.js`.
 - **Deep playtest of takeovers and the whole game (2026-12-28, newest entry, web only):** money and logic bugs in buying rivals fixed; old saves from six earlier versions load.
 - **Growth rules by business, and rivals you can buy (web only, live 2026-12-28):** `BIZ_KIND` and `BIZ_TOP` in `web/src/work.js` set how hard each business is to break into and how big it can get before growth gets dearer (`bizDrag`). Rivals: `coList`, `coAct`, `coYear`, screen `bizco`, test `web/test/takeover.js`.
 - **iPhone catching up (2026-12-28):** pay quality, growth rules and rivals are on iPhone too. Hold'em and the developer console too.
@@ -236,6 +237,35 @@ _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Added (military ranks, deployments and a minefield) – 2026-12-28, Claude
+**What the owner asked for:** "In the military career in butlife you can not only rank up but when you get deployed you basically play a minigame of minesweeper here are some references please implement."
+
+**What changed for the player:**
+- Occupation > Military has Enlist and Officers for all five branches (officers need a bachelor's degree), and a service record with rank, years, deployments and medals.
+- Nine enlisted and ten officer ranks. Pay is 2026 US basic pay: enlisted $28,900 to $107,000, officers $49,800 to $228,000, plus up to 12% for years in rank.
+- Promotions need years in rank and depend on performance, fitness, smarts and deployments. A card shows new rank, new salary with the raise, and branch. Senior ranks are hard to reach.
+- Deployment orders come about every five years of service (Marines most often, Coast Guard least), saying where and why. Refusing once demotes; twice is a bad conduct discharge.
+- The minefield is 8 by 8 with 10 mines. The first tap is always safe and every field can be solved without guessing. Tap to clear, hold to flag (or Flag mode). Clear all safe squares to win: $4,000 combat pay, a performance and promotion boost, sometimes a medal.
+- Metal detector: 1 use, +1 with smarts 70+, +1 from sergeant or captain. It checks the square you pick.
+- Hitting a mine: killed (7% to 45%, by health and fitness), medical discharge with $14,000 a year (25%), or wounded and back to the unit.
+- Desert my post: the career ends, then arrest (70%) or life as a fugitive. No re-enlisting.
+- Medals: wear (mood, charm, promotion boost), pawn (cash, karma down) or refuse (karma up, performance down).
+- Closing the game mid-mission brings back the same field.
+- Four new achievements and a Military group in the developer console.
+
+**How it works (code):**
+- Web: `work.js` end (`MIL_*` tables, `milSetup` puts the ladders on `JOBS`, `milFix` moves old saves, `milYear`, `milOrders`, `mfLay`, `mfSolvable`, `mfMove`, `milResolve`); `ui.js` (`mfRender`, `mfAct`, pointer handling); `engine.js` (`yWork`, `normalize`, prompt kind `depl`, disability pay in `yMoney`); `actions.js` `promo`; `activities.js` `applyJob`/`jobStop`; `screens2.js`, `dev.js` (`devMil`), `extras.js` (`ACH`), `shell.html`.
+- Swift: None.
+- Save fields: `c.mil` {tours, medals, log, last, va, dishonor}, `job.boost`, `job.refused`. Old military saves keep their rank title and never lose pay.
+
+**Web ↔ Swift parity:** web only (Swift TODO: all of it).
+
+**Tests:** new `web/test/military.js` (old saves, touch play, 600 fields, 400 careers, six screen sizes), `achievements.js` extended. All passed, with 15 other web tests.
+
+**Files touched:** the web sources above, `web/test/military.js`, `web/test/achievements.js`, `web/dist/index.html`, `web/dist/version.txt`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** iPhone port. There is no wartime in the game, so deployment odds depend on branch only.
 
 ### Fixed (iPhone gets the latest takeover fixes) – 2026-12-28, Claude
 **What the owner asked for:** include web's newest takeover fixes in this iPhone batch.

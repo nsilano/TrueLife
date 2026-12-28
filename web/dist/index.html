@@ -558,6 +558,21 @@ select option{background:#13233A;color:#E6EDF7}select:disabled{opacity:.5}
 .lever.pull i{animation:leverPull .7s ease-in-out both}
 @keyframes leverPull{0%{transform:scaleY(1)}35%{transform:scaleY(.3)}100%{transform:scaleY(1)}}
 .pc.big.deal,.pc.big.flip{box-shadow:0 6px 14px #000a}
+.mdl.mfield{width:min(94vw,380px);max-width:none;min-width:0;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+.mfield .ttl{gap:10px}.mfield .ttl .evi{font-size:28px;line-height:1}
+.mdl.mfield p{font-size:13px}
+.mfcount{font-size:14px;text-align:center;margin:6px 0;color:#57b8ff}
+.mfb{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;margin:0 10px;padding:4px;background:#5d5640;border:2px dashed #b8b8b0;border-radius:6px;touch-action:none}
+.mfb button,.mfb i{aspect-ratio:1;min-width:0;min-height:0;padding:0;margin:0;border:0;border-radius:4px;background:linear-gradient(145deg,#f0d493,#cfa85c);box-shadow:inset 0 -3px 0 #0003;display:grid;place-items:center;font:800 19px/1 inherit;font-style:normal;color:#ffe234;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:none}
+.mfb button svg,.mfb i svg{width:72%;height:72%;pointer-events:none}
+.mfb .o{background:#756b52;box-shadow:inset 0 0 0 1px #0004}.mfb .n2{color:#2fe0ff}.mfb .n3{color:#ff6a5f}.mfb .n4,.mfb .n5,.mfb .n6,.mfb .n7,.mfb .n8{color:#ff9cf0}
+.mfb .flag.sure{box-shadow:inset 0 0 0 3px #e2322b}
+.mfb.mini{width:200px;margin:8px auto 2px;padding:3px;gap:1px}.mfb.mini i{font-size:11px;border-radius:2px}.mfb.mini .boom{background:#e2322b}
+.mftools{display:flex;gap:8px;margin:10px 10px 0}.mftools .opt{flex:1}.mdl .mftools .opt.on{background:#e08a1e}
+.mfield .opts{margin:8px 10px 0}.mdl .opt.ghost{background:#3a3f45}.mdl .opt.danger{background:#c62f22}
+@media (max-height:660px){.mdl.mfield p{display:none}.mfield .ttl{margin-top:0}.mfcount{margin:3px 0}.mftools,.mfield .opts{margin-top:6px}}
+@media (max-height:600px){.mfield .mfb{margin:0 18px}}
+@media (max-height:540px){.mfield .mfb{margin:0 30px}}
 .moveout .morows{margin:10px 12px 0;border:1px solid #31353a;border-radius:8px;overflow:hidden;text-align:left}
 .moveout .morow{display:flex;gap:10px;align-items:flex-start;padding:9px 11px;border-bottom:1px solid #2a2e32;cursor:pointer}.moveout .morow:last-child{border-bottom:0}
 .moveout .morow .dot{flex:none;width:16px;height:16px;border-radius:50%;border:2px solid #5a626c;margin-top:2px}
@@ -2532,7 +2547,7 @@ function blankCharacter(){return{first:"",last:"",g:"male",city:"",born:"",age:0
 // Stats the player can choose for a new life: [key, name, lowest, set]. Anything not chosen is left to chance.
 const START_STATS=[["health","Health",10,(c,v)=>c.st.health=v],["mood","Mood",0,(c,v)=>c.st.mood=v],["smarts","Smarts",0,(c,v)=>c.iq=c.st.smarts=v],
  ["charm","Charm",0,(c,v)=>c.looks=c.st.charm=v],["fit","Fitness",0,(c,v)=>c.fit=v],["karma","Karma",0,(c,v)=>c.karma=v]];
-function newLife(first,last,gender,opts){opts=opts||{};
+function newLife(first,last,gender,opts){milSetup();opts=opts||{};
  const keepFav=S&&S.fav;S=freshState();if(keepFav)S.fav=keepFav;
  const clean=s=>(s||"").trim().slice(0,20)||null;
  const c=S.c=blankCharacter();
@@ -2568,7 +2583,7 @@ function normalize(s){const c=s.c,b=blankCharacter();if(!c.country)c.country="Un
  if(!s.fav)s.fav=DEFAULT_FAV.slice();
  c.conds=c.conds.filter(id=>condAge(id,c.age)); // small children used to be able to get anxiety or depression
  repairActorNames(c.actor);settleFaces(c);payFix(c.biz);
- return s}
+ milSetup();if(s===S)milFix();return s}
 // Old saves (v1) get the new fields with sensible defaults.
 function migrate(s){
  if(!s||!s.c)return null;
@@ -2852,14 +2867,14 @@ function yWork(){const c=C(),j=c.job;if(!j)return;if(j.bench)return judWork(j);
  j.years++;j.yal++;j.asked=false;j.raised=false;tickTeam();
  if(j.sector)c.exp[j.sector]=(c.exp[j.sector]||0)+(j.partTime?.5:1);
  if(j.grants&&j.years>=j.grants.years&&!c.lic[j.grants.lic]){c.lic[j.grants.lic]=true;write(j.grants.text||"You earned a license!","+"+LICENSES[j.grants.lic].name)}
- if(j.danger&&ch(j.danger*6)){if(ch(.1)){die("injuries sustained in the line of duty");return}add("health",-ri(6,14));add("mood",-6);tell("health",pick(["You were hurt during a training exercise.","A deployment left you with scars you can't see and a few you can.","You took a hard hit on duty and spent weeks recovering."]),{d:"Health down",h:"Hurt on duty",p:60,tone:"no"})}
+ if(j.danger&&ch(j.danger*6)){if(ch(.1)){die("injuries sustained in the line of duty");return}add("health",-ri(6,14));add("mood",-6);tell("health",pick(["You were hurt during a training exercise.","The job left you with scars you can't see and a few you can.","You took a hard hit on duty and spent weeks recovering."]),{d:"Health down",h:"Hurt on duty",p:60,tone:"no"})}
  let d=ri(-8,5)+drift(pull("work")*10);if(c.st.mood<30)d-=4;if(c.st.energy<25)d-=4;if(c.addict.alcohol>60)d-=6;
  if(j.hours==="heavy"){add("stress",4);d+=2}else if(j.hours==="light")add("stress",-2);
  if(c.ed.degree||c.ed.grades>=85)d+=1;
  const mate=alive().find(p=>p.rel==="spouse"||p.rel==="partner");if(mate){if(mate.close>=70)d+=2;else if(mate.close<35)d-=3}
  j.perf=clamp(j.perf+d);
  // Pay follows performance: strong years earn real raises, average years only keep up with living costs, bad years earn nothing.
- {const base=JOBS.find(x=>x.id===j.id),capped=base&&j.salary>=base.salary*Math.pow(j.mult||1.3,j.level)*1.4;
+ if(!isMil(j)){const base=JOBS.find(x=>x.id===j.id),capped=base&&j.salary>=base.salary*Math.pow(j.mult||1.3,j.level)*1.4;
   const pr=capped?0:j.perf>=80?ri(2,3):j.perf>=65?ri(1,2):j.perf>=45?1:0;
   if(pr>0){j.salary=tr(j.salary*(100+pr)/100);if(pr>=3)write(j.perf>=80?`Your boss was thrilled with your work. You got a ${pr}% raise and now earn ${money(j.salary)} a year.`:`Solid reviews earned you a ${pr}% raise. You now earn ${money(j.salary)} a year.`)}
   else if(j.perf<30&&!capped)write("Your pay didn't change this year. Your reviews were poor.")}
@@ -2868,13 +2883,13 @@ function yWork(){const c=C(),j=c.job;if(!j)return;if(j.bench)return judWork(j);
   if(mil){
    if(j.low===1){add("stress",8);add("mood",-6);j.perf=clamp(j.perf+8);write("Your commanding officer gave you extra duty for poor performance.","Stress up · -6 Mood")}
    else if(j.low===2){j.salary=tr(j.salary*92/100);add("mood",-8);tell("work",`You were disciplined and lost part of your pay. You now earn ${money(j.salary)} a year.`,{d:MINUS+"8 Mood",h:"Pay cut",p:60,tone:"no"})}
-   else if(j.level>0){j.level--;j.salary=tr(j.salary/(j.mult||1.3));j.low=1;add("mood",-12);tell("work",`You were demoted to ${jobTitle(j)} for repeated poor performance.`,{d:MINUS+"12 Mood",h:"Demoted",p:65,tone:"no",row:["New salary",money(j.salary)]})}
+   else if(j.level>0){j.level--;j.salary=isMil(j)?milPay(j):tr(j.salary/(j.mult||1.3));j.low=1;add("mood",-12);tell("work",`You were demoted to ${jobTitle(j)} for repeated poor performance.`,{d:MINUS+"12 Mood",h:"Demoted",p:65,tone:"no",row:["New salary",money(j.salary)]})}
    else{endJob();add("mood",-15);tell("work","Your contract was ended with an administrative discharge for poor performance.",{d:MINUS+"15 Mood",h:"Discharged",p:75,tone:"no"});return}
   }else if(j.low===1&&j.perf>=15){add("stress",6);write(`Your boss gave you a written warning about your performance. Improve or risk losing your job as ${jobTitle(j).toLowerCase()}.`,"Stress up")}
   else if(ch(Math.min(.85,.12+(35-j.perf)/50+.2*(j.low-1)))){endJob();add("mood",-12);tell("work",`You were fired from your job as ${jobTitle(j).toLowerCase()} for poor performance.`,{d:MINUS+"12 Mood",h:"You're fired",p:75,tone:"no"});return}
   else write("Your boss is watching your performance closely. Your job is on the line.")
  }else j.low=0;
- if(j.perf>=75&&j.yal>=2&&canPromote(j)&&ch(Math.min(.9,(j.promo??.35)*swing("promo",.6)*(j.perf>=90?1.4:1)*(c.ed.diploma?1:.7)*(c.ed.degree||c.ed.grades>=85?1.15:1)))){const ot=jobTitle(j),os=j.salary;j.level++;j.yal=0;j.salary=tr(j.salary*(j.mult||1.3));NOTICES.push(payModal("promo",j,ot,os));add("mood",8);c.glow+=3;write(`You were promoted to ${jobTitle(j)}!`,`Salary ${money(j.salary)} · +8 Mood`)}
+ if(isMil(j))milYear(j);else if(j.perf>=75&&j.yal>=2&&canPromote(j)&&ch(Math.min(.9,(j.promo??.35)*swing("promo",.6)*(j.perf>=90?1.4:1)*(c.ed.diploma?1:.7)*(c.ed.degree||c.ed.grades>=85?1.15:1)))){const ot=jobTitle(j),os=j.salary;j.level++;j.yal=0;j.salary=tr(j.salary*(j.mult||1.3));NOTICES.push(payModal("promo",j,ot,os));add("mood",8);c.glow+=3;write(`You were promoted to ${jobTitle(j)}!`,`Salary ${money(j.salary)} · +8 Mood`)}
 }
 
 // Family and partners carry weight every year: a good home steadies you, a bad one or nobody at all wears you down.
@@ -2992,6 +3007,7 @@ function yMoney(){const c=C(),a=c.age,inc=[],exp=[];employeeActions=[];staffRene
  let royal=0;if(c.royal){royal=c.royal.pay;inc.push(["Residuals from "+c.royal.from,royal]);if(--c.royal.left<=0)c.royal=null}
  if(iv.cash)inc.push(["Dividends and interest",iv.cash]);
  if(c.retired&&c.pension)inc.push(["Pension",c.pension]);
+ if(c.mil?.va)inc.push(["Veterans disability",c.mil.va]);
  if(statePension()>0)inc.push([a>=65?"Senior benefits":"State pension",statePension()]);
  else if(a>=18&&CI().un>0&&!hasWork()&&!c.biz&&!c.retired&&!inCollege()&&!c.prison&&homeInfo().kind!=="parents"&&a<CI().pen[0])inc.push(["Unemployment assistance",CI().un]);
  const sp=ppl("spouse")[0];if(sp&&sp.age>=18&&sp.income)inc.push([sp.first+"'s income",tr(sp.income*.4)]);
@@ -3222,6 +3238,7 @@ function choose(i){const oldFame=fame();choose0(i);fameMood(oldFame);if(zeroHeal
 function stalePrompt(p){const c=C(),x=p.ctx||{};
  if(Object.values(p.ids||{}).some(id=>{const q=person(id);return!q||!q.alive}))return true;
  if(p.kind==="event"){const e=EVENTS.find(q=>q.id===p.id),r=e?.requires||{};return!e||!!e.prison!==!!c.prison||!!r.hasJob&&!c.job||!!r.hasPartner&&!partner()||!!r.hasCar&&!c.car}
+ if(p.kind==="depl")return p.step!=="medal"&&(!!c.prison||!isMil(c.job));
  if(p.kind==="judp")return!!c.prison||!onBench();
  if(p.kind==="dirp")return!!c.prison||!!c.fugitive||x.id==="set"&&!dirShooting()||x.id==="call"&&!!C().dir?.proj;
  if(p.kind==="house")return!!c.prison||(x.why==="out"?c.home.type!=="studio":homeInfo().kind!=="none");if(p.kind==="tuition")return!!c.prison||!inCollege();
@@ -3237,7 +3254,7 @@ function choose0(i){const p=S.pending;if(!p)return;S.pending=null;
  if(p.kind==="grad"){if(p.id==="gradc"){write(["You decided to keep studying.","You started looking for a job in your field.","You decided to take some time off and enjoy it."][i]||"You took a breath.");if(i===2)add("mood",3);return}write(["You decided to go to college.","You decided to join the workforce and start earning.","You decided to join the military.","You decided to take some time off and figure things out."][i]||"You took a breath.");if(i===3)add("mood",3);return}
  if(p.kind==="babyname")return resolveBabyName(p);if(p.kind==="house")return resolveHouse(p,i);if(p.kind==="tuition")return resolveTuition(p,i);if(p.kind==="party")return resolveParty(p,i);if(p.kind==="tenant")return resolveTenant(p,i);if(p.kind==="moveout")return resolveMoveOut(p,i);if(p.kind==="inspdmg")return resolveInspDmg(p,i);if(p.kind==="cargift")return resolveCarGift(p,i);if(p.kind==="kid")return resolveKid(p,i);
  if(p.kind==="trial")return resolveTrial(p,i);if(p.kind==="arrest")return resolveArrest(p,i);if(p.kind==="riot")return resolveRiot(p,i);if(p.kind==="nolicense")return resolveNoLicense(p,i);if(p.kind==="lawyer")return resolveLawyer(p,i);if(p.kind==="plea")return resolvePlea(p,i);
- if(p.kind==="visa")return resolveVisa(p,i);if(p.kind==="bizev")return bizResolve(p,i);if(p.kind==="dirp")return dirResolve(p,i);if(p.kind==="judp")return judResolve(p,i);if(p.kind==="link")return resolveLink(p,i);if(["carpet","award","scandal","fan","legacy","reboot","universe","tvraise","industry","pressTour"].includes(p.kind))return resolveActing(p,i);
+ if(p.kind==="visa")return resolveVisa(p,i);if(p.kind==="bizev")return bizResolve(p,i);if(p.kind==="dirp")return dirResolve(p,i);if(p.kind==="judp")return judResolve(p,i);if(p.kind==="depl")return milResolve(p,i);if(p.kind==="link")return resolveLink(p,i);if(["carpet","award","scandal","fan","legacy","reboot","universe","tvraise","industry","pressTour"].includes(p.kind))return resolveActing(p,i);
  if(p.kind==="meet")return resolveMeet(p,i);
  const e=EVENTS.find(x=>x.id===p.id);
  if(!e||!e.choices[i]||!p.choices.find(q=>q.i===i)?.ok)return;
@@ -3880,7 +3897,7 @@ function portfolioReport(rev,exp){const c=C(),P=c.props,rented=P.filter(p=>p.tn)
 function payModal(kind,j,oldTitle,oldSalary){const pct=Math.round((j.salary/oldSalary-1)*100);
  return kind==="raise"?{kicker:"Raise",art:"cash",title:"Raise approved!",tone:"yes",bars:[],body:`Your title: ${jobTitle(j)}\n\nSalary: ${money(oldSalary)} → ${money(j.salary)} a year\nRaise: +${pct}%`}
  :{kicker:"Promotion",art:"medal",title:"You were promoted!",tone:"yes",bars:[],body:`New title: ${jobTitle(j)}\nPrevious title: ${oldTitle}\nEmployer: ${j.emp||"your company"}\n\nSalary: ${money(oldSalary)} → ${money(j.salary)} a year\nRaise: +${pct}%`}}
-function promo(bonus){const j=C().job;if(!j)return R("You don't have a job.",false);if(!canPromote(j))return R("You're already at the top here.",false);if(j.asked)return R("You already asked this year.",false);
+function promo(bonus){const j=C().job;if(!j)return R("You don't have a job.",false);if(isMil(j))return milAsk();if(!canPromote(j))return R("You're already at the top here.",false);if(j.asked)return R("You already asked this year.",false);
  return act(0,()=>{j.asked=true;const p=((j.perf>=60?.2+(j.perf-60)/80+j.yal*.05:.04)+(bonus||0))*swing("promo",.6);
   if(ch(p)){const ot=jobTitle(j),os=j.salary;j.level++;j.yal=0;j.salary=tr(j.salary*130/100);add("mood",8);glow(3);return R(`You asked for a promotion and got it! You're now a ${jobTitle(j).toLowerCase()}.`,true,payModal("promo",j,ot,os))}
   j.perf=clamp(j.perf-3);add("mood",-4);return R(`You asked for a promotion. Your boss said "not this year."`)})}
@@ -4285,7 +4302,7 @@ function jobReqs(j){const c=C(),r=j.req||{},L=[];
  if(j.minCharm)L.push({kind:"charm",t:`Charm ${j.minCharm}+`,ok:c.st.charm>=j.minCharm,soft:true});
  return L}
 const jobQualified=j=>jobReqs(j).every(r=>r.ok||r.soft);
-function jobStop(j){const c=C();
+function jobStop(j){const c=C();if(j.sector==="military"&&milStop())return milStop();
  if(c.biz&&!c.biz.run&&!j.partTime)return c.biz.hired?"You're running a company. Step down first.":"You're running a company. Sell it first.";
  if(c.prison)return"You can't apply for jobs from prison.";if(c.fugitive)return"No employer will hire someone who is on the run.";if(c.age<j.minAge)return`You must be ${j.minAge} to apply.`;if(c.retired)return"You're retired.";
  if(inSchool()&&!j.partTime)return"You can only take part-time jobs while you're in school.";
@@ -4332,6 +4349,7 @@ function applyJob(id){const j=JOBS.find(x=>x.id===id);if(!j)return R("Pick a job
   if(homeInfo().kind==="none")p-=.15;if(c.addict.alcohol>60)p-=.1;if((c.yr.rec||[]).includes(j.id))p+=.2;p*=1+.6*(pull("hired")-.35*edge("smarts")-.25*edge("charm"));p+=clubCareerBonus(j)/100+schoolEdge().odds;p=Math.min(.95,Math.max(.03,p));
   if(!ch(p))return reject(rejectLine(j,null,emp));
   const old=c.job;recordJob(old);c.job={since:c.age,id:j.id,titles:j.titles,partTime:j.partTime,level:0,salary:tr(j.salary*ri(92,108)/100*(100+schoolEdge().pay)/100),perf:55,years:0,yal:0,asked:false,emp,sector:j.sector,grants:j.grants||null,vol:!!j.vol,mult:j.mult||1.3,promo:j.promo??.35};
+  if(isMil(c.job))c.job.salary=milPay(c.job);
   c.job.hours="normal";c.job.team=makeTeam(c.job);c.retired=false;S.jobsHeld++;add("mood",6);glow(3);
   const m=(old?`You left your job as ${jobTitle(old).toLowerCase()}. `:"")+`You got hired as ${aOrAn(title)} ${title.toLowerCase()} at ${emp}!`;
   return R(m,true,{title:"Hired!",tone:"yes",body:`${emp} offered you the position of ${title}.\n\nYour salary will be ${money(c.job.salary)} a year.`+(schoolEdge().why.length?`\n\nYour schooling changed the offer by ${schoolEdge().pay>=0?"+":""}${schoolEdge().pay}% (${schoolEdge().why.join(", ")}).`:"")})})}
@@ -5309,6 +5327,10 @@ const ACH=[
  ["job","work","b","First Paycheck","Get a job.","payday",f=>!!f.c.job],
  ["gigs","work","b","Side Hustle","Finish 10 freelance gigs, across all your lives.","headset",f=>tallied("gig"),10],
  ["uniform","work","b","In Uniform","Serve in the military.","helmet",f=>f.c.job?.sector==="military"],
+ ["tour","work","b","Boots on the Ground","Complete a deployment.","helmet",f=>f.c.mil?.log.some(x=>x.r==="Completed")],
+ ["medal","work","s","Pinned","Earn a military medal.","medal",f=>f.c.mil?.medals.length>0],
+ ["tours","work","s","Old Hand","Complete 4 deployments in one life.","helmet",f=>f.c.mil?.log.filter(x=>x.r==="Completed").length||0,4],
+ ["topbrass","work","g","Top Brass","Reach the highest rank in a military branch.","medal",f=>isMil(f.c.job)&&!canPromote(f.c.job)],
  ["retire","work","b","Out of Office","Retire.","beach_chair",f=>f.c.retired],
  ["ladder","work","s","Top of the Ladder","Climb to the highest title of a job with at least 3 ranks.","job_executive",f=>!!f.c.job&&f.c.job.titles.length>2&&!canPromote(f.c.job)],
  ["salary","work","s","Name Your Price","Earn a salary of $250,000 a year.","take_home_pay",f=>f.c.job?.salary||0,250000,{m:1}],
@@ -12388,6 +12410,149 @@ rocket|The man with the tent|A man has lived in a tent next to {co} for two year
 rocket|They want to sell seats|A travel company wants to sell weekend trips on {rocket}. "Like a cruise," they say. "But up."|Say yes;c6 s6 w-3;The first one threw up on the second one. They've both booked again.|Only after a training week;smarts45;c4 w10 b6;They can all find the exit now. There isn't one, but they can find it.;c-2;Everyone quit on day two, after the spinning chair.|Not yet;w8 k4;"When it's boring, we'll sell tickets." People liked that.
 `,"rocket").map(x=>x.id==="way_!rocket_0"?{...x,way:"rocket"}:x);
 
+// ----- Military: real rank ladders, deployments played as a minefield, and medals. Web only so far. -----
+// Pay is 2026 US basic pay (monthly table x 12) at the usual years of service for each grade.
+const MIL_PAY={enl:[28900,32400,36200,42400,49000,58000,70000,87000,107000],off:[49800,65500,93000,117000,141000,177000,195000,217000,228000,228000]};
+// Fewest years in a rank before the next one, and the yearly chance once you have them.
+const MIL_WAIT={enl:[1,1,1,2,3,3,3,3],off:[2,2,5,5,5,4,3,3,3]},MIL_ODDS={enl:[.95,.9,.8,.5,.3,.18,.09,.05],off:[.95,.9,.65,.45,.25,.08,.08,.07,.05]};
+const MIL_SEA_O="Ensign,Lieutenant Junior Grade,Lieutenant,Lieutenant Commander,Commander,Captain,Rear Admiral (Lower Half),Rear Admiral,Vice Admiral,Admiral",
+ MIL_LAND_O="Second Lieutenant,First Lieutenant,Captain,Major,Lieutenant Colonel,Colonel,Brigadier General,Major General,Lieutenant General,General";
+const MIL_BRANCH={army:{n:"Army",icon:"shield",chance:.27,enl:"Private,Private Second Class,Private First Class,Specialist,Sergeant,Staff Sergeant,Sergeant First Class,Master Sergeant,Sergeant Major",off:MIL_LAND_O},
+ navy:{n:"Navy",icon:"vehicle",chance:.22,enl:"Seaman Recruit,Seaman Apprentice,Seaman,Petty Officer Third Class,Petty Officer Second Class,Petty Officer First Class,Chief Petty Officer,Senior Chief Petty Officer,Master Chief Petty Officer",off:MIL_SEA_O},
+ air_force:{n:"Air Force",icon:"plane",chance:.18,enl:"Airman Basic,Airman,Airman First Class,Senior Airman,Staff Sergeant,Technical Sergeant,Master Sergeant,Senior Master Sergeant,Chief Master Sergeant",off:MIL_LAND_O},
+ marines:{n:"Marines",icon:"bolt",chance:.3,enl:"Private,Private First Class,Lance Corporal,Corporal,Sergeant,Staff Sergeant,Gunnery Sergeant,Master Sergeant,Master Gunnery Sergeant",off:MIL_LAND_O},
+ coast_guard:{n:"Coast Guard",icon:"vehicle",chance:.1,enl:"Seaman Recruit,Seaman Apprentice,Seaman,Petty Officer Third Class,Petty Officer Second Class,Petty Officer First Class,Chief Petty Officer,Senior Chief Petty Officer,Master Chief Petty Officer",off:MIL_SEA_O}};
+// Each branch has an enlisted job and an officer job. "officer" is the old commission, now the Army's.
+const MIL_JOB={army:["army","enl"],navy:["navy","enl"],air_force:["air_force","enl"],marines:["marines","enl"],coast_guard:["coast_guard","enl"],
+ officer:["army","off"],navy_officer:["navy","off"],air_officer:["air_force","off"],marines_officer:["marines","off"],coast_officer:["coast_guard","off"]};
+// Ranks older saves used, and the grade each one was (0 = the lowest).
+const MIL_OLD={army:{"Private":0,"Specialist":3,"Sergeant":4,"Staff Sergeant":5,"Sergeant Major":8},navy:{"Seaman":2,"Petty Officer":3,"Chief Petty Officer":6,"Senior Chief":7},
+ air_force:{"Airman":1,"Senior Airman":3,"Technical Sergeant":5,"Master Sergeant":6},marines:{"Private":0,"Lance Corporal":2,"Sergeant":4,"Gunnery Sergeant":6},
+ coast_guard:{"Seaman Recruit":0,"Petty Officer":3,"Chief Petty Officer":6},officer:{"Second Lieutenant":0,"Captain":2,"Major":3,"Colonel":5,"General":6}};
+// JOBS is filled in by the page after this file, so the ladders are put on it when a life starts or loads.
+function milSetup(){if(milSetup.done)return;milSetup.done=true;const base=JOBS.find(j=>j.id==="officer");
+ for(const id in MIL_JOB){const[b,k]=MIL_JOB[id],B=MIL_BRANCH[b];let j=JOBS.find(x=>x.id===id);
+  if(!j){j={...base,id,emp:"mil_"+b};JOBS.push(j)}
+  j.titles=B[k].split(",");j.salary=MIL_PAY[k][0];j.promo=0}}
+const isMil=j=>!!j&&j.sector==="military"&&!!MIL_JOB[j.id];
+const milKind=j=>MIL_JOB[j.id][1],milBr=j=>MIL_BRANCH[MIL_JOB[j.id][0]];
+const milPay=j=>MIL_PAY[milKind(j)][Math.min(j.level,j.titles.length-1)];
+const milD=()=>C().mil||(C().mil={tours:0,medals:[],log:[]});
+/** Old saves held a short ladder with other names: keep the rank's title, move to the full ladder and never lower the pay. */
+function milFix(){const j=C()?.job;if(!isMil(j))return;const full=milBr(j)[milKind(j)].split(",");if(j.titles.join()===full.join())return;
+ const old=j.titles[Math.min(j.level,j.titles.length-1)],at=MIL_OLD[MIL_JOB[j.id][0]==="army"&&milKind(j)==="off"?"officer":MIL_JOB[j.id][0]]?.[old];
+ j.level=at??Math.max(0,full.indexOf(old));j.titles=full;j.salary=Math.max(j.salary,milPay(j));j.promo=0}
+
+// ---- Promotions ----
+const milTime=j=>MIL_WAIT[milKind(j)][j.level]||99;
+function milOdds(j){const c=C(),d=milD(),k=milKind(j),i=j.level,senior=k==="off"?i>=3:i>=4;
+ if(!canPromote(j)||j.yal<milTime(j)||j.perf<(i>=(k==="off"?6:7)?75:senior?60:45))return 0;
+ return Math.min(.95,MIL_ODDS[k][i]*swing("promo",.5)*(1+(j.perf-60)/120)*(1+(c.fit-50)/250+(c.st.smarts-50)/250)*(1+Math.min(.18,d.tours*.03))*(j.boost?1.25:1))}
+function milPromote(){const c=C(),j=c.job,ot=jobTitle(j),os=j.salary;j.level++;j.yal=0;j.boost=false;j.salary=Math.max(tr(os*1.02),milPay(j));add("mood",8);c.glow+=3;
+ const pct=((j.salary/os-1)*100).toFixed(1);write(`You were promoted to ${jobTitle(j)}!`,`Salary ${money(j.salary)} · +8 Mood`);
+ return{kicker:"Military",art:"medal",tone:"yes",title:"New Stripes",body:`Your promotion came through. You were ${aOrAn(ot)} ${ot}. As of today you are ${aOrAn(jobTitle(j))} ${jobTitle(j)}.`,
+  rows:[["New Rank",jobTitle(j)],["New Salary",`${money(j.salary)} (+${pct}%)`],["Branch",milBr(j).n]]}}
+function milYear(j){j.salary=Math.max(j.salary,tr(milPay(j)*(1+Math.min(.12,j.yal*.015))));
+ if(ch(milOdds(j)))NOTICES.push(milPromote());
+ const c=C(),d=milD();
+ if(j.years>=2&&c.age<=55&&!c.prison&&c.age-(d.last??-9)>=2&&ch(milBr(j).chance*(milKind(j)==="off"?.8:1)*1.25))milOrders()}
+function milAsk(){const j=C().job;if(!canPromote(j))return R("You're already at the top rank.",false);if(j.asked)return R("You already asked this year.",false);
+ if(j.yal<milTime(j)){const n=milTime(j)-j.yal;return R(`The board won't look at you yet. You need ${n} more year${n>1?"s":""} as ${aOrAn(jobTitle(j))} ${jobTitle(j)}.`,false)}
+ return act(0,()=>{j.asked=true;if(ch(milOdds(j)*.6)){const m=milPromote();return R(`You asked to go before the board early, and it worked. You're now ${aOrAn(jobTitle(j))} ${jobTitle(j)}.`,true,m)}
+  j.perf=clamp(j.perf-2);add("mood",-3);return R("You asked to go before the board. They said your time will come.")})}
+function milStop(){return C().mil?.dishonor?"The military won't take you back after how you left.":null}
+
+// ---- Deployments ----
+// Own places and words. [country, flag, where, why]
+const MIL_MISSIONS=[["Kenya","🇰🇪","the dry bush north of Marsabit","Armed raiders mined the only road to three villages, and food trucks can't get through."],
+ ["Cambodia","🇰🇭","the rice fields outside Battambang","Old mines from a long-ago war still lie where families want to plant."],
+ ["Colombia","🇨🇴","the hill country of Meta","A rebel group left mines along the path children walk to school."],
+ ["Ukraine","🇺🇦","farmland near Kherson","Farmers can't bring in a harvest until the fields are checked."],
+ ["Angola","🇦🇴","a river crossing in Moxico","A bridge is being rebuilt, and the banks on both sides were mined."],
+ ["Bosnia","🇧🇦","a mountain road above Zenica","Spring floods washed old mines down onto a road people use every day."],
+ ["Mali","🇲🇱","a desert supply route near Gao","A convoy of medicine has to cross ground that fighters have seeded with mines."],
+ ["Lebanon","🇱🇧","olive groves along the southern hills","The growers have waited years to walk their own trees."],
+ ["Iraq","🇮🇶","the outskirts of a town near Mosul","Families are coming home, and the fighters who held it left traps behind."],
+ ["Yemen","🇾🇪","the approach to a port near Mocha","Relief ships can unload, but nothing can leave the docks until the road is safe."]];
+function milOrders(x){const c=C(),j=c.job,L=MIL_MISSIONS.filter(m=>m[0]!==c.country),m=x??MIL_MISSIONS.indexOf(pick(L)),M=MIL_MISSIONS[m],again=!!j.refused;milD().last=c.age;
+ queueP({kind:"depl",id:"deploy",step:"orders",m,cat:"Military",tone:"no",title:"Deployment Orders",
+  text:`Orders came down. Your unit is shipping out to ${M[2]} in ${M[0]}.\n\n${M[3]} You're on the team that clears it.`,
+  rows:[["Destination",`${M[1]} ${M[0]}`],["Your Rank",jobTitle(j)],["Branch",milBr(j).n]],
+  choices:[{i:0,text:"Ship out",ok:true},{i:1,text:"Refuse the orders",ok:true,note:again?"You refused once already. This ends your service.":"Demotion and a mark on your record"}]})}
+const milPlace=p=>`${MIL_MISSIONS[p.m][2]} in ${MIL_MISSIONS[p.m][0]}`;
+
+// The minefield: 8 by 8 with 10 mines. Mines are laid at the first tap, around it, so that it is always safe and the field can be solved by logic.
+const MF_N=8,MF_MINES=10,MF_CELLS=MF_N*MF_N;
+const mfNear=i=>{const r=i/MF_N|0,q=i%MF_N,out=[];for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const x=r+a,y=q+b;if((a||b)&&x>=0&&y>=0&&x<MF_N&&y<MF_N)out.push(x*MF_N+y)}return out};
+const mfNum=(mines,i)=>mfNear(i).filter(k=>mines.includes(k)).length;
+function mfFlood(mines,open,i){const st=[i];while(st.length){const k=st.pop();if(open[k]||mines.includes(k))continue;open[k]=1;if(!mfNum(mines,k))st.push(...mfNear(k))}}
+/** Whether the field can be finished from this first tap without ever guessing. */
+function mfSolvable(mines,first){const open=Array(MF_CELLS).fill(0),known=new Set();mfFlood(mines,open,first);
+ for(let again=true;again;){again=false;const C_=[];
+  for(let i=0;i<MF_CELLS;i++){if(!open[i])continue;const u=mfNear(i).filter(k=>!open[k]&&!known.has(k));if(u.length)C_.push([u,mfNum(mines,i)-mfNear(i).filter(k=>known.has(k)).length])}
+  {const u=[...Array(MF_CELLS).keys()].filter(k=>!open[k]&&!known.has(k));if(u.length)C_.push([u,MF_MINES-known.size])}
+  const solve=(u,n)=>{for(const k of u){if(open[k]||known.has(k))continue;if(!n){mfFlood(mines,open,k);again=true}else if(n===u.length){known.add(k);again=true}}};
+  for(const[u,n]of C_)solve(u,n);
+  if(!again)for(const[a,n]of C_)for(const[b,m]of C_)if(a.length<b.length&&a.every(k=>b.includes(k))){const d=b.filter(k=>!a.includes(k));solve(d,m-n)}}
+ return open.filter(Boolean).length===MF_CELLS-MF_MINES}
+function mfLay(first){const free=[...Array(MF_CELLS).keys()].filter(k=>k!==first&&!mfNear(first).includes(k));let mines;
+ for(let t=0;t<400;t++){for(let i=free.length-1;i>0;i--){const k=ri(0,i);[free[i],free[k]]=[free[k],free[i]]}mines=free.slice(0,MF_MINES);if(mfSolvable(mines,first))break}
+ return mines}
+const milDetectors=j=>1+(C().st.smarts>=70?1:0)+(j.level>=(milKind(j)==="off"?2:4)?1:0);
+function milShipOut(p){const j=C().job,det=milDetectors(j);
+ S.pending={kind:"depl",id:"field",step:"field",m:p.m,cat:"Military",title:"Minefield",choices:[{i:0,text:"Let the squad finish",ok:true}],
+  f:{mines:null,open:Array(MF_CELLS).fill(0),flag:Array(MF_CELLS).fill(0),det,had:det,mode:"dig"}}}
+const mfSafeLeft=f=>MF_CELLS-MF_MINES-f.open.filter(Boolean).length;
+/** One move on the field: "dig", "flag" or "detect" on square i. Returns the card to show if the mission ended. */
+function mfMove(kind,i){const p=S.pending;if(p?.step!=="field"||!(i>=0&&i<MF_CELLS))return null;const f=p.f;if(f.open[i])return null;
+ if(kind==="flag"){if(f.flag[i]!==2)f.flag[i]=f.flag[i]?0:1;return null}
+ if(kind==="detect"){if(f.det<1||f.flag[i]===2)return null}else if(f.flag[i])return null;
+ if(!f.mines)f.mines=mfLay(i);
+ if(kind==="detect"){f.det--;f.mode="dig";if(f.mines.includes(i)){f.flag[i]=2;return null}f.flag[i]=0}
+ else if(f.mines.includes(i))return milHit(p,i);
+ mfFlood(f.mines,f.open,i);for(let k=0;k<MF_CELLS;k++)if(f.open[k])f.flag[k]=0;
+ return mfSafeLeft(f)?null:milWin(p)}
+function milMedal(name,p){queueP({kind:"depl",id:"medal",step:"medal",m:p.m,medal:name,cat:"Military",title:"Medal",icon:"star",
+ text:`You've been awarded the ${name} for your service in ${MIL_MISSIONS[p.m][0]}.`,
+ choices:[{i:0,text:"Wear it with pride",ok:true,note:"Mood up, and the promotion board notices"},{i:1,text:"Pawn it",ok:true,note:"Quick cash that costs you karma and standing"},{i:2,text:"Refuse the award",ok:true,note:"Good for karma, bad for your career"}]})}
+function milWin(p){const c=C(),j=c.job,d=milD(),where=milPlace(p),bonus=4000;S.pending=null;
+ d.tours++;d.log.push({m:p.m,age:c.age,r:"Completed"});c.money+=bonus;if(isMil(j)){j.perf=clamp(j.perf+15);j.boost=true}add("mood",8);add("stress",8);
+ write(`You completed a deployment to ${where}. Every safe square was cleared.`,`+${money(bonus)} combat pay · +8 Mood`);
+ const clean=p.f.det===p.f.had;if(ch(.35+(clean?.25:0)))milMedal(clean?"Clearance Commendation":"Field Service Medal",p);
+ return{kicker:"Military",tone:"yes",art:"helmet",title:"Field Cleared",body:`You completed a deployment to ${where}. Your team walked out the way it walked in.`,rows:[["Combat Pay",money(bonus)],["Deployments",String(d.tours)]]}}
+function milDeathOdds(){const c=C();return Math.max(.07,Math.min(.45,.22-(c.st.health-60)/250-(c.fit-50)/350))}
+function milHit(p,i,force){const c=C(),j=c.job,d=milD(),where=milPlace(p),r=rnd(),die_=milDeathOdds();S.pending=null;
+ const how=force||(r<die_?"die":r<die_+.25?"discharge":"hurt");d.log.push({m:p.m,age:c.age,r:how==="die"?"Killed in action":"Wounded"});
+ if(how==="die"){write(`You stepped on a mine in ${where}.`);die(`a land mine while serving in ${MIL_MISSIONS[p.m][0]}`);return{dead:true}}
+ d.tours++;const loss=how==="discharge"?ri(30,45):ri(18,32);c.st.health=Math.max(5,c.st.health-loss);c.fit=clamp(c.fit-ri(8,18));add("mood",-14);add("stress",18);
+ const card={kicker:"Military",tone:"no",art:"helmet",title:"Mine!",field:{mines:p.f.mines,open:p.f.open,boom:i}};
+ if(how==="discharge"){const va=14000;d.va=va;endJob();write(`You stepped on a mine in ${where}. The injuries ended your service.`,`Health −${loss}`);
+  card.body=`A mine went off under you in ${where}. You survived, but you can't serve any more. You were given a medical discharge and a disability payment of ${money(va)} a year.`}
+ else{if(isMil(j))j.perf=clamp(j.perf-4);write(`You were wounded by a mine in ${where}, and recovered.`,`Health −${loss}`);
+  card.body=`A mine went off a few steps from you in ${where}. You spent months in a military hospital, and you're cleared to go back to your unit.`}
+ milMedal("Wounded in Service Medal",p);return card}
+function milDischarge(why){C().mil=milD();milD().dishonor=why;endJob()}
+function milDesert(){const p=S.pending,c=C();if(p?.kind!=="depl"||p.step==="medal")return;const where=milPlace(p);S.pending=null;milD().log.push({m:p.m,age:c.age,r:"Deserted"});
+ milDischarge("desertion");add("mood",-12);add("karma",-10);write(`You deserted your post in ${where}.`);
+ if(ch(.7)){startTrial("desertion",[1,5],"Military police tracked you down two weeks after you walked away from your post.");return{kicker:"Military",tone:"no",art:"handcuffs",title:"Deserter",body:`You walked away from your post in ${where}. Your service is over, and the military police are coming for you.`}}
+ c.record++;logCrime("desertion");c.fugitive=true;c.esc={left:ri(1,3),crime:"desertion"};
+ return{kicker:"Military",tone:"no",art:"handcuffs",title:"Deserter",body:`You walked away from your post in ${where} and got out of the country's reach for now. You're a wanted deserter.`}}
+function milVerdict(title,tone){S.verdict={kicker:"Military",title,tone,art:"helmet"}}
+function milResolve(p,i){const c=C(),j=c.job,d=milD();
+ if(p.step==="field"){// only reached by the developer console and test bots: the squad finishes the field
+  S.pending=p;if(!p.f.mines)p.f.mines=mfLay(0);milWin(p);return}
+ if(p.step==="medal"){const M={age:c.age,n:p.medal,c:MIL_MISSIONS[p.m][0],s:["Worn","Pawned","Refused"][i]};d.medals.push(M);
+  if(i===0){add("mood",6);add("charm",2);if(isMil(j))j.boost=true;write(`You pinned on your ${p.medal} and wore it with pride.`,"+6 Mood");milVerdict("Worn With Pride","yes")}
+  else if(i===1){const v=ri(120,450);c.money+=v;add("karma",-6);add("mood",-3);if(isMil(j))j.perf=clamp(j.perf-6);write(`You pawned your ${p.medal} for ${money(v)}.`,"Karma down");milVerdict("Sold for Cash","no")}
+  else{add("karma",5);if(isMil(j)){j.perf=clamp(j.perf-10);j.boost=false}write(`You refused the ${p.medal}. Your commanding officer didn't take it well.`,isMil(j)?"Karma up · performance down":"Karma up");milVerdict("Thanks, But No","")}
+  return}
+ if(!isMil(j))return;
+ if(i===0)return milShipOut(p);
+ d.log.push({m:p.m,age:c.age,r:"Refused"});
+ if(j.refused){milDischarge("refusing orders");add("mood",-10);write("You refused deployment orders a second time. You were given a bad conduct discharge.","−10 Mood");milVerdict("Discharged","no");return}
+ j.refused=true;const down=j.level>0;if(down){j.level--;j.salary=milPay(j)}j.yal=0;j.perf=clamp(j.perf-25);add("mood",-8);
+ write(`You refused your deployment orders.`+(down?` You were reduced in rank to ${jobTitle(j)}.`:" It went on your record."),"−8 Mood");milVerdict("Orders Refused","no")}
+
 // ----- Casino tables: real blackjack, craps, roulette and slots. A session (cs) lives in ui.casino and is not saved. -----
 const CASINO_CHIPS=[10,100,1000,10000];
 const RED_NUMS=[1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36];
@@ -13015,6 +13180,14 @@ function devInv(k){const c=C(),i=inv();if(c.age<18)return R("Jump to age 18 or o
  if(k==="run"){const a=i.adv;if(!a)return R("Get an advisor first.",false);const n=a.bal;i.adv=null;year(()=>tell("inv",`${advName(a)} disappeared, and so did your ${money(n)}.`,{h:"Your advisor was a fraud",p:88,tone:"no"}));return R("The advisor is gone.")}
  if(k==="sell"){invTake(invAll());i.own={};i.bonds=[];i.adv=null;i.loss=0;return R("Your investments are gone, without any cash back.")}
  invTake(invAll());i.own={};i.bonds=[];S.mkt=null;mkt();return R("A brand new market. Your old investments are gone.")}
+function devMil(x){const c=C(),[k,v]=String(x||"").split(":");if(c.prison)return R("Get out of prison first.",false);if(c.age<17)return R("Jump to age 18 first.",false);
+ if(k==="join"){const j=JOBS.find(q=>q.id===v);if(!j||!MIL_JOB[v])return R("Pick a branch.",false);if(c.job)endJob();c.ed.diploma=true;if(c.mil)delete c.mil.dishonor;c.job={since:c.age,id:v,titles:j.titles,partTime:false,level:0,salary:j.salary,perf:70,years:2,yal:0,asked:false,emp:pick(EMP[j.emp]),sector:"military",mult:1.3,promo:0,hours:"normal"};c.job.team=makeTeam(c.job);return R(`You're now ${aOrAn(jobTitle(c.job))} ${jobTitle(c.job)} in the ${milBr(c.job).n}.`)}
+ if(k==="win"||k==="hurt"||k==="discharge"||k==="die"){const p=S.pending;if(p?.kind!=="depl"||p.step!=="field")return R("Start a deployment and ship out first.",false);
+  if(!p.f.mines)p.f.mines=mfLay(0);const m=k==="win"?milWin(p):milHit(p,p.f.mines[0],k);dev.open=false;if(!m.dead)devCards=[m];return R("Done.")}
+ if(!isMil(c.job))return R("Join a branch first.",false);
+ if(k==="promote"){if(!canPromote(c.job))return R("You're already at the top rank.",false);devCards=[milPromote()];dev.open=false;return R("Promoted.")}
+ if(k==="deploy"){if(S.pending)return R("Answer the event on screen first.",false);milOrders();dev.open=false;return R("Deployment orders sent.")}
+ return R("Unknown shortcut.",false)}
 
 // ---------- Save ----------
 const SAVE_KEY="truelife.save.v2",OLD_KEY="truelife.save.v1";
@@ -13421,10 +13594,11 @@ function renderModal1(){renderModal0();const m=$("mdl"),x=m&&m.querySelector(".p
  const _a=act,label=act==="caleave"||act==="raceclose"?"Leave":"Never mind";x.remove();
  let o=m.querySelector(".opts");if(!o){o=document.createElement("div");o.className="opts";m.appendChild(o)}
  const b=document.createElement("button");b.className="opt nm";b.setAttribute("data-a",act);b.textContent=label;o.appendChild(b)}
-const pendingArt=p=>p.kind==="legacy"?legacyArt(p.k):p.kind==="fan"?(p.type==="mail"?"actor_fan_mail":"actor_private_security"):p.kind==="judp"?p.art:JUST_ART[p.kind];
+const pendingArt=p=>p.kind==="depl"?(p.step==="medal"?"medal":"helmet"):p.kind==="legacy"?legacyArt(p.k):p.kind==="fan"?(p.type==="mail"?"actor_fan_mail":"actor_private_security"):p.kind==="judp"?p.art:JUST_ART[p.kind];
 const JUST_ART={trial:"gavel",arrest:"police_badge",lawyer:"lawyer",plea:"plea",riot:"riot",nolicense:"pulled_over",carpet:"red_carpet",award:"award_trophy",scandal:"paparazzi",fan:"fame_star"};
 function renderModal0(){const m=ui.modal,el=$("modal"),p=!ui.setup&&C().alive!==false?S.pending:null,b=!m&&!p?ui.buy:null,pr=!m&&!p&&!b?ui.pro:null,ex=!m&&!p&&!b&&!pr?ui.exam:null,up=!m&&!p&&!b&&!pr&&!ex?ui.upg:null,ca=!m&&!p&&!b&&!pr&&!ex&&!up?ui.casino:null,ln=!m&&!p&&!b&&!pr&&!ex&&!up&&!ca?ui.loan:null,rc=!m&&!p&&!b&&!pr&&!ex&&!up&&!ca&&!ln?ui.race:null;
  if(ui.back){$("mdl").className="mdl clock";$("mdl").innerHTML=clockHtml();el.hidden=false;return}
+ if(!m&&p?.kind==="depl"&&p.step==="field"){mfRender(p);el.hidden=false;return}
  if(ui.riot&&!m&&!p){if(!$("rboard")){$("mdl").className="mdl ev riot";$("mdl").innerHTML=riotHtml(ui.riot)}el.hidden=false;return}
  if(ui.cf&&!m&&!p&&!b&&!pr&&!ex&&!up&&!ca&&!ln&&!rc){const f=ui.cf;$("mdl").className="mdl ev ask buy crimef";
   $("mdl").innerHTML=`<button class="pclose" data-a="cfclose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="band"><span>Crime</span></div><div class="ttl"><span class="evi${ART[f.art]?" art":""}">${ART[f.art]?artImg(f.art):svg("mask2")}</span><h2 id="mdt">${esc(f.title)}</h2></div><p id="mdb">${esc(f.intro)}</p><div class="pform"><label>${esc(f.label)}</label>${dd("cft",f.T.map((t,i)=>[i,t.label]),0)}${f.extra.map(x=>`<label>${esc(x.label)}</label>${dd("cfx_"+x.key,x.opts.map((o,i)=>[i,o]),0)}`).join("")}</div><div class="opts"><button class="opt" data-a="cfgo">${esc(f.btn)}</button></div>`;el.hidden=false;return}
@@ -13467,7 +13641,7 @@ function renderModal0(){const m=ui.modal,el=$("modal"),p=!ui.setup&&C().alive!==
   $("mdl").innerHTML=`${!promptAutoClose(b)?"":`<button class="pclose" data-a="closebuy" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`}${b.who?`<div class="band" style="justify-content:space-between;margin-left:60px!important"><b style="color:#fff;font-weight:700;font-size:15px;padding-left:16px">${esc(b.who.name)}</b><span>${esc(b.who.rel)}</span></div>`:`<div class="band"><span>${esc(b.cat)}</span></div>`}<div class="ttl"><span class="evi${b.art||b.pic?" art":""}">${b.pic?`<img src="${b.pic}" alt="">`:b.art&&ART[b.art]?artImg(b.art):svg(b.icon)}</span><h2 id="mdt">${esc(b.title)}</h2></div><p id="mdb">${esc(b.desc)}</p>${(b.rows||[]).length?`<div class="ptab">${(b.rows||[]).map(([l,v])=>`<div><b>${esc(l)}:</b> ${esc(v)}</div>`).join("")}</div>`:""}${b.meters&&b.meters.length?rbars(b.meters):""}${b.chart&&invAsset(b.chart)?invChart(invAsset(b.chart)):""}${b.paper?paperHtml():""}${b.form?`<div class="pform">${b.form.map(f=>f.type==="split"?splitHtml(f):f.type==="range"?`${nudgeRow(f.id,f.label,"pfamt",f.sum==="pay"?money(f.val):f.sum?f.val.toLocaleString("en-US"):f.each!=null?countText(f.val,f.each):money(f.val),f.each!=null)}<input type="range" id="${f.id}" class="rsl"${f.each!=null?` data-each="${f.each}"`:""}${f.sum?` data-sum="${f.sum}"`:""}${f.co?` data-co="${f.co}"`:""}${f.cap?` data-cap="${f.cap}"`:""} ${f.log?curveAttrs(f.val,f.min,f.max):`min="${f.min}" max="${f.max}" step="${f.step||1}" value="${f.val}"`}>${f.sum?`<div class="pfsum" id="pfsum">${sumRows(f.sum,f.val,f.co)}</div>`:""}`:`<label>${esc(f.label)}</label>${dd(f.id,f.opts,f.val)}`).join("")}</div>`:""}${b.note?`<p class="pnote">${esc(b.note)}</p>`:""}${b.warn?`<p class="pnote" style="color:#FFC857">${esc(b.warn)}</p>`:""}<div class="opts">${buttons.map(([l,mode])=>`<button class="opt" data-a="${b.a||"buyl"}" data-x="${b.a?mode:b.sid+"|"+b.lid+"|"+mode}"${b.note&&!promptDismissal([l,mode])?" disabled":""}>${/^Dr\. /.test(l)?portrait({name:l},28):""}${esc(l)}</button>`).join("")}</div>`;return}
  if(m&&(m.rows||m.meters)){$("mdl").className="mdl ev "+(m.tone||"");$("mdl").innerHTML=`<div class="band"><span>${esc(m.kicker||"")}</span></div><div class="ttl"><span class="evi${m.art?" art":""}">${m.art&&ART[m.art]?artImg(m.art):svg(m.icon||"spark")}</span><h2 id="mdt">${esc(m.title)}</h2></div><p id="mdb">${esc(m.body).replace(/\n/g,"<br>")}</p>${m.rows?.length?`<div class="frs" style="text-align:center">${m.rows.map(r=>`<div class="fr"><b>${esc(r[0])}:</b> ${esc(r[1])}</div>`).join("")}</div>`:""}${(m.meters&&m.meters.length?rbars(m.meters):"")}${modalBars(m)}<button class="prim" data-a="okmodal">OK</button>`;return}
  if(m){$("mdl").className="mdl "+(m.tone||"");
-  $("mdl").innerHTML=`${m.art&&ART[m.art]?`<div class="hero">${artImg(m.art)}</div>`:""}${m.kicker?`<div class="kick">${esc(m.kicker)}</div>`:""}<h2 id="mdt">${esc(m.title)}</h2><p id="mdb">${esc(m.body).replace(/\n/g,"<br>")}</p>${modalBars(m)}<button class="prim" data-a="okmodal">OK</button>`;return}
+  $("mdl").innerHTML=`${m.art&&ART[m.art]?`<div class="hero">${artImg(m.art)}</div>`:""}${m.kicker?`<div class="kick">${esc(m.kicker)}</div>`:""}<h2 id="mdt">${esc(m.title)}</h2><p id="mdb">${esc(m.body).replace(/\n/g,"<br>")}</p>${m.field?mfMini(m.field):""}${modalBars(m)}<button class="prim" data-a="okmodal">OK</button>`;return}
  if(p.kind==="babyname"){const two=p.folks.length>1;$("mdl").className="mdl ev yes";
   $("mdl").innerHTML=`<div class="band"><span>Family</span></div><div class="ttl"><span class="evi">${svg("baby")}</span><h2 id="mdt">${esc(p.title)}</h2></div><p id="mdb">${esc(p.text)}</p><div class="pform">${p.folks.map((b,i)=>`<label for="bn${i}">${two?(b.g==="male"?"Your son's":"Your daughter's")+" name":"First name"}</label><input type="text" id="bn${i}" class="bname" value="${esc(p.names[i])}" placeholder="${esc(b.first)}" maxlength="20" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done">`).join("")}<p class="pnote" id="bnote" role="alert" hidden></p></div><div class="opts"><button class="opt" data-a="namego">${esc(p.choices[0].text)}</button></div><button class="dice" data-a="namenew">${svg("dice")}<span>Suggest ${two?"other names":"another name"}</span></button>`;return}
  if(p.kind==="moveout"&&p.mo){$("mdl").className="mdl ev ask moveout";$("mdl").innerHTML=moveOutHtml(p);return}
@@ -13476,7 +13650,39 @@ function renderModal0(){const m=ui.modal,el=$("modal"),p=!ui.setup&&C().alive!==
  const meet=p.kind==="meet",band=meet?(p.type==="love"?"Love Interest":"New Friend"):(p.kind==="trial"?"Court":p.cat||"Life"),
   title=meet?(p.type==="love"?"Someone Caught Your Eye":"Meet Someone New"):(p.kind==="trial"?"Your Day in Court":p.title||"Something Happened");
  $("mdl").className="mdl ev "+(meet?(p.type==="love"?"love":"friend"):(p.tone||"ask"));
- $("mdl").innerHTML=`${p.who?`<div class="band" style="justify-content:space-between;margin-left:60px!important"><b style="color:#fff;font-weight:700;font-size:15px;padding-left:16px">${esc(p.who.name)}</b><span>${esc(p.who.rel)}</span></div>`:`<div class="band"><span>${esc(band)}</span></div>`}<div class="ttl"><span class="evi${pendingArt(p)||meet&&p.type==="love"?" art":""}" data-icon="${esc(p.id||p.kind||"event")}">${pendingArt(p)?artImg(pendingArt(p)):meet&&p.type==="love"?artImg("heart"):svg(p.icon||"spark")}</span><h2 id="mdt">${esc(title)}</h2></div><p id="mdb">${esc(p.text).replace(/\n/g,"<br>")}</p>${p.rows?`<div class="frs" style="text-align:center">${p.rows.map(r=>`<div class="fr"><b>${esc(r[0])}:</b> ${esc(r[1])}</div>`).join("")}</div>`:""}${p.meters?rbars(p.meters):""}${meet?personCard(p.person):""}${p.choices.length>1?'<p class="wd">What will you do?</p>':""}<div class="opts">${p.choices.map(o=>`<button class="opt" data-a="choose" data-x="${o.i}"${o.ok?"":" disabled"}>${esc(o.text)}${o.note?`<small class="${/hurts? here$/.test(o.note)?"bad":""}">${esc(o.note)}</small>`:""}</button>`).join("")}</div>${p.kind==="event"?`<button class="dice" data-a="surprise">${svg("dice")}<span>Surprise me!</span></button>`:""}`}
+ $("mdl").innerHTML=`${p.who?`<div class="band" style="justify-content:space-between;margin-left:60px!important"><b style="color:#fff;font-weight:700;font-size:15px;padding-left:16px">${esc(p.who.name)}</b><span>${esc(p.who.rel)}</span></div>`:`<div class="band"><span>${esc(band)}</span></div>`}<div class="ttl"><span class="evi${pendingArt(p)||meet&&p.type==="love"?" art":""}" data-icon="${esc(p.id||p.kind||"event")}">${pendingArt(p)?artImg(pendingArt(p)):meet&&p.type==="love"?artImg("heart"):svg(p.icon||"spark")}</span><h2 id="mdt">${esc(title)}</h2></div><p id="mdb">${esc(p.text).replace(/\n/g,"<br>")}</p>${p.rows?`<div class="frs" style="text-align:center">${p.rows.map(r=>`<div class="fr"><b>${esc(r[0])}:</b> ${esc(r[1])}</div>`).join("")}</div>`:""}${p.meters?rbars(p.meters):""}${meet?personCard(p.person):""}${p.choices.length>1?'<p class="wd">What will you do?</p>':""}<div class="opts">${p.choices.map(o=>`<button class="opt" data-a="choose" data-x="${o.i}"${o.ok?"":" disabled"}>${esc(o.text)}${o.note?`<small class="${/hurts? here$/.test(o.note)?"bad":""}">${esc(o.note)}</small>`:""}</button>`).join("")}</div>${p.kind==="event"||p.kind==="depl"&&p.step==="medal"?`<button class="dice" data-a="surprise">${svg("dice")}<span>Surprise me!</span></button>`:""}`}
+
+// ----- The minefield -----
+// Tap to clear, hold to flag. The board is drawn once and then only repainted, so a held finger stays on its square.
+const MF_FLAG='<svg viewBox="0 0 24 24"><path d="M7 3v18" stroke="#3a2a14" stroke-width="2.4" stroke-linecap="round"/><path d="M8 4h11l-3 4 3 4H8z" fill="#e2322b"/></svg>',
+ MF_BOMB='<svg viewBox="0 0 24 24"><path d="M12 2v20M2 12h20M5 5l14 14M19 5L5 19" stroke="#161616" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="12" r="6.5" fill="#161616"/><circle cx="10" cy="10" r="1.8" fill="#fff"/></svg>';
+function mfCell(f,i){const open=f.open[i];if(open){const n=mfNum(f.mines,i);return{c:"o n"+n,h:n||"",l:n?n+" mines nearby":"clear"}}
+ return f.flag[i]?{c:f.flag[i]===2?"flag sure":"flag",h:MF_FLAG,l:f.flag[i]===2?"mine found by the detector":"flagged"}:{c:"",h:"",l:"covered"}}
+function mfRender(p){const f=p.f,el=$("mdl"),key=p.m+"|"+C().age;
+ if(!$("mfb")||$("mfb").dataset.k!==key){ui.milSure=false;el.className="mdl ev no mfield";
+  el.innerHTML=`<div class="band"><span>Military</span></div><div class="ttl"><span class="evi">${MIL_MISSIONS[p.m][1]}</span><h2 id="mdt">${esc("Minefield: "+MIL_MISSIONS[p.m][0])}</h2></div><p id="mdb">Clear every safe square. A number counts the mines touching that square, corners too. Hold a square to flag it.</p><div class="mfcount" id="mfc" role="status"></div><div class="mfb" id="mfb" data-k="${key}">${f.open.map((_,i)=>`<button data-mf="${i}"></button>`).join("")}</div><div class="mftools"><button class="opt" data-a="milflag" id="mfflag"></button><button class="opt" data-a="mildet" id="mfdet"></button></div><div class="opts" id="mfout"></div>`}
+ const flags=f.flag.filter(Boolean).length;
+ $("mfc").innerHTML=f.mode==="detect"?"<b>Tap a square to check it</b>":`Safe squares left: <b>${mfSafeLeft(f)}</b> · Flags: <b>${flags}/${MF_MINES}</b>`;
+ [...$("mfb").children].forEach((b,i)=>{const x=mfCell(f,i);if(b.className!==x.c||b.dataset.h!==String(x.h)){b.className=x.c;b.innerHTML=x.h;b.dataset.h=x.h}b.setAttribute("aria-label",`Row ${(i/MF_N|0)+1}, square ${i%MF_N+1}: ${x.l}`)});
+ $("mfflag").innerHTML=f.mode==="flag"?"Flag mode: ON":"Flag mode: off";$("mfflag").classList.toggle("on",f.mode==="flag");
+ $("mfdet").innerHTML=`Metal detector · ${f.det}`;$("mfdet").classList.toggle("on",f.mode==="detect");$("mfdet").disabled=!f.det;
+ $("mfout").innerHTML=ui.milSure?`<button class="opt danger" data-a="mildesert">Yes, desert. My career ends and I may be jailed.</button><button class="opt" data-a="milstay">Stay with my unit</button>`:`<button class="opt ghost" data-a="milsure">Desert my post</button>`}
+const mfMini=x=>`<div class="mfb mini" aria-hidden="true">${x.open.map((o,i)=>x.mines.includes(i)?`<i class="${i===x.boom?"boom":""}">${MF_BOMB}</i>`:o?`<i class="o n${mfNum(x.mines,i)}">${mfNum(x.mines,i)||""}</i>`:"<i></i>").join("")}</div>`;
+/** Shows how the mission ended and keeps the card if the game is closed before it is read. */
+function milAfter(card,before,oldFame){while(!S.pending&&S.pq?.length){const q=S.pq.shift();if(!stalePrompt(q))S.pending=q}
+ setStatDelta(statChanges(before,C(),oldFame));ui.out=null;if(card&&!card.dead){ui.modal=card;ui.mq=[];S.mq=[card]}else{ui.modal=null;S.mq=null}save();renderMain()}
+function mfAct(kind,i){const p=S.pending;if(p?.step!=="field"||ui.modal)return;const before=clone(C()),oldFame=fame(),card=mfMove(kind,i);ui.milSure=false;
+ if(card)return milAfter(card,before,oldFame);save();renderMain()}
+{let hold=null;const drop=()=>{if(hold){clearTimeout(hold.t);hold=null}},cell=e=>e.target.closest?.("#mfb [data-mf]");
+ const tap=i=>mfAct(S.pending?.f?.mode||"dig",i);
+ document.addEventListener("pointerdown",e=>{const b=cell(e);if(!b)return;drop();const i=+b.dataset.mf;if(e.button===2)return mfAct("flag",i);if(e.button)return;
+  const h=hold={i,x:e.clientX,y:e.clientY,done:false};h.t=setTimeout(()=>{h.done=true;if(S.pending?.f?.open[i])return;mfAct("flag",i);if(SET.buzz)navigator.vibrate?.(25)},380)});
+ document.addEventListener("pointermove",e=>{if(hold&&Math.hypot(e.clientX-hold.x,e.clientY-hold.y)>14)drop()});
+ document.addEventListener("pointerup",e=>{const h=hold;drop();const b=cell(e);if(h&&!h.done&&b&&+b.dataset.mf===h.i)tap(h.i)});
+ document.addEventListener("pointercancel",drop);
+ // Keyboard and screen readers send a click with no pointer behind it.
+ document.addEventListener("click",e=>{const b=cell(e);if(b&&!e.detail)tap(+b.dataset.mf)});
+ document.addEventListener("contextmenu",e=>{if(e.target.closest?.(".mfield"))e.preventDefault()})}
 
 // ----- Tenant move-out: a flat option list. Each row says what it does; one Confirm at the bottom. -----
 const nob=x=>String(x).replace(/\u200b/g,"\u2060");
@@ -14054,6 +14260,11 @@ const split=x=>{const i=String(x).indexOf("|");return i<0?[x,""]:[x.slice(0,i),x
 const H={
  lovesearch:x=>out(loveSearch(x)),
  age:()=>{if(!S.pending&&C().alive)undoPush();const before=clone(C()),oldFame=fame();NOTICES.length=0;ageUp();setStatDelta(statChanges(before,C(),oldFame));ui.out=null;ui.why=null;ui.mq=C().alive?NOTICES.splice(0):[];S.mq=ui.mq.length?[...ui.mq]:null;ui.modal=ui.mq.shift()||null;save();renderMain()},
+ milflag:()=>{const f=S.pending?.f;if(!f)return;f.mode=f.mode==="flag"?"dig":"flag";ui.milSure=false;save();renderMain()},
+ mildet:()=>{const f=S.pending?.f;if(!f?.det)return;f.mode=f.mode==="detect"?"dig":"detect";ui.milSure=false;save();renderMain()},
+ milsure:()=>{ui.milSure=true;renderMain()},
+ milstay:()=>{ui.milSure=false;renderMain()},
+ mildesert:()=>{if(S.pending?.step!=="field")return;const before=clone(C()),oldFame=fame(),card=milDesert();ui.milSure=false;milAfter(card,before,oldFame)},
  mopick:x=>{const p=S.pending;if(!p||p.kind!=="moveout"||p.sel===+x)return;p.sel=+x;renderMain()},
  moconfirm:()=>{const p=S.pending;if(!p||p.kind!=="moveout")return;const k=p.choices.some(o=>o.i===p.sel)?p.sel:0;H.choose(String(k))},
  speechgo:()=>{const p=S.pending;if(!p||p.kind!=="award"||p.step!==2)return;p.sl=[0,1,2].map(i=>+$("sp"+i).value);H.choose("0")},
@@ -14323,8 +14534,14 @@ function recruiterScreen(){const c=C();let h="";
  if(!c.yr.rec)return{title:"Job Recruiter",html:card(null,`<div class="big">Let someone else do the searching</div><div class="muted">A recruiter reviews your résumé and finds up to six openings you're actually qualified for, then vouches for you. Fee: ${money(RECRUIT_FEE)} once a year.</div>`)+`<button class="prim" style="margin:0 16px;width:calc(100% - 32px)" data-a="recruit"${c.money<RECRUIT_FEE?" disabled":""}>Hire a recruiter · ${money(RECRUIT_FEE)}</button>`};
  const L=c.yr.rec.map(id=>JOBS.find(j=>j.id===id)).filter(j=>j&&j.id!==c.job?.id);
  return{title:"Job Recruiter",html:sec("Your leads")+(L.length?L.map(jobRow).join(""):card(null,`<div class="muted">Nothing matches yet. Study up and come back next year.</div>`))}}
-const BRANCH={army:["Army","Defend the land","shield"],navy:["Navy","Defend the sea","vehicle"],air_force:["Air Force","Defend the air","plane"],marines:["Marines","Attack the beach","bolt"],coast_guard:["Coast Guard","Defend the homeland","vehicle"],officer:["Officer Commission","Lead from the front (needs a degree)","star"]};
-function militaryScreen(){const c=C();return{title:"Military",html:milJobs().map(j=>{const B=BRANCH[j.id]||[j.titles[0],"Serve","shield"];return li({a:"apply",x:j.id,key:"mil:"+j.id,icon:B[2],title:B[0],sub:B[1],end:moneyShort(j.salary)+"/yr"})}).join("")}}
+const BRANCH={army:["Army","Defend the land","shield"],navy:["Navy","Defend the sea","vehicle"],air_force:["Air Force","Defend the air","plane"],marines:["Marines","Attack the beach","bolt"],coast_guard:["Coast Guard","Defend the homeland","vehicle"],officer:["Army Officer","A commission, with a degree","star"],navy_officer:["Navy Officer","A commission, with a degree","star"],air_officer:["Air Force Officer","A commission, with a degree","star"],marines_officer:["Marine Officer","A commission, with a degree","star"],coast_officer:["Coast Guard Officer","A commission, with a degree","star"]};
+function milRecord(){const c=C(),j=c.job,d=c.mil,on=isMil(j);if(!on&&!d)return"";
+ let h=card("Service record",(on?il("Branch",milBr(j).n)+il("Rank",jobTitle(j))+il("Years served",String(j.years))+il("Pay",money(j.salary)+"/yr"):il("Status",d.dishonor?"Discharged for "+d.dishonor:"Former service member"))+il("Deployments completed",String(d?.tours||0))+(d?.va?il("Disability pay",money(d.va)+"/yr"):""));
+ if(d?.log.length)h+=card("Deployments",d.log.slice().reverse().map(x=>il(MIL_MISSIONS[x.m][0],`Age ${x.age} · ${x.r}`)).join(""));
+ if(d?.medals.length)h+=card("Medals",d.medals.slice().reverse().map(x=>il(x.n,`${x.c}, age ${x.age} · ${x.s}`)).join(""));
+ return h}
+function militaryScreen(){const rows=k=>milJobs().filter(j=>MIL_JOB[j.id][1]===k).map(j=>{const B=BRANCH[j.id];return li({a:"apply",x:j.id,key:"mil:"+j.id,icon:B[2],title:B[0],sub:B[1],end:moneyShort(j.salary)+"/yr"})}).join("");
+ return{title:"Military",html:milRecord()+sec("Enlist")+rows("enl")+sec("Officers")+rows("off")}}
 function gigsScreen(){const c=C(),left=GIGS_PER_YEAR-(c.yr.gigs||0);
  return{title:"Freelance Gigs",html:card(null,`<div class="muted">Quick cash, no commitment. ${left>0?`${left} gig${left>1?"s":""} left this year.`:"You've done enough this year."}</div>`)
   +GIGS.filter(g=>c.age>=g.min).map(g=>li({a:"gig",x:g.id,icon:g.icon,art:GIG_ART[g.id],title:g.name,sub:g.rate+(gigMiss(g).length?" · needs "+gigMiss(g)[0].toLowerCase():""),warn:gigMiss(g).length>0,tag:energyTag(8)})).join("")}}
@@ -14550,6 +14767,7 @@ function renderDev(){let el=document.getElementById("dev");const app=$("app");
   ${grp("director","Movie director",devGrid(btn("dev","dir","Max director bars"))+devNote("Also adds three past films, so every script is open."))}
   ${grp("judge","Judge",devWhy(c.prison?"Judge shortcuts don't work from prison.":c.age<18?"Judge shortcuts need an adult. Jump to age 30 first.":!onBench()?"Take a seat first. Bars, cases and court events need one.":judRank()>1?"Cases and hearings are only for local and trial judges.":"")+`<div class="dvm">${c.jud?`${esc(onBench()?jobTitle(c.job):"Not on the bench")} · knowledge ${c.jud.know} · reputation ${c.jud.rep} · trust ${c.jud.trust}`:"Not started"}</div><div class="dvg">${btn("dev","judge|papers","Law degree and bar")}${JUD.rank.map((n,i)=>btn("dev","judge|seat|"+i,n)).join("")}${btn("dev","judge|max","Max judge bars")}${btn("dev","judge|docket","New docket")}${btn("dev","judge|hears","One of every hearing")}${btn("dev","judge|term","Term review now")}${btn("dev","judge|back|appeal","Appeal comes back")}${btn("dev","judge|back|truth","Truth comes out")}${btn("dev","judge|board","Conduct board")}</div>
   <div class="dvr"><select id="devcase" class="dvsel" aria-label="Case to add" data-do="judge|case|" data-pre="Add case">${JUD_CASES.map(t=>`<option value="${t.k}">${esc(t.l[0]+": "+t.k.replace(/([A-Z])/g," $1").toLowerCase())}</option>`).join("")}</select>${btn("dev","judge|case","Add case")}</div><div class="dvr"><select id="devtest" class="dvsel" aria-label="Test of character" data-do="judge|test|" data-pre="Send test">${JUD.eth.map((e,i)=>`<option value="${i}">${esc(e[0])}</option>`).join("")}</select>${btn("dev","judge|test","Send test")}</div>`)}
+  ${grp("mil","Military",devWhy(c.prison?"Military shortcuts don't work from prison.":c.age<17?"Jump to age 18 first.":"")+`<div class="dvm">${isMil(c.job)?esc(milBr(c.job).n+" · "+jobTitle(c.job))+" · "+(c.mil?.tours||0)+" deployments":"Not serving"}</div>`+devGrid(Object.entries(BRANCH).map(([k,B])=>btn("dev","mil|join:"+k,B[0],"Join: "+B[0])).join("")+btn("dev","mil|promote","Promote me")+btn("dev","mil|deploy","Start a deployment")+btn("dev","mil|win","Clear the minefield")+btn("dev","mil|hurt","Hit a mine: wounded")+btn("dev","mil|discharge","Hit a mine: discharged")+btn("dev","mil|die","Hit a mine: killed")))}
   ${grp("fame","Fame & social media",devNote("Fame: "+fameWord()+" ("+fame()+"/100)"+(c.fameDev!=null?" · forced":""))+devGrid([["0","Unknown"],["55","Famous"],["75","Very famous"],["95","Superstar"],["off","Real fame"]].map(([v,l])=>btn("dev","fame|"+v,l,"Fame: "+l)).join("")+btn("dev","fameev","Fame event now"))
    +(fame()<30?devWhy("A fame event needs fame 30 or more. Set fame first."):"")
    +devSub("Social media potential")+devNote("Now: "+(c.social&&SOC_TIERS[c.social.tier]?SOC_TIERS[c.social.tier].name:"Not rolled yet")+(c.social&&c.social.broke?" · big break used":""))+devGrid(Object.keys(SOC_TIERS).map(k=>btn("dev","soctier|"+k,SOC_TIERS[k].name,"Potential: "+SOC_TIERS[k].name)).join("")+btn("dev","socbreak","Blow up next post")))}
@@ -14564,7 +14782,7 @@ Object.assign(H,{devtoggle:()=>{dev.open=!dev.open;renderDev()},
   if(k==="bizopen"&&v){dev.ind=v;dev.sect=""}
   if(k==="money")r=devMoney(+v);else if(k==="moneyin")r=devMoney(+document.getElementById("devmoney").value);else if(k==="setmoney")r=devSetMoney(document.getElementById("devmoney").value);
   else if(k==="age")r=devJump(+v,dev.safe);else if(k==="agein")r=devJump(+document.getElementById("devage").value,dev.safe);
-  else if(k==="stats")r=devMaxStats();else if(k==="biz")r=devMaxBiz();else if(k==="skills")r=devSkills(+v);else if(k==="classes")r=devClasses();else if(k==="dir")r=devMaxDir();else if(k==="judge")r=devJudge(x.slice(6));else if(k==="license")r=devLicense();else if(k==="diploma")r=devDiploma();else if(k==="record")r=devClearRecord();else if(k==="event")r=devClearEvent();else if(k==="soctier")r=devSocTier(v);else if(k==="socbreak")r=devSocBreak();else if(k==="fame")r=devFame(v);else if(k==="fameev")r=devFameEvent();else if(k==="saga")r=devSaga();else if(k==="cast")r=devCastBar(v);else if(k==="stat")r=devStat(...v.split(":"));else if(k==="hold")r=devHold();else if(k==="crowd")r=devCrowd();else if(k==="statev"){const id=v||(dev.ev=document.getElementById("devstatev").value);r=devStatEvent(id);if(r.ok)dev.open=false}else if(k==="actorskill")r=devActorSkill();else if(k==="ach"||k==="achin"){r=devAch(v||document.getElementById("devach").value);if(r.ok)dev.open=false}else if(k==="achclear")r=devAchClear();else if(k==="childactor"){r=devChildActor();if(r.ok)dev.open=false;}
+  else if(k==="stats")r=devMaxStats();else if(k==="biz")r=devMaxBiz();else if(k==="skills")r=devSkills(+v);else if(k==="classes")r=devClasses();else if(k==="dir")r=devMaxDir();else if(k==="judge")r=devJudge(x.slice(6));else if(k==="mil")r=devMil(x.slice(4));else if(k==="license")r=devLicense();else if(k==="diploma")r=devDiploma();else if(k==="record")r=devClearRecord();else if(k==="event")r=devClearEvent();else if(k==="soctier")r=devSocTier(v);else if(k==="socbreak")r=devSocBreak();else if(k==="fame")r=devFame(v);else if(k==="fameev")r=devFameEvent();else if(k==="saga")r=devSaga();else if(k==="cast")r=devCastBar(v);else if(k==="stat")r=devStat(...v.split(":"));else if(k==="hold")r=devHold();else if(k==="crowd")r=devCrowd();else if(k==="statev"){const id=v||(dev.ev=document.getElementById("devstatev").value);r=devStatEvent(id);if(r.ok)dev.open=false}else if(k==="actorskill")r=devActorSkill();else if(k==="ach"||k==="achin"){r=devAch(v||document.getElementById("devach").value);if(r.ok)dev.open=false}else if(k==="achclear")r=devAchClear();else if(k==="childactor"){r=devChildActor();if(r.ok)dev.open=false;}
   else if(k==="bizopen"){r=devBizOpen(dev.ind);if(r.ok){dev.evt="";ui.buy=null;ui.stack=[{id:"work"},{id:"biz"}]}}else if(k==="bizev"){r=devBizEvent(v||dev.evt);if(r.ok){dev.open=false;ui.buy=null;ui.stack=[]}}else if(k==="bizcash")r=devBizCash();else if(k==="food")r=devBizFood(v);else if(k==="degree")r=devDegree(v);else if(k==="bizplay")r=devBizPlay(v);else if(k==="bizsite")r=devBizSite(v);else if(k==="bizco")r=devBizCo(v);else if(k==="inv")r=devInv(v);
   if(!r)return;ui.out=null;ui.modal=null;if(devCards?.length){ui.mq=devCards;ui.modal=ui.mq.shift()}devCards=null;save();renderMain();renderDev();const s=document.querySelector("#dev .dvs");if(s){const m=document.createElement("div");m.className="dvm "+(r.ok?"ok":"no");m.textContent=r.m;s.after(m)}}});
 {const _rm=renderMain;renderMain=function(){_rm.apply(this,arguments);renderDev()}}
@@ -14747,7 +14965,7 @@ document.addEventListener("touchend",ev=>{if(!ui.riot||!riotTouch)return;const t
 
 // A phone can keep an old copy of the game open for days. Coming back to it asks the website for the newest build and reloads if there is one.
 // BUILD is filled in by build.py. The life is saved first, and nothing happens in the middle of a game, an exam or setting up a new life.
-const BUILD="b2c61bc04591";
+const BUILD="83934787e647";
 async function freshen(){if(!BUILD||!/^http/.test(location.protocol)||document.hidden||ui.freshing)return;ui.freshing=true;
  try{const r=await fetch("version.txt?"+Date.now(),{cache:"no-store"}),v=r.ok?(await r.text()).trim():"",busy=ui.setup||ui.blank||ui.casino||ui.race||ui.riot||ui.exam||ui.emi||ui.busy||/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName||"");
   // One try per version, so a half-finished deploy can never cause a loop.

@@ -30,7 +30,7 @@ function jobReqs(j){const c=C(),r=j.req||{},L=[];
  if(j.minCharm)L.push({kind:"charm",t:`Charm ${j.minCharm}+`,ok:c.st.charm>=j.minCharm,soft:true});
  return L}
 const jobQualified=j=>jobReqs(j).every(r=>r.ok||r.soft);
-function jobStop(j){const c=C();
+function jobStop(j){const c=C();if(j.sector==="military"&&milStop())return milStop();
  if(c.biz&&!c.biz.run&&!j.partTime)return c.biz.hired?"You're running a company. Step down first.":"You're running a company. Sell it first.";
  if(c.prison)return"You can't apply for jobs from prison.";if(c.fugitive)return"No employer will hire someone who is on the run.";if(c.age<j.minAge)return`You must be ${j.minAge} to apply.`;if(c.retired)return"You're retired.";
  if(inSchool()&&!j.partTime)return"You can only take part-time jobs while you're in school.";
@@ -77,6 +77,7 @@ function applyJob(id){const j=JOBS.find(x=>x.id===id);if(!j)return R("Pick a job
   if(homeInfo().kind==="none")p-=.15;if(c.addict.alcohol>60)p-=.1;if((c.yr.rec||[]).includes(j.id))p+=.2;p*=1+.6*(pull("hired")-.35*edge("smarts")-.25*edge("charm"));p+=clubCareerBonus(j)/100+schoolEdge().odds;p=Math.min(.95,Math.max(.03,p));
   if(!ch(p))return reject(rejectLine(j,null,emp));
   const old=c.job;recordJob(old);c.job={since:c.age,id:j.id,titles:j.titles,partTime:j.partTime,level:0,salary:tr(j.salary*ri(92,108)/100*(100+schoolEdge().pay)/100),perf:55,years:0,yal:0,asked:false,emp,sector:j.sector,grants:j.grants||null,vol:!!j.vol,mult:j.mult||1.3,promo:j.promo??.35};
+  if(isMil(c.job))c.job.salary=milPay(c.job);
   c.job.hours="normal";c.job.team=makeTeam(c.job);c.retired=false;S.jobsHeld++;add("mood",6);glow(3);
   const m=(old?`You left your job as ${jobTitle(old).toLowerCase()}. `:"")+`You got hired as ${aOrAn(title)} ${title.toLowerCase()} at ${emp}!`;
   return R(m,true,{title:"Hired!",tone:"yes",body:`${emp} offered you the position of ${title}.\n\nYour salary will be ${money(c.job.salary)} a year.`+(schoolEdge().why.length?`\n\nYour schooling changed the offer by ${schoolEdge().pay>=0?"+":""}${schoolEdge().pay}% (${schoolEdge().why.join(", ")}).`:"")})})}

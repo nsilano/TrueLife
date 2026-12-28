@@ -6944,3 +6944,146 @@ rocket|Left or right?|{n} has just asked, in front of everyone, whether the big 
 rocket|The man with the tent|A man has lived in a tent next to {co} for two years. He's written down every launch, every sound, every cloud.|Read his notebook;smarts50;test w6 u5;He heard the bad valve before your computers did.;h2;It's mostly about a cloud called Linda.|Hire him;m7 u6 c-1;He still sleeps in the tent. He says it's closer.|Give him a better tent;k6 b6;It has a window now. He waves at every launch.
 rocket|They want to sell seats|A travel company wants to sell weekend trips on {rocket}. "Like a cruise," they say. "But up."|Say yes;c6 s6 w-3;The first one threw up on the second one. They've both booked again.|Only after a training week;smarts45;c4 w10 b6;They can all find the exit now. There isn't one, but they can find it.;c-2;Everyone quit on day two, after the spinning chair.|Not yet;w8 k4;"When it's boring, we'll sell tickets." People liked that.
 `,"rocket").map(x=>x.id==="way_!rocket_0"?{...x,way:"rocket"}:x);
+
+// ----- Military: real rank ladders, deployments played as a minefield, and medals. Web only so far. -----
+// Pay is 2026 US basic pay (monthly table x 12) at the usual years of service for each grade.
+const MIL_PAY={enl:[28900,32400,36200,42400,49000,58000,70000,87000,107000],off:[49800,65500,93000,117000,141000,177000,195000,217000,228000,228000]};
+// Fewest years in a rank before the next one, and the yearly chance once you have them.
+const MIL_WAIT={enl:[1,1,1,2,3,3,3,3],off:[2,2,5,5,5,4,3,3,3]},MIL_ODDS={enl:[.95,.9,.8,.5,.3,.18,.09,.05],off:[.95,.9,.65,.45,.25,.08,.08,.07,.05]};
+const MIL_SEA_O="Ensign,Lieutenant Junior Grade,Lieutenant,Lieutenant Commander,Commander,Captain,Rear Admiral (Lower Half),Rear Admiral,Vice Admiral,Admiral",
+ MIL_LAND_O="Second Lieutenant,First Lieutenant,Captain,Major,Lieutenant Colonel,Colonel,Brigadier General,Major General,Lieutenant General,General";
+const MIL_BRANCH={army:{n:"Army",icon:"shield",chance:.27,enl:"Private,Private Second Class,Private First Class,Specialist,Sergeant,Staff Sergeant,Sergeant First Class,Master Sergeant,Sergeant Major",off:MIL_LAND_O},
+ navy:{n:"Navy",icon:"vehicle",chance:.22,enl:"Seaman Recruit,Seaman Apprentice,Seaman,Petty Officer Third Class,Petty Officer Second Class,Petty Officer First Class,Chief Petty Officer,Senior Chief Petty Officer,Master Chief Petty Officer",off:MIL_SEA_O},
+ air_force:{n:"Air Force",icon:"plane",chance:.18,enl:"Airman Basic,Airman,Airman First Class,Senior Airman,Staff Sergeant,Technical Sergeant,Master Sergeant,Senior Master Sergeant,Chief Master Sergeant",off:MIL_LAND_O},
+ marines:{n:"Marines",icon:"bolt",chance:.3,enl:"Private,Private First Class,Lance Corporal,Corporal,Sergeant,Staff Sergeant,Gunnery Sergeant,Master Sergeant,Master Gunnery Sergeant",off:MIL_LAND_O},
+ coast_guard:{n:"Coast Guard",icon:"vehicle",chance:.1,enl:"Seaman Recruit,Seaman Apprentice,Seaman,Petty Officer Third Class,Petty Officer Second Class,Petty Officer First Class,Chief Petty Officer,Senior Chief Petty Officer,Master Chief Petty Officer",off:MIL_SEA_O}};
+// Each branch has an enlisted job and an officer job. "officer" is the old commission, now the Army's.
+const MIL_JOB={army:["army","enl"],navy:["navy","enl"],air_force:["air_force","enl"],marines:["marines","enl"],coast_guard:["coast_guard","enl"],
+ officer:["army","off"],navy_officer:["navy","off"],air_officer:["air_force","off"],marines_officer:["marines","off"],coast_officer:["coast_guard","off"]};
+// Ranks older saves used, and the grade each one was (0 = the lowest).
+const MIL_OLD={army:{"Private":0,"Specialist":3,"Sergeant":4,"Staff Sergeant":5,"Sergeant Major":8},navy:{"Seaman":2,"Petty Officer":3,"Chief Petty Officer":6,"Senior Chief":7},
+ air_force:{"Airman":1,"Senior Airman":3,"Technical Sergeant":5,"Master Sergeant":6},marines:{"Private":0,"Lance Corporal":2,"Sergeant":4,"Gunnery Sergeant":6},
+ coast_guard:{"Seaman Recruit":0,"Petty Officer":3,"Chief Petty Officer":6},officer:{"Second Lieutenant":0,"Captain":2,"Major":3,"Colonel":5,"General":6}};
+// JOBS is filled in by the page after this file, so the ladders are put on it when a life starts or loads.
+function milSetup(){if(milSetup.done)return;milSetup.done=true;const base=JOBS.find(j=>j.id==="officer");
+ for(const id in MIL_JOB){const[b,k]=MIL_JOB[id],B=MIL_BRANCH[b];let j=JOBS.find(x=>x.id===id);
+  if(!j){j={...base,id,emp:"mil_"+b};JOBS.push(j)}
+  j.titles=B[k].split(",");j.salary=MIL_PAY[k][0];j.promo=0}}
+const isMil=j=>!!j&&j.sector==="military"&&!!MIL_JOB[j.id];
+const milKind=j=>MIL_JOB[j.id][1],milBr=j=>MIL_BRANCH[MIL_JOB[j.id][0]];
+const milPay=j=>MIL_PAY[milKind(j)][Math.min(j.level,j.titles.length-1)];
+const milD=()=>C().mil||(C().mil={tours:0,medals:[],log:[]});
+/** Old saves held a short ladder with other names: keep the rank's title, move to the full ladder and never lower the pay. */
+function milFix(){const j=C()?.job;if(!isMil(j))return;const full=milBr(j)[milKind(j)].split(",");if(j.titles.join()===full.join())return;
+ const old=j.titles[Math.min(j.level,j.titles.length-1)],at=MIL_OLD[MIL_JOB[j.id][0]==="army"&&milKind(j)==="off"?"officer":MIL_JOB[j.id][0]]?.[old];
+ j.level=at??Math.max(0,full.indexOf(old));j.titles=full;j.salary=Math.max(j.salary,milPay(j));j.promo=0}
+
+// ---- Promotions ----
+const milTime=j=>MIL_WAIT[milKind(j)][j.level]||99;
+function milOdds(j){const c=C(),d=milD(),k=milKind(j),i=j.level,senior=k==="off"?i>=3:i>=4;
+ if(!canPromote(j)||j.yal<milTime(j)||j.perf<(i>=(k==="off"?6:7)?75:senior?60:45))return 0;
+ return Math.min(.95,MIL_ODDS[k][i]*swing("promo",.5)*(1+(j.perf-60)/120)*(1+(c.fit-50)/250+(c.st.smarts-50)/250)*(1+Math.min(.18,d.tours*.03))*(j.boost?1.25:1))}
+function milPromote(){const c=C(),j=c.job,ot=jobTitle(j),os=j.salary;j.level++;j.yal=0;j.boost=false;j.salary=Math.max(tr(os*1.02),milPay(j));add("mood",8);c.glow+=3;
+ const pct=((j.salary/os-1)*100).toFixed(1);write(`You were promoted to ${jobTitle(j)}!`,`Salary ${money(j.salary)} · +8 Mood`);
+ return{kicker:"Military",art:"medal",tone:"yes",title:"New Stripes",body:`Your promotion came through. You were ${aOrAn(ot)} ${ot}. As of today you are ${aOrAn(jobTitle(j))} ${jobTitle(j)}.`,
+  rows:[["New Rank",jobTitle(j)],["New Salary",`${money(j.salary)} (+${pct}%)`],["Branch",milBr(j).n]]}}
+function milYear(j){j.salary=Math.max(j.salary,tr(milPay(j)*(1+Math.min(.12,j.yal*.015))));
+ if(ch(milOdds(j)))NOTICES.push(milPromote());
+ const c=C(),d=milD();
+ if(j.years>=2&&c.age<=55&&!c.prison&&c.age-(d.last??-9)>=2&&ch(milBr(j).chance*(milKind(j)==="off"?.8:1)*1.25))milOrders()}
+function milAsk(){const j=C().job;if(!canPromote(j))return R("You're already at the top rank.",false);if(j.asked)return R("You already asked this year.",false);
+ if(j.yal<milTime(j)){const n=milTime(j)-j.yal;return R(`The board won't look at you yet. You need ${n} more year${n>1?"s":""} as ${aOrAn(jobTitle(j))} ${jobTitle(j)}.`,false)}
+ return act(0,()=>{j.asked=true;if(ch(milOdds(j)*.6)){const m=milPromote();return R(`You asked to go before the board early, and it worked. You're now ${aOrAn(jobTitle(j))} ${jobTitle(j)}.`,true,m)}
+  j.perf=clamp(j.perf-2);add("mood",-3);return R("You asked to go before the board. They said your time will come.")})}
+function milStop(){return C().mil?.dishonor?"The military won't take you back after how you left.":null}
+
+// ---- Deployments ----
+// Own places and words. [country, flag, where, why]
+const MIL_MISSIONS=[["Kenya","🇰🇪","the dry bush north of Marsabit","Armed raiders mined the only road to three villages, and food trucks can't get through."],
+ ["Cambodia","🇰🇭","the rice fields outside Battambang","Old mines from a long-ago war still lie where families want to plant."],
+ ["Colombia","🇨🇴","the hill country of Meta","A rebel group left mines along the path children walk to school."],
+ ["Ukraine","🇺🇦","farmland near Kherson","Farmers can't bring in a harvest until the fields are checked."],
+ ["Angola","🇦🇴","a river crossing in Moxico","A bridge is being rebuilt, and the banks on both sides were mined."],
+ ["Bosnia","🇧🇦","a mountain road above Zenica","Spring floods washed old mines down onto a road people use every day."],
+ ["Mali","🇲🇱","a desert supply route near Gao","A convoy of medicine has to cross ground that fighters have seeded with mines."],
+ ["Lebanon","🇱🇧","olive groves along the southern hills","The growers have waited years to walk their own trees."],
+ ["Iraq","🇮🇶","the outskirts of a town near Mosul","Families are coming home, and the fighters who held it left traps behind."],
+ ["Yemen","🇾🇪","the approach to a port near Mocha","Relief ships can unload, but nothing can leave the docks until the road is safe."]];
+function milOrders(x){const c=C(),j=c.job,L=MIL_MISSIONS.filter(m=>m[0]!==c.country),m=x??MIL_MISSIONS.indexOf(pick(L)),M=MIL_MISSIONS[m],again=!!j.refused;milD().last=c.age;
+ queueP({kind:"depl",id:"deploy",step:"orders",m,cat:"Military",tone:"no",title:"Deployment Orders",
+  text:`Orders came down. Your unit is shipping out to ${M[2]} in ${M[0]}.\n\n${M[3]} You're on the team that clears it.`,
+  rows:[["Destination",`${M[1]} ${M[0]}`],["Your Rank",jobTitle(j)],["Branch",milBr(j).n]],
+  choices:[{i:0,text:"Ship out",ok:true},{i:1,text:"Refuse the orders",ok:true,note:again?"You refused once already. This ends your service.":"Demotion and a mark on your record"}]})}
+const milPlace=p=>`${MIL_MISSIONS[p.m][2]} in ${MIL_MISSIONS[p.m][0]}`;
+
+// The minefield: 8 by 8 with 10 mines. Mines are laid at the first tap, around it, so that it is always safe and the field can be solved by logic.
+const MF_N=8,MF_MINES=10,MF_CELLS=MF_N*MF_N;
+const mfNear=i=>{const r=i/MF_N|0,q=i%MF_N,out=[];for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const x=r+a,y=q+b;if((a||b)&&x>=0&&y>=0&&x<MF_N&&y<MF_N)out.push(x*MF_N+y)}return out};
+const mfNum=(mines,i)=>mfNear(i).filter(k=>mines.includes(k)).length;
+function mfFlood(mines,open,i){const st=[i];while(st.length){const k=st.pop();if(open[k]||mines.includes(k))continue;open[k]=1;if(!mfNum(mines,k))st.push(...mfNear(k))}}
+/** Whether the field can be finished from this first tap without ever guessing. */
+function mfSolvable(mines,first){const open=Array(MF_CELLS).fill(0),known=new Set();mfFlood(mines,open,first);
+ for(let again=true;again;){again=false;const C_=[];
+  for(let i=0;i<MF_CELLS;i++){if(!open[i])continue;const u=mfNear(i).filter(k=>!open[k]&&!known.has(k));if(u.length)C_.push([u,mfNum(mines,i)-mfNear(i).filter(k=>known.has(k)).length])}
+  {const u=[...Array(MF_CELLS).keys()].filter(k=>!open[k]&&!known.has(k));if(u.length)C_.push([u,MF_MINES-known.size])}
+  const solve=(u,n)=>{for(const k of u){if(open[k]||known.has(k))continue;if(!n){mfFlood(mines,open,k);again=true}else if(n===u.length){known.add(k);again=true}}};
+  for(const[u,n]of C_)solve(u,n);
+  if(!again)for(const[a,n]of C_)for(const[b,m]of C_)if(a.length<b.length&&a.every(k=>b.includes(k))){const d=b.filter(k=>!a.includes(k));solve(d,m-n)}}
+ return open.filter(Boolean).length===MF_CELLS-MF_MINES}
+function mfLay(first){const free=[...Array(MF_CELLS).keys()].filter(k=>k!==first&&!mfNear(first).includes(k));let mines;
+ for(let t=0;t<400;t++){for(let i=free.length-1;i>0;i--){const k=ri(0,i);[free[i],free[k]]=[free[k],free[i]]}mines=free.slice(0,MF_MINES);if(mfSolvable(mines,first))break}
+ return mines}
+const milDetectors=j=>1+(C().st.smarts>=70?1:0)+(j.level>=(milKind(j)==="off"?2:4)?1:0);
+function milShipOut(p){const j=C().job,det=milDetectors(j);
+ S.pending={kind:"depl",id:"field",step:"field",m:p.m,cat:"Military",title:"Minefield",choices:[{i:0,text:"Let the squad finish",ok:true}],
+  f:{mines:null,open:Array(MF_CELLS).fill(0),flag:Array(MF_CELLS).fill(0),det,had:det,mode:"dig"}}}
+const mfSafeLeft=f=>MF_CELLS-MF_MINES-f.open.filter(Boolean).length;
+/** One move on the field: "dig", "flag" or "detect" on square i. Returns the card to show if the mission ended. */
+function mfMove(kind,i){const p=S.pending;if(p?.step!=="field"||!(i>=0&&i<MF_CELLS))return null;const f=p.f;if(f.open[i])return null;
+ if(kind==="flag"){if(f.flag[i]!==2)f.flag[i]=f.flag[i]?0:1;return null}
+ if(kind==="detect"){if(f.det<1||f.flag[i]===2)return null}else if(f.flag[i])return null;
+ if(!f.mines)f.mines=mfLay(i);
+ if(kind==="detect"){f.det--;f.mode="dig";if(f.mines.includes(i)){f.flag[i]=2;return null}f.flag[i]=0}
+ else if(f.mines.includes(i))return milHit(p,i);
+ mfFlood(f.mines,f.open,i);for(let k=0;k<MF_CELLS;k++)if(f.open[k])f.flag[k]=0;
+ return mfSafeLeft(f)?null:milWin(p)}
+function milMedal(name,p){queueP({kind:"depl",id:"medal",step:"medal",m:p.m,medal:name,cat:"Military",title:"Medal",icon:"star",
+ text:`You've been awarded the ${name} for your service in ${MIL_MISSIONS[p.m][0]}.`,
+ choices:[{i:0,text:"Wear it with pride",ok:true,note:"Mood up, and the promotion board notices"},{i:1,text:"Pawn it",ok:true,note:"Quick cash that costs you karma and standing"},{i:2,text:"Refuse the award",ok:true,note:"Good for karma, bad for your career"}]})}
+function milWin(p){const c=C(),j=c.job,d=milD(),where=milPlace(p),bonus=4000;S.pending=null;
+ d.tours++;d.log.push({m:p.m,age:c.age,r:"Completed"});c.money+=bonus;if(isMil(j)){j.perf=clamp(j.perf+15);j.boost=true}add("mood",8);add("stress",8);
+ write(`You completed a deployment to ${where}. Every safe square was cleared.`,`+${money(bonus)} combat pay · +8 Mood`);
+ const clean=p.f.det===p.f.had;if(ch(.35+(clean?.25:0)))milMedal(clean?"Clearance Commendation":"Field Service Medal",p);
+ return{kicker:"Military",tone:"yes",art:"helmet",title:"Field Cleared",body:`You completed a deployment to ${where}. Your team walked out the way it walked in.`,rows:[["Combat Pay",money(bonus)],["Deployments",String(d.tours)]]}}
+function milDeathOdds(){const c=C();return Math.max(.07,Math.min(.45,.22-(c.st.health-60)/250-(c.fit-50)/350))}
+function milHit(p,i,force){const c=C(),j=c.job,d=milD(),where=milPlace(p),r=rnd(),die_=milDeathOdds();S.pending=null;
+ const how=force||(r<die_?"die":r<die_+.25?"discharge":"hurt");d.log.push({m:p.m,age:c.age,r:how==="die"?"Killed in action":"Wounded"});
+ if(how==="die"){write(`You stepped on a mine in ${where}.`);die(`a land mine while serving in ${MIL_MISSIONS[p.m][0]}`);return{dead:true}}
+ d.tours++;const loss=how==="discharge"?ri(30,45):ri(18,32);c.st.health=Math.max(5,c.st.health-loss);c.fit=clamp(c.fit-ri(8,18));add("mood",-14);add("stress",18);
+ const card={kicker:"Military",tone:"no",art:"helmet",title:"Mine!",field:{mines:p.f.mines,open:p.f.open,boom:i}};
+ if(how==="discharge"){const va=14000;d.va=va;endJob();write(`You stepped on a mine in ${where}. The injuries ended your service.`,`Health −${loss}`);
+  card.body=`A mine went off under you in ${where}. You survived, but you can't serve any more. You were given a medical discharge and a disability payment of ${money(va)} a year.`}
+ else{if(isMil(j))j.perf=clamp(j.perf-4);write(`You were wounded by a mine in ${where}, and recovered.`,`Health −${loss}`);
+  card.body=`A mine went off a few steps from you in ${where}. You spent months in a military hospital, and you're cleared to go back to your unit.`}
+ milMedal("Wounded in Service Medal",p);return card}
+function milDischarge(why){C().mil=milD();milD().dishonor=why;endJob()}
+function milDesert(){const p=S.pending,c=C();if(p?.kind!=="depl"||p.step==="medal")return;const where=milPlace(p);S.pending=null;milD().log.push({m:p.m,age:c.age,r:"Deserted"});
+ milDischarge("desertion");add("mood",-12);add("karma",-10);write(`You deserted your post in ${where}.`);
+ if(ch(.7)){startTrial("desertion",[1,5],"Military police tracked you down two weeks after you walked away from your post.");return{kicker:"Military",tone:"no",art:"handcuffs",title:"Deserter",body:`You walked away from your post in ${where}. Your service is over, and the military police are coming for you.`}}
+ c.record++;logCrime("desertion");c.fugitive=true;c.esc={left:ri(1,3),crime:"desertion"};
+ return{kicker:"Military",tone:"no",art:"handcuffs",title:"Deserter",body:`You walked away from your post in ${where} and got out of the country's reach for now. You're a wanted deserter.`}}
+function milVerdict(title,tone){S.verdict={kicker:"Military",title,tone,art:"helmet"}}
+function milResolve(p,i){const c=C(),j=c.job,d=milD();
+ if(p.step==="field"){// only reached by the developer console and test bots: the squad finishes the field
+  S.pending=p;if(!p.f.mines)p.f.mines=mfLay(0);milWin(p);return}
+ if(p.step==="medal"){const M={age:c.age,n:p.medal,c:MIL_MISSIONS[p.m][0],s:["Worn","Pawned","Refused"][i]};d.medals.push(M);
+  if(i===0){add("mood",6);add("charm",2);if(isMil(j))j.boost=true;write(`You pinned on your ${p.medal} and wore it with pride.`,"+6 Mood");milVerdict("Worn With Pride","yes")}
+  else if(i===1){const v=ri(120,450);c.money+=v;add("karma",-6);add("mood",-3);if(isMil(j))j.perf=clamp(j.perf-6);write(`You pawned your ${p.medal} for ${money(v)}.`,"Karma down");milVerdict("Sold for Cash","no")}
+  else{add("karma",5);if(isMil(j)){j.perf=clamp(j.perf-10);j.boost=false}write(`You refused the ${p.medal}. Your commanding officer didn't take it well.`,isMil(j)?"Karma up · performance down":"Karma up");milVerdict("Thanks, But No","")}
+  return}
+ if(!isMil(j))return;
+ if(i===0)return milShipOut(p);
+ d.log.push({m:p.m,age:c.age,r:"Refused"});
+ if(j.refused){milDischarge("refusing orders");add("mood",-10);write("You refused deployment orders a second time. You were given a bad conduct discharge.","−10 Mood");milVerdict("Discharged","no");return}
+ j.refused=true;const down=j.level>0;if(down){j.level--;j.salary=milPay(j)}j.yal=0;j.perf=clamp(j.perf-25);add("mood",-8);
+ write(`You refused your deployment orders.`+(down?` You were reduced in rank to ${jobTitle(j)}.`:" It went on your record."),"−8 Mood");milVerdict("Orders Refused","no")}

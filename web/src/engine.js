@@ -251,7 +251,7 @@ function blankCharacter(){return{first:"",last:"",g:"male",city:"",born:"",age:0
 // Stats the player can choose for a new life: [key, name, lowest, set]. Anything not chosen is left to chance.
 const START_STATS=[["health","Health",10,(c,v)=>c.st.health=v],["mood","Mood",0,(c,v)=>c.st.mood=v],["smarts","Smarts",0,(c,v)=>c.iq=c.st.smarts=v],
  ["charm","Charm",0,(c,v)=>c.looks=c.st.charm=v],["fit","Fitness",0,(c,v)=>c.fit=v],["karma","Karma",0,(c,v)=>c.karma=v]];
-function newLife(first,last,gender,opts){opts=opts||{};
+function newLife(first,last,gender,opts){milSetup();opts=opts||{};
  const keepFav=S&&S.fav;S=freshState();if(keepFav)S.fav=keepFav;
  const clean=s=>(s||"").trim().slice(0,20)||null;
  const c=S.c=blankCharacter();
@@ -287,7 +287,7 @@ function normalize(s){const c=s.c,b=blankCharacter();if(!c.country)c.country="Un
  if(!s.fav)s.fav=DEFAULT_FAV.slice();
  c.conds=c.conds.filter(id=>condAge(id,c.age)); // small children used to be able to get anxiety or depression
  repairActorNames(c.actor);settleFaces(c);payFix(c.biz);
- return s}
+ milSetup();if(s===S)milFix();return s}
 // Old saves (v1) get the new fields with sensible defaults.
 function migrate(s){
  if(!s||!s.c)return null;
@@ -571,14 +571,14 @@ function yWork(){const c=C(),j=c.job;if(!j)return;if(j.bench)return judWork(j);
  j.years++;j.yal++;j.asked=false;j.raised=false;tickTeam();
  if(j.sector)c.exp[j.sector]=(c.exp[j.sector]||0)+(j.partTime?.5:1);
  if(j.grants&&j.years>=j.grants.years&&!c.lic[j.grants.lic]){c.lic[j.grants.lic]=true;write(j.grants.text||"You earned a license!","+"+LICENSES[j.grants.lic].name)}
- if(j.danger&&ch(j.danger*6)){if(ch(.1)){die("injuries sustained in the line of duty");return}add("health",-ri(6,14));add("mood",-6);tell("health",pick(["You were hurt during a training exercise.","A deployment left you with scars you can't see and a few you can.","You took a hard hit on duty and spent weeks recovering."]),{d:"Health down",h:"Hurt on duty",p:60,tone:"no"})}
+ if(j.danger&&ch(j.danger*6)){if(ch(.1)){die("injuries sustained in the line of duty");return}add("health",-ri(6,14));add("mood",-6);tell("health",pick(["You were hurt during a training exercise.","The job left you with scars you can't see and a few you can.","You took a hard hit on duty and spent weeks recovering."]),{d:"Health down",h:"Hurt on duty",p:60,tone:"no"})}
  let d=ri(-8,5)+drift(pull("work")*10);if(c.st.mood<30)d-=4;if(c.st.energy<25)d-=4;if(c.addict.alcohol>60)d-=6;
  if(j.hours==="heavy"){add("stress",4);d+=2}else if(j.hours==="light")add("stress",-2);
  if(c.ed.degree||c.ed.grades>=85)d+=1;
  const mate=alive().find(p=>p.rel==="spouse"||p.rel==="partner");if(mate){if(mate.close>=70)d+=2;else if(mate.close<35)d-=3}
  j.perf=clamp(j.perf+d);
  // Pay follows performance: strong years earn real raises, average years only keep up with living costs, bad years earn nothing.
- {const base=JOBS.find(x=>x.id===j.id),capped=base&&j.salary>=base.salary*Math.pow(j.mult||1.3,j.level)*1.4;
+ if(!isMil(j)){const base=JOBS.find(x=>x.id===j.id),capped=base&&j.salary>=base.salary*Math.pow(j.mult||1.3,j.level)*1.4;
   const pr=capped?0:j.perf>=80?ri(2,3):j.perf>=65?ri(1,2):j.perf>=45?1:0;
   if(pr>0){j.salary=tr(j.salary*(100+pr)/100);if(pr>=3)write(j.perf>=80?`Your boss was thrilled with your work. You got a ${pr}% raise and now earn ${money(j.salary)} a year.`:`Solid reviews earned you a ${pr}% raise. You now earn ${money(j.salary)} a year.`)}
   else if(j.perf<30&&!capped)write("Your pay didn't change this year. Your reviews were poor.")}
@@ -587,13 +587,13 @@ function yWork(){const c=C(),j=c.job;if(!j)return;if(j.bench)return judWork(j);
   if(mil){
    if(j.low===1){add("stress",8);add("mood",-6);j.perf=clamp(j.perf+8);write("Your commanding officer gave you extra duty for poor performance.","Stress up · -6 Mood")}
    else if(j.low===2){j.salary=tr(j.salary*92/100);add("mood",-8);tell("work",`You were disciplined and lost part of your pay. You now earn ${money(j.salary)} a year.`,{d:MINUS+"8 Mood",h:"Pay cut",p:60,tone:"no"})}
-   else if(j.level>0){j.level--;j.salary=tr(j.salary/(j.mult||1.3));j.low=1;add("mood",-12);tell("work",`You were demoted to ${jobTitle(j)} for repeated poor performance.`,{d:MINUS+"12 Mood",h:"Demoted",p:65,tone:"no",row:["New salary",money(j.salary)]})}
+   else if(j.level>0){j.level--;j.salary=isMil(j)?milPay(j):tr(j.salary/(j.mult||1.3));j.low=1;add("mood",-12);tell("work",`You were demoted to ${jobTitle(j)} for repeated poor performance.`,{d:MINUS+"12 Mood",h:"Demoted",p:65,tone:"no",row:["New salary",money(j.salary)]})}
    else{endJob();add("mood",-15);tell("work","Your contract was ended with an administrative discharge for poor performance.",{d:MINUS+"15 Mood",h:"Discharged",p:75,tone:"no"});return}
   }else if(j.low===1&&j.perf>=15){add("stress",6);write(`Your boss gave you a written warning about your performance. Improve or risk losing your job as ${jobTitle(j).toLowerCase()}.`,"Stress up")}
   else if(ch(Math.min(.85,.12+(35-j.perf)/50+.2*(j.low-1)))){endJob();add("mood",-12);tell("work",`You were fired from your job as ${jobTitle(j).toLowerCase()} for poor performance.`,{d:MINUS+"12 Mood",h:"You're fired",p:75,tone:"no"});return}
   else write("Your boss is watching your performance closely. Your job is on the line.")
  }else j.low=0;
- if(j.perf>=75&&j.yal>=2&&canPromote(j)&&ch(Math.min(.9,(j.promo??.35)*swing("promo",.6)*(j.perf>=90?1.4:1)*(c.ed.diploma?1:.7)*(c.ed.degree||c.ed.grades>=85?1.15:1)))){const ot=jobTitle(j),os=j.salary;j.level++;j.yal=0;j.salary=tr(j.salary*(j.mult||1.3));NOTICES.push(payModal("promo",j,ot,os));add("mood",8);c.glow+=3;write(`You were promoted to ${jobTitle(j)}!`,`Salary ${money(j.salary)} · +8 Mood`)}
+ if(isMil(j))milYear(j);else if(j.perf>=75&&j.yal>=2&&canPromote(j)&&ch(Math.min(.9,(j.promo??.35)*swing("promo",.6)*(j.perf>=90?1.4:1)*(c.ed.diploma?1:.7)*(c.ed.degree||c.ed.grades>=85?1.15:1)))){const ot=jobTitle(j),os=j.salary;j.level++;j.yal=0;j.salary=tr(j.salary*(j.mult||1.3));NOTICES.push(payModal("promo",j,ot,os));add("mood",8);c.glow+=3;write(`You were promoted to ${jobTitle(j)}!`,`Salary ${money(j.salary)} · +8 Mood`)}
 }
 
 // Family and partners carry weight every year: a good home steadies you, a bad one or nobody at all wears you down.
@@ -711,6 +711,7 @@ function yMoney(){const c=C(),a=c.age,inc=[],exp=[];employeeActions=[];staffRene
  let royal=0;if(c.royal){royal=c.royal.pay;inc.push(["Residuals from "+c.royal.from,royal]);if(--c.royal.left<=0)c.royal=null}
  if(iv.cash)inc.push(["Dividends and interest",iv.cash]);
  if(c.retired&&c.pension)inc.push(["Pension",c.pension]);
+ if(c.mil?.va)inc.push(["Veterans disability",c.mil.va]);
  if(statePension()>0)inc.push([a>=65?"Senior benefits":"State pension",statePension()]);
  else if(a>=18&&CI().un>0&&!hasWork()&&!c.biz&&!c.retired&&!inCollege()&&!c.prison&&homeInfo().kind!=="parents"&&a<CI().pen[0])inc.push(["Unemployment assistance",CI().un]);
  const sp=ppl("spouse")[0];if(sp&&sp.age>=18&&sp.income)inc.push([sp.first+"'s income",tr(sp.income*.4)]);
@@ -941,6 +942,7 @@ function choose(i){const oldFame=fame();choose0(i);fameMood(oldFame);if(zeroHeal
 function stalePrompt(p){const c=C(),x=p.ctx||{};
  if(Object.values(p.ids||{}).some(id=>{const q=person(id);return!q||!q.alive}))return true;
  if(p.kind==="event"){const e=EVENTS.find(q=>q.id===p.id),r=e?.requires||{};return!e||!!e.prison!==!!c.prison||!!r.hasJob&&!c.job||!!r.hasPartner&&!partner()||!!r.hasCar&&!c.car}
+ if(p.kind==="depl")return p.step!=="medal"&&(!!c.prison||!isMil(c.job));
  if(p.kind==="judp")return!!c.prison||!onBench();
  if(p.kind==="dirp")return!!c.prison||!!c.fugitive||x.id==="set"&&!dirShooting()||x.id==="call"&&!!C().dir?.proj;
  if(p.kind==="house")return!!c.prison||(x.why==="out"?c.home.type!=="studio":homeInfo().kind!=="none");if(p.kind==="tuition")return!!c.prison||!inCollege();
@@ -956,7 +958,7 @@ function choose0(i){const p=S.pending;if(!p)return;S.pending=null;
  if(p.kind==="grad"){if(p.id==="gradc"){write(["You decided to keep studying.","You started looking for a job in your field.","You decided to take some time off and enjoy it."][i]||"You took a breath.");if(i===2)add("mood",3);return}write(["You decided to go to college.","You decided to join the workforce and start earning.","You decided to join the military.","You decided to take some time off and figure things out."][i]||"You took a breath.");if(i===3)add("mood",3);return}
  if(p.kind==="babyname")return resolveBabyName(p);if(p.kind==="house")return resolveHouse(p,i);if(p.kind==="tuition")return resolveTuition(p,i);if(p.kind==="party")return resolveParty(p,i);if(p.kind==="tenant")return resolveTenant(p,i);if(p.kind==="moveout")return resolveMoveOut(p,i);if(p.kind==="inspdmg")return resolveInspDmg(p,i);if(p.kind==="cargift")return resolveCarGift(p,i);if(p.kind==="kid")return resolveKid(p,i);
  if(p.kind==="trial")return resolveTrial(p,i);if(p.kind==="arrest")return resolveArrest(p,i);if(p.kind==="riot")return resolveRiot(p,i);if(p.kind==="nolicense")return resolveNoLicense(p,i);if(p.kind==="lawyer")return resolveLawyer(p,i);if(p.kind==="plea")return resolvePlea(p,i);
- if(p.kind==="visa")return resolveVisa(p,i);if(p.kind==="bizev")return bizResolve(p,i);if(p.kind==="dirp")return dirResolve(p,i);if(p.kind==="judp")return judResolve(p,i);if(p.kind==="link")return resolveLink(p,i);if(["carpet","award","scandal","fan","legacy","reboot","universe","tvraise","industry","pressTour"].includes(p.kind))return resolveActing(p,i);
+ if(p.kind==="visa")return resolveVisa(p,i);if(p.kind==="bizev")return bizResolve(p,i);if(p.kind==="dirp")return dirResolve(p,i);if(p.kind==="judp")return judResolve(p,i);if(p.kind==="depl")return milResolve(p,i);if(p.kind==="link")return resolveLink(p,i);if(["carpet","award","scandal","fan","legacy","reboot","universe","tvraise","industry","pressTour"].includes(p.kind))return resolveActing(p,i);
  if(p.kind==="meet")return resolveMeet(p,i);
  const e=EVENTS.find(x=>x.id===p.id);
  if(!e||!e.choices[i]||!p.choices.find(q=>q.i===i)?.ok)return;
