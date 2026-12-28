@@ -14,6 +14,9 @@ public struct MilRecord: Codable, Equatable {
     /// Yearly veterans disability payment.
     public var va: Int? = nil
     public var dishonor: String? = nil
+    /// Retirement: the age the warning came, and the yearly pension.
+    public var warned: Int? = nil
+    public var pension: Int? = nil
 }
 
 /// A minefield in progress. It is saved with the prompt, so closing the app brings back the same board.
@@ -137,7 +140,29 @@ extension Game {
         return Modal(kicker: "Military", title: "New Stripes", body: "Your promotion came through. You were \(Fmt.aOrAn(ot)) \(ot). As of today you are \(Fmt.aOrAn(t)) \(t).", tone: "yes", art: "medal",
                      rows: [["New Rank", t], ["New Salary", "\(Fmt.money(j.salary)) (+\(pct)%)"], ["Branch", milBranch(j).n]])
     }
+    // Nobody serves past 62 (the real US rule): one year's warning, then retirement. 2.5% of pay a year served, at least 40% and at most 75%.
+    public static let milEnd = 62
+    func milPension(_ j: Job) -> Int { jsRound(Double(j.salary) * max(0.4, min(0.75, 0.025 * Double(j.years)))) }
+    /// Retires them if their time is up. A save already past the age gets the same year's warning first.
+    func milAge() -> Bool {
+        guard let j = c.job else { return false }
+        let d = milD, end = Game.milEnd
+        if c.age >= end, let warned = d.warned, warned < c.age {
+            let n = milPension(j), r = jobTitle(j), y = j.years
+            editMil { $0.pension = n }; endJob(); add("mood", 6)
+            tell("work", "You turned \(c.age), and your time in uniform is over. You retired as \(Fmt.aOrAn(r)) \(r), with full honors and a cake with a tank on it.", h: "Retired", p: 80, tone: "yes",
+                 rows: [["Years served", String(y)], ["Military pension", "\(Fmt.money(n)) a year"]])
+            return true
+        }
+        if c.age >= end - 1 && d.warned == nil {
+            editMil { $0.warned = c.age }
+            tell("work", "\(end) is the oldest anyone can serve. \(c.age < end ? "Next year you turn \(end) and retire" : "You're past it, so next year is your last").", h: "Retirement ahead", p: 70,
+                 rows: [["Your pension would be", "\(Fmt.money(milPension(j))) a year"]])
+        }
+        return false
+    }
     func milYear() {
+        if milAge() { return }
         guard var j = c.job else { return }
         j.salary = max(j.salary, Int(Double(milPay(j)) * (1 + min(0.12, Double(j.yal) * 0.015)))); c.job = j
         if ch(milOdds(j)) { notices.append(milPromote()) }
@@ -163,7 +188,11 @@ extension Game {
             return R("You asked to go before the board. They said your time will come.")
         }
     }
-    func milStop() -> String? { c.mil?.dishonor != nil ? "The military won't take you back after how you left." : nil }
+    func milStop() -> String? {
+        if c.mil?.dishonor != nil { return "The military won't take you back after how you left." }
+        if c.mil?.pension != nil { return "You've retired from the military." }
+        return c.age >= Game.milEnd ? "The military takes nobody over \(Game.milEnd - 1)." : nil
+    }
 
     // MARK: Deployments
     /// Own places and words: country, flag, where, why.

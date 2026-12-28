@@ -30,7 +30,8 @@ struct MilitaryScreen: View {
         if let j = job {
             rows = [("Branch", store.game.milBranch(j).n), ("Rank", store.game.jobTitle(j)), ("Years served", String(j.years)), ("Pay", "\(Fmt.money(j.salary))/yr")]
         } else {
-            rows = [("Status", d?.dishonor.map { "Discharged for \($0)" } ?? "Former service member")]
+            rows = [("Status", d?.dishonor.map { "Discharged for \($0)" } ?? (d?.pension != nil ? "Retired" : "Former service member"))]
+            if let p = d?.pension { rows.append(("Pension", "\(Fmt.money(p))/yr")) }
         }
         rows.append(("Deployments completed", String(d?.tours ?? 0)))
         if let va = d?.va { rows.append(("Disability pay", "\(Fmt.money(va))/yr")) }

@@ -15,7 +15,9 @@ public struct FinSummary: Equatable {
 extension Game {
     public func finSummary() -> FinSummary {
         let sp = ppl("spouse").first
-        let regular = (c.job?.salary ?? 0) + (c.biz.map { bizTake($0) } ?? 0) + (c.retired ? c.pension : 0) + statePension + socialIncome()
+        var regular: Int = (c.job?.salary ?? 0) + (c.biz.map { bizTake($0) } ?? 0)
+        regular += (c.retired ? c.pension : 0) + (c.mil?.pension ?? 0)
+        regular += statePension + socialIncome()
         let mine = regular + actingIncome + dirIncome
         let hers = (sp != nil && sp!.age >= 18 && (sp!.income ?? 0) > 0) ? jsRound(Double(sp!.income!) * 0.4) : 0
         let carLoans = allCars.reduce(0) { $0 + ($1.loan ?? 0) }

@@ -4293,4 +4293,19 @@ extension CoreTests {
         g.milOrders(2); g.choose(1); XCTAssertNil(g.c.job); XCTAssertEqual(g.c.mil?.dishonor, "refusing orders")
         XCTAssertNotNil(g.jobStop(g.jobs.first { $0.id == "army" }!))
     }
+
+    /// Nobody serves past 62: a year's warning, then retirement with a pension.
+    func testMilitaryRetirement() throws {
+        let g = try makeGame(); g.s.rng = Mulberry(seed: 4)
+        for (age, years, share) in [(61, 30, 0.75), (70, 3, 0.4)] {
+            g.newLife("Ana", "Reed", "female", country: "United States"); g.c.age = age; g.s.pending = nil
+            XCTAssertTrue(g.devMil("join|army").ok)
+            g.c.job!.years = years; let pay = g.c.job!.salary
+            XCTAssertFalse(g.milAge()); XCTAssertNotNil(g.c.job)
+            g.c.age += 1
+            XCTAssertTrue(g.milAge()); XCTAssertNil(g.c.job)
+            XCTAssertEqual(g.c.mil?.pension, jsRound(Double(pay) * share)); XCTAssertFalse(g.c.retired)
+            XCTAssertNotNil(g.jobStop(g.jobs.first { $0.id == "army" }!))
+        }
+    }
 }

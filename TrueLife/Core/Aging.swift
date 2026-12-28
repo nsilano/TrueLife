@@ -387,6 +387,7 @@ extension Game {
         if var y = c.royal { royal = y.pay; inc.append(FinRow(name: "Residuals from " + y.from, amount: royal)); y.left -= 1; c.royal = y.left <= 0 ? nil : y }
         if iv.cash > 0 { inc.append(FinRow(name: "Dividends and interest", amount: iv.cash)) }
         if let va = c.mil?.va, va > 0 { inc.append(FinRow(name: "Veterans disability", amount: va)) }
+        if let p = c.mil?.pension, p > 0 { inc.append(FinRow(name: "Military pension", amount: p)) }
         if c.retired && c.pension > 0 { inc.append(FinRow(name: "Pension", amount: c.pension)) }
         if statePension > 0 { inc.append(FinRow(name: a >= 65 ? "Senior benefits" : "State pension", amount: statePension)) }
         else if a >= 18 && ci["un"].int > 0 && !hasWork && c.biz == nil && !c.retired && !inCollege && c.prison == nil && homeKind != "parents" && a < ci["pen"][0].int { inc.append(FinRow(name: "Unemployment assistance", amount: ci["un"].int)) }
@@ -417,7 +418,8 @@ extension Game {
         var rentalBills = Array(exp.dropFirst(rentalStart))
         if c.home.roomer == true && homeKind == "own" { inc.append(FinRow(name: "Rent: spare room", amount: roomRent(c.home))) }
         let gross = inc.reduce(0) { $0 + $1.amount }
-        let taxable = (c.job?.salary ?? 0) + (c.retired ? c.pension : 0) + paid + royal
+        var taxable: Int = (c.job?.salary ?? 0) + (c.retired ? c.pension : 0) + (c.mil?.pension ?? 0)
+        taxable += paid + royal
         let tax = taxOn(taxable); if tax > 0 { exp.append(FinRow(name: "Income tax", amount: tax)) }
         let soc = payrollOn((c.job?.salary ?? 0) + ceo); if soc > 0 { exp.append(FinRow(name: "Social contributions", amount: soc)) }
         if a >= 18 && ci["ins"].int > 0 && (hasWork || c.retired) && c.prison == nil && homeKind != "parents" { exp.append(FinRow(name: "Health insurance", amount: ci["ins"].int)) }
@@ -549,7 +551,8 @@ extension Game {
 
     func bankrupt() {
         if c.age < 18 || c.money >= 0 { return }
-        let income = (c.job?.salary ?? 0) + (c.retired ? c.pension : 0) + (c.biz.map { bizTake($0) } ?? 0) + actingIncome + dirIncome
+        var income: Int = (c.job?.salary ?? 0) + (c.retired ? c.pension : 0) + (c.mil?.pension ?? 0)
+        income += (c.biz.map { bizTake($0) } ?? 0) + actingIncome + dirIncome
         if Double(-c.money) < max(40000, Double(income) * 1.5) { return }
         invCashOut()
         // A healthy company covers its owner: shares are sold if it's public, otherwise it borrows. Only a debt it can't carry costs you the company.

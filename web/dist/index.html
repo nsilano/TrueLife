@@ -2986,7 +2986,7 @@ const payrollOn=w=>Math.round(Math.max(0,w)*CI().pay);
 const statePension=()=>{const c=C();return c.age>=CI().pen[0]&&!c.prison?CI().pen[1]:0};
 // ----- Finances summary (the Finances popup) -----
 function finSummary(){const c=C(),sp=ppl("spouse")[0],f=c.finance;
- const regular=(c.job?c.job.salary:0)+(c.biz?bizTake(c.biz):0)+(c.retired?(c.pension||0):0)+statePension()+(typeof socialIncome==="function"?socialIncome():0),mine=regular+actingIncome()+dirIncome();
+ const regular=(c.job?c.job.salary:0)+(c.biz?bizTake(c.biz):0)+(c.retired?(c.pension||0):0)+(c.mil?.pension||0)+statePension()+(typeof socialIncome==="function"?socialIncome():0),mine=regular+actingIncome()+dirIncome();
  const hers=sp&&sp.age>=18&&sp.income?Math.round(sp.income*.4):0;
  const liab=c.loan+(c.loans||[]).reduce((s,l)=>s+l.bal,0)+(homeInfo().kind==="own"?Math.round(c.home.mortgage):0)+(c.props||[]).reduce((s,p)=>s+Math.round(p.mortgage),0)+allCars().reduce((s,k)=>s+(k.loan||0),0)+Math.max(0,-c.money);
  const nw=netWorth();
@@ -3007,7 +3007,7 @@ function yMoney(){const c=C(),a=c.age,inc=[],exp=[];employeeActions=[];staffRene
  let royal=0;if(c.royal){royal=c.royal.pay;inc.push(["Residuals from "+c.royal.from,royal]);if(--c.royal.left<=0)c.royal=null}
  if(iv.cash)inc.push(["Dividends and interest",iv.cash]);
  if(c.retired&&c.pension)inc.push(["Pension",c.pension]);
- if(c.mil?.va)inc.push(["Veterans disability",c.mil.va]);
+ if(c.mil?.va)inc.push(["Veterans disability",c.mil.va]);if(c.mil?.pension)inc.push(["Military pension",c.mil.pension]);
  if(statePension()>0)inc.push([a>=65?"Senior benefits":"State pension",statePension()]);
  else if(a>=18&&CI().un>0&&!hasWork()&&!c.biz&&!c.retired&&!inCollege()&&!c.prison&&homeInfo().kind!=="parents"&&a<CI().pen[0])inc.push(["Unemployment assistance",CI().un]);
  const sp=ppl("spouse")[0];if(sp&&sp.age>=18&&sp.income)inc.push([sp.first+"'s income",tr(sp.income*.4)]);
@@ -3019,7 +3019,7 @@ function yMoney(){const c=C(),a=c.age,inc=[],exp=[];employeeActions=[];staffRene
   // Deposits are refundable cash, not revenue. Move manager-paid repairs/care into the annual ledger exactly once.
   const costs=cash-c.money+(p.tn?.depHeld||0)-deposit;if(costs>0){c.money+=costs;exp.push(["Rental repairs & care: "+p.name,costs])}}pmPay(pRev,exp);const rentalBills=exp.slice(rentalStart),home=homeInfo();
  if(c.home.roomer&&home.kind==="own")inc.push(["Rent: spare room",roomRent(c.home)])
- const gross=inc.reduce((s,x)=>s+x[1],0),taxable=(c.job?c.job.salary:0)+(c.retired?c.pension:0)+paid+royal;
+ const gross=inc.reduce((s,x)=>s+x[1],0),taxable=(c.job?c.job.salary:0)+(c.retired?c.pension:0)+(c.mil?.pension||0)+paid+royal;
  const tax=taxOn(taxable);if(tax)exp.push(["Income tax",tax]);
  const soc=payrollOn((c.job?c.job.salary:0)+ceo);if(soc)exp.push(["Social contributions",soc]);
  if(a>=18&&CI().ins>0&&(hasWork()||c.retired)&&!c.prison&&homeInfo().kind!=="parents")exp.push(["Health insurance",CI().ins]);
@@ -3078,7 +3078,7 @@ function yMoney(){const c=C(),a=c.age,inc=[],exp=[];employeeActions=[];staffRene
  if(ret)write(ret>0?`Your investments grew by ${money(ret)}.`:`Your investments lost ${money(-ret)} in a rough market.`,iv.rows.length>1?iv.rows.map(r=>"• "+r[0]+": "+signedMoney(r[1])).join("\n"):undefined)
  bankrupt()}
 function bankrupt(){const c=C();if(c.age<18||c.money>=0)return;
- const income=(c.job?c.job.salary:0)+(c.retired?c.pension:0)+(c.biz?bizTake(c.biz):0)+actingIncome()+dirIncome();
+ const income=(c.job?c.job.salary:0)+(c.retired?c.pension:0)+(c.mil?.pension||0)+(c.biz?bizTake(c.biz):0)+actingIncome()+dirIncome();
  if(-c.money<Math.max(40000,income*1.5))return;
  // Assets go first, then whatever is left is discharged.
  invCashOut();
@@ -12864,7 +12864,15 @@ function milPromote(){const c=C(),j=c.job,ot=jobTitle(j),os=j.salary;j.level++;j
  const pct=((j.salary/os-1)*100).toFixed(1);write(`You were promoted to ${jobTitle(j)}!`,`Salary ${money(j.salary)} · +8 Mood`);
  return{kicker:"Military",art:"medal",tone:"yes",title:"New Stripes",body:`Your promotion came through. You were ${aOrAn(ot)} ${ot}. As of today you are ${aOrAn(jobTitle(j))} ${jobTitle(j)}.`,
   rows:[["New Rank",jobTitle(j)],["New Salary",`${money(j.salary)} (+${pct}%)`],["Branch",milBr(j).n]]}}
-function milYear(j){j.salary=Math.max(j.salary,tr(milPay(j)*(1+Math.min(.12,j.yal*.015))));
+// Nobody serves past 62 (the real US rule). One year's warning, then retirement with a pension: 2.5% of pay a year served, never under the 40% an ordinary retirement pays, at most 75%.
+const MIL_END=62,milPension=j=>Math.round(j.salary*Math.max(.4,Math.min(.75,.025*j.years)));
+/** Retires them if their time is up. A save already past the age gets the same year's warning first. */
+function milAge(j){const c=C(),d=milD();
+ if(c.age>=MIL_END&&d.warned!=null&&d.warned<c.age){const n=milPension(j),r=jobTitle(j),y=j.years;d.pension=n;endJob();add("mood",6);
+  tell("work",`You turned ${c.age}, and your time in uniform is over. You retired as ${aOrAn(r)} ${r}, with full honors and a cake with a tank on it.`,{h:"Retired",p:80,tone:"yes",rows:[["Years served",String(y)],["Military pension",money(n)+" a year"]]});return true}
+ if(c.age>=MIL_END-1&&d.warned==null){d.warned=c.age;tell("work",`${MIL_END} is the oldest anyone can serve. ${c.age<MIL_END?"Next year you turn "+MIL_END+" and retire":"You're past it, so next year is your last"}.`,{h:"Retirement ahead",p:70,rows:[["Your pension would be",money(milPension(j))+" a year"]]})}
+ return false}
+function milYear(j){if(milAge(j))return;j.salary=Math.max(j.salary,tr(milPay(j)*(1+Math.min(.12,j.yal*.015))));
  if(ch(milOdds(j)))NOTICES.push(milPromote());
  const c=C(),d=milD();
  if(j.years>=2&&c.age<=55&&!c.prison&&c.age-(d.last??-9)>=2&&ch(milBr(j).chance*(milKind(j)==="off"?.8:1)*1.25))milOrders()}
@@ -12872,7 +12880,7 @@ function milAsk(){const j=C().job;if(!canPromote(j))return R("You're already at 
  if(j.yal<milTime(j)){const n=milTime(j)-j.yal;return R(`The board won't look at you yet. You need ${n} more year${n>1?"s":""} as ${aOrAn(jobTitle(j))} ${jobTitle(j)}.`,false)}
  return act(0,()=>{j.asked=true;if(ch(milOdds(j)*.6)){const m=milPromote();return R(`You asked to go before the board early, and it worked. You're now ${aOrAn(jobTitle(j))} ${jobTitle(j)}.`,true,m)}
   j.perf=clamp(j.perf-2);add("mood",-3);return R("You asked to go before the board. They said your time will come.")})}
-function milStop(){return C().mil?.dishonor?"The military won't take you back after how you left.":null}
+function milStop(){const c=C();return c.mil?.dishonor?"The military won't take you back after how you left.":c.mil?.pension?"You've retired from the military.":c.age>=MIL_END?`The military takes nobody over ${MIL_END-1}.`:null}
 
 // ---- Deployments ----
 // Own places and words. [country, flag, where, why]
@@ -14138,7 +14146,7 @@ function schoolInfoScreen(){const c=C(),e=c.ed;
 function meScreen(){const c=C(),h=c.habits;
  const statsCard=card("Stats · tap for the why",["health","mood","smarts","charm","fitness","stress"].map(k=>statRow(STAT_LABEL[k],statVal(k),{a:"why",x:k,inv:k==="stress"})+(ui.why===k?whyList(k):"")).join("")+statRow("Karma",c.karma,{a:"why",x:"karma"})+(ui.why==="karma"?whyList("karma"):""));
  const lic=[c.license&&"Driver's",c.lic.law&&"Law",c.lic.medical&&"Medical",c.lic.pilot&&"Pilot's"].filter(Boolean);
- const life=card("Life",il("Occupation",occupation())+(c.job?il("Employer",c.job.emp||"—")+il("Salary",money(c.job.salary)+"/yr"):"")+(c.retired&&c.pension?il("Pension",money(c.pension)+"/yr"):"")
+ const life=card("Life",il("Occupation",occupation())+(c.job?il("Employer",c.job.emp||"—")+il("Salary",money(c.job.salary)+"/yr"):"")+(c.retired&&c.pension?il("Pension",money(c.pension)+"/yr"):"")+(c.mil?.pension?il("Military pension",money(c.mil.pension)+"/yr"):"")
    +il("Education",eduSummary())+(lic.length?il("Licenses",lic.join(", ")):"")+il("Relationship",partner()?`${relLabel(partner())}: ${partner().first}`:"Single")+il("Home",C().prison?"Prison":homeInfo().name)+il("City",c.city)
    +il("Family background",{poor:"Poor",middle:"Middle class",rich:"Wealthy"}[c.wealth])
    +"");
@@ -14948,7 +14956,7 @@ function recruiterScreen(){const c=C();let h="";
  return{title:"Job Recruiter",html:sec("Your leads")+(L.length?L.map(jobRow).join(""):card(null,`<div class="muted">Nothing matches yet. Study up and come back next year.</div>`))}}
 const BRANCH={army:["Army","Defend the land","shield"],navy:["Navy","Defend the sea","vehicle"],air_force:["Air Force","Defend the air","plane"],marines:["Marines","Attack the beach","bolt"],coast_guard:["Coast Guard","Defend the homeland","vehicle"],officer:["Army Officer","A commission, with a degree","star"],navy_officer:["Navy Officer","A commission, with a degree","star"],air_officer:["Air Force Officer","A commission, with a degree","star"],marines_officer:["Marine Officer","A commission, with a degree","star"],coast_officer:["Coast Guard Officer","A commission, with a degree","star"]};
 function milRecord(){const c=C(),j=c.job,d=c.mil,on=isMil(j);if(!on&&!d)return"";
- let h=card("Service record",(on?il("Branch",milBr(j).n)+il("Rank",jobTitle(j))+il("Years served",String(j.years))+il("Pay",money(j.salary)+"/yr"):il("Status",d.dishonor?"Discharged for "+d.dishonor:"Former service member"))+il("Deployments completed",String(d?.tours||0))+(d?.va?il("Disability pay",money(d.va)+"/yr"):""));
+ let h=card("Service record",(on?il("Branch",milBr(j).n)+il("Rank",jobTitle(j))+il("Years served",String(j.years))+il("Pay",money(j.salary)+"/yr"):il("Status",d.dishonor?"Discharged for "+d.dishonor:d.pension?"Retired":"Former service member")+(d.pension?il("Pension",money(d.pension)+"/yr"):""))+il("Deployments completed",String(d?.tours||0))+(d?.va?il("Disability pay",money(d.va)+"/yr"):""));
  if(d?.log.length)h+=card("Deployments",d.log.slice().reverse().map(x=>il(MIL_MISSIONS[x.m][0],`Age ${x.age} · ${x.r}`)).join(""));
  if(d?.medals.length)h+=card("Medals",d.medals.slice().reverse().map(x=>il(x.n,`${x.c}, age ${x.age} · ${x.s}`)).join(""));
  return h}
@@ -15377,7 +15385,7 @@ document.addEventListener("touchend",ev=>{if(!ui.riot||!riotTouch)return;const t
 
 // A phone can keep an old copy of the game open for days. Coming back to it asks the website for the newest build and reloads if there is one.
 // BUILD is filled in by build.py. The life is saved first, and nothing happens in the middle of a game, an exam or setting up a new life.
-const BUILD="b580b97ebafc";
+const BUILD="8e6e15655e51";
 async function freshen(){if(!BUILD||!/^http/.test(location.protocol)||document.hidden||ui.freshing)return;ui.freshing=true;
  try{const r=await fetch("version.txt?"+Date.now(),{cache:"no-store"}),v=r.ok?(await r.text()).trim():"",busy=ui.setup||ui.blank||ui.casino||ui.race||ui.riot||ui.exam||ui.emi||ui.busy||/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName||"");
   // One try per version, so a half-finished deploy can never cause a loop.
