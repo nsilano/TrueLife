@@ -3335,7 +3335,7 @@ extension CoreTests {
     }
     // MARK: Bugs found by the 20,000-life playtest
     func testZeroHealthIsFatal() throws {
-        let g = try makeGame(); adult(g); g.c.people = []; g.c.st.health = 0; g.ageUp(); XCTAssertFalse(g.c.alive); XCTAssertEqual(g.c.cause, "failing health")
+        let g = try makeGame(); adult(g); g.c.people = []; g.c.conds = []; g.c.st.health = 0; g.ageUp(); XCTAssertFalse(g.c.alive); XCTAssertEqual(g.c.cause, "failing health")
         adult(g); g.c.alive = true; g.c.st.health = 0
         g.s.pending = Pending(kind: "drive", text: "", choices: [PChoice(id: 0, text: "a", ok: true), PChoice(id: 1, text: "b", ok: true)]); g.choose(1)
         XCTAssertFalse(g.c.alive); XCTAssertNil(g.s.pending)
@@ -4123,6 +4123,33 @@ extension CoreTests {
             for _ in 0..<3 { online() }; facts(); go("openDo", 2); facts()
         }
         let ids = web.filter { $0.hasPrefix("=== company ") }.map { String($0.dropFirst(12)) }; for x in ids { let i = x.firstIndex(of: " ")!; co(String(x[..<i]), String(x[x.index(after: i)...])) }
+        /// Rivals: the list, shares, offers, hostile bids, the board's fight, the regulator, running a company and the yearly payout.
+        func riv(_ id: String, _ at: String) {
+            g.flat = nil; g.newLife("Ana", "Reed", "female", country: "United States"); g.c.people = []; g.c.age = 40; g.c.money = 100_000_000
+            g.c.st.smarts = 70; g.c.st.charm = 60; g.c.st.mood = 60; g.c.st.health = 70; g.c.st.energy = 100; g.c.karma = 50; g.c.stress = 20; g.c.fit = 50; g.c.job = nil; g.s.pending = nil; g.s.pq = nil; g.c.biz = nil
+            say("=== rivals \(id) \(at)"); market(1); n = 0; g.flat = 0.5; g.bizCreate(id, "Test Co", 3, 40_000_000, 1000, at: at, kind: 0); g.c.biz!.perf = 60; g.c.biz!.brand = 20; g.c.biz!.capital = 5_000_000_000
+            func see(_ x: String) { let p = g.coPage(x); say("page " + p.title); _ = text(p.blocks) }
+            func state() {
+                let b = g.c.biz!; say("money \(b.capital) \(b.loan ?? 0) \(g.bizValue(b)) \(jsRound(g.bizPool(b, g.bizMarket()))) \(g.coWorth(b))")
+                for x in b.riv! { say("co " + [x.name, fix(x.n), "\(x.h)", "\(x.own)", "\(x.paid)", x.no != nil ? "no" : ""].joined(separator: "|")) }
+            }
+            func go(_ op: String, _ luck: Double = 0.5, _ v: [Int] = []) { say("> " + op); g.flat = luck; g.c.yr = YearFlags(); show(g.bizAction(op, v.first ?? 0, v)); g.flat = 0.5 }
+            see(""); for k in 0..<4 { see("co\(k)") }
+            for k in 0..<4 { go("co_buy|co\(k)"); go("co_buyDo|co\(k)", 0.5, [7]) }
+            go("co_buyDo|co1", 0.5, [60]); state(); see(""); see("co1"); go("co_sell|co1"); go("co_sellDo|co1", 0.5, [9]); go("co_fund|co1")
+            go("co_friend|co0"); go("co_offer|co0", 0.97, [20]); go("co_offer|co0", 0.02, [20]); g.c.biz!.riv![0].no = nil; go("co_offer|co0", 0.02, [75]); see("co0"); state()
+            for k in ["fund", "send", "send", "cut", "cut"] { go("co_\(k)|co0", k == "send" ? 0.02 : 0.5) }; see("co0")
+            for (def, op, luck) in [("pill", "co_sue", 0.97), ("knight", "co_raise", 0.97), ("staff", "co_promise", 0.97), ("pill", "co_vote", 0.97), ("staff", "co_walk", 0.5), ("pill", "co_sue", 0.02), ("knight", "co_raise", 0.02)] {
+                g.c.biz!.riv![1].no = nil; go("co_hostile|co1"); go("co_bid|co1", 0.97, [35]); if g.c.biz!.riv![1].own > 50 { break }
+                if g.c.biz!.riv![1].bid != nil { g.c.biz!.riv![1].bid!.def = def; go(op + "|co1", luck) }
+            }
+            state(); see("")
+            go("co_hostile|co3"); go("co_bid|co3", 0.02, [50]); go("co_court|co3|hostile", 0.97); g.c.biz!.riv![3].no = nil; go("co_bid|co3", 0.02, [50]); go("co_split|co3|hostile"); go("co_bid|co3", 0.02, [50]); state(); see("")
+            g.c.biz!.riv![2].no = nil; go("co_offer|co2", 0.02, [75]); go("co_court|co2|friend", 0.02); go("co_offer|co2", 0.02, [75]); state()
+            for k in 0..<3 { g.s.pending = nil; g.s.pq = nil; g.flat = [0.5, 0.88, 0.12][k]; var b = g.c.biz!; g.coYear(&b); g.c.biz = b; g.flat = 0.5; say("year \(b.coPay.map { "\($0)" } ?? "undefined")"); state() }
+            var b = g.c.biz!; b.capital = -jsRound(Double(g.coValue(b, b.riv![0])) * 0.5); g.coSellForDebt(&b); g.c.biz = b; state(); b.capital = -10_000_000_000_000; g.coSellForDebt(&b); g.c.biz = b; state(); g.s.pending = nil; g.s.pq = nil
+        }
+        for at in ["United States", "India"] { for id in ["bakery", "software", "boats"] { riv(id, at) } }
         // A bar may land on either side of a half.
         func near(_ a: String, _ b: String) -> Bool { let x = a.components(separatedBy: "="), y = b.components(separatedBy: "="); return a.hasPrefix("stat ") && x[0] == y[0] && abs((Int(x.last!) ?? 0) - (Int(y.last!) ?? 9)) < 2 }
         var bad = 0; for (i, x) in web.enumerated() where bad < 5 && out[safeIdx: i] != x && !near(x, out[safeIdx: i] ?? "") { bad += 1; XCTFail("line \(i + 1): web \"\(x)\", iPhone \"\(out[safeIdx: i] ?? "nothing")\"") }

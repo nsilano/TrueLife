@@ -45,11 +45,29 @@ const co=(id,at)=>{
  for(let y=0;y<12;y++){const L=[];if(bizSite(b))bizWebYear(b,L);for(const r of L)say("- "+r.join("="));if(y%4===3)facts()}
  for(const op of ["close","closeDo","siteSell","siteSold","webOnly","webOnlyDo","hire","web","facilities","sheet"])go(op,{bzclose:4});
  for(let y=0;y<3;y++){const L=[];if(bizSite(b))bizWebYear(b,L);for(const r of L)say("- "+r.join("="))}facts();go("openDo",{bzn:2});facts();S.pending=null;S.pq=[]};
+// Rivals: the list, buying and selling shares, offers, hostile bids, the board's fight, the regulator, running a company and the yearly payout.
+const riv=(id,at)=>{
+ newLife("Ana","Reed","female",{country:"United States"});const c=C();c.people=[];c.age=40;c.money=1e8;c.st={...c.st,smarts:70,charm:60,mood:60,health:70,energy:100};c.karma=50;c.stress=20;c.fit=50;c.job=null;S.pending=null;S.pq=[];c.actor=null;c.dir=null;c.biz=null;
+ say("=== rivals "+id+" "+at);market(1);n=0;FLAT=.5;bizCreate(id,"Test Co",3,40000000,1000,null,at,kinds(id)[0]);const b=c.biz;b.perf=60;b.brand=20;b.capital=5e9;
+ const see=x=>{ROWS=[];const s=bizCoScreen(x);say("page "+s.title);text(s.html);ROWS=[]},state=()=>{say("money "+[b.capital,b.loan||0,bizValue(b),Math.round(bizPool(b)),coWorth(b)].join(" "));for(const x of b.riv)say("co "+[x.name,x.n.toFixed(4),x.h,x.own,x.paid,x.no?"no":""].join("|"))};
+ const go=(op,luck=.5,v={})=>{say("> "+op);FLAT=luck;c.yr={};show(bizAction(op,v));FLAT=.5};
+ see("");for(const k of [0,1,2,3])see("co"+k);
+ for(const k of [0,1,2,3]){go("co_buy|co"+k);go("co_buyDo|co"+k,.5,{bzco:7})}
+ go("co_buyDo|co1",.5,{bzco:60});state();see("");see("co1");go("co_sell|co1");go("co_sellDo|co1",.5,{bzco:9});go("co_fund|co1");
+ go("co_friend|co0");go("co_offer|co0",.97,{bzprem:20});go("co_offer|co0",.02,{bzprem:20});b.riv[0].no=undefined;go("co_offer|co0",.02,{bzprem:75});see("co0");state();
+ for(const k of ["fund","send","send","cut","cut"])go("co_"+k+"|co0",k==="send"?.02:.5);see("co0");
+ for(const [def,op,luck] of [["pill","co_sue",.97],["knight","co_raise",.97],["staff","co_promise",.97],["pill","co_vote",.97],["staff","co_walk",.5],["pill","co_sue",.02],["knight","co_raise",.02]]){const x=b.riv[1];x.no=undefined;go("co_hostile|co1");go("co_bid|co1",.97,{bzprem:35});if(x.own>50)break;if(x.bid){x.bid.def=def;go(op+"|co1",luck)}}
+ state();see("");
+ go("co_hostile|co3");go("co_bid|co3",.02,{bzprem:50});go("co_court|co3|hostile",.97);b.riv[3].no=undefined;go("co_bid|co3",.02,{bzprem:50});go("co_split|co3|hostile");go("co_bid|co3",.02,{bzprem:50});state();see("");
+ b.riv[2].no=undefined;go("co_offer|co2",.02,{bzprem:75});go("co_court|co2|friend",.02);go("co_offer|co2",.02,{bzprem:75});state();
+ for(const k of [0,1,2]){S.pending=null;S.pq=[];FLAT=[.5,.88,.12][k];coYear(b);FLAT=.5;say("year "+b.coPay);state()}
+ b.capital=-Math.round(coValue(b,b.riv[0])*.5);coSellForDebt(b);state();b.capital=-1e13;coSellForDebt(b);state();S.pending=null;S.pq=[]};
 // The businesses iPhone has. Add an id here when it is ported.
 const DONE="cinema cars foodtruck bakery icecream health pizzeria coffee steakhouse fastfood recordlabel publishing streaming motorcycles bikes boats planes drones robotics electronics batteries consoles phones chips toys brewery distillery winery softdrinks chocolate vitamins perfume beauty nightclub casino flowers gift novelty books romance pets sports music furniture kitchen grocery cannabis clothing shoes lingerie eyewear jewelry watches salon tattoo spa gym daycare vet dental funeral carwash construction cleaning security paper hotel cruise taxi delivery trucking airline apps software cyber ai games pharma biotech meddev mining oil solar farm ranch fishing themepark arcade bowling rockets".split(" ");
 for(const id of DONE){const L=kinds(id);run(id,L[0],"United States",2);run(id,L[L.length-1],"India",1)}
 run("streaming","all","United States",4);
 for(const id of DONE)for(const at of ["United States","Sweden",...(id==="cars"||id==="winery"?["Brazil"]:[])])co(id,at);
+for(const at of ["United States","India"])for(const id of ["bakery","software","boats"])riv(id,at);
 return OUT}
 `;
 const elements={},document={getElementById(id){return elements[id]??={}},addEventListener(){},querySelectorAll(){return []}};

@@ -131,14 +131,18 @@ extension Game {
     // MARK: Opening locations, on the bank's money if need be
     static let bizOD = 0.12
     func bizOne(_ b: Business) -> Double { Double(bizCost(b.ind)) * (bizOwn(b)?.open(self, b) ?? 1) }
-    public func bizOpenCost(_ b: Business) -> Int { jsRound(bizOne(b) * (b.pub != nil ? max(1, pow(Double(b.locs) / 10, 0.25)) : 1 + 0.08 * Double(b.locs - 1))) }
+    public func bizOpenCost(_ b: Business) -> Int {
+        let i = bizInd(b.ind), step: Double = b.pub != nil ? 0 : bizStep(i) * Double(b.locs - 1)
+        return jsRound(bizOne(b) * (bizDrag(i, Double(b.locs)) + step))
+    }
     /// Opening many at once costs the same as opening them one after another, because each new one raises the price of the next.
     public func bizOpenSum(_ b: Business, _ count: Int) -> Int {
         let L = Double(b.locs), one = bizOne(b), n = Double(count)
         if count <= 1 { return count < 1 ? 0 : bizOpenCost(b) }
-        if b.pub == nil { return jsRound(one * (n * (1 + 0.08 * (L - 1)) + 0.04 * n * (n - 1))) }
-        func G(_ x: Double) -> Double { x <= 10 ? x : 10 + (pow(x, 1.25) - pow(10, 1.25)) / (1.25 * pow(10, 0.25)) }
-        return jsRound(one * (G(L + n - 0.5) - G(L - 0.5)))
+        let i = bizInd(b.ind), k: Double = b.pub != nil ? 0 : bizStep(i)
+        let drag: Double = bizDragSum(i, L + n - 0.5) - bizDragSum(i, L - 0.5)
+        let steps: Double = k * (n * (L - 1) + n * (n - 1) / 2)
+        return jsRound(one * (drag + steps))
     }
     /// How many this much money pays for.
     func bizOpenCan(_ b: Business, _ cash: Int) -> Int {
@@ -232,6 +236,7 @@ extension Game {
     /// Pages of a business: "bizfoods|id" and whatever its way to play adds.
     func bizPage(_ id: String, _ arg: String) -> GamePage {
         if id == "bizfoods" { return foodPage(arg) }
+        if id == "bizco" { return coPage(arg) }
         guard let b = c.biz, b.run != true, let P = bizOwn(b) else { return GamePage("", []) }
         if id == "bizrun" { return GamePage(bizRunName(b), bizSplit(b).rest) }
         return P.page(self, b, id, arg) ?? GamePage("", [])

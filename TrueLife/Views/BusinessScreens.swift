@@ -150,6 +150,7 @@ struct BizScreen: View {
                     else { Row(icon: "exit", art: Art.businessIcon["Sell"], title: "Sell", sub: "Sell the company") { act("sell") } }
                     if g.bizPlayBlocks == nil { Row(icon: "spark", art: Art.businessIcon["Add New Product…"], title: "Add New Product…", sub: "Develop something new") { act("newProduct") } }
                     SectionTitle("Growth")
+                    if let r = g.coRunRow { NavigationLink(value: Route.page("bizco")) { Row(icon: r.icon, art: r.art, title: r.title, sub: r.sub, nav: true) }.buttonStyle(.plain) }
                     Row(icon: "party", art: Art.businessIcon["Marketing"], title: "Marketing", sub: (b.brand ?? 0) < 0 ? "Your name is mud right now" : "Brand", bar: max(0, b.brand ?? 0)) { act("market") }
                     Row(icon: "wallet", art: Art.businessIcon["Company Loan"], title: "Company Loan", sub: (b.loan ?? 0) > 0 ? "\(Fmt.money(b.loan ?? 0)) owed" : "Borrow to grow") { act("loan") }
                     if b.hired != true { ownership(g, b) }

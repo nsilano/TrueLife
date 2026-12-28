@@ -3,7 +3,7 @@ import Foundation
 // Real wages and crews, warehouses and plants, online shops, and selling locations. Mirrors "Warehouses, plants and online shops" and BIZ_PAY in web/src/work.js.
 
 /// An online shop. `n`: how many stores' worth it sells. `only`: no other stores are left. `told`: the player knows it could stand alone.
-public struct BizWeb: Codable, Equatable { public var lvl: Int, n: Double, only: Bool? = nil, told: Bool? = nil }
+public struct BizWeb: Codable, Equatable { public var lvl: Int, n: Double, only: Bool? = nil, told: Bool? = nil, big: Bool? = nil }
 
 extension Game {
     // MARK: Pay. Levels run from 0 (very low) to 4 (excellent), and the slider can stop anywhere in between
@@ -60,7 +60,7 @@ extension Game {
     @discardableResult func bizHire(_ b: inout Business, _ want: Int) -> Int {
         let n = min(want, bizRoom(b)); b.crew = bizCrew(b)
         let k = min(n, max(0, min(24, bizSeats(b)) - b.staff.count)), roles = bizInd(b.ind).roles
-        if k > 0 { b.staff += bizStaff(b.ind, k).map { var s = $0; s.role = pickS(roles); return s } }
+        if k > 0 { b.staff += bizStaff(b.ind, k, pay: b.comp).map { var s = $0; s.role = pickS(roles); return s } }
         b.crew = (b.crew ?? 0) + n - k; return n
     }
     /// Closing a location sends its share of the unnamed crew home too.
@@ -127,9 +127,15 @@ extension Game {
     func bizWebYear(_ b: inout Business) -> [[String]] {
         siteFix(&b); var rows: [[String]] = []
         if var w = b.web {
-            let lift: Double = Double(b.brand ?? 0) / 250 + Double(b.perf - 50) / 200, only = w.only == true
+            let lift: Double = Double(b.brand ?? 0) / 250 + Double(b.perf - 50) / 200 + (payWork(b.comp) - 1) * 0.5, only = w.only == true
             if only {
-                let push: Double = 0.06 + Double(w.lvl) * 0.03 + lift + Double((bizMarket().d[b.ind] ?? 50) - 50) / 250, g: Double = push / (1 + log10(1 + w.n) / 2)
+                let push: Double = 0.06 + Double(w.lvl) * 0.03 + lift + Double((bizMarket().d[b.ind] ?? 50) - 50) / 250
+                var g: Double = push / (1 + log10(1 + w.n) / 2)
+                // Past the size where its market fills up a company still grows, only slower the bigger it gets.
+                if g > 0 {
+                    let d = bizDrag(bizInd(b.ind), w.n); g /= d
+                    if d > 1.3 && w.big != true { w.big = true; tell("biz", "\(b.name) is now one of the big names online. From here it still grows, just slower.", h: "Online giant", p: 61, rep: true) }
+                }
                 w.n = max(0.3, w.n * (1 + min(0.4, max(-0.25, g))))
             } else {
                 let s = bizWebMax(b) * webLvl(w.lvl)[1].double, top = Double(b.locs) * s / (1 - s)
