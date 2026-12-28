@@ -52,11 +52,11 @@ const riv=(id,at)=>{
  const see=x=>{ROWS=[];const s=bizCoScreen(x);say("page "+s.title);text(s.html);ROWS=[]},state=()=>{say("money "+[b.capital,b.loan||0,bizValue(b),Math.round(bizPool(b)),coWorth(b)].join(" "));for(const x of b.riv)say("co "+[x.name,x.n.toFixed(4),x.h,x.own,x.paid,x.no?"no":""].join("|"))};
  const go=(op,luck=.5,v={})=>{say("> "+op);FLAT=luck;c.yr={};show(bizAction(op,v));FLAT=.5};
  see("");for(const k of [0,1,2,3])see("co"+k);
- for(const k of [0,1,2,3]){go("co_buy|co"+k);go("co_buyDo|co"+k,.5,{bzco:7})}
+ for(const k of [0,1,2,3]){go("co_buy|co"+k);go("co_buyDo|co"+k,.5,{bzco:7})}go("co_friend|co1");go("sell");ui.bizOffer=null;
  go("co_buyDo|co1",.5,{bzco:60});state();see("");see("co1");go("co_sell|co1");go("co_sellDo|co1",.5,{bzco:9});go("co_fund|co1");
  go("co_friend|co0");go("co_offer|co0",.97,{bzprem:20});go("co_offer|co0",.02,{bzprem:20});b.riv[0].no=undefined;go("co_offer|co0",.02,{bzprem:75});see("co0");state();
  for(const k of ["fund","send","send","cut","cut"])go("co_"+k+"|co0",k==="send"?.02:.5);see("co0");
- for(const [def,op,luck] of [["pill","co_sue",.97],["knight","co_raise",.97],["staff","co_promise",.97],["pill","co_vote",.97],["staff","co_walk",.5],["pill","co_sue",.02],["knight","co_raise",.02]]){const x=b.riv[1];x.no=undefined;go("co_hostile|co1");go("co_bid|co1",.97,{bzprem:35});if(x.own>50)break;if(x.bid){x.bid.def=def;go(op+"|co1",luck)}}
+ for(const [def,op,luck] of [["pill","co_sue",.97],["knight","co_raise",.97],["staff","co_promise",.97],["pill","co_vote",.97],["staff","co_walk",.5],["pill","co_sue",.02],["knight","co_raise",.02]]){const x=b.riv[1];x.no=undefined;go("co_hostile|co1");go("co_bid|co1",.97,{bzprem:35});if(x.own>50)break;if(x.bid){x.bid.def=def;see("co1");const cash=b.capital;if(def==="pill"){b.capital=0;go("co_resume|co1");b.capital=cash}go("co_resume|co1");go(op+"|co1",luck)}}
  state();see("");
  go("co_hostile|co3");go("co_bid|co3",.02,{bzprem:50});go("co_court|co3|hostile",.97);b.riv[3].no=undefined;go("co_bid|co3",.02,{bzprem:50});go("co_split|co3|hostile");go("co_bid|co3",.02,{bzprem:50});state();see("");
  b.riv[2].no=undefined;go("co_offer|co2",.02,{bzprem:75});go("co_court|co2|friend",.02);go("co_offer|co2",.02,{bzprem:75});state();

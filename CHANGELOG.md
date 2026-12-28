@@ -237,6 +237,21 @@ _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` ·
 
 ## [Unreleased]
 
+### Fixed (iPhone gets the latest takeover fixes) – 2026-12-28, Claude
+**What the owner asked for:** include web's newest takeover fixes in this iPhone batch.
+
+**What changed for the player:** on iPhone, as web `111e434`: a board fight can't be tapped away, and a company's page offers "Finish the Fight" if it was left; with too little money for the lawsuit it says "Can't pay" and leaves that button out; offers say what you're buying and start at the low price if you can't afford the middle one; selling your company says what goes with it; a rival's page explains under and over half. Slider prices already updated while dragging.
+
+**How it works (code):** `Core/Rivals.swift` (`coGoes`, `resume`, `noClose`), `Core/Business.swift`, `RootView` (tapping outside no longer closes a popup marked `noClose`).
+
+**Web ↔ Swift parity:** both. The new military and AI company work is not ported.
+
+**Tests:** `biz_fixture.js` also walks the sale offer and resuming a fight; `testBusinessesMatchTheWeb` passes.
+
+**Files touched:** `TrueLife/Core/{Rivals,Business}.swift`, `TrueLife/Views/RootView.swift`, `Tests/`, `web/tools/biz_fixture.js`.
+
+**Not done / follow-ups:** None.
+
 ### Fixed (buying shares and takeovers, played tap by tap) – 2026-12-28, Claude
 **What the owner asked for:** "Also stress test all the new business features just added such as the hostile overtakes. Buying shares and stuff like that."
 

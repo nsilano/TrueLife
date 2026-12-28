@@ -93103,6 +93103,7 @@ fact Sales a year=$1,854,187
 fact Profit a year=$222,502
 fact You hold=0%
 stat How well it's run=55
+Under half of it pays you a small dividend. Over half, it's yours: you get all your share of its profit, or its losses.
 # Activities
 row Buy Shares||A slice, on the market|||
 row Offer to Buy It||Ask their board nicely|||
@@ -93114,6 +93115,7 @@ fact Sales a year=$257,074,039
 fact Profit a year=$30,848,885
 fact You hold=0%
 stat How well it's run=55
+Under half of it pays you a small dividend. Over half, it's yours: you get all your share of its profit, or its losses.
 # Activities
 row Buy Shares||A slice, on the market|||
 row Offer to Buy It||Ask their board nicely|||
@@ -93125,6 +93127,7 @@ fact Sales a year=$1,713,926,614
 fact Profit a year=$205,671,194
 fact You hold=0%
 stat How well it's run=55
+Under half of it pays you a small dividend. Over half, it's yours: you get all your share of its profit, or its losses.
 # Activities
 row Buy Shares||A slice, on the market|||
 row Offer to Buy It||Ask their board nicely|||
@@ -93136,6 +93139,7 @@ fact Sales a year=$19,281,599,646
 fact Profit a year=$2,313,791,958
 fact You hold=0%
 stat How well it's run=55
+Under half of it pays you a small dividend. Over half, it's yours: you get all your share of its profit, or its losses.
 # Activities
 row Buy Shares||A slice, on the market|||
 row Offer to Buy It||Ask their board nicely|||
@@ -93176,6 +93180,16 @@ f Percent to buy: 5
 b Buy / Never mind
 > co_buyDo|co3
 yes Shares bought|Test Co now owns 7% of Redwood & Co. Their board noticed, and hired a very expensive law firm.
+> co_friend|co1
+ask Offer to buy it|Ask Redwood & Co's board to sell. Politely, with a number.
+- Whole company=$269,927,741
+- You hold=7% · buying the other 93%
+- Company capital=$3,383,120,511
+- Bank will lend=$134,963,871
+f Your price: 20% over: $301,239,359 · 20% / *35% over: $338,894,279 · 35% / 50% over: $376,549,199 · 50% / 75% over: $439,307,398 · 75%
+b Make the offer / Never mind
+> sell
+no Not right now|Buyers want to see a full year under your ownership first.
 > co_buyDo|co1
 yes Shares bought|Test Co now owns 49% of Redwood & Co.
 money 3238007357 0 4746211208 914939 1508014851
@@ -93197,6 +93211,7 @@ fact Sales a year=$257,074,039
 fact Profit a year=$30,848,885
 fact You hold=49%
 stat How well it's run=55
+Under half of it pays you a small dividend. Over half, it's yours: you get all your share of its profit, or its losses.
 # Activities
 row Buy Shares||A slice, on the market|||
 row Sell Shares||Cash out|||
@@ -93216,7 +93231,7 @@ no Not right now|You don't control it.
 > co_friend|co0
 ask Offer to buy it|Ask Redwood & Co's board to sell. Politely, with a number.
 - Whole company=$1,946,896
-- You hold=7%
+- You hold=7% · buying the other 93%
 - Company capital=$3,261,572,049
 - Bank will lend=$973,448
 f Your price: 20% over: $2,172,736 · 20% / *35% over: $2,444,328 · 35% / 50% over: $2,715,920 · 50% / 75% over: $3,168,573 · 75%
@@ -93269,7 +93284,7 @@ row Sell It||Part or all of it|||
 > co_hostile|co1
 ask Hostile takeover|Go over their board's head and offer every shareholder a price. The board will fight.
 - Whole company=$269,927,741
-- You hold=40%
+- You hold=40% · buying the other 60%
 - Company capital=$3,258,353,053
 - Bank will lend=$134,963,871
 f Your price: 20% over: $194,347,974 · 56% / *35% over: $218,641,470 · 71% / 50% over: $242,934,967 · 86% / 75% over: $283,424,128 · 95%
@@ -93280,12 +93295,38 @@ ask The staff revolt|Their people say they'll walk out the day you walk in.
 - Promise no layoffs=48% it works
 - Ask the shareholders to fire the board=68% they do
 b Promise no layoffs / Fire their board / Walk away
+page Rival
+Redwood & Co
+fact Worth=$269,927,741
+fact Sales a year=$257,074,039
+fact Profit a year=$30,848,885
+fact You hold=40%
+stat How well it's run=55
+Under half of it pays you a small dividend. Over half, it's yours: you get all your share of its profit, or its losses.
+# Activities
+row Finish the Fight||Poison pill · their board is waiting|||
+row Buy Shares||A slice, on the market|||
+row Sell Shares||Cash out|||
+row Offer to Buy It||Ask their board nicely|||
+row Hostile Takeover||Go over their board's head|||
+> co_resume|co1
+ask Poison pill|Their board is letting every other shareholder buy new shares half price, to water yours down.
+- Your offer=$218,641,470
+- Take them to court=Can't pay $8,097,832
+- Ask the shareholders to fire the board=68% they do
+b Fire their board / Walk away
+> co_resume|co1
+ask Poison pill|Their board is letting every other shareholder buy new shares half price, to water yours down.
+- Your offer=$218,641,470
+- Take them to court=51% it works · $8,097,832
+- Ask the shareholders to fire the board=68% they do
+b Take them to court / Fire their board / Walk away
 > co_sue|co1
 no Not right now|The judge liked their pill. The bid is dead.
 > co_hostile|co1
 ask Hostile takeover|Go over their board's head and offer every shareholder a price. The board will fight.
 - Whole company=$269,927,741
-- You hold=40%
+- You hold=40% · buying the other 60%
 - Company capital=$3,250,255,221
 - Bank will lend=$134,963,871
 f Your price: 20% over: $194,347,974 · 56% / *35% over: $218,641,470 · 71% / 50% over: $242,934,967 · 86% / 75% over: $283,424,128 · 95%
@@ -93296,17 +93337,57 @@ ask The staff revolt|Their people say they'll walk out the day you walk in.
 - Promise no layoffs=48% it works
 - Ask the shareholders to fire the board=68% they do
 b Promise no layoffs / Fire their board / Walk away
+page Rival
+Redwood & Co
+fact Worth=$269,927,741
+fact Sales a year=$257,074,039
+fact Profit a year=$30,848,885
+fact You hold=40%
+stat How well it's run=55
+Under half of it pays you a small dividend. Over half, it's yours: you get all your share of its profit, or its losses.
+# Activities
+row Finish the Fight||A white knight · their board is waiting|||
+row Buy Shares||A slice, on the market|||
+row Sell Shares||Cash out|||
+row Offer to Buy It||Ask their board nicely|||
+row Hostile Takeover||Go over their board's head|||
+> co_resume|co1
+ask A white knight|A company friendlier to them has offered to buy Redwood & Co instead.
+- Your offer=$218,641,470
+- Outbid them=85% it works · $242,934,967
+- Ask the shareholders to fire the board=68% they do
+b Outbid them / Fire their board / Walk away
 > co_raise|co1
 no Not right now|Their white knight had deeper pockets after all.
 > co_hostile|co1
 ask Hostile takeover|Go over their board's head and offer every shareholder a price. The board will fight.
 - Whole company=$269,927,741
-- You hold=40%
+- You hold=40% · buying the other 60%
 - Company capital=$3,250,255,221
 - Bank will lend=$134,963,871
 f Your price: 20% over: $194,347,974 · 56% / *35% over: $218,641,470 · 71% / 50% over: $242,934,967 · 86% / 75% over: $283,424,128 · 95%
 b Make the bid / Never mind
 > co_bid|co1
+ask The staff revolt|Their people say they'll walk out the day you walk in.
+- Your offer=$218,641,470
+- Promise no layoffs=48% it works
+- Ask the shareholders to fire the board=68% they do
+b Promise no layoffs / Fire their board / Walk away
+page Rival
+Redwood & Co
+fact Worth=$269,927,741
+fact Sales a year=$257,074,039
+fact Profit a year=$30,848,885
+fact You hold=40%
+stat How well it's run=55
+Under half of it pays you a small dividend. Over half, it's yours: you get all your share of its profit, or its losses.
+# Activities
+row Finish the Fight||The staff revolt · their board is waiting|||
+row Buy Shares||A slice, on the market|||
+row Sell Shares||Cash out|||
+row Offer to Buy It||Ask their board nicely|||
+row Hostile Takeover||Go over their board's head|||
+> co_resume|co1
 ask The staff revolt|Their people say they'll walk out the day you walk in.
 - Your offer=$218,641,470
 - Promise no layoffs=48% it works
@@ -93317,7 +93398,7 @@ no Not right now|The staff didn't believe a word. The bid fell apart.
 > co_hostile|co1
 ask Hostile takeover|Go over their board's head and offer every shareholder a price. The board will fight.
 - Whole company=$269,927,741
-- You hold=40%
+- You hold=40% · buying the other 60%
 - Company capital=$3,250,255,221
 - Bank will lend=$134,963,871
 f Your price: 20% over: $194,347,974 · 56% / *35% over: $218,641,470 · 71% / 50% over: $242,934,967 · 86% / 75% over: $283,424,128 · 95%
@@ -93328,17 +93409,63 @@ ask The staff revolt|Their people say they'll walk out the day you walk in.
 - Promise no layoffs=49% it works
 - Ask the shareholders to fire the board=68% they do
 b Promise no layoffs / Fire their board / Walk away
+page Rival
+Redwood & Co
+fact Worth=$269,927,741
+fact Sales a year=$257,074,039
+fact Profit a year=$30,848,885
+fact You hold=40%
+stat How well it's run=55
+Under half of it pays you a small dividend. Over half, it's yours: you get all your share of its profit, or its losses.
+# Activities
+row Finish the Fight||Poison pill · their board is waiting|||
+row Buy Shares||A slice, on the market|||
+row Sell Shares||Cash out|||
+row Offer to Buy It||Ask their board nicely|||
+row Hostile Takeover||Go over their board's head|||
+> co_resume|co1
+ask Poison pill|Their board is letting every other shareholder buy new shares half price, to water yours down.
+- Your offer=$218,641,470
+- Take them to court=Can't pay $8,097,832
+- Ask the shareholders to fire the board=68% they do
+b Fire their board / Walk away
+> co_resume|co1
+ask Poison pill|Their board is letting every other shareholder buy new shares half price, to water yours down.
+- Your offer=$218,641,470
+- Take them to court=51% it works · $8,097,832
+- Ask the shareholders to fire the board=68% they do
+b Take them to court / Fire their board / Walk away
 > co_vote|co1
 no Not right now|The shareholders kept their board.
 > co_hostile|co1
 ask Hostile takeover|Go over their board's head and offer every shareholder a price. The board will fight.
 - Whole company=$269,927,741
-- You hold=40%
+- You hold=40% · buying the other 60%
 - Company capital=$3,250,255,221
 - Bank will lend=$134,963,871
 f Your price: 20% over: $194,347,974 · 56% / *35% over: $218,641,470 · 71% / 50% over: $242,934,967 · 86% / 75% over: $283,424,128 · 95%
 b Make the bid / Never mind
 > co_bid|co1
+ask The staff revolt|Their people say they'll walk out the day you walk in.
+- Your offer=$218,641,470
+- Promise no layoffs=49% it works
+- Ask the shareholders to fire the board=68% they do
+b Promise no layoffs / Fire their board / Walk away
+page Rival
+Redwood & Co
+fact Worth=$269,927,741
+fact Sales a year=$257,074,039
+fact Profit a year=$30,848,885
+fact You hold=40%
+stat How well it's run=55
+Under half of it pays you a small dividend. Over half, it's yours: you get all your share of its profit, or its losses.
+# Activities
+row Finish the Fight||The staff revolt · their board is waiting|||
+row Buy Shares||A slice, on the market|||
+row Sell Shares||Cash out|||
+row Offer to Buy It||Ask their board nicely|||
+row Hostile Takeover||Go over their board's head|||
+> co_resume|co1
 ask The staff revolt|Their people say they'll walk out the day you walk in.
 - Your offer=$218,641,470
 - Promise no layoffs=49% it works
@@ -93349,7 +93476,7 @@ no Not right now|You walked away. Redwood & Co threw a small party.
 > co_hostile|co1
 ask Hostile takeover|Go over their board's head and offer every shareholder a price. The board will fight.
 - Whole company=$269,927,741
-- You hold=40%
+- You hold=40% · buying the other 60%
 - Company capital=$3,250,255,221
 - Bank will lend=$134,963,871
 f Your price: 20% over: $194,347,974 · 56% / *35% over: $218,641,470 · 71% / 50% over: $242,934,967 · 86% / 75% over: $283,424,128 · 95%
@@ -93360,6 +93487,32 @@ ask The staff revolt|Their people say they'll walk out the day you walk in.
 - Promise no layoffs=49% it works
 - Ask the shareholders to fire the board=68% they do
 b Promise no layoffs / Fire their board / Walk away
+page Rival
+Redwood & Co
+fact Worth=$269,927,741
+fact Sales a year=$257,074,039
+fact Profit a year=$30,848,885
+fact You hold=40%
+stat How well it's run=55
+Under half of it pays you a small dividend. Over half, it's yours: you get all your share of its profit, or its losses.
+# Activities
+row Finish the Fight||Poison pill · their board is waiting|||
+row Buy Shares||A slice, on the market|||
+row Sell Shares||Cash out|||
+row Offer to Buy It||Ask their board nicely|||
+row Hostile Takeover||Go over their board's head|||
+> co_resume|co1
+ask Poison pill|Their board is letting every other shareholder buy new shares half price, to water yours down.
+- Your offer=$218,641,470
+- Take them to court=Can't pay $8,097,832
+- Ask the shareholders to fire the board=68% they do
+b Fire their board / Walk away
+> co_resume|co1
+ask Poison pill|Their board is letting every other shareholder buy new shares half price, to water yours down.
+- Your offer=$218,641,470
+- Take them to court=51% it works · $8,097,832
+- Ask the shareholders to fire the board=68% they do
+b Take them to court / Fire their board / Walk away
 > co_sue|co1
 yes It's yours|Redwood & Co now belongs to Test Co. You paid $218,641,470. Their old boss left with a box and a very long look.
 > co_hostile|co1
@@ -93461,6 +93614,7 @@ fact Sales a year=$19,073,184
 fact Profit a year=$2,288,782
 fact You hold=0%
 stat How well it's run=55
+Under half of it pays you a small dividend. Over half, it's yours: you get all your share of its profit, or its losses.
 # Activities
 row Buy Shares||A slice, on the market|||
 row Offer to Buy It||Ask their board nicely|||
@@ -93472,6 +93626,7 @@ fact Sales a year=$3,599,294,400
 fact Profit a year=$431,915,328
 fact You hold=0%
 stat How well it's run=55
+Under half of it pays you a small dividend. Over half, it's yours: you get all your share of its profit, or its losses.
 # Activities
 row Buy Shares||A slice, on the market|||
 row Offer to Buy It||Ask their board nicely|||
@@ -93483,6 +93638,7 @@ fact Sales a year=$23,994,988,368
 fact Profit a year=$2,879,398,604
 fact You hold=0%
 stat How well it's run=55
+Under half of it pays you a small dividend. Over half, it's yours: you get all your share of its profit, or its losses.
 # Activities
 row Buy Shares||A slice, on the market|||
 row Offer to Buy It||Ask their board nicely|||
@@ -93494,6 +93650,7 @@ fact Sales a year=$269,942,465,520
 fact Profit a year=$32,393,095,862
 fact You hold=0%
 stat How well it's run=55
+Under half of it pays you a small dividend. Over half, it's yours: you get all your share of its profit, or its losses.
 # Activities
 row Buy Shares||A slice, on the market|||
 row Offer to Buy It||Ask their board nicely|||
@@ -93534,6 +93691,10 @@ f Percent to buy: 1
 b Buy / Never mind
 > co_buyDo|co3
 yes Shares bought|Test Co now owns 1% of Redwood & Co.
+> co_friend|co1
+no Not right now|You can't raise the money. Even a low offer is $4,217,653,178, and the bank lends half at most.
+> sell
+no Not right now|Buyers want to see a full year under your ownership first.
 > co_buyDo|co1
 yes Shares bought|Test Co now owns 8% of Redwood & Co.
 money 10188076 0 4425201204 9604351 4411593128
@@ -93555,6 +93716,7 @@ fact Sales a year=$3,599,294,400
 fact Profit a year=$431,915,328
 fact You hold=8%
 stat How well it's run=55
+Under half of it pays you a small dividend. Over half, it's yours: you get all your share of its profit, or its losses.
 # Activities
 row Buy Shares||A slice, on the market|||
 row Sell Shares||Cash out|||
@@ -93574,7 +93736,7 @@ no Not right now|You don't control it.
 > co_friend|co0
 ask Offer to buy it|Ask Redwood & Co's board to sell. Politely, with a number.
 - Whole company=$20,026,843
-- You hold=7%
+- You hold=7% · buying the other 93%
 - Company capital=$303,458,584
 - Bank will lend=$10,013,422
 f Your price: 20% over: $22,349,957 · 20% / *35% over: $25,143,701 · 35% / 50% over: $27,937,446 · 50% / 75% over: $32,593,687 · 75%
@@ -93747,6 +93909,7 @@ fact Sales a year=$15,593,760
 fact Profit a year=$1,871,251
 fact You hold=0%
 stat How well it's run=55
+Under half of it pays you a small dividend. Over half, it's yours: you get all your share of its profit, or its losses.
 # Activities
 row Buy Shares||A slice, on the market|||
 row Offer to Buy It||Ask their board nicely|||
@@ -93758,6 +93921,7 @@ fact Sales a year=$77,226,240
 fact Profit a year=$9,267,149
 fact You hold=0%
 stat How well it's run=55
+Under half of it pays you a small dividend. Over half, it's yours: you get all your share of its profit, or its losses.
 # Activities
 row Buy Shares||A slice, on the market|||
 row Offer to Buy It||Ask their board nicely|||
@@ -93769,6 +93933,7 @@ fact Sales a year=$513,851,520
 fact Profit a year=$61,662,182
 fact You hold=0%
 stat How well it's run=55
+Under half of it pays you a small dividend. Over half, it's yours: you get all your share of its profit, or its losses.
 # Activities
 row Buy Shares||A slice, on the market|||
 row Offer to Buy It||Ask their board nicely|||
@@ -93780,6 +93945,7 @@ fact Sales a year=$5,784,542,400
 fact Profit a year=$694,145,088
 fact You hold=0%
 stat How well it's run=55
+Under half of it pays you a small dividend. Over half, it's yours: you get all your share of its profit, or its losses.
 # Activities
 row Buy Shares||A slice, on the market|||
 row Offer to Buy It||Ask their board nicely|||
@@ -93820,6 +93986,16 @@ f Percent to buy: 5
 b Buy / Never mind
 > co_buyDo|co3
 yes Shares bought|Test Co now owns 7% of Redwood & Co. Their board noticed, and hired a very expensive law firm.
+> co_friend|co1
+ask Offer to buy it|Ask Redwood & Co's board to sell. Politely, with a number.
+- Whole company=$81,087,552
+- You hold=7% · buying the other 93%
+- Company capital=$4,513,804,379
+- Bank will lend=$40,543,776
+f Your price: 20% over: $90,493,708 · 20% / *35% over: $101,805,422 · 35% / 50% over: $113,117,135 · 50% / 75% over: $131,969,991 · 75%
+b Make the offer / Never mind
+> sell
+no Not right now|Buyers want to see a full year under your ownership first.
 > co_buyDo|co1
 yes Shares bought|Test Co now owns 49% of Redwood & Co.
 money 4470211711 0 4932641606 23194433 453429895
@@ -93841,6 +94017,7 @@ fact Sales a year=$77,226,240
 fact Profit a year=$9,267,149
 fact You hold=49%
 stat How well it's run=55
+Under half of it pays you a small dividend. Over half, it's yours: you get all your share of its profit, or its losses.
 # Activities
 row Buy Shares||A slice, on the market|||
 row Sell Shares||Cash out|||
@@ -93860,7 +94037,7 @@ no Not right now|You don't control it.
 > co_friend|co0
 ask Offer to buy it|Ask Redwood & Co's board to sell. Politely, with a number.
 - Whole company=$16,373,448
-- You hold=7%
+- You hold=7% · buying the other 93%
 - Company capital=$4,477,290,654
 - Bank will lend=$8,186,724
 f Your price: 20% over: $18,272,768 · 20% / *35% over: $20,556,864 · 35% / 50% over: $22,840,960 · 50% / 75% over: $26,647,787 · 75%
@@ -93913,7 +94090,7 @@ row Sell It||Part or all of it|||
 > co_hostile|co1
 ask Hostile takeover|Go over their board's head and offer every shareholder a price. The board will fight.
 - Whole company=$81,087,552
-- You hold=40%
+- You hold=40% · buying the other 60%
 - Company capital=$4,450,235,200
 - Bank will lend=$40,543,776
 f Your price: 20% over: $58,383,037 · 56% / *35% over: $65,680,917 · 71% / 50% over: $72,978,797 · 86% / 75% over: $85,141,930 · 95%
@@ -93924,12 +94101,38 @@ ask The staff revolt|Their people say they'll walk out the day you walk in.
 - Promise no layoffs=48% it works
 - Ask the shareholders to fire the board=68% they do
 b Promise no layoffs / Fire their board / Walk away
+page Rival
+Redwood & Co
+fact Worth=$81,087,552
+fact Sales a year=$77,226,240
+fact Profit a year=$9,267,149
+fact You hold=40%
+stat How well it's run=55
+Under half of it pays you a small dividend. Over half, it's yours: you get all your share of its profit, or its losses.
+# Activities
+row Finish the Fight||Poison pill · their board is waiting|||
+row Buy Shares||A slice, on the market|||
+row Sell Shares||Cash out|||
+row Offer to Buy It||Ask their board nicely|||
+row Hostile Takeover||Go over their board's head|||
+> co_resume|co1
+ask Poison pill|Their board is letting every other shareholder buy new shares half price, to water yours down.
+- Your offer=$65,680,917
+- Take them to court=Can't pay $2,432,627
+- Ask the shareholders to fire the board=68% they do
+b Fire their board / Walk away
+> co_resume|co1
+ask Poison pill|Their board is letting every other shareholder buy new shares half price, to water yours down.
+- Your offer=$65,680,917
+- Take them to court=51% it works · $2,432,627
+- Ask the shareholders to fire the board=68% they do
+b Take them to court / Fire their board / Walk away
 > co_sue|co1
 no Not right now|The judge liked their pill. The bid is dead.
 > co_hostile|co1
 ask Hostile takeover|Go over their board's head and offer every shareholder a price. The board will fight.
 - Whole company=$81,087,552
-- You hold=40%
+- You hold=40% · buying the other 60%
 - Company capital=$4,447,802,573
 - Bank will lend=$40,543,776
 f Your price: 20% over: $58,383,037 · 56% / *35% over: $65,680,917 · 71% / 50% over: $72,978,797 · 86% / 75% over: $85,141,930 · 95%
@@ -93940,17 +94143,57 @@ ask The staff revolt|Their people say they'll walk out the day you walk in.
 - Promise no layoffs=48% it works
 - Ask the shareholders to fire the board=68% they do
 b Promise no layoffs / Fire their board / Walk away
+page Rival
+Redwood & Co
+fact Worth=$81,087,552
+fact Sales a year=$77,226,240
+fact Profit a year=$9,267,149
+fact You hold=40%
+stat How well it's run=55
+Under half of it pays you a small dividend. Over half, it's yours: you get all your share of its profit, or its losses.
+# Activities
+row Finish the Fight||A white knight · their board is waiting|||
+row Buy Shares||A slice, on the market|||
+row Sell Shares||Cash out|||
+row Offer to Buy It||Ask their board nicely|||
+row Hostile Takeover||Go over their board's head|||
+> co_resume|co1
+ask A white knight|A company friendlier to them has offered to buy Redwood & Co instead.
+- Your offer=$65,680,917
+- Outbid them=85% it works · $72,978,797
+- Ask the shareholders to fire the board=68% they do
+b Outbid them / Fire their board / Walk away
 > co_raise|co1
 no Not right now|Their white knight had deeper pockets after all.
 > co_hostile|co1
 ask Hostile takeover|Go over their board's head and offer every shareholder a price. The board will fight.
 - Whole company=$81,087,552
-- You hold=40%
+- You hold=40% · buying the other 60%
 - Company capital=$4,447,802,573
 - Bank will lend=$40,543,776
 f Your price: 20% over: $58,383,037 · 56% / *35% over: $65,680,917 · 71% / 50% over: $72,978,797 · 86% / 75% over: $85,141,930 · 95%
 b Make the bid / Never mind
 > co_bid|co1
+ask The staff revolt|Their people say they'll walk out the day you walk in.
+- Your offer=$65,680,917
+- Promise no layoffs=48% it works
+- Ask the shareholders to fire the board=68% they do
+b Promise no layoffs / Fire their board / Walk away
+page Rival
+Redwood & Co
+fact Worth=$81,087,552
+fact Sales a year=$77,226,240
+fact Profit a year=$9,267,149
+fact You hold=40%
+stat How well it's run=55
+Under half of it pays you a small dividend. Over half, it's yours: you get all your share of its profit, or its losses.
+# Activities
+row Finish the Fight||The staff revolt · their board is waiting|||
+row Buy Shares||A slice, on the market|||
+row Sell Shares||Cash out|||
+row Offer to Buy It||Ask their board nicely|||
+row Hostile Takeover||Go over their board's head|||
+> co_resume|co1
 ask The staff revolt|Their people say they'll walk out the day you walk in.
 - Your offer=$65,680,917
 - Promise no layoffs=48% it works
@@ -93961,7 +94204,7 @@ no Not right now|The staff didn't believe a word. The bid fell apart.
 > co_hostile|co1
 ask Hostile takeover|Go over their board's head and offer every shareholder a price. The board will fight.
 - Whole company=$81,087,552
-- You hold=40%
+- You hold=40% · buying the other 60%
 - Company capital=$4,447,802,573
 - Bank will lend=$40,543,776
 f Your price: 20% over: $58,383,037 · 56% / *35% over: $65,680,917 · 71% / 50% over: $72,978,797 · 86% / 75% over: $85,141,930 · 95%
@@ -93972,17 +94215,63 @@ ask The staff revolt|Their people say they'll walk out the day you walk in.
 - Promise no layoffs=49% it works
 - Ask the shareholders to fire the board=68% they do
 b Promise no layoffs / Fire their board / Walk away
+page Rival
+Redwood & Co
+fact Worth=$81,087,552
+fact Sales a year=$77,226,240
+fact Profit a year=$9,267,149
+fact You hold=40%
+stat How well it's run=55
+Under half of it pays you a small dividend. Over half, it's yours: you get all your share of its profit, or its losses.
+# Activities
+row Finish the Fight||Poison pill · their board is waiting|||
+row Buy Shares||A slice, on the market|||
+row Sell Shares||Cash out|||
+row Offer to Buy It||Ask their board nicely|||
+row Hostile Takeover||Go over their board's head|||
+> co_resume|co1
+ask Poison pill|Their board is letting every other shareholder buy new shares half price, to water yours down.
+- Your offer=$65,680,917
+- Take them to court=Can't pay $2,432,627
+- Ask the shareholders to fire the board=68% they do
+b Fire their board / Walk away
+> co_resume|co1
+ask Poison pill|Their board is letting every other shareholder buy new shares half price, to water yours down.
+- Your offer=$65,680,917
+- Take them to court=51% it works · $2,432,627
+- Ask the shareholders to fire the board=68% they do
+b Take them to court / Fire their board / Walk away
 > co_vote|co1
 no Not right now|The shareholders kept their board.
 > co_hostile|co1
 ask Hostile takeover|Go over their board's head and offer every shareholder a price. The board will fight.
 - Whole company=$81,087,552
-- You hold=40%
+- You hold=40% · buying the other 60%
 - Company capital=$4,447,802,573
 - Bank will lend=$40,543,776
 f Your price: 20% over: $58,383,037 · 56% / *35% over: $65,680,917 · 71% / 50% over: $72,978,797 · 86% / 75% over: $85,141,930 · 95%
 b Make the bid / Never mind
 > co_bid|co1
+ask The staff revolt|Their people say they'll walk out the day you walk in.
+- Your offer=$65,680,917
+- Promise no layoffs=49% it works
+- Ask the shareholders to fire the board=68% they do
+b Promise no layoffs / Fire their board / Walk away
+page Rival
+Redwood & Co
+fact Worth=$81,087,552
+fact Sales a year=$77,226,240
+fact Profit a year=$9,267,149
+fact You hold=40%
+stat How well it's run=55
+Under half of it pays you a small dividend. Over half, it's yours: you get all your share of its profit, or its losses.
+# Activities
+row Finish the Fight||The staff revolt · their board is waiting|||
+row Buy Shares||A slice, on the market|||
+row Sell Shares||Cash out|||
+row Offer to Buy It||Ask their board nicely|||
+row Hostile Takeover||Go over their board's head|||
+> co_resume|co1
 ask The staff revolt|Their people say they'll walk out the day you walk in.
 - Your offer=$65,680,917
 - Promise no layoffs=49% it works
@@ -93993,7 +94282,7 @@ no Not right now|You walked away. Redwood & Co threw a small party.
 > co_hostile|co1
 ask Hostile takeover|Go over their board's head and offer every shareholder a price. The board will fight.
 - Whole company=$81,087,552
-- You hold=40%
+- You hold=40% · buying the other 60%
 - Company capital=$4,447,802,573
 - Bank will lend=$40,543,776
 f Your price: 20% over: $58,383,037 · 56% / *35% over: $65,680,917 · 71% / 50% over: $72,978,797 · 86% / 75% over: $85,141,930 · 95%
@@ -94004,6 +94293,32 @@ ask The staff revolt|Their people say they'll walk out the day you walk in.
 - Promise no layoffs=49% it works
 - Ask the shareholders to fire the board=68% they do
 b Promise no layoffs / Fire their board / Walk away
+page Rival
+Redwood & Co
+fact Worth=$81,087,552
+fact Sales a year=$77,226,240
+fact Profit a year=$9,267,149
+fact You hold=40%
+stat How well it's run=55
+Under half of it pays you a small dividend. Over half, it's yours: you get all your share of its profit, or its losses.
+# Activities
+row Finish the Fight||Poison pill · their board is waiting|||
+row Buy Shares||A slice, on the market|||
+row Sell Shares||Cash out|||
+row Offer to Buy It||Ask their board nicely|||
+row Hostile Takeover||Go over their board's head|||
+> co_resume|co1
+ask Poison pill|Their board is letting every other shareholder buy new shares half price, to water yours down.
+- Your offer=$65,680,917
+- Take them to court=Can't pay $2,432,627
+- Ask the shareholders to fire the board=68% they do
+b Fire their board / Walk away
+> co_resume|co1
+ask Poison pill|Their board is letting every other shareholder buy new shares half price, to water yours down.
+- Your offer=$65,680,917
+- Take them to court=51% it works · $2,432,627
+- Ask the shareholders to fire the board=68% they do
+b Take them to court / Fire their board / Walk away
 > co_sue|co1
 yes It's yours|Redwood & Co now belongs to Test Co. You paid $65,680,917. Their old boss left with a box and a very long look.
 > co_hostile|co1
@@ -94026,10 +94341,10 @@ row Redwood & Co||You hold 7% · $6,073,769,520|55||
 > co_hostile|co3
 ask Hostile takeover|Go over their board's head and offer every shareholder a price. The board will fight.
 - Whole company=$6,073,769,520
-- You hold=7%
+- You hold=7% · buying the other 93%
 - Company capital=$4,379,689,029
 - Bank will lend=$3,036,884,760
-f Your price: 20% over: $6,778,326,784 · 34% / *35% over: $7,625,617,632 · 49% · can't pay / 50% over: $8,472,908,480 · 64% · can't pay / 75% over: $9,885,059,894 · 89% · can't pay
+f Your price: *20% over: $6,778,326,784 · 34% / 35% over: $7,625,617,632 · 49% · can't pay / 50% over: $8,472,908,480 · 64% · can't pay / 75% over: $9,885,059,894 · 89% · can't pay
 b Make the bid / Never mind
 > co_bid|co3
 no Not right now|You can't raise $8,472,908,480.
@@ -94114,6 +94429,7 @@ fact Sales a year=$222,501
 fact Profit a year=$26,700
 fact You hold=0%
 stat How well it's run=55
+Under half of it pays you a small dividend. Over half, it's yours: you get all your share of its profit, or its losses.
 # Activities
 row Buy Shares||A slice, on the market|||
 row Offer to Buy It||Ask their board nicely|||
@@ -94125,6 +94441,7 @@ fact Sales a year=$30,848,706
 fact Profit a year=$3,701,845
 fact You hold=0%
 stat How well it's run=55
+Under half of it pays you a small dividend. Over half, it's yours: you get all your share of its profit, or its losses.
 # Activities
 row Buy Shares||A slice, on the market|||
 row Offer to Buy It||Ask their board nicely|||
@@ -94136,6 +94453,7 @@ fact Sales a year=$205,670,002
 fact Profit a year=$24,680,400
 fact You hold=0%
 stat How well it's run=55
+Under half of it pays you a small dividend. Over half, it's yours: you get all your share of its profit, or its losses.
 # Activities
 row Buy Shares||A slice, on the market|||
 row Offer to Buy It||Ask their board nicely|||
@@ -94147,6 +94465,7 @@ fact Sales a year=$2,313,778,547
 fact Profit a year=$277,653,426
 fact You hold=0%
 stat How well it's run=55
+Under half of it pays you a small dividend. Over half, it's yours: you get all your share of its profit, or its losses.
 # Activities
 row Buy Shares||A slice, on the market|||
 row Offer to Buy It||Ask their board nicely|||
@@ -94187,6 +94506,16 @@ f Percent to buy: 5
 b Buy / Never mind
 > co_buyDo|co3
 yes Shares bought|Test Co now owns 7% of Redwood & Co. Their board noticed, and hired a very expensive law firm.
+> co_friend|co1
+ask Offer to buy it|Ask Redwood & Co's board to sell. Politely, with a number.
+- Whole company=$32,391,141
+- You hold=7% · buying the other 93%
+- Company capital=$4,805,975,587
+- Bank will lend=$16,195,571
+f Your price: 20% over: $36,148,513 · 20% / *35% over: $40,667,078 · 35% / 50% over: $45,185,642 · 50% / 75% over: $52,716,582 · 75%
+b Make the offer / Never mind
+> sell
+no Not right now|Buyers want to see a full year under your ownership first.
 > co_buyDo|co1
 yes Shares bought|Test Co now owns 49% of Redwood & Co.
 money 4788562110 0 4969545523 109793 180960733
@@ -94208,6 +94537,7 @@ fact Sales a year=$30,848,706
 fact Profit a year=$3,701,845
 fact You hold=49%
 stat How well it's run=55
+Under half of it pays you a small dividend. Over half, it's yours: you get all your share of its profit, or its losses.
 # Activities
 row Buy Shares||A slice, on the market|||
 row Sell Shares||Cash out|||
@@ -94227,7 +94557,7 @@ no Not right now|You don't control it.
 > co_friend|co0
 ask Offer to buy it|Ask Redwood & Co's board to sell. Politely, with a number.
 - Whole company=$233,626
-- You hold=7%
+- You hold=7% · buying the other 93%
 - Company capital=$4,791,389,857
 - Bank will lend=$116,813
 f Your price: 20% over: $260,727 · 20% / *35% over: $293,317 · 35% / 50% over: $325,908 · 50% / 75% over: $380,226 · 75%
@@ -94280,7 +94610,7 @@ row Sell It||Part or all of it|||
 > co_hostile|co1
 ask Hostile takeover|Go over their board's head and offer every shareholder a price. The board will fight.
 - Whole company=$32,391,141
-- You hold=40%
+- You hold=40% · buying the other 60%
 - Company capital=$4,791,003,580
 - Bank will lend=$16,195,571
 f Your price: 20% over: $23,321,622 · 56% / *35% over: $26,236,824 · 71% / 50% over: $29,152,027 · 86% / 75% over: $34,010,698 · 95%
@@ -94291,12 +94621,38 @@ ask The staff revolt|Their people say they'll walk out the day you walk in.
 - Promise no layoffs=48% it works
 - Ask the shareholders to fire the board=68% they do
 b Promise no layoffs / Fire their board / Walk away
+page Rival
+Redwood & Co
+fact Worth=$32,391,141
+fact Sales a year=$30,848,706
+fact Profit a year=$3,701,845
+fact You hold=40%
+stat How well it's run=55
+Under half of it pays you a small dividend. Over half, it's yours: you get all your share of its profit, or its losses.
+# Activities
+row Finish the Fight||Poison pill · their board is waiting|||
+row Buy Shares||A slice, on the market|||
+row Sell Shares||Cash out|||
+row Offer to Buy It||Ask their board nicely|||
+row Hostile Takeover||Go over their board's head|||
+> co_resume|co1
+ask Poison pill|Their board is letting every other shareholder buy new shares half price, to water yours down.
+- Your offer=$26,236,824
+- Take them to court=Can't pay $971,734
+- Ask the shareholders to fire the board=68% they do
+b Fire their board / Walk away
+> co_resume|co1
+ask Poison pill|Their board is letting every other shareholder buy new shares half price, to water yours down.
+- Your offer=$26,236,824
+- Take them to court=51% it works · $971,734
+- Ask the shareholders to fire the board=68% they do
+b Take them to court / Fire their board / Walk away
 > co_sue|co1
 no Not right now|The judge liked their pill. The bid is dead.
 > co_hostile|co1
 ask Hostile takeover|Go over their board's head and offer every shareholder a price. The board will fight.
 - Whole company=$32,391,141
-- You hold=40%
+- You hold=40% · buying the other 60%
 - Company capital=$4,790,031,846
 - Bank will lend=$16,195,571
 f Your price: 20% over: $23,321,622 · 56% / *35% over: $26,236,824 · 71% / 50% over: $29,152,027 · 86% / 75% over: $34,010,698 · 95%
@@ -94307,17 +94663,57 @@ ask The staff revolt|Their people say they'll walk out the day you walk in.
 - Promise no layoffs=48% it works
 - Ask the shareholders to fire the board=68% they do
 b Promise no layoffs / Fire their board / Walk away
+page Rival
+Redwood & Co
+fact Worth=$32,391,141
+fact Sales a year=$30,848,706
+fact Profit a year=$3,701,845
+fact You hold=40%
+stat How well it's run=55
+Under half of it pays you a small dividend. Over half, it's yours: you get all your share of its profit, or its losses.
+# Activities
+row Finish the Fight||A white knight · their board is waiting|||
+row Buy Shares||A slice, on the market|||
+row Sell Shares||Cash out|||
+row Offer to Buy It||Ask their board nicely|||
+row Hostile Takeover||Go over their board's head|||
+> co_resume|co1
+ask A white knight|A company friendlier to them has offered to buy Redwood & Co instead.
+- Your offer=$26,236,824
+- Outbid them=85% it works · $29,152,027
+- Ask the shareholders to fire the board=68% they do
+b Outbid them / Fire their board / Walk away
 > co_raise|co1
 no Not right now|Their white knight had deeper pockets after all.
 > co_hostile|co1
 ask Hostile takeover|Go over their board's head and offer every shareholder a price. The board will fight.
 - Whole company=$32,391,141
-- You hold=40%
+- You hold=40% · buying the other 60%
 - Company capital=$4,790,031,846
 - Bank will lend=$16,195,571
 f Your price: 20% over: $23,321,622 · 56% / *35% over: $26,236,824 · 71% / 50% over: $29,152,027 · 86% / 75% over: $34,010,698 · 95%
 b Make the bid / Never mind
 > co_bid|co1
+ask The staff revolt|Their people say they'll walk out the day you walk in.
+- Your offer=$26,236,824
+- Promise no layoffs=48% it works
+- Ask the shareholders to fire the board=68% they do
+b Promise no layoffs / Fire their board / Walk away
+page Rival
+Redwood & Co
+fact Worth=$32,391,141
+fact Sales a year=$30,848,706
+fact Profit a year=$3,701,845
+fact You hold=40%
+stat How well it's run=55
+Under half of it pays you a small dividend. Over half, it's yours: you get all your share of its profit, or its losses.
+# Activities
+row Finish the Fight||The staff revolt · their board is waiting|||
+row Buy Shares||A slice, on the market|||
+row Sell Shares||Cash out|||
+row Offer to Buy It||Ask their board nicely|||
+row Hostile Takeover||Go over their board's head|||
+> co_resume|co1
 ask The staff revolt|Their people say they'll walk out the day you walk in.
 - Your offer=$26,236,824
 - Promise no layoffs=48% it works
@@ -94328,7 +94724,7 @@ no Not right now|The staff didn't believe a word. The bid fell apart.
 > co_hostile|co1
 ask Hostile takeover|Go over their board's head and offer every shareholder a price. The board will fight.
 - Whole company=$32,391,141
-- You hold=40%
+- You hold=40% · buying the other 60%
 - Company capital=$4,790,031,846
 - Bank will lend=$16,195,571
 f Your price: 20% over: $23,321,622 · 56% / *35% over: $26,236,824 · 71% / 50% over: $29,152,027 · 86% / 75% over: $34,010,698 · 95%
@@ -94339,17 +94735,63 @@ ask The staff revolt|Their people say they'll walk out the day you walk in.
 - Promise no layoffs=49% it works
 - Ask the shareholders to fire the board=68% they do
 b Promise no layoffs / Fire their board / Walk away
+page Rival
+Redwood & Co
+fact Worth=$32,391,141
+fact Sales a year=$30,848,706
+fact Profit a year=$3,701,845
+fact You hold=40%
+stat How well it's run=55
+Under half of it pays you a small dividend. Over half, it's yours: you get all your share of its profit, or its losses.
+# Activities
+row Finish the Fight||Poison pill · their board is waiting|||
+row Buy Shares||A slice, on the market|||
+row Sell Shares||Cash out|||
+row Offer to Buy It||Ask their board nicely|||
+row Hostile Takeover||Go over their board's head|||
+> co_resume|co1
+ask Poison pill|Their board is letting every other shareholder buy new shares half price, to water yours down.
+- Your offer=$26,236,824
+- Take them to court=Can't pay $971,734
+- Ask the shareholders to fire the board=68% they do
+b Fire their board / Walk away
+> co_resume|co1
+ask Poison pill|Their board is letting every other shareholder buy new shares half price, to water yours down.
+- Your offer=$26,236,824
+- Take them to court=51% it works · $971,734
+- Ask the shareholders to fire the board=68% they do
+b Take them to court / Fire their board / Walk away
 > co_vote|co1
 no Not right now|The shareholders kept their board.
 > co_hostile|co1
 ask Hostile takeover|Go over their board's head and offer every shareholder a price. The board will fight.
 - Whole company=$32,391,141
-- You hold=40%
+- You hold=40% · buying the other 60%
 - Company capital=$4,790,031,846
 - Bank will lend=$16,195,571
 f Your price: 20% over: $23,321,622 · 56% / *35% over: $26,236,824 · 71% / 50% over: $29,152,027 · 86% / 75% over: $34,010,698 · 95%
 b Make the bid / Never mind
 > co_bid|co1
+ask The staff revolt|Their people say they'll walk out the day you walk in.
+- Your offer=$26,236,824
+- Promise no layoffs=49% it works
+- Ask the shareholders to fire the board=68% they do
+b Promise no layoffs / Fire their board / Walk away
+page Rival
+Redwood & Co
+fact Worth=$32,391,141
+fact Sales a year=$30,848,706
+fact Profit a year=$3,701,845
+fact You hold=40%
+stat How well it's run=55
+Under half of it pays you a small dividend. Over half, it's yours: you get all your share of its profit, or its losses.
+# Activities
+row Finish the Fight||The staff revolt · their board is waiting|||
+row Buy Shares||A slice, on the market|||
+row Sell Shares||Cash out|||
+row Offer to Buy It||Ask their board nicely|||
+row Hostile Takeover||Go over their board's head|||
+> co_resume|co1
 ask The staff revolt|Their people say they'll walk out the day you walk in.
 - Your offer=$26,236,824
 - Promise no layoffs=49% it works
@@ -94360,7 +94802,7 @@ no Not right now|You walked away. Redwood & Co threw a small party.
 > co_hostile|co1
 ask Hostile takeover|Go over their board's head and offer every shareholder a price. The board will fight.
 - Whole company=$32,391,141
-- You hold=40%
+- You hold=40% · buying the other 60%
 - Company capital=$4,790,031,846
 - Bank will lend=$16,195,571
 f Your price: 20% over: $23,321,622 · 56% / *35% over: $26,236,824 · 71% / 50% over: $29,152,027 · 86% / 75% over: $34,010,698 · 95%
@@ -94371,6 +94813,32 @@ ask The staff revolt|Their people say they'll walk out the day you walk in.
 - Promise no layoffs=49% it works
 - Ask the shareholders to fire the board=68% they do
 b Promise no layoffs / Fire their board / Walk away
+page Rival
+Redwood & Co
+fact Worth=$32,391,141
+fact Sales a year=$30,848,706
+fact Profit a year=$3,701,845
+fact You hold=40%
+stat How well it's run=55
+Under half of it pays you a small dividend. Over half, it's yours: you get all your share of its profit, or its losses.
+# Activities
+row Finish the Fight||Poison pill · their board is waiting|||
+row Buy Shares||A slice, on the market|||
+row Sell Shares||Cash out|||
+row Offer to Buy It||Ask their board nicely|||
+row Hostile Takeover||Go over their board's head|||
+> co_resume|co1
+ask Poison pill|Their board is letting every other shareholder buy new shares half price, to water yours down.
+- Your offer=$26,236,824
+- Take them to court=Can't pay $971,734
+- Ask the shareholders to fire the board=68% they do
+b Fire their board / Walk away
+> co_resume|co1
+ask Poison pill|Their board is letting every other shareholder buy new shares half price, to water yours down.
+- Your offer=$26,236,824
+- Take them to court=51% it works · $971,734
+- Ask the shareholders to fire the board=68% they do
+b Take them to court / Fire their board / Walk away
 > co_sue|co1
 yes It's yours|Redwood & Co now belongs to Test Co. You paid $26,236,824. Their old boss left with a box and a very long look.
 > co_hostile|co1
@@ -94393,7 +94861,7 @@ row Redwood & Co||You hold 7% · $2,429,467,474|55||
 > co_hostile|co3
 ask Hostile takeover|Go over their board's head and offer every shareholder a price. The board will fight.
 - Whole company=$2,429,467,474
-- You hold=7%
+- You hold=7% · buying the other 93%
 - Company capital=$4,762,823,288
 - Bank will lend=$1,214,733,737
 f Your price: 20% over: $2,711,285,701 · 34% / *35% over: $3,050,196,414 · 49% / 50% over: $3,389,107,126 · 64% / 75% over: $3,953,958,314 · 89%
@@ -94493,6 +94961,7 @@ fact Sales a year=$2,288,782
 fact Profit a year=$274,654
 fact You hold=0%
 stat How well it's run=55
+Under half of it pays you a small dividend. Over half, it's yours: you get all your share of its profit, or its losses.
 # Activities
 row Buy Shares||A slice, on the market|||
 row Offer to Buy It||Ask their board nicely|||
@@ -94504,6 +94973,7 @@ fact Sales a year=$431,915,328
 fact Profit a year=$51,829,839
 fact You hold=0%
 stat How well it's run=55
+Under half of it pays you a small dividend. Over half, it's yours: you get all your share of its profit, or its losses.
 # Activities
 row Buy Shares||A slice, on the market|||
 row Offer to Buy It||Ask their board nicely|||
@@ -94515,6 +94985,7 @@ fact Sales a year=$2,879,398,604
 fact Profit a year=$345,527,832
 fact You hold=0%
 stat How well it's run=55
+Under half of it pays you a small dividend. Over half, it's yours: you get all your share of its profit, or its losses.
 # Activities
 row Buy Shares||A slice, on the market|||
 row Offer to Buy It||Ask their board nicely|||
@@ -94526,6 +94997,7 @@ fact Sales a year=$32,393,095,862
 fact Profit a year=$3,887,171,503
 fact You hold=0%
 stat How well it's run=55
+Under half of it pays you a small dividend. Over half, it's yours: you get all your share of its profit, or its losses.
 # Activities
 row Buy Shares||A slice, on the market|||
 row Offer to Buy It||Ask their board nicely|||
@@ -94566,6 +95038,16 @@ f Percent to buy: 5
 b Buy / Never mind
 > co_buyDo|co3
 yes Shares bought|Test Co now owns 7% of Redwood & Co. Their board noticed, and hired a very expensive law firm.
+> co_friend|co1
+ask Offer to buy it|Ask Redwood & Co's board to sell. Politely, with a number.
+- Whole company=$453,511,094
+- You hold=7% · buying the other 93%
+- Company capital=$2,283,702,173
+- Bank will lend=$226,755,547
+f Your price: 20% over: $506,118,381 · 20% / *35% over: $569,383,179 · 35% / 50% over: $632,647,976 · 50% / 75% over: $738,089,305 · 75%
+b Make the offer / Never mind
+> sell
+no Not right now|Buyers want to see a full year under your ownership first.
 > co_buyDo|co1
 yes Shares bought|Test Co now owns 49% of Redwood & Co.
 money 2039894609 0 4573730313 1152522 2533425304
@@ -94587,6 +95069,7 @@ fact Sales a year=$431,915,328
 fact Profit a year=$51,829,839
 fact You hold=49%
 stat How well it's run=55
+Under half of it pays you a small dividend. Over half, it's yours: you get all your share of its profit, or its losses.
 # Activities
 row Buy Shares||A slice, on the market|||
 row Sell Shares||Cash out|||
@@ -94606,7 +95089,7 @@ no Not right now|You don't control it.
 > co_friend|co0
 ask Offer to buy it|Ask Redwood & Co's board to sell. Politely, with a number.
 - Whole company=$2,403,221
-- You hold=7%
+- You hold=7% · buying the other 93%
 - Company capital=$2,079,486,128
 - Bank will lend=$1,201,611
 f Your price: 20% over: $2,681,995 · 20% / *35% over: $3,017,244 · 35% / 50% over: $3,352,493 · 50% / 75% over: $3,911,242 · 75%
@@ -94659,7 +95142,7 @@ row Sell It||Part or all of it|||
 > co_hostile|co1
 ask Hostile takeover|Go over their board's head and offer every shareholder a price. The board will fight.
 - Whole company=$453,511,094
-- You hold=40%
+- You hold=40% · buying the other 60%
 - Company capital=$2,075,512,646
 - Bank will lend=$226,755,547
 f Your price: 20% over: $326,527,988 · 56% / *35% over: $367,343,986 · 71% / 50% over: $408,159,985 · 86% / 75% over: $476,186,649 · 95%
@@ -94670,12 +95153,38 @@ ask The staff revolt|Their people say they'll walk out the day you walk in.
 - Promise no layoffs=48% it works
 - Ask the shareholders to fire the board=68% they do
 b Promise no layoffs / Fire their board / Walk away
+page Rival
+Redwood & Co
+fact Worth=$453,511,094
+fact Sales a year=$431,915,328
+fact Profit a year=$51,829,839
+fact You hold=40%
+stat How well it's run=55
+Under half of it pays you a small dividend. Over half, it's yours: you get all your share of its profit, or its losses.
+# Activities
+row Finish the Fight||Poison pill · their board is waiting|||
+row Buy Shares||A slice, on the market|||
+row Sell Shares||Cash out|||
+row Offer to Buy It||Ask their board nicely|||
+row Hostile Takeover||Go over their board's head|||
+> co_resume|co1
+ask Poison pill|Their board is letting every other shareholder buy new shares half price, to water yours down.
+- Your offer=$367,343,986
+- Take them to court=Can't pay $13,605,333
+- Ask the shareholders to fire the board=68% they do
+b Fire their board / Walk away
+> co_resume|co1
+ask Poison pill|Their board is letting every other shareholder buy new shares half price, to water yours down.
+- Your offer=$367,343,986
+- Take them to court=51% it works · $13,605,333
+- Ask the shareholders to fire the board=68% they do
+b Take them to court / Fire their board / Walk away
 > co_sue|co1
 no Not right now|The judge liked their pill. The bid is dead.
 > co_hostile|co1
 ask Hostile takeover|Go over their board's head and offer every shareholder a price. The board will fight.
 - Whole company=$453,511,094
-- You hold=40%
+- You hold=40% · buying the other 60%
 - Company capital=$2,061,907,313
 - Bank will lend=$226,755,547
 f Your price: 20% over: $326,527,988 · 56% / *35% over: $367,343,986 · 71% / 50% over: $408,159,985 · 86% / 75% over: $476,186,649 · 95%
@@ -94686,17 +95195,57 @@ ask The staff revolt|Their people say they'll walk out the day you walk in.
 - Promise no layoffs=48% it works
 - Ask the shareholders to fire the board=68% they do
 b Promise no layoffs / Fire their board / Walk away
+page Rival
+Redwood & Co
+fact Worth=$453,511,094
+fact Sales a year=$431,915,328
+fact Profit a year=$51,829,839
+fact You hold=40%
+stat How well it's run=55
+Under half of it pays you a small dividend. Over half, it's yours: you get all your share of its profit, or its losses.
+# Activities
+row Finish the Fight||A white knight · their board is waiting|||
+row Buy Shares||A slice, on the market|||
+row Sell Shares||Cash out|||
+row Offer to Buy It||Ask their board nicely|||
+row Hostile Takeover||Go over their board's head|||
+> co_resume|co1
+ask A white knight|A company friendlier to them has offered to buy Redwood & Co instead.
+- Your offer=$367,343,986
+- Outbid them=85% it works · $408,159,985
+- Ask the shareholders to fire the board=68% they do
+b Outbid them / Fire their board / Walk away
 > co_raise|co1
 no Not right now|Their white knight had deeper pockets after all.
 > co_hostile|co1
 ask Hostile takeover|Go over their board's head and offer every shareholder a price. The board will fight.
 - Whole company=$453,511,094
-- You hold=40%
+- You hold=40% · buying the other 60%
 - Company capital=$2,061,907,313
 - Bank will lend=$226,755,547
 f Your price: 20% over: $326,527,988 · 56% / *35% over: $367,343,986 · 71% / 50% over: $408,159,985 · 86% / 75% over: $476,186,649 · 95%
 b Make the bid / Never mind
 > co_bid|co1
+ask The staff revolt|Their people say they'll walk out the day you walk in.
+- Your offer=$367,343,986
+- Promise no layoffs=48% it works
+- Ask the shareholders to fire the board=68% they do
+b Promise no layoffs / Fire their board / Walk away
+page Rival
+Redwood & Co
+fact Worth=$453,511,094
+fact Sales a year=$431,915,328
+fact Profit a year=$51,829,839
+fact You hold=40%
+stat How well it's run=55
+Under half of it pays you a small dividend. Over half, it's yours: you get all your share of its profit, or its losses.
+# Activities
+row Finish the Fight||The staff revolt · their board is waiting|||
+row Buy Shares||A slice, on the market|||
+row Sell Shares||Cash out|||
+row Offer to Buy It||Ask their board nicely|||
+row Hostile Takeover||Go over their board's head|||
+> co_resume|co1
 ask The staff revolt|Their people say they'll walk out the day you walk in.
 - Your offer=$367,343,986
 - Promise no layoffs=48% it works
@@ -94707,7 +95256,7 @@ no Not right now|The staff didn't believe a word. The bid fell apart.
 > co_hostile|co1
 ask Hostile takeover|Go over their board's head and offer every shareholder a price. The board will fight.
 - Whole company=$453,511,094
-- You hold=40%
+- You hold=40% · buying the other 60%
 - Company capital=$2,061,907,313
 - Bank will lend=$226,755,547
 f Your price: 20% over: $326,527,988 · 56% / *35% over: $367,343,986 · 71% / 50% over: $408,159,985 · 86% / 75% over: $476,186,649 · 95%
@@ -94718,17 +95267,63 @@ ask The staff revolt|Their people say they'll walk out the day you walk in.
 - Promise no layoffs=49% it works
 - Ask the shareholders to fire the board=68% they do
 b Promise no layoffs / Fire their board / Walk away
+page Rival
+Redwood & Co
+fact Worth=$453,511,094
+fact Sales a year=$431,915,328
+fact Profit a year=$51,829,839
+fact You hold=40%
+stat How well it's run=55
+Under half of it pays you a small dividend. Over half, it's yours: you get all your share of its profit, or its losses.
+# Activities
+row Finish the Fight||Poison pill · their board is waiting|||
+row Buy Shares||A slice, on the market|||
+row Sell Shares||Cash out|||
+row Offer to Buy It||Ask their board nicely|||
+row Hostile Takeover||Go over their board's head|||
+> co_resume|co1
+ask Poison pill|Their board is letting every other shareholder buy new shares half price, to water yours down.
+- Your offer=$367,343,986
+- Take them to court=Can't pay $13,605,333
+- Ask the shareholders to fire the board=68% they do
+b Fire their board / Walk away
+> co_resume|co1
+ask Poison pill|Their board is letting every other shareholder buy new shares half price, to water yours down.
+- Your offer=$367,343,986
+- Take them to court=51% it works · $13,605,333
+- Ask the shareholders to fire the board=68% they do
+b Take them to court / Fire their board / Walk away
 > co_vote|co1
 no Not right now|The shareholders kept their board.
 > co_hostile|co1
 ask Hostile takeover|Go over their board's head and offer every shareholder a price. The board will fight.
 - Whole company=$453,511,094
-- You hold=40%
+- You hold=40% · buying the other 60%
 - Company capital=$2,061,907,313
 - Bank will lend=$226,755,547
 f Your price: 20% over: $326,527,988 · 56% / *35% over: $367,343,986 · 71% / 50% over: $408,159,985 · 86% / 75% over: $476,186,649 · 95%
 b Make the bid / Never mind
 > co_bid|co1
+ask The staff revolt|Their people say they'll walk out the day you walk in.
+- Your offer=$367,343,986
+- Promise no layoffs=49% it works
+- Ask the shareholders to fire the board=68% they do
+b Promise no layoffs / Fire their board / Walk away
+page Rival
+Redwood & Co
+fact Worth=$453,511,094
+fact Sales a year=$431,915,328
+fact Profit a year=$51,829,839
+fact You hold=40%
+stat How well it's run=55
+Under half of it pays you a small dividend. Over half, it's yours: you get all your share of its profit, or its losses.
+# Activities
+row Finish the Fight||The staff revolt · their board is waiting|||
+row Buy Shares||A slice, on the market|||
+row Sell Shares||Cash out|||
+row Offer to Buy It||Ask their board nicely|||
+row Hostile Takeover||Go over their board's head|||
+> co_resume|co1
 ask The staff revolt|Their people say they'll walk out the day you walk in.
 - Your offer=$367,343,986
 - Promise no layoffs=49% it works
@@ -94739,7 +95334,7 @@ no Not right now|You walked away. Redwood & Co threw a small party.
 > co_hostile|co1
 ask Hostile takeover|Go over their board's head and offer every shareholder a price. The board will fight.
 - Whole company=$453,511,094
-- You hold=40%
+- You hold=40% · buying the other 60%
 - Company capital=$2,061,907,313
 - Bank will lend=$226,755,547
 f Your price: 20% over: $326,527,988 · 56% / *35% over: $367,343,986 · 71% / 50% over: $408,159,985 · 86% / 75% over: $476,186,649 · 95%
@@ -94750,6 +95345,32 @@ ask The staff revolt|Their people say they'll walk out the day you walk in.
 - Promise no layoffs=49% it works
 - Ask the shareholders to fire the board=68% they do
 b Promise no layoffs / Fire their board / Walk away
+page Rival
+Redwood & Co
+fact Worth=$453,511,094
+fact Sales a year=$431,915,328
+fact Profit a year=$51,829,839
+fact You hold=40%
+stat How well it's run=55
+Under half of it pays you a small dividend. Over half, it's yours: you get all your share of its profit, or its losses.
+# Activities
+row Finish the Fight||Poison pill · their board is waiting|||
+row Buy Shares||A slice, on the market|||
+row Sell Shares||Cash out|||
+row Offer to Buy It||Ask their board nicely|||
+row Hostile Takeover||Go over their board's head|||
+> co_resume|co1
+ask Poison pill|Their board is letting every other shareholder buy new shares half price, to water yours down.
+- Your offer=$367,343,986
+- Take them to court=Can't pay $13,605,333
+- Ask the shareholders to fire the board=68% they do
+b Fire their board / Walk away
+> co_resume|co1
+ask Poison pill|Their board is letting every other shareholder buy new shares half price, to water yours down.
+- Your offer=$367,343,986
+- Take them to court=51% it works · $13,605,333
+- Ask the shareholders to fire the board=68% they do
+b Take them to court / Fire their board / Walk away
 > co_sue|co1
 yes It's yours|Redwood & Co now belongs to Test Co. You paid $367,343,986. Their old boss left with a box and a very long look.
 > co_hostile|co1
@@ -94854,6 +95475,7 @@ fact Sales a year=$1,871,251
 fact Profit a year=$224,550
 fact You hold=0%
 stat How well it's run=55
+Under half of it pays you a small dividend. Over half, it's yours: you get all your share of its profit, or its losses.
 # Activities
 row Buy Shares||A slice, on the market|||
 row Offer to Buy It||Ask their board nicely|||
@@ -94865,6 +95487,7 @@ fact Sales a year=$9,267,149
 fact Profit a year=$1,112,058
 fact You hold=0%
 stat How well it's run=55
+Under half of it pays you a small dividend. Over half, it's yours: you get all your share of its profit, or its losses.
 # Activities
 row Buy Shares||A slice, on the market|||
 row Offer to Buy It||Ask their board nicely|||
@@ -94876,6 +95499,7 @@ fact Sales a year=$61,662,182
 fact Profit a year=$7,399,462
 fact You hold=0%
 stat How well it's run=55
+Under half of it pays you a small dividend. Over half, it's yours: you get all your share of its profit, or its losses.
 # Activities
 row Buy Shares||A slice, on the market|||
 row Offer to Buy It||Ask their board nicely|||
@@ -94887,6 +95511,7 @@ fact Sales a year=$694,145,088
 fact Profit a year=$83,297,411
 fact You hold=0%
 stat How well it's run=55
+Under half of it pays you a small dividend. Over half, it's yours: you get all your share of its profit, or its losses.
 # Activities
 row Buy Shares||A slice, on the market|||
 row Offer to Buy It||Ask their board nicely|||
@@ -94927,6 +95552,16 @@ f Percent to buy: 5
 b Buy / Never mind
 > co_buyDo|co3
 yes Shares bought|Test Co now owns 7% of Redwood & Co. Their board noticed, and hired a very expensive law firm.
+> co_friend|co1
+ask Offer to buy it|Ask Redwood & Co's board to sell. Politely, with a number.
+- Whole company=$9,730,506
+- You hold=7% · buying the other 93%
+- Company capital=$4,941,656,526
+- Bank will lend=$4,865,253
+f Your price: 20% over: $10,859,245 · 20% / *35% over: $12,216,650 · 35% / 50% over: $13,574,056 · 50% / 75% over: $15,836,399 · 75%
+b Make the offer / Never mind
+> sell
+no Not right now|Buyers want to see a full year under your ownership first.
 > co_buyDo|co1
 yes Shares bought|Test Co now owns 49% of Redwood & Co.
 money 4936425406 0 4991916993 2783332 54411587
@@ -94948,6 +95583,7 @@ fact Sales a year=$9,267,149
 fact Profit a year=$1,112,058
 fact You hold=49%
 stat How well it's run=55
+Under half of it pays you a small dividend. Over half, it's yours: you get all your share of its profit, or its losses.
 # Activities
 row Buy Shares||A slice, on the market|||
 row Sell Shares||Cash out|||
@@ -94967,7 +95603,7 @@ no Not right now|You don't control it.
 > co_friend|co0
 ask Offer to buy it|Ask Redwood & Co's board to sell. Politely, with a number.
 - Whole company=$1,964,814
-- You hold=7%
+- You hold=7% · buying the other 93%
 - Company capital=$4,937,274,879
 - Bank will lend=$982,407
 f Your price: 20% over: $2,192,732 · 20% / *35% over: $2,466,824 · 35% / 50% over: $2,740,916 · 50% / 75% over: $3,197,735 · 75%
@@ -95020,7 +95656,7 @@ row Sell It||Part or all of it|||
 > co_hostile|co1
 ask Hostile takeover|Go over their board's head and offer every shareholder a price. The board will fight.
 - Whole company=$9,730,506
-- You hold=40%
+- You hold=40% · buying the other 60%
 - Company capital=$4,934,028,225
 - Bank will lend=$4,865,253
 f Your price: 20% over: $7,005,964 · 56% / *35% over: $7,881,710 · 71% / 50% over: $8,757,455 · 86% / 75% over: $10,217,031 · 95%
@@ -95031,12 +95667,38 @@ ask The staff revolt|Their people say they'll walk out the day you walk in.
 - Promise no layoffs=48% it works
 - Ask the shareholders to fire the board=68% they do
 b Promise no layoffs / Fire their board / Walk away
+page Rival
+Redwood & Co
+fact Worth=$9,730,506
+fact Sales a year=$9,267,149
+fact Profit a year=$1,112,058
+fact You hold=40%
+stat How well it's run=55
+Under half of it pays you a small dividend. Over half, it's yours: you get all your share of its profit, or its losses.
+# Activities
+row Finish the Fight||Poison pill · their board is waiting|||
+row Buy Shares||A slice, on the market|||
+row Sell Shares||Cash out|||
+row Offer to Buy It||Ask their board nicely|||
+row Hostile Takeover||Go over their board's head|||
+> co_resume|co1
+ask Poison pill|Their board is letting every other shareholder buy new shares half price, to water yours down.
+- Your offer=$7,881,710
+- Take them to court=Can't pay $291,915
+- Ask the shareholders to fire the board=68% they do
+b Fire their board / Walk away
+> co_resume|co1
+ask Poison pill|Their board is letting every other shareholder buy new shares half price, to water yours down.
+- Your offer=$7,881,710
+- Take them to court=51% it works · $291,915
+- Ask the shareholders to fire the board=68% they do
+b Take them to court / Fire their board / Walk away
 > co_sue|co1
 no Not right now|The judge liked their pill. The bid is dead.
 > co_hostile|co1
 ask Hostile takeover|Go over their board's head and offer every shareholder a price. The board will fight.
 - Whole company=$9,730,506
-- You hold=40%
+- You hold=40% · buying the other 60%
 - Company capital=$4,933,736,310
 - Bank will lend=$4,865,253
 f Your price: 20% over: $7,005,964 · 56% / *35% over: $7,881,710 · 71% / 50% over: $8,757,455 · 86% / 75% over: $10,217,031 · 95%
@@ -95047,17 +95709,57 @@ ask The staff revolt|Their people say they'll walk out the day you walk in.
 - Promise no layoffs=48% it works
 - Ask the shareholders to fire the board=68% they do
 b Promise no layoffs / Fire their board / Walk away
+page Rival
+Redwood & Co
+fact Worth=$9,730,506
+fact Sales a year=$9,267,149
+fact Profit a year=$1,112,058
+fact You hold=40%
+stat How well it's run=55
+Under half of it pays you a small dividend. Over half, it's yours: you get all your share of its profit, or its losses.
+# Activities
+row Finish the Fight||A white knight · their board is waiting|||
+row Buy Shares||A slice, on the market|||
+row Sell Shares||Cash out|||
+row Offer to Buy It||Ask their board nicely|||
+row Hostile Takeover||Go over their board's head|||
+> co_resume|co1
+ask A white knight|A company friendlier to them has offered to buy Redwood & Co instead.
+- Your offer=$7,881,710
+- Outbid them=85% it works · $8,757,455
+- Ask the shareholders to fire the board=68% they do
+b Outbid them / Fire their board / Walk away
 > co_raise|co1
 no Not right now|Their white knight had deeper pockets after all.
 > co_hostile|co1
 ask Hostile takeover|Go over their board's head and offer every shareholder a price. The board will fight.
 - Whole company=$9,730,506
-- You hold=40%
+- You hold=40% · buying the other 60%
 - Company capital=$4,933,736,310
 - Bank will lend=$4,865,253
 f Your price: 20% over: $7,005,964 · 56% / *35% over: $7,881,710 · 71% / 50% over: $8,757,455 · 86% / 75% over: $10,217,031 · 95%
 b Make the bid / Never mind
 > co_bid|co1
+ask The staff revolt|Their people say they'll walk out the day you walk in.
+- Your offer=$7,881,710
+- Promise no layoffs=48% it works
+- Ask the shareholders to fire the board=68% they do
+b Promise no layoffs / Fire their board / Walk away
+page Rival
+Redwood & Co
+fact Worth=$9,730,506
+fact Sales a year=$9,267,149
+fact Profit a year=$1,112,058
+fact You hold=40%
+stat How well it's run=55
+Under half of it pays you a small dividend. Over half, it's yours: you get all your share of its profit, or its losses.
+# Activities
+row Finish the Fight||The staff revolt · their board is waiting|||
+row Buy Shares||A slice, on the market|||
+row Sell Shares||Cash out|||
+row Offer to Buy It||Ask their board nicely|||
+row Hostile Takeover||Go over their board's head|||
+> co_resume|co1
 ask The staff revolt|Their people say they'll walk out the day you walk in.
 - Your offer=$7,881,710
 - Promise no layoffs=48% it works
@@ -95068,7 +95770,7 @@ no Not right now|The staff didn't believe a word. The bid fell apart.
 > co_hostile|co1
 ask Hostile takeover|Go over their board's head and offer every shareholder a price. The board will fight.
 - Whole company=$9,730,506
-- You hold=40%
+- You hold=40% · buying the other 60%
 - Company capital=$4,933,736,310
 - Bank will lend=$4,865,253
 f Your price: 20% over: $7,005,964 · 56% / *35% over: $7,881,710 · 71% / 50% over: $8,757,455 · 86% / 75% over: $10,217,031 · 95%
@@ -95079,17 +95781,63 @@ ask The staff revolt|Their people say they'll walk out the day you walk in.
 - Promise no layoffs=49% it works
 - Ask the shareholders to fire the board=68% they do
 b Promise no layoffs / Fire their board / Walk away
+page Rival
+Redwood & Co
+fact Worth=$9,730,506
+fact Sales a year=$9,267,149
+fact Profit a year=$1,112,058
+fact You hold=40%
+stat How well it's run=55
+Under half of it pays you a small dividend. Over half, it's yours: you get all your share of its profit, or its losses.
+# Activities
+row Finish the Fight||Poison pill · their board is waiting|||
+row Buy Shares||A slice, on the market|||
+row Sell Shares||Cash out|||
+row Offer to Buy It||Ask their board nicely|||
+row Hostile Takeover||Go over their board's head|||
+> co_resume|co1
+ask Poison pill|Their board is letting every other shareholder buy new shares half price, to water yours down.
+- Your offer=$7,881,710
+- Take them to court=Can't pay $291,915
+- Ask the shareholders to fire the board=68% they do
+b Fire their board / Walk away
+> co_resume|co1
+ask Poison pill|Their board is letting every other shareholder buy new shares half price, to water yours down.
+- Your offer=$7,881,710
+- Take them to court=51% it works · $291,915
+- Ask the shareholders to fire the board=68% they do
+b Take them to court / Fire their board / Walk away
 > co_vote|co1
 no Not right now|The shareholders kept their board.
 > co_hostile|co1
 ask Hostile takeover|Go over their board's head and offer every shareholder a price. The board will fight.
 - Whole company=$9,730,506
-- You hold=40%
+- You hold=40% · buying the other 60%
 - Company capital=$4,933,736,310
 - Bank will lend=$4,865,253
 f Your price: 20% over: $7,005,964 · 56% / *35% over: $7,881,710 · 71% / 50% over: $8,757,455 · 86% / 75% over: $10,217,031 · 95%
 b Make the bid / Never mind
 > co_bid|co1
+ask The staff revolt|Their people say they'll walk out the day you walk in.
+- Your offer=$7,881,710
+- Promise no layoffs=49% it works
+- Ask the shareholders to fire the board=68% they do
+b Promise no layoffs / Fire their board / Walk away
+page Rival
+Redwood & Co
+fact Worth=$9,730,506
+fact Sales a year=$9,267,149
+fact Profit a year=$1,112,058
+fact You hold=40%
+stat How well it's run=55
+Under half of it pays you a small dividend. Over half, it's yours: you get all your share of its profit, or its losses.
+# Activities
+row Finish the Fight||The staff revolt · their board is waiting|||
+row Buy Shares||A slice, on the market|||
+row Sell Shares||Cash out|||
+row Offer to Buy It||Ask their board nicely|||
+row Hostile Takeover||Go over their board's head|||
+> co_resume|co1
 ask The staff revolt|Their people say they'll walk out the day you walk in.
 - Your offer=$7,881,710
 - Promise no layoffs=49% it works
@@ -95100,7 +95848,7 @@ no Not right now|You walked away. Redwood & Co threw a small party.
 > co_hostile|co1
 ask Hostile takeover|Go over their board's head and offer every shareholder a price. The board will fight.
 - Whole company=$9,730,506
-- You hold=40%
+- You hold=40% · buying the other 60%
 - Company capital=$4,933,736,310
 - Bank will lend=$4,865,253
 f Your price: 20% over: $7,005,964 · 56% / *35% over: $7,881,710 · 71% / 50% over: $8,757,455 · 86% / 75% over: $10,217,031 · 95%
@@ -95111,6 +95859,32 @@ ask The staff revolt|Their people say they'll walk out the day you walk in.
 - Promise no layoffs=49% it works
 - Ask the shareholders to fire the board=68% they do
 b Promise no layoffs / Fire their board / Walk away
+page Rival
+Redwood & Co
+fact Worth=$9,730,506
+fact Sales a year=$9,267,149
+fact Profit a year=$1,112,058
+fact You hold=40%
+stat How well it's run=55
+Under half of it pays you a small dividend. Over half, it's yours: you get all your share of its profit, or its losses.
+# Activities
+row Finish the Fight||Poison pill · their board is waiting|||
+row Buy Shares||A slice, on the market|||
+row Sell Shares||Cash out|||
+row Offer to Buy It||Ask their board nicely|||
+row Hostile Takeover||Go over their board's head|||
+> co_resume|co1
+ask Poison pill|Their board is letting every other shareholder buy new shares half price, to water yours down.
+- Your offer=$7,881,710
+- Take them to court=Can't pay $291,915
+- Ask the shareholders to fire the board=68% they do
+b Fire their board / Walk away
+> co_resume|co1
+ask Poison pill|Their board is letting every other shareholder buy new shares half price, to water yours down.
+- Your offer=$7,881,710
+- Take them to court=51% it works · $291,915
+- Ask the shareholders to fire the board=68% they do
+b Take them to court / Fire their board / Walk away
 > co_sue|co1
 yes It's yours|Redwood & Co now belongs to Test Co. You paid $7,881,710. Their old boss left with a box and a very long look.
 > co_hostile|co1
@@ -95133,7 +95907,7 @@ row Redwood & Co||You hold 7% · $728,852,342|55||
 > co_hostile|co3
 ask Hostile takeover|Go over their board's head and offer every shareholder a price. The board will fight.
 - Whole company=$728,852,342
-- You hold=7%
+- You hold=7% · buying the other 93%
 - Company capital=$4,925,562,685
 - Bank will lend=$364,426,171
 f Your price: 20% over: $813,399,214 · 34% / *35% over: $915,074,115 · 49% / 50% over: $1,016,749,017 · 64% / 75% over: $1,186,207,187 · 89%

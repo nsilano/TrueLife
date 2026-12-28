@@ -158,7 +158,7 @@ struct PopupHost: View {
                 Color.black.opacity(0.6).ignoresSafeArea().transition(.opacity).onTapGesture { store.financesOpen = false }
                 FinancesPopup().transition(Motion.popup())
             } else if let b = store.buy {
-                Color.black.opacity(0.6).ignoresSafeArea().transition(.opacity).onTapGesture { store.buy = nil }
+                Color.black.opacity(0.6).ignoresSafeArea().transition(.opacity).onTapGesture { if !b.noClose { store.buy = nil } }
                 BuyPopup(info: b).id(store.popupKey).transition(Motion.popup())
             } else if let e = store.exam {
                 Color.black.opacity(0.6).ignoresSafeArea().transition(.opacity)
