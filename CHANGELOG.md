@@ -244,6 +244,28 @@ _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` ·
 
 ## [Unreleased]
 
+### Fixed (money loops and wrong text in the business types) – 2026-12-28, Claude
+**What the owner asked for:** stress test the new business features and fix bugs.
+
+**What changed for the player:**
+- Fleets: a used vehicle now sells for at most 45% of its new price less wear (new ones still 70%). Before, buying used, repairing and selling made money every time, with no limit.
+- Fleets: this year's fuel is charged at the price it reaches by year end, unless locked. Before, the lock only took 6 points off a price that was already known, so "Fuel is going up. Lock in the price" was not true.
+- Oil and mining: digging is sold at the year-end price unless sold early. Before, the year-end price was the one already on screen, so selling early always lost 3%.
+- Farm: the silo now holds the crop and is worth today's market price. Before, it held the money the harvest would have made. A price can't be locked while storing.
+- Chips and planes: a big order is sized on the fair price, so cutting the price just before signing no longer inflates it.
+
+**How it works (code):**
+- Web: `web/src/work.js` → `fltSale` (new), `fltNext` (new, `p.nxf`), `x.used` on vehicles bought used; `WAY.fleet.price/sum/turn`; `WAY.dig.sum` and its texts; `WAY.land.sum/turn`, `lock`/`siloDo`; motor `orderDo`.
+- Vehicles bought used before this change are not marked, so each can still be sold once at the old rate.
+
+**Web ↔ Swift parity:** web only (these types are not in Swift yet).
+
+**Tests:** new `web/test/biz_loops.js` passes; business_ways, business, business_sites, payroll, car_maker, fares, land_dig, devices, road, software_company pass. Old saves made with the build before the five batches load and play.
+
+**Files touched:** `web/src/work.js`, `web/test/biz_loops.js`, `web/dist/`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** balance points for the owner (hotel and cruise harsh, risky event choices, careless device makers rarely fail).
+
 ### Added (a rival store down the road for the bigger shops) – 2026-12-28, Claude
 **What the owner asked for:** every business type run like the real thing (batch 5: grocery and shops; price against the store down the road).
 
