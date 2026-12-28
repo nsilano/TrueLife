@@ -690,7 +690,7 @@ const payrollOn=w=>Math.round(Math.max(0,w)*CI().pay);
 const statePension=()=>{const c=C();return c.age>=CI().pen[0]&&!c.prison?CI().pen[1]:0};
 // ----- Finances summary (the Finances popup) -----
 function finSummary(){const c=C(),sp=ppl("spouse")[0],f=c.finance;
- const regular=(c.job?c.job.salary:0)+(c.biz?bizTake(c.biz):0)+(c.retired?(c.pension||0):0)+statePension()+(typeof socialIncome==="function"?socialIncome():0),mine=regular+actingIncome()+dirIncome();
+ const regular=(c.job?c.job.salary:0)+(c.biz?bizTake(c.biz):0)+(c.retired?(c.pension||0):0)+(c.mil?.pension||0)+statePension()+(typeof socialIncome==="function"?socialIncome():0),mine=regular+actingIncome()+dirIncome();
  const hers=sp&&sp.age>=18&&sp.income?Math.round(sp.income*.4):0;
  const liab=c.loan+(c.loans||[]).reduce((s,l)=>s+l.bal,0)+(homeInfo().kind==="own"?Math.round(c.home.mortgage):0)+(c.props||[]).reduce((s,p)=>s+Math.round(p.mortgage),0)+allCars().reduce((s,k)=>s+(k.loan||0),0)+Math.max(0,-c.money);
  const nw=netWorth();
@@ -711,7 +711,7 @@ function yMoney(){const c=C(),a=c.age,inc=[],exp=[];employeeActions=[];staffRene
  let royal=0;if(c.royal){royal=c.royal.pay;inc.push(["Residuals from "+c.royal.from,royal]);if(--c.royal.left<=0)c.royal=null}
  if(iv.cash)inc.push(["Dividends and interest",iv.cash]);
  if(c.retired&&c.pension)inc.push(["Pension",c.pension]);
- if(c.mil?.va)inc.push(["Veterans disability",c.mil.va]);
+ if(c.mil?.va)inc.push(["Veterans disability",c.mil.va]);if(c.mil?.pension)inc.push(["Military pension",c.mil.pension]);
  if(statePension()>0)inc.push([a>=65?"Senior benefits":"State pension",statePension()]);
  else if(a>=18&&CI().un>0&&!hasWork()&&!c.biz&&!c.retired&&!inCollege()&&!c.prison&&homeInfo().kind!=="parents"&&a<CI().pen[0])inc.push(["Unemployment assistance",CI().un]);
  const sp=ppl("spouse")[0];if(sp&&sp.age>=18&&sp.income)inc.push([sp.first+"'s income",tr(sp.income*.4)]);
@@ -723,7 +723,7 @@ function yMoney(){const c=C(),a=c.age,inc=[],exp=[];employeeActions=[];staffRene
   // Deposits are refundable cash, not revenue. Move manager-paid repairs/care into the annual ledger exactly once.
   const costs=cash-c.money+(p.tn?.depHeld||0)-deposit;if(costs>0){c.money+=costs;exp.push(["Rental repairs & care: "+p.name,costs])}}pmPay(pRev,exp);const rentalBills=exp.slice(rentalStart),home=homeInfo();
  if(c.home.roomer&&home.kind==="own")inc.push(["Rent: spare room",roomRent(c.home)])
- const gross=inc.reduce((s,x)=>s+x[1],0),taxable=(c.job?c.job.salary:0)+(c.retired?c.pension:0)+paid+royal;
+ const gross=inc.reduce((s,x)=>s+x[1],0),taxable=(c.job?c.job.salary:0)+(c.retired?c.pension:0)+(c.mil?.pension||0)+paid+royal;
  const tax=taxOn(taxable);if(tax)exp.push(["Income tax",tax]);
  const soc=payrollOn((c.job?c.job.salary:0)+ceo);if(soc)exp.push(["Social contributions",soc]);
  if(a>=18&&CI().ins>0&&(hasWork()||c.retired)&&!c.prison&&homeInfo().kind!=="parents")exp.push(["Health insurance",CI().ins]);
@@ -782,7 +782,7 @@ function yMoney(){const c=C(),a=c.age,inc=[],exp=[];employeeActions=[];staffRene
  if(ret)write(ret>0?`Your investments grew by ${money(ret)}.`:`Your investments lost ${money(-ret)} in a rough market.`,iv.rows.length>1?iv.rows.map(r=>"• "+r[0]+": "+signedMoney(r[1])).join("\n"):undefined)
  bankrupt()}
 function bankrupt(){const c=C();if(c.age<18||c.money>=0)return;
- const income=(c.job?c.job.salary:0)+(c.retired?c.pension:0)+(c.biz?bizTake(c.biz):0)+actingIncome()+dirIncome();
+ const income=(c.job?c.job.salary:0)+(c.retired?c.pension:0)+(c.mil?.pension||0)+(c.biz?bizTake(c.biz):0)+actingIncome()+dirIncome();
  if(-c.money<Math.max(40000,income*1.5))return;
  // Assets go first, then whatever is left is discharged.
  invCashOut();

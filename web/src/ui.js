@@ -535,7 +535,7 @@ function schoolInfoScreen(){const c=C(),e=c.ed;
 function meScreen(){const c=C(),h=c.habits;
  const statsCard=card("Stats · tap for the why",["health","mood","smarts","charm","fitness","stress"].map(k=>statRow(STAT_LABEL[k],statVal(k),{a:"why",x:k,inv:k==="stress"})+(ui.why===k?whyList(k):"")).join("")+statRow("Karma",c.karma,{a:"why",x:"karma"})+(ui.why==="karma"?whyList("karma"):""));
  const lic=[c.license&&"Driver's",c.lic.law&&"Law",c.lic.medical&&"Medical",c.lic.pilot&&"Pilot's"].filter(Boolean);
- const life=card("Life",il("Occupation",occupation())+(c.job?il("Employer",c.job.emp||"—")+il("Salary",money(c.job.salary)+"/yr"):"")+(c.retired&&c.pension?il("Pension",money(c.pension)+"/yr"):"")
+ const life=card("Life",il("Occupation",occupation())+(c.job?il("Employer",c.job.emp||"—")+il("Salary",money(c.job.salary)+"/yr"):"")+(c.retired&&c.pension?il("Pension",money(c.pension)+"/yr"):"")+(c.mil?.pension?il("Military pension",money(c.mil.pension)+"/yr"):"")
    +il("Education",eduSummary())+(lic.length?il("Licenses",lic.join(", ")):"")+il("Relationship",partner()?`${relLabel(partner())}: ${partner().first}`:"Single")+il("Home",C().prison?"Prison":homeInfo().name)+il("City",c.city)
    +il("Family background",{poor:"Poor",middle:"Middle class",rich:"Wealthy"}[c.wealth])
    +"");
