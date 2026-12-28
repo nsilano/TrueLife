@@ -3,6 +3,7 @@ import SwiftUI
 @main
 struct TrueLifeApp: App {
     @State private var store: GameStore
+    @Environment(\.scenePhase) private var phase
 
     init() {
         FontLoader.registerFonts()
@@ -14,6 +15,7 @@ struct TrueLifeApp: App {
             RootView()
                 .environment(store)
                 .preferredColorScheme(.dark)
+                .onChange(of: phase) { _, now in if now != .active { store.leaving() } }
         }
     }
 }

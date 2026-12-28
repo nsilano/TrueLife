@@ -3333,6 +3333,14 @@ extension CoreTests {
         company(g); g.c.biz?.heat = 1; g.bizGone("sold"); XCTAssertNotNil(g.c.bizHeat)
         company(g); let m = g.bizMorale(g.c.biz!); XCTAssertTrue(g.bizAction("bonusStaff", 50_000).ok); XCTAssertGreaterThan(g.bizMorale(g.c.biz!), m); XCTAssertEqual(g.c.biz?.capital, 9_950_000)
     }
+    func testHoldemFoldCostsTheStakeAndTheHouseTakesACut() throws {
+        let g = try makeGame(); adult(g); g.c.money = 100_000; g.s.pending = nil; XCTAssertTrue(g.casinoOpen("holdem").ok)
+        XCTAssertNil(g.casinoBet(100)); g.casinoAct("fold"); XCTAssertEqual(g.c.money, 99_900)
+        g.casinoAgain(); g.casinoAct("call"); XCTAssertNotNil(g.casinoAct("raise"), "no raising after the flop")
+        XCTAssertEqual(Game.holdemWin(200), 170)
+        // A hand in play survives being saved and loaded.
+        let back = try JSONDecoder().decode(CasinoSession.self, from: JSONEncoder().encode(g.casino!)); XCTAssertEqual(back, g.casino)
+    }
     // MARK: Bugs found by the 20,000-life playtest
     func testZeroHealthIsFatal() throws {
         let g = try makeGame(); adult(g); g.c.people = []; g.c.conds = []; g.c.st.health = 0; g.ageUp(); XCTAssertFalse(g.c.alive); XCTAssertEqual(g.c.cause, "failing health")
@@ -4136,12 +4144,13 @@ extension CoreTests {
             func go(_ op: String, _ luck: Double = 0.5, _ v: [Int] = []) { say("> " + op); g.flat = luck; g.c.yr = YearFlags(); show(g.bizAction(op, v.first ?? 0, v)); g.flat = 0.5 }
             see(""); for k in 0..<4 { see("co\(k)") }
             for k in 0..<4 { go("co_buy|co\(k)"); go("co_buyDo|co\(k)", 0.5, [7]) }
+            go("co_friend|co1"); go("sell")
             go("co_buyDo|co1", 0.5, [60]); state(); see(""); see("co1"); go("co_sell|co1"); go("co_sellDo|co1", 0.5, [9]); go("co_fund|co1")
             go("co_friend|co0"); go("co_offer|co0", 0.97, [20]); go("co_offer|co0", 0.02, [20]); g.c.biz!.riv![0].no = nil; go("co_offer|co0", 0.02, [75]); see("co0"); state()
             for k in ["fund", "send", "send", "cut", "cut"] { go("co_\(k)|co0", k == "send" ? 0.02 : 0.5) }; see("co0")
             for (def, op, luck) in [("pill", "co_sue", 0.97), ("knight", "co_raise", 0.97), ("staff", "co_promise", 0.97), ("pill", "co_vote", 0.97), ("staff", "co_walk", 0.5), ("pill", "co_sue", 0.02), ("knight", "co_raise", 0.02)] {
                 g.c.biz!.riv![1].no = nil; go("co_hostile|co1"); go("co_bid|co1", 0.97, [35]); if g.c.biz!.riv![1].own > 50 { break }
-                if g.c.biz!.riv![1].bid != nil { g.c.biz!.riv![1].bid!.def = def; go(op + "|co1", luck) }
+                if g.c.biz!.riv![1].bid != nil { g.c.biz!.riv![1].bid!.def = def; see("co1"); let cash = g.c.biz!.capital; if def == "pill" { g.c.biz!.capital = 0; go("co_resume|co1"); g.c.biz!.capital = cash }; go("co_resume|co1"); go(op + "|co1", luck) }
             }
             state(); see("")
             go("co_hostile|co3"); go("co_bid|co3", 0.02, [50]); go("co_court|co3|hostile", 0.97); g.c.biz!.riv![3].no = nil; go("co_bid|co3", 0.02, [50]); go("co_split|co3|hostile"); go("co_bid|co3", 0.02, [50]); state(); see("")

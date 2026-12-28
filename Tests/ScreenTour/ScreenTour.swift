@@ -42,7 +42,7 @@ struct Tour {
         g.s.pending = nil; g.s.pq = nil; g.s.fight = nil; g.s.rent = nil; g.casino = nil; g.race = nil; g.notices = []; g.verdict = nil
         store.backYears = nil; store.modalQueue = []; store.modal = nil; store.buy = nil; store.exam = nil; store.loanDraft = nil; store.tripKind = nil
         store.relocateOpen = false; store.emigrateOpen = false; store.proposeFor = nil; store.upgradeFor = nil; store.toast = nil
-        store.menuOverGrave = false; store.financesOpen = false; store.adoptOpen = false; store.listing = nil; store.crimeForm = nil; store.navRequest = nil
+        store.devOpen = false; store.menuOverGrave = false; store.financesOpen = false; store.adoptOpen = false; store.listing = nil; store.crimeForm = nil; store.navRequest = nil
     }
     private func life(_ age: Int, money: Int = 90_000_000) {
         clean(); store.form.country = "United States"; store.form.city = "New York"; store.startLife()
@@ -147,6 +147,16 @@ struct Tour {
         for id in ["coffee", "cinema"] { add("biz_run_" + id) { _ = g.devBizOpen(id); clean(); store.navRequest = .page("bizrun"); store.changed() } }
         add("biz_payroll") { _ = g.devBizOpen("health"); clean(); store.navRequest = .biz("company"); store.changed(); store.run { g.bizAction("payroll") } }
         for (k, op) in [("web", "site"), ("web", "web"), ("web", "webOnly"), ("full", "close"), ("full", "site")] { add("biz_\(op)_\(k)") { _ = g.devBizSite(k); clean(); store.run { g.bizAction(op) } } }
+        // Rivals and takeovers
+        add("rivals_company") { _ = g.devBizOpen("bakery"); _ = g.devBizCo("cash"); clean(); store.navRequest = .biz("company"); store.changed() }
+        open("rivals_list", .page("bizco")); open("rivals_one", .page("bizco|co1"))
+        for (n, op) in [("buy", "co_buy|co1"), ("offer", "co_friend|co1"), ("hostile", "co_hostile|co1"), ("regulator", "co_bid|co3")] { add("rivals_" + n) { store.navRequest = .page("bizco"); store.run { g.bizAction(op, 0, op == "co_bid|co3" ? [50] : []) } } }
+        add("rivals_bid") { store.run { g.bizAction("co_bid|co2", 0, [20]) } }
+        add("rivals_own") { _ = g.devBizCo("own"); store.navRequest = .page("bizco"); store.changed() }
+        open("rivals_mine", .page("bizco|co0"))
+        // Developer console and hold'em
+        for (n, sec, q) in [("closed", "", ""), ("biz", "biz", ""), ("stats", "stats", ""), ("search", "", "open")] { add("dev_" + n) { store.devOpen = true; store.devSection = sec; store.devQuery = q; store.changed() } }
+        add("holdem") { store.devOpen = false; life(34); store.casinoOpen("holdem"); store.casinoDo { g.casinoBet(100) } }
         // Movie director
         add("dir_home") { life(32); g.c.dir = nil; g.c.biz = nil; g.c.job = nil; _ = g.devMaxDir(); store.navRequest = .director("home"); store.changed() }
         open("dir_scripts", .director("scripts")); open("dir_films", .director("films"))

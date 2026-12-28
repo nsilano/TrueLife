@@ -107,3 +107,11 @@ function devInv(k){const c=C(),i=inv();if(c.age<18)return R("Jump to age 18 or o
  if(k==="run"){const a=i.adv;if(!a)return R("Get an advisor first.",false);const n=a.bal;i.adv=null;year(()=>tell("inv",`${advName(a)} disappeared, and so did your ${money(n)}.`,{h:"Your advisor was a fraud",p:88,tone:"no"}));return R("The advisor is gone.")}
  if(k==="sell"){invTake(invAll());i.own={};i.bonds=[];i.adv=null;i.loss=0;return R("Your investments are gone, without any cash back.")}
  invTake(invAll());i.own={};i.bonds=[];S.mkt=null;mkt();return R("A brand new market. Your old investments are gone.")}
+function devMil(x){const c=C(),[k,v]=String(x||"").split(":");if(c.prison)return R("Get out of prison first.",false);if(c.age<17)return R("Jump to age 18 first.",false);
+ if(k==="join"){const j=JOBS.find(q=>q.id===v);if(!j||!MIL_JOB[v])return R("Pick a branch.",false);if(c.job)endJob();c.ed.diploma=true;if(c.mil)delete c.mil.dishonor;c.job={since:c.age,id:v,titles:j.titles,partTime:false,level:0,salary:j.salary,perf:70,years:2,yal:0,asked:false,emp:pick(EMP[j.emp]),sector:"military",mult:1.3,promo:0,hours:"normal"};c.job.team=makeTeam(c.job);return R(`You're now ${aOrAn(jobTitle(c.job))} ${jobTitle(c.job)} in the ${milBr(c.job).n}.`)}
+ if(k==="win"||k==="hurt"||k==="discharge"||k==="die"){const p=S.pending;if(p?.kind!=="depl"||p.step!=="field")return R("Start a deployment and ship out first.",false);
+  if(!p.f.mines)p.f.mines=mfLay(0);const m=k==="win"?milWin(p):milHit(p,p.f.mines[0],k);dev.open=false;if(!m.dead)devCards=[m];return R("Done.")}
+ if(!isMil(c.job))return R("Join a branch first.",false);
+ if(k==="promote"){if(!canPromote(c.job))return R("You're already at the top rank.",false);devCards=[milPromote()];dev.open=false;return R("Promoted.")}
+ if(k==="deploy"){if(S.pending)return R("Answer the event on screen first.",false);milOrders();dev.open=false;return R("Deployment orders sent.")}
+ return R("Unknown shortcut.",false)}

@@ -7,9 +7,10 @@ _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` ·
 
 ### State of the game right now
 - **The AI company plays like a real one (web only, 2026-12-28):** models with six skills, successors, breakthroughs, subscriptions, rented or owned computing and rivals. `AI` and `WAY.ai` in `web/src/work.js`, test `web/test/ai_company.js`. More business types get their own cause-and-effect next (not started).
+- **Military career with real rank ladders and played deployments (web only, newest entry):** five branches, enlisted and officer, US basic pay; deployments are a minefield (tap, hold to flag, metal detector, desert), medals are kept. Code: `MIL_*` and `mil...` at the end of `web/src/work.js`, `mf...` in `web/src/ui.js`, ask for the field with `milOrders()`. Test: `web/test/military.js`.
 - **Deep playtest of takeovers and the whole game (2026-12-28, newest entry, web only):** money and logic bugs in buying rivals fixed; old saves from six earlier versions load.
 - **Growth rules by business, and rivals you can buy (web only, live 2026-12-28):** `BIZ_KIND` and `BIZ_TOP` in `web/src/work.js` set how hard each business is to break into and how big it can get before growth gets dearer (`bizDrag`). Rivals: `coList`, `coAct`, `coYear`, screen `bizco`, test `web/test/takeover.js`.
-- **iPhone catching up (2026-12-28):** pay quality, growth rules and rivals are on iPhone too. Still web only: other playtest fixes, the developer console groups and search, the new Hold'em rules.
+- **iPhone catching up (2026-12-28):** pay quality, growth rules and rivals are on iPhone too. Hold'em and the developer console too.
 - **The iPhone app was level with the web game as of 2026-12-27, Investments included.** `Tests/Fixtures/business.txt` (made by `python3 web/build.py` and then `node web/tools/biz_fixture.js`) holds what the web game shows for all 90 businesses; `testBusinessesMatchTheWeb` must get the same lines. Run the tool again after changing anything in the businesses, then fix Swift until the test passes.
 - **Opening locations hires nobody (web + Swift):** the Facilities popup shows the cost to open and to keep them each year (`bizKeep`, `SLIDE_SUM`, `sumRows`), and staff is hired only under Hire Staff, which says how many people you are short (`bizHeadsText`). Test: `web/test/open_slider.js`.
 - **Investments (web + Swift):** bonds, crypto, funds, penny stocks, stocks, a financial advisor, a newspaper and opinions, in Assets > Investments (no longer locked). Market, prompts and pictures are at the end of `web/src/loans.js` (`mkt`, `mktStep`, `invYear`, `invAction`), screens in `web/src/ui.js`. The market is `S.mkt`, holdings are `c.inv`, and Whole Market Fund money is still `c.invest`. Count invested money with `invAll()`, never `c.invest` alone. In Swift: `Core/Invest.swift` (market, year), `Core/InvestMenu.swift` (prompts, pages), `Views/InvestViews.swift` (coin and bond pictures, chart, newspaper, price strip), saves `s.mkt` and `c.inv`, count with `invAll`. After any change on web: `python3 web/build.py`, `node web/tools/invest_fixture.js`, then fix Swift until `testInvestmentsMatchTheWeb` passes. Test: `web/test/investments.js`.
@@ -262,6 +263,117 @@ Simulated owners over 30 years: keeps training, a giant in most runs (about $100
 **Files touched:** `web/src/work.js`, `web/src/extras.js`, `web/dist/`, `web/test/ai_company.js`, `business_ways.js`, `achievements.js`, `CHANGELOG.md`.
 
 **Not done / follow-ups:** the iPhone port; the other business types.
+### Added (military ranks, deployments and a minefield) – 2026-12-28, Claude
+**What the owner asked for:** "In the military career in butlife you can not only rank up but when you get deployed you basically play a minigame of minesweeper here are some references please implement."
+
+**What changed for the player:**
+- Occupation > Military has Enlist and Officers for all five branches (officers need a bachelor's degree), and a service record with rank, years, deployments and medals.
+- Nine enlisted and ten officer ranks. Pay is 2026 US basic pay: enlisted $28,900 to $107,000, officers $49,800 to $228,000, plus up to 12% for years in rank.
+- Promotions need years in rank and depend on performance, fitness, smarts and deployments. A card shows new rank, new salary with the raise, and branch. Senior ranks are hard to reach.
+- Deployment orders come about every five years of service (Marines most often, Coast Guard least), saying where and why. Refusing once demotes; twice is a bad conduct discharge.
+- The minefield is 8 by 8 with 10 mines. The first tap is always safe and every field can be solved without guessing. Tap to clear, hold to flag (or Flag mode). Clear all safe squares to win: $4,000 combat pay, a performance and promotion boost, sometimes a medal.
+- Metal detector: 1 use, +1 with smarts 70+, +1 from sergeant or captain. It checks the square you pick.
+- Hitting a mine: killed (7% to 45%, by health and fitness), medical discharge with $14,000 a year (25%), or wounded and back to the unit.
+- Desert my post: the career ends, then arrest (70%) or life as a fugitive. No re-enlisting.
+- Medals: wear (mood, charm, promotion boost), pawn (cash, karma down) or refuse (karma up, performance down).
+- Closing the game mid-mission brings back the same field.
+- Four new achievements and a Military group in the developer console.
+
+**How it works (code):**
+- Web: `work.js` end (`MIL_*` tables, `milSetup` puts the ladders on `JOBS`, `milFix` moves old saves, `milYear`, `milOrders`, `mfLay`, `mfSolvable`, `mfMove`, `milResolve`); `ui.js` (`mfRender`, `mfAct`, pointer handling); `engine.js` (`yWork`, `normalize`, prompt kind `depl`, disability pay in `yMoney`); `actions.js` `promo`; `activities.js` `applyJob`/`jobStop`; `screens2.js`, `dev.js` (`devMil`), `extras.js` (`ACH`), `shell.html`.
+- Swift: None.
+- Save fields: `c.mil` {tours, medals, log, last, va, dishonor}, `job.boost`, `job.refused`. Old military saves keep their rank title and never lose pay.
+
+**Web ↔ Swift parity:** web only (Swift TODO: all of it).
+
+**Tests:** new `web/test/military.js` (old saves, touch play, 600 fields, 400 careers, six screen sizes), `achievements.js` extended. All passed, with 15 other web tests.
+
+**Files touched:** the web sources above, `web/test/military.js`, `web/test/achievements.js`, `web/dist/index.html`, `web/dist/version.txt`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** iPhone port. There is no wartime in the game, so deployment odds depend on branch only.
+
+### Fixed (iPhone gets the latest takeover fixes) – 2026-12-28, Claude
+**What the owner asked for:** include web's newest takeover fixes in this iPhone batch.
+
+**What changed for the player:** on iPhone, as web `111e434`: a board fight can't be tapped away, and a company's page offers "Finish the Fight" if it was left; with too little money for the lawsuit it says "Can't pay" and leaves that button out; offers say what you're buying and start at the low price if you can't afford the middle one; selling your company says what goes with it; a rival's page explains under and over half. Slider prices already updated while dragging.
+
+**How it works (code):** `Core/Rivals.swift` (`coGoes`, `resume`, `noClose`), `Core/Business.swift`, `RootView` (tapping outside no longer closes a popup marked `noClose`).
+
+**Web ↔ Swift parity:** both. The new military and AI company work is not ported.
+
+**Tests:** `biz_fixture.js` also walks the sale offer and resuming a fight; `testBusinessesMatchTheWeb` passes.
+
+**Files touched:** `TrueLife/Core/{Rivals,Business}.swift`, `TrueLife/Views/RootView.swift`, `Tests/`, `web/tools/biz_fixture.js`.
+
+**Not done / follow-ups:** None.
+
+### Fixed (buying shares and takeovers, played tap by tap) – 2026-12-28, Claude
+**What the owner asked for:** "Also stress test all the new business features just added such as the hostile overtakes. Buying shares and stuff like that."
+
+**What changed for the player:**
+- Sliders that show a price or a total now update as you drag or tap minus and plus. The Buy Shares and Sell Shares popups stayed on the opening price, then charged for what the slider really said.
+- A board's fight no longer has "Never mind", and a fight left open (for example by closing the game) can be picked up from the rival's page with "Finish the Fight". A lawsuit you can't pay for is shown as "Can't pay" instead of ending the fight silently.
+- A takeover offer says what part you are buying when you already hold shares, and starts on a price you can pay.
+- Selling your company says the price includes the companies and shares it owns.
+- A rival's page explains what under and over half get you.
+
+**How it works (code):**
+- Web: `web/src/ui.js` input listener includes `data-sum` sliders. `web/src/work.js` `coFight`, `coAct` (`resume`), `bizCoScreen`, `coGoes`, sell prompt.
+- Swift: nothing.
+- New data: none.
+
+**Web ↔ Swift parity:** web only (Swift TODO: check the same points).
+
+**Tests:** `web/test/takeover.js` covers the slider and an unfinished fight; takeover, payroll, slider, business, menu and popup tests pass.
+
+**Files touched:** `web/src/ui.js`, `web/src/work.js`, `web/test/takeover.js`, `web/dist/index.html`, `web/dist/version.txt`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** None.
+
+### Changed (iPhone gets the new Hold'em rules and keeps hands in play) – 2026-12-28, Claude
+**What the owner asked for:** the last part of bringing the iPhone app up to date.
+
+**What changed for the player:** on iPhone, as on web: raise only before the flop, folding loses the stake, the house keeps 15% of wins, and a hand in play (Hold'em, blackjack, craps, high-low) comes back after closing the game instead of cancelling the bet. The developer drawer remembers its open group.
+
+**How it works (code):** `Core/Casino.swift` (rules, `holdemWin`, `Codable` session), `GameState.table` (optional), `GameStore.save/unreadCards`, `RootView` buttons. `GameStore.devOpen/devSection/devQuery` so the screen tour can open the drawer; tour steps added for rivals, the drawer and Hold'em.
+
+**Web ↔ Swift parity:** both.
+
+**Tests:** new `testHoldemFoldCostsTheStakeAndTheHouseTakesACut`; full `swift test` 205 pass.
+
+**Files touched:** `TrueLife/Core/{Casino,Models}.swift`, `TrueLife/App/GameStore.swift`, `TrueLife/Views/{RootView,MainView,DevConsole}.swift`, `Tests/`.
+
+**Not done / follow-ups:** iPhone SE screen tour (this push starts it).
+
+### Changed (iPhone developer console: closed groups and search) – 2026-12-28, Claude
+**What the owner asked for:** the new developer console on iPhone too.
+
+**What changed for the player:** the iPhone console has the web's 11 closed groups (one open at a time), a search box over every shortcut and all business types (40 hits at most), a kind-of-business filter, notes saying why a shortcut won't work, and the three Rivals shortcuts.
+
+**How it works (code):** `Views/DevConsole.swift` rewritten around a list of groups; `Core/Dev.swift` `devBizCo`; `coBuys` public.
+
+**Web ↔ Swift parity:** both. iPhone picks a business type or list entry from a menu where web uses a dropdown and a button.
+
+**Tests:** dev tests pass; the view is checked only by the Mac build.
+
+**Files touched:** `TrueLife/Views/DevConsole.swift`, `TrueLife/Core/{Dev,Rivals}.swift`.
+
+**Not done / follow-ups:** Hold'em rules.
+
+### Fixed (iPhone gets the rest of the playtest fixes) – 2026-12-28, Claude
+**What the owner asked for:** the second part of bringing the iPhone app up to date.
+
+**What changed for the player:** on iPhone, as on web: leaving the app saves what a screen had just dealt out, so it can't be re-rolled; a second loan of the same kind paid off in a year reads "You paid off another ... too."; a friend who drifts apart is named in full when another friend shares the first name. The judge campaign list and takeover fixes were already right.
+
+**How it works (code):** `GameStore.leaving()` called on `scenePhase` change in `TrueLifeApp`; `Aging.swift`, `Loans.swift`.
+
+**Web ↔ Swift parity:** both.
+
+**Tests:** loan, judge and aging tests pass. App files are checked only by the Mac build.
+
+**Files touched:** `TrueLife/App/{GameStore,TrueLifeApp}.swift`, `TrueLife/Core/{Aging,Loans}.swift`.
+
+**Not done / follow-ups:** developer console groups and search, Hold'em rules.
 
 ### Changed (iPhone gets pay quality, growth rules and buying rivals) – 2026-12-28, Claude
 **What the owner asked for:** "Yes", to bringing the iPhone app up to date with the playtest fixes, takeovers and the new developer console. This is the first part.
@@ -275,7 +387,7 @@ Simulated owners over 30 years: keeps training, a giant in most runs (about $100
 - Swift: new `Core/Rivals.swift` (kind rules, drag, trust, rivals, pages `bizco`); `Business.swift`, `BizSites.swift`, `BizPlay.swift` (pay, drag, opening costs); `BusinessScreens.swift` (Rivals row). New optional saves `known`, `riv`, `coPay`, `BizWeb.big`.
 - `export_world.js` now exports `BIZ_KIND`, `BIZ_TOP`, `CO_NAME`, `CO_TAIL`, `PAY_WORK`.
 
-**Web ↔ Swift parity:** pay, growth and rivals are in both. Still to port: the other playtest fixes, the developer console groups and search (with its Rivals shortcuts), and the new Hold'em rules.
+**Web ↔ Swift parity:** pay, growth and rivals are in both. Still to port: the the developer console groups and search (with its Rivals shortcuts), and the new Hold'em rules.
 
 **Tests:** `biz_fixture.js` now walks rivals in three businesses and two countries, and `testBusinessesMatchTheWeb` passes (95,000 lines). `testZeroHealthIsFatal` could fail by luck (an illness changes the cause of death); the test now clears illnesses. Full `swift test`: 204 tests, that one the only failure, and it passes now. SwiftUI files are checked only by the Mac build.
 

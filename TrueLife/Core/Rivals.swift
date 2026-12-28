@@ -52,7 +52,7 @@ extension Game {
     }
 
     // MARK: Rivals: buy their shares, take them over, and run them as a parent company
-    func coBuys(_ b: Business) -> Bool { b.ind != "streaming" }
+    public func coBuys(_ b: Business) -> Bool { b.ind != "streaming" }
     func coList(_ b: inout Business) -> [BizRival] {
         if let L = b.riv { return L }
         let i = bizInd(b.ind), top = bizTopN(i); var used: Set<String> = [b.name]
@@ -141,9 +141,22 @@ extension Game {
         let text = k == "pill" ? "Their board is letting every other shareholder buy new shares half price, to water yours down."
             : k == "knight" ? "A company friendlier to them has offered to buy \(x.name) instead." : "Their people say they'll walk out the day you walk in."
         let act = k == "pill" ? ("Take them to court", "co_sue") : k == "knight" ? ("Outbid them", "co_raise") : ("Promise no layoffs", "co_promise")
-        let extra = k == "pill" ? " · " + Fmt.money(jsRound(Double(coValue(b, x)) * 0.03)) : k == "knight" ? " · " + Fmt.money(cost) : ""
-        return bizAsk(title, text, [("Your offer", Fmt.money(coPrice(b, x, prem))), (act.0, coPct(odds) + " it works" + extra), ("Ask the shareholders to fire the board", coPct(vote) + " they do")],
-                      [(act.0, act.1 + "|" + x.id), ("Fire their board", "co_vote|" + x.id), ("Walk away", "co_walk|" + x.id)])
+        let fee = jsRound(Double(coValue(b, x)) * 0.03), broke = k == "pill" && b.capital < fee
+        let extra = k == "pill" ? " · " + Fmt.money(fee) : k == "knight" ? " · " + Fmt.money(cost) : ""
+        var buttons: [(String, String)] = broke ? [] : [(act.0, act.1 + "|" + x.id)]
+        buttons += [("Fire their board", "co_vote|" + x.id), ("Walk away", "co_walk|" + x.id)]
+        var r = bizAsk(title, text, [("Your offer", Fmt.money(coPrice(b, x, prem))), (act.0, broke ? "Can't pay " + Fmt.money(fee) : coPct(odds) + " it works" + extra), ("Ask the shareholders to fire the board", coPct(vote) + " they do")], buttons)
+        // The board is waiting for an answer: this one can't be tapped away.
+        r.ask?.noClose = true
+        return r
+    }
+    /// What leaves with the company when it is sold.
+    func coGoes(_ b: Business) -> String {
+        let n = coSubs(b).count, h = (b.riv ?? []).filter { $0.own > 0 && $0.own <= 50 }.count
+        var L: [String] = []
+        if n > 0 { L.append(n == 1 ? "the company it owns" : "the \(n) companies it owns") }
+        if h > 0 { L.append("its shares in " + (h == 1 ? "another" : "\(h) others")) }
+        return L.isEmpty ? "" : " The price includes " + L.joined(separator: " and ") + "."
     }
     private func coLost(_ x: inout BizRival, _ why: String) -> Result {
         x.bid = nil; if x.cut != nil { x.cut = nil; x.cleared = nil }
@@ -198,8 +211,8 @@ extension Game {
             if x.no == c.age { return bizNo("They've said no once this year. Give it time.") }
             if !coCanPay(b, x, coPrice(b, x, 20)) { return bizNo("You can't raise the money. Even a low offer is \(Fmt.money(coPrice(b, x, 20))), and the bank lends half at most.") }
             var r = bizAsk(h ? "Hostile takeover" : "Offer to buy it", h ? "Go over their board's head and offer every shareholder a price. The board will fight." : "Ask \(x.name)'s board to sell. Politely, with a number.",
-                           [(x.cut != nil ? "What's for sale" : "Whole company", Fmt.money(coValue(b, coPart(x)))), ("You hold", "\(x.own)%"), ("Company capital", Fmt.money(b.capital)), ("Bank will lend", Fmt.money(coLoanRoom(b, x)))],
-                           [(h ? "Make the bid" : "Make the offer", (h ? "co_bid|" : "co_offer|") + id), ("Never mind", "cancel")], forms: [coPremForm(b, x, h, 35)])
+                           [(x.cut != nil ? "What's for sale" : "Whole company", Fmt.money(coValue(b, coPart(x)))), ("You hold", "\(x.own)%" + (x.own > 0 ? " · buying the other \(100 - x.own)%" : "")), ("Company capital", Fmt.money(b.capital)), ("Bank will lend", Fmt.money(coLoanRoom(b, x)))],
+                           [(h ? "Make the bid" : "Make the offer", (h ? "co_bid|" : "co_offer|") + id), ("Never mind", "cancel")], forms: [coPremForm(b, x, h, coCanPay(b, x, coPrice(b, x, 35)) ? 35 : 20)])
             r.ask?.pid = id
             return r
         case "offer", "bid":
@@ -249,6 +262,7 @@ extension Game {
             if op == "raise" { B.prem += 15; x.bid = B; return win(0.85, "Their white knight had deeper pockets after all.") }
             if op == "promise" { add("karma", 2); return win(min(0.9, 0.5 + Double(c.karma - 50) / 150 + Double(c.st.charm - 50) / 300), "The staff didn't believe a word. The bid fell apart.") }
             return win(min(0.9, max(0.1, 0.25 + Double(x.own) / 100 + Double(c.st.charm - 50) / 200 + Double(50 - x.h) / 200)), "The shareholders kept their board.")
+        case "resume": return x.bid?.def != nil ? coFight(b, x) : bizNo("That fight is over.")
         default: break
         }
         if x.own <= 50 { return bizNo("You don't control it.") }
@@ -345,13 +359,15 @@ extension Game {
         let sub = x.own > 50, p = coProfit(b, x)
         func act(_ k: String, _ t: String, _ u: String, _ ic: String, _ a: String) -> Block { .row(PageRow(act: "biz:co_\(k)|\(x.id)", title: t, sub: u, icon: ic, art: a)) }
         var blocks: [Block] = [.card(nil, [.big(x.name), .fact("Worth", Fmt.money(coValue(b, x))), .fact("Sales a year", Fmt.money(coSales(b, x))), .fact("Profit a year", (p < 0 ? "−" : "") + Fmt.money(abs(p))),
-                                            .fact("You hold", "\(x.own)%"), .stat("How well it's run", x.h)])]
+                                            .fact("You hold", "\(x.own)%"), .stat("How well it's run", x.h)] + (sub ? [] : [.quiet("Under half of it pays you a small dividend. Over half, it's yours: you get all your share of its profit, or its losses.")]))]
         if sub {
             blocks += [.section("Running it"), act("fund", "Put Money In", Fmt.money(jsRound(Double(coValue(b, x)) * 0.1)) + " · better and bigger", "coin", "tl26_131"),
                        act("send", "Send Your People", Fmt.money(jsRound(Double(coValue(b, x)) * 0.03)) + " · teach them your way", "people", "tl26_160"),
                        act("cut", "Cut Costs", "Cash now, worse later", "exit", "tl26_517"), act("sell", "Sell It", "Part or all of it", "wallet", "tl26_137")]
         } else {
-            blocks += [.section("Activities"), act("buy", "Buy Shares", "A slice, on the market", "wallet", "tl26_146")]
+            blocks.append(.section("Activities"))
+            if let def = x.bid?.def { blocks.append(act("resume", "Finish the Fight", (def == "pill" ? "Poison pill" : def == "knight" ? "A white knight" : "The staff revolt") + " · their board is waiting", "bolt", "tl26_142")) }
+            blocks += [act("buy", "Buy Shares", "A slice, on the market", "wallet", "tl26_146")]
             if x.own > 0 { blocks.append(act("sell", "Sell Shares", "Cash out", "exit", "tl26_145")) }
             blocks += [act("friend", "Offer to Buy It", "Ask their board nicely", "chat", "handshake"), act("hostile", "Hostile Takeover", "Go over their board's head", "bolt", "tl26_142")]
         }

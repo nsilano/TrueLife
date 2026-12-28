@@ -1199,7 +1199,7 @@ extension Game {
             if yrCount("bizsell") > 0 { return bizNo("No buyers will bid again this year.") }
             let offer = jsRound(Double(bizValue(b)) * Double(ri(80,115)) / 100 * b.stake / 100)
             yrBump("bizsell"); bizDraftOffer = offer
-            return bizAsk("A buyer's offer", "Sell \(b.name)? This ends your time as CEO.", [("Offer", Fmt.money(offer)), ("You invested", Fmt.money(b.invest)), ("Tax on your gain", Fmt.money(bizGainTax(offer, bizBasis(b)))), ("You'd keep", Fmt.money(offer - bizGainTax(offer, bizBasis(b))))], [("Sell the company","sellDo"),("Keep it","cancel")])
+            return bizAsk("A buyer's offer", "Sell \(b.name)? This ends your time as CEO." + coGoes(b), [("Offer", Fmt.money(offer)), ("You invested", Fmt.money(b.invest)), ("Tax on your gain", Fmt.money(bizGainTax(offer, bizBasis(b)))), ("You'd keep", Fmt.money(offer - bizGainTax(offer, bizBasis(b))))], [("Sell the company","sellDo"),("Keep it","cancel")])
         case "sellDo":
             guard let n = bizDraftOffer else { return bizNo("That offer has expired.") }
             let tax = bizGainTax(n, bizBasis(b))
