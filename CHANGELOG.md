@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- **Airline, taxi, trucking, delivery and cruise each decide different things (web only, 2026-12-28):** plane leasing; driver pay, shifts and ride apps; big-client contracts; cruise routes and cleaning. `fltFix`, `extra` in `WAY.fleet`, `SAIL`/`crFix` above `WAY.guests`, test `web/test/fares.js`.
 - **Fares and room rates against rivals (web only, 2026-12-28):** airline, taxi, delivery, trucking, hotel and cruise. `rivFix`, `rivMove`, `fareOf` above `WAY.fleet` in `web/src/work.js`, test `web/test/fares.js`.
 - **The AI company plays like a real one (web only, 2026-12-28):** models with six skills, successors, breakthroughs, subscriptions, rented or owned computing and rivals. `AI` and `WAY.ai` in `web/src/work.js`, test `web/test/ai_company.js`. More business types get their own cause-and-effect next (not started).
 - **Military career with real rank ladders and played deployments (web only, newest entry):** five branches, enlisted and officer, US basic pay; deployments are a minefield (tap, hold to flag, metal detector, desert), medals are kept. Code: `MIL_*` and `mil...` at the end of `web/src/work.js`, `mf...` in `web/src/ui.js`, ask for the field with `milOrders()`. Test: `web/test/military.js`.
@@ -239,6 +240,30 @@ _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Added (airline, taxi, trucking, delivery and cruise each get their own decisions) – 2026-12-28, Claude
+**What the owner asked for:** every business type should need its own means of running, not the same screen with a price slider.
+
+**What changed for the player:**
+- Airline: any plane can be leased: nothing up front, 14% of its price every year, "Hand it back" any time. Leased planes are not company assets.
+- Taxi: "Drivers Keep" 40/50/60/70% of each fare; how many cabs find a driver is about 50/75/95/100%, moved by a yearly driver market (−20 to +15 points). "Busy Hours": All day; Rush hours (riders ×1.1, fares ×0.97, wear −2); Late nights (riders ×0.9, fares ×1.3, fuel price ×1.2, wear +4, 8 points fewer drivers). "The Ride Apps": apps take 4 to 10% of riders at first and 2 to 7 more a year (up to 70); join theirs (riders ×1.22, they keep 20%) or build your own (about 9% of startup cost, riders ×1.05).
+- Trucking and delivery: "Big clients". Three offers a year, needing 1 to 4 vehicles' worth of room for 2 to 4 years, paying 1.05 to 1.45 times the open road, with a minimum on-time record. Contract room is filled even in a slow year. If you can't carry it: a fine, on-time −9, and after two late years they leave (brand −4). Breaking one: brand −5. At most four.
+- Cruise: "Where You Sail" (warm islands, old cities, glaciers, weekend party) changes demand, fares, port costs and hurricane risk (22, 4, 8, 10%). "Health and Cleaning": stomach bug risk 20% / 8% / 2.5% a year (+7 on party cruises); a bug costs 12% of takings, reviews −16, brand −8. A hurricane costs 7%, reviews −6.
+- Dev console: "Driver shortage".
+
+**How it works (code):**
+- Web: `web/src/work.js` → `LEASE`, `SPLIT`, `CAB_HOURS`, `fltFill`, `fltMoney`, `dealOffer`, `fltFix`; `WAY.fleet` `lines`, `sum`, `turn`, `extra`, `view` (`offers`), `act` (`lease`, `split`, `hours`, `apps`, `offer`, `sign`, `deal`, `drop`); `SAIL`, `CLEAN`, `crFix`; `WAY.guests` `want`, `sum`, `turn`, `screen`, `act` (`sail`, `clean`); `wayAdd` data `lease`, `drivers`, `clients`, `sail`.
+- Swift: nothing.
+- Save fields: `play.split`, `labor`, `hours`, `apps`, `join`, `deals`, `offers`, `sail`, `clean`, vehicle `lease`; old saves get defaults.
+
+**Web ↔ Swift parity:** web only (Swift TODO: all of the above).
+
+**Tests:** `web/test/fares.js` (51 pass). business_ways for fleet and guests: money medians 6% to 29% a year, none of 40 went under; taxi and cruise every row and button pass. dev_business, popup_fit, business, business_events, business_sites, art_filled, icon_audit pass. Swift not touched.
+
+**Files touched:** web/src/work.js, web/test/fares.js, web/dist/index.html, web/dist/version.txt, CHANGELOG.md.
+
+**Not done / follow-ups:** phones and other devices, farming and mining, shops.
+
 
 ### Added (fares and room rates against three rivals) – 2026-12-28, Claude
 **What the owner asked for:** every business type should need its own means of running, with its own cause and effect like real life (batch 2: airline, hotel, cruise).
