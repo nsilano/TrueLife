@@ -239,6 +239,28 @@ _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` ·
 
 ## [Unreleased]
 
+### Fixed (AI company playtest) – 2026-12-28, Claude
+**What the owner asked for:** stress test the new AI company and fix what breaks.
+
+**What changed for the player:**
+- One training run a year. Rushed runs finished at once, so any number could be bought in a year and every skill maxed. The rows now say "Next year".
+- Shutting a model down and bringing it back no longer adds trust each time (+3 once per model) or hands you more subscribers than you had (at most 60% of what the model had when you switched your only one off).
+- Rented computing and "How many" data centers are counted in users and buildings, not shown as dollars.
+- An unadopted breakthrough is now mentioned on the training screen and in the "falling behind" warnings (without adopting, an owner fails even when training every year). Coding says it wins companies on the business plan.
+- The shutdown announcement says the model goes "when this year is out", which is when it does.
+
+**How it works (code):**
+- Web: `work.js` `WAY.ai` (`p.ran`, `m.had`, `m.missed`, slider `each`), `aiRetire`, `AI.skill` text.
+- Swift: none.
+
+**Web ↔ Swift parity:** web only (part of the AI company iPhone TODO).
+
+**Tests:** three checks added to `web/test/ai_company.js`; it, `business_ways.js` and `achievements.js` pass.
+
+**Files touched:** `web/src/work.js`, `web/test/ai_company.js`, `web/dist/`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** a business-only specialist (coding and reasoning, no writing) stays far smaller than an all-rounder; raising the business market is a balance call for the owner.
+
 ### Changed (The AI company is run like a real one) – 2026-12-28, Claude
 **What the owner asked for:** train models that get better, more people subscribe at a price you set and can compare, demand needs data centers, successors replace old models, choose which skills to train, and fall behind (and go under) if you don't keep up.
 
