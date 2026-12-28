@@ -396,9 +396,22 @@ struct BuyPopup: View {
         return info.split.isEmpty ? [] : shares.count == info.split.count ? shares : info.split.map { $0.1 }
     }
 
+    /// On a small phone a few buttons stay put at the bottom and the rest scrolls above them.
+    private var pinned: Bool { UIScreen.main.bounds.height <= 700 && info.displayButtons.count <= 4 }
+    private var choices: some View {
+        VStack(spacing: tight || pinned ? 9 : 12) {
+            ForEach(Array(info.displayButtons.enumerated()), id: \.offset) { (_, b) in
+                BlueButton(text: b.0, enabled: info.note.isEmpty || info.isDismissal(b)) {
+                    if info.pact != nil { store.confirmPerson(b.1, info.rangeMax > info.rangeMin ? amount ?? info.rangeVal : info.rangePrice != nil || info.lid == "inv:" && info.rangeMax > 0 ? info.rangeMax : pick + 100 * pick2, split: answers) }
+                    else { store.confirmBuy(b.1) }
+                }
+            }
+        }.padding(.horizontal, 22)
+    }
+
     var body: some View {
         let _ = store.rev
-        PopupBox(banner: info.who?.1 ?? info.cat, bannerName: info.who?.0, faces: store.game.promptPeople(info.title + " " + info.desc, who: info.who?.0, guess: !(info.pact == "biz" && info.cat == "Business")).map { PortraitIdentity($0) }, title: info.title, icon: info.icon, art: info.art, pic: info.pic) {
+        PopupBox(banner: info.who?.1 ?? info.cat, bannerName: info.who?.0, faces: store.game.promptPeople(info.title + " " + info.desc, who: info.who?.0, guess: !(info.pact == "biz" && info.cat == "Business")).map { PortraitIdentity($0) }, title: info.title, icon: info.icon, art: info.art, pic: info.pic, foot: pinned ? AnyView(choices) : nil) {
             VStack(spacing: tight ? 8 : 12) {
                 Text(info.desc).font(Theme.font(tight ? 15 : 16)).foregroundStyle(Theme.text).multilineTextAlignment(.center).padding(.horizontal, 18)
                 VStack(spacing: 0) {
@@ -439,14 +452,7 @@ struct BuyPopup: View {
                 if !info.split.isEmpty { SplitSliders(info: info, shares: $shares) }
                 if !info.warn.isEmpty { Text(info.warn).font(Theme.font(14, .bold)).foregroundStyle(Theme.yellow).multilineTextAlignment(.center).padding(.horizontal, 18) }
                 if !info.note.isEmpty { Text(info.note).font(Theme.font(14, .bold)).foregroundStyle(Theme.yellow).multilineTextAlignment(.center).padding(.horizontal, 18) }
-                VStack(spacing: tight ? 9 : 12) {
-                    ForEach(Array(info.displayButtons.enumerated()), id: \.offset) { (_, b) in
-                        BlueButton(text: b.0, enabled: info.note.isEmpty || info.isDismissal(b)) {
-                            if info.pact != nil { store.confirmPerson(b.1, info.rangeMax > info.rangeMin ? amount ?? info.rangeVal : info.rangePrice != nil || info.lid == "inv:" && info.rangeMax > 0 ? info.rangeMax : pick + 100 * pick2, split: answers) }
-                            else { store.confirmBuy(b.1) }
-                        }
-                    }
-                }.padding(.horizontal, 22)
+                if !pinned { choices }
             }
         }
         .environment(\.popupClose, info.allowsAutomaticDismissal ? Optional<() -> Void>({ store.buy = nil }) : nil)

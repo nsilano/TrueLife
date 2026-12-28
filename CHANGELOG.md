@@ -246,6 +246,21 @@ _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` ·
 
 ## [Unreleased]
 
+### Fixed (iPhone SE: prompt buttons no longer cut off) – 2026-12-28, Claude
+**What the owner asked for:** fix anything cut off or unreachable on a small iPhone.
+
+**What changed for the player:** on an iPhone SE, a prompt with up to four buttons keeps them in view at the bottom while the text above scrolls (Budget, Start Filming, Payroll, Facilities, Buy shares and others). Larger phones look as before.
+
+**How it works (code):** `PopupBox` takes a `foot` view; `BuyPopup` passes its buttons there when the screen is 700 points high or less. The screen tour waits longer at Hold'em so the buttons are in the picture.
+
+**Web ↔ Swift parity:** iPhone only.
+
+**Tests:** iPhone SE tour on this push. `testRentalListingsTenantsAndMaintenance` could fail by luck (the character dies within six years); it now keeps them healthy.
+
+**Files touched:** `TrueLife/Views/{Components,RootView}.swift`, `Tests/`.
+
+**Not done / follow-ups:** None.
+
 ### Changed (oil and mining each get their own main decision) – 2026-12-28, Claude
 **What the owner asked for:** every type run by its own means; oil and mining still shared one screen.
 

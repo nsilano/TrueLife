@@ -1533,7 +1533,7 @@ final class CoreTests: XCTestCase {
         g.s.pending = nil; g.c.st.energy = 100
         _ = g.interact("evict", t.p.id)
         XCTAssertNil(g.c.props[0].tn); XCTAssertEqual(g.rentOf(g.c.props[0]), 0)
-        for _ in 0..<6 { g.s.pending = nil; g.c.st.energy = 100; g.c.money = max(g.c.money, 1_000_000); g.ageUp() }
+        for _ in 0..<6 { g.s.pending = nil; g.c.st.energy = 100; g.c.st.health = 100; g.c.conds = []; g.c.money = max(g.c.money, 1_000_000); g.ageUp() }
         XCTAssertTrue(g.c.alive)
     }
 

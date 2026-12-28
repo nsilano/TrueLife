@@ -217,7 +217,7 @@ struct Tour {
         for (i, s) in L.enumerated() where i >= start {
             note("\(i) \(s.name)")   // the last line names the step that crashed
             clean(); reset(); await pause(0.15)
-            s.go(); await pause(0.9)
+            s.go(); await pause(s.name.hasPrefix("holdem") ? 3 : 0.9)
             let id = String(format: "%03d_", i) + s.name
             shoot(id)
             if let w = window, let sv = scrolls(w).filter({ $0.contentSize.height > $0.bounds.height + 60 }).max(by: { $0.bounds.height < $1.bounds.height }) {

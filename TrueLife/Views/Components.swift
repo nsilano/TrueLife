@@ -289,6 +289,8 @@ struct PopupBox<Inner: View>: View {
     var pic: RowPic? = nil
     /// Turn off when the content uses its own swipes.
     var scrolls = true
+    /// Buttons held below the scrolling part, so a long prompt on a small phone never hides them.
+    var foot: AnyView? = nil
     @ViewBuilder var content: () -> Inner
     /// The ribbon and the picture come in after the box.
     @State private var opened = false
@@ -315,6 +317,7 @@ struct PopupBox<Inner: View>: View {
                 HStack(spacing: 4) { ForEach(Array(faces.prefix(7).enumerated()), id: \.offset) { LifePortrait($0.element, 36) } }.modifier(RiseIn(delay: 0.05))
             }
             Group { if scrolls { PopupScroll { VStack(spacing: 12) { content() }.padding(.bottom, 4) } } else { content() } }.modifier(RiseIn(delay: 0.11))
+            if let foot { foot.modifier(RiseIn(delay: 0.18)) }
             if let popupClose { BlueButton(text: popupCloseLabel, action: popupClose).padding(.horizontal, 22).modifier(RiseIn(delay: 0.2)) }
         }
         .environment(\.barsFill, true)
