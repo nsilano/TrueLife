@@ -20,4 +20,12 @@ ok("software: unhappy clients leave at renewal",await ev(`(()=>{const b=C().biz,
 await ev(`mkco("cyber")`);await tap("pl_threat");await fits("threat");await shot("threat");await ev(`(()=>{const p=C().biz.play;p.threat={k:Object.keys(wd(C().biz).feats)[5],did:""}})()`);await tap("pl_threat");await press("Do it properly");ok("cyber: a proper fix covers you",await ev("softCovered(C().biz)&&C().biz.play.feat[Object.keys(wd(C().biz).feats)[5]]===1"));
 ok("cyber: an open threat can hit",await ev(`(()=>{let hit=0;const b=C().biz;for(let i=0;i<30;i++){b.play.threat={k:"trap",did:""};b.play.feat.trap=0;b.play.build=null;const y=settle();hit+=y.rows.some(r=>r.includes("got hit")||/got hit/.test(r))?1:0}return hit>8})()`));
 await ev(`(()=>{const b=C().biz;ui.modal=null;ui.buy=null;S.pending=null;S.pq=[];b.play.crash=0;b.play.swap=0;swBreach(b,[],1);WAY.soft.first(b);renderMain()})()`);await p.waitForTimeout(150);ok("cyber: you decide what to say",/Tell everyone today/.test(await p.textContent("#mdl")));await fits("breach");await shot("breach");await press("Keep it quiet");
+// oil: the output club
+await ev(`mkco("oil")`);await tap("pl_club");await fits("club");await shot("club");await press("Join");ok("oil: in the club at a better price",await ev(`(()=>{const b=C().biz,a=WAY.dig.sum(b,bizMarket()).rev;b.play.club=0;const z=WAY.dig.sum(b,bizMarket()).rev;b.play.club=1;return b.play.club===1&&a>z*1.1})()`));
+ok("oil: cheating gets you thrown out",await ev(`(()=>{const b=C().biz,p=b.play;for(let i=0;i<60&&p.club;i++){p.sites.forEach(s=>{s.pace=2;s.left=100});if(!p.sites.length)return false;settle()}return !p.club&&p.ban>0})()`));
+ok("oil: no safety row",!await p.locator('#pgbody [data-x="pl_safety"]').count());
+// mining: deeper and safer
+await ev(`mkco("mining")`);await tap("pl_safety");await fits("safety");await shot("safety");ok("mining: no lock or club row",!await p.locator('#pgbody [data-x="pl_lock"],#pgbody [data-x="pl_club"]').count());
+const mid=await ev("C().biz.play.sites[0].id");await tap("pl_site|"+mid);await fits("mine site");await press("Dig deeper");await fits("deeper");await press("Go down");ok("mining: a level deeper",await ev("C().biz.play.sites[0].deep===2"));
+ok("mining: deep and unbraced caves in far more",await ev(`(()=>{const b=C().biz;b.play.safety=0;const a=caveOdds(b,{deep:3});b.play.safety=2;return a>caveOdds(b,{deep:3})*4})()`));
 ok("no page errors",!errs.length,errs.slice(0,3));console.log(f?f+" FAILED":"all passed");await b.close();process.exit(f?1:0)})();

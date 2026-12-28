@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- **Oil has an output club; mines choose depth and safety (web only, 2026-12-28):** `SAFETY`, `caveOdds` above `WAY.dig`, test `web/test/kinds.js`.
 - **Apps, business software and security each have their own main decision (web only, 2026-12-28):** money model; big clients; yearly threat. `APPMODE`, `softMore` above `WAY.soft`, test `web/test/kinds.js`.
 - **A store down the road for big shops (web only, 2026-12-28):** grocery, pet, sports, furniture and kitchen stores. `roadFix`, `roadPull` above `WAY.shelf`, test `web/test/road.js`.
 - **Farm, ranch, fishing, oil and mining (web only, 2026-12-28):** locked prices, a silo, a herd with a vet, a fishing quota, metals. `landFix`, `WAY.land.extra`, `digFix`, `ORE` in `web/src/work.js`, test `web/test/land_dig.js`.
@@ -244,6 +245,27 @@ _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Changed (oil and mining each get their own main decision) – 2026-12-28, Claude
+**What the owner asked for:** every type run by its own means; oil and mining still shared one screen.
+
+**What changed for the player:**
+- Oil: "The Output Club". Members get 14% more for their oil but can't pump "Day and night". Cheating is caught 30% of years: a fine of 30% of takings and out for 3 years. "Sell This Year's Early" stays oil only. Storage rows appear only if a company already stores oil.
+- Mining: "Safety" (Hard hats and hope: free, cave-ins 100%; The usual: 0.8% of startup cost a year, 45%; Everything braced: 2%, 12%) replaces the early sale. A site's prompt has "Dig deeper" (3.5% of startup cost, seam ×1.3, +25 left, up to level 3). Cave-in chance per site a year: (2% + 9% per level below the first) times the safety figure; it costs 10% of startup cost, −20 left, locals −14, brand −10.
+
+**How it works (code):**
+- Web: `web/src/work.js` → `SAFETY`, `deep`, `caveOdds`, `CLUB`; `WAY.dig` `sum`, `turn`, `screen`, `act` (`club`, `clubDo`, `safety`, `safetyDo`, `deeper`, `deeperDo`, `site`, `siteDo`); `wayAdd` data `club`.
+- Swift: nothing.
+- Save fields: `play.club`, `ban`, `safety`, site `deep`. Old saves: not in the club, usual safety, level 1.
+
+**Web ↔ Swift parity:** web only (Swift TODO: all of the above).
+
+**Tests:** `web/test/kinds.js` extended (26 pass); land_dig, biz_loops, business_ways (oil, mining), dev_business, popup_fit, business, business_events, art_filled, icon_audit pass. Swift not touched.
+
+**Files touched:** web/src/work.js, web/test/kinds.js, web/dist/, CHANGELOG.md.
+
+**Not done / follow-ups:** devices, trucking and delivery, shops, and the hotel, cruise, device and farm tuning.
+
 
 ### Changed (apps, business software and security each get their own main decision) – 2026-12-28, Claude
 **What the owner asked for:** every type run by its own means; look-alikes still shared one screen.
