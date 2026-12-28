@@ -12,6 +12,9 @@ function casinoOpen(game){const c=C(),G=GAMES[game];if(!G||!G.table)return R("Pi
  return R("",true,null,{casino:{game,name:G.name,bet:0,phase:"bet",net:0,hands:0,seated:false,msg:"",last:0}})}
 function casinoSettle(cs,profit,text){const c=C(),heavy=cs.bet>=(c.money-profit)*.5;c.money+=profit;if(profit>=10000)tally("table");cs.net+=profit;cs.hands++;cs.last=profit;cs.msg=text;cs.phase="done";
  c.addict.gambling=clamp(c.addict.gambling+(heavy?5:2));add("mood",profit>0?1:profit<0?-1:0);if(c.addict.gambling>60)add("stress",1);S.peak=Math.max(S.peak,c.money)}
+// Hold'em: the house takes 15% of everything you win, you may raise only before the flop, and folding costs the stake.
+// Best possible play still loses about 3 cents on each dollar of the first bet.
+const HOLDEM_CUT=.15,holdemWin=n=>n-Math.ceil(n*HOLDEM_CUT);
 function casinoBet(cs,bet){const c=C();bet=bet==="all"?c.money:Math.round(+bet);if(!(bet>=1)||bet>c.money)return"You don't have that much cash.";
  cs.seated=true;cs.round=(cs.round||0)+1
  cs.bet=bet;cs.msg="";cs.last=0;
@@ -25,7 +28,7 @@ function casinoBet(cs,bet){const c=C();bet=bet==="all"?c.money:Math.round(+bet);
  else if(cs.game==="shuffle"){cs.phase="pick";cs.q0=ri(0,2);cs.swaps=[];for(let i=0;i<11;i++){const a=ri(0,2);let b=ri(0,2);if(b===a)b=(a+1+ri(0,1))%3;cs.swaps.push([a,b])}cs.q=null;cs.pk=null}
  else if(cs.game==="keno"){cs.phase="pick";cs.mine=null;cs.draw=null;cs.hits=0}
  else if(cs.game==="holdem"){const deck=[];for(let r=2;r<=14;r++)for(let s2=0;s2<4;s2++)deck.push([r,s2]);const d=[];while(d.length<9)d.push(deck.splice(ri(0,deck.length-1),1)[0]);
-  cs.me=d.slice(0,2);cs.opp=d.slice(2,4);cs.board=d.slice(4,9);cs.stage=0;cs.mult=1;cs.phase="play";cs.msg="Your hole cards are dealt. Fold, or play on?"}
+  cs.me=d.slice(0,2);cs.opp=d.slice(2,4);cs.board=d.slice(4,9);cs.stage=0;cs.mult=1;cs.phase="play";cs.msg="Your hole cards are dealt. Raise now or not at all."}
  else if(cs.game==="sports"||cs.game==="fights"){cs.games=mkMatches(cs.game);cs.res=null;cs.phase="pick";cs.msg="Pick a side. The odds show what each one pays."}
  return null}
 function bjFinish(cs){while(handTotal(cs.d)<17)cs.d.push(drawCard());const p=handTotal(cs.p),d=handTotal(cs.d);
@@ -62,14 +65,14 @@ function casinoAct(cs,a,arg){const c=C();
   const hits=mine.filter(x=>draw.includes(x)).length,m=KENO_PAY[hits],p=Math.round(cs.bet*m);cs.mine=mine;cs.draw=draw;cs.hits=hits;
   casinoSettle(cs,p,`You hit ${hits} of 10. ${p>0?"That pays "+money(p)+"!":p<0?"You lose "+money(-p)+".":"No change."}`)}
  else if(cs.game==="holdem"&&cs.phase==="play"){const c0=C();
-  if(a==="fold")casinoSettle(cs,-Math.ceil(cs.bet*cs.mult/2),"You folded and lost half your stake.");
+  if(a==="fold")casinoSettle(cs,-cs.bet*cs.mult,"You folded and lost your stake.");
   else if(a==="call"||a==="raise"){
-   if(a==="raise"){if(cs.mult>1||c0.money<cs.bet*2)return"You can't raise right now.";cs.mult=2;
-    const vis=[0,3,4,5][cs.stage],cards=[...cs.opp,...cs.board.slice(0,vis)],pr=new Set(cards.map(x=>x[0])).size<cards.length,hi=Math.max(cs.opp[0][0],cs.opp[1][0]);
-    if(!pr&&hi<=10&&ch(.5)){casinoSettle(cs,Math.ceil(cs.bet/2),"The dealer folds to your raise. You take the pot.");cs.reveal=true;return null}}
+   if(a==="raise"){if(cs.stage>0||cs.mult>1||c0.money<cs.bet*2)return"You can only raise before the flop.";cs.mult=2;
+    const cards=cs.opp,pr=new Set(cards.map(x=>x[0])).size<cards.length,hi=Math.max(cs.opp[0][0],cs.opp[1][0]);
+    if(!pr&&hi<=10&&ch(.5)){const w=holdemWin(Math.floor(cs.bet/2));casinoSettle(cs,w,`The dealer folds to your raise. You take the pot: ${money(w)} after the house's 15%.`);cs.reveal=true;return null}}
    if(cs.stage<3){cs.stage++;cs.msg=["","The flop is out. Play on?","The turn is out. Play on?","The river is out. One more round."][cs.stage]}
    else{const x=best7([...cs.me,...cs.board]),y=best7([...cs.opp,...cs.board]),cm=cmpS(x,y),st=cs.bet*cs.mult,t=`You had ${HAND_N[x[0]].toLowerCase()}; the dealer had ${HAND_N[y[0]].toLowerCase()}.`;
-    cs.stage=4;cs.reveal=true;if(cm>0)casinoSettle(cs,st,t+" You win.");else if(cm<0)casinoSettle(cs,-st,t+" The dealer wins.");else casinoSettle(cs,0,t+" It's a split pot.")}}}
+    cs.stage=4;cs.reveal=true;if(cm>0){const w=holdemWin(st);casinoSettle(cs,w,t+` You win ${money(w)} after the house's 15%.`)}else if(cm<0)casinoSettle(cs,-st,t+" The dealer wins.");else casinoSettle(cs,0,t+" It's a split pot.")}}}
  else if((cs.game==="sports"||cs.game==="fights")&&cs.phase==="pick"&&a==="pick"){const i=+arg[0],side=arg[1],g=cs.games[i];if(!g||(side!=="a"&&side!=="b"))return"Pick a side.";
   const aWins=ch(g.pa),mine=side==="a"?g.pa:1-g.pa,win=(side==="a")===aWins,pay=side==="a"?g.payA:g.payB,res={i,side,aWins};
   if(cs.game==="sports"){const q=()=>[ri(0,10),ri(0,10),ri(0,10),ri(0,10)];let A=q(),B=q();const sum=z=>z.reduce((p,x)=>p+x,0);let n=0;while(sum(A)===sum(B)||(sum(A)>sum(B))!==aWins){A=q();B=q();if(++n>60){const w=aWins?A:B;w[3]+=Math.abs(sum(A)-sum(B))+1;break}}res.A=A;res.B=B}

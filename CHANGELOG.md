@@ -182,7 +182,6 @@ _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - **Playable build:** GitHub Pages, https://nsilano.github.io/TrueLife/ (deployed by `.github/workflows/deploy-pages.yml` on every push to the dev branch). The claude.ai artifact is retired and frozen at commit `7029537`.
 
 ### Known bugs and failing tests
-- Casino Hold'em (`web/src/casino.js`, `holdem`) can be played for unlimited money: raising is optional and the dealer never raises or folds a good hand. Waiting on the owner (2026-12-28).
 - `web/test/meet.js` fails now and then (4 of 20 runs, also before 2026-12-26) with a timeout on `#cover [data-a="newlife"]`: when the test character happens to die, it looks for a button that the headstone screen no longer shows that way. The game itself is fine.
 - Swift `testZeroHealthIsFatal` failed once on 2026-12-25 (the random life had asthma, so the cause of death read differently). 178 of 179 passed in that run.
 - Swift `testDevConsole` fails now and then: it uses a random life, which can die before 30. Not caused by the director work.
@@ -236,6 +235,27 @@ _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Changed (Casino Hold'em can't be beaten forever; hands in progress are saved) – 2026-12-28, Claude
+**What the owner asked for:** "Fix all those bugs", after the report that Hold'em paid a careful player without limit.
+
+**What changed for the player:**
+- Hold'em: you can raise only before the flop. Folding loses the whole stake (it lost half). The house takes 15% of everything you win, including a pot the dealer folds. The table's rules text, the Fold button, the stake line and the result all say so.
+- Best possible play used to win about 6% of the first bet each hand (more for a sharp player who raised late). It now loses about 3%. Never raising loses about 7%. Folding is never the better move, since seeing the cards costs nothing more.
+- Closing the game in the middle of a hand (Hold'em, blackjack, craps, high-low) brings the same hand back. Before, the bet was simply never taken, so a bad hand could be thrown away.
+
+**How it works (code):**
+- Web: `web/src/casino.js` `HOLDEM_CUT`, `holdemWin`, `casinoBet` message, `casinoAct` (raise, fold, showdown). `web/src/ui.js` rules text and buttons; `save()` keeps a hand in play in `S.table`; `unreadCards()` puts it back.
+- Swift: nothing.
+- New save field `S.table`, only while a hand is in play. Older saves load as before.
+
+**Web ↔ Swift parity:** web only (Swift TODO).
+
+**Tests:** new `web/test/holdem.js`; casino, casino2 and the save, menu and popup tests pass. The edge was measured over all 169 starting hands, choosing and scoring on separate samples.
+
+**Files touched:** `web/src/casino.js`, `web/src/ui.js`, `web/test/holdem.js`, `web/dist/index.html`, `web/dist/version.txt`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** iPhone.
 
 ### Fixed (second pass: judge election in debt, two small ones) – 2026-12-28, Claude
 **What the owner asked for:** the deepest playtest possible, every bug and logic issue fixed.
