@@ -146,7 +146,7 @@ extension Game {
             l.bal = jsRound(Double(l.bal) * (1 + l.rate))
             let pay = min(l.pay, l.bal)
             exp.append(FinRow(name: "Loan payment: " + l.name, amount: pay)); l.bal -= pay; l.left -= 1
-            if l.bal <= 0 { rows.remove(at: i); write("You made the final payment on your \(l.name.lowercased()).") }
+            if l.bal <= 0 { rows.remove(at: i); let t = "You made the final payment on your \(l.name.lowercased())."; write(s.log.last?.e.contains { $0.text == t } == true ? "You paid off another \(l.name.lowercased()) too." : t) }
             else { if l.left <= 0 { l.left = 2; l.pay = loanPay(l.bal, l.rate, 2) }; rows[i] = l }
         }
         c.loans = rows

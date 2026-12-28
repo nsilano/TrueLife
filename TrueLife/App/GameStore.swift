@@ -376,8 +376,11 @@ final class GameStore {
         achTick()
         rev += 1
         statNet(); hurtCheck()
-        if let data = try? JSONEncoder().encode(game.s) { try? data.write(to: saveURL, options: .atomic) }
+        save()
     }
+    private func save() { if let data = try? JSONEncoder().encode(game.s) { try? data.write(to: saveURL, options: .atomic) } }
+    /// Leaving the app keeps what a screen drew up (rivals, seats, inmates), so closing it can't deal them again.
+    func leaving() { if !needsSetup && !blank { save() } }
 }
 
 /// The card that slides in from the top when an achievement is earned.

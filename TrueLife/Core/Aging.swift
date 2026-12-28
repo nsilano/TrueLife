@@ -209,7 +209,7 @@ extension Game {
         }
         var leaving = Set<String>()
         for p in alive {
-            if p.rel == "friend" && p.close <= 5 { leaving.insert(p.id); write("You and \(p.first) drifted apart.") }
+            if p.rel == "friend" && p.close <= 5 { leaving.insert(p.id); let full = !p.last.isEmpty && alive.contains { $0.id != p.id && $0.first == p.first }; write("You and \(p.first)\(full ? " " + p.last : "") drifted apart.") }
             else if isRomantic(p.rel) && (p.close <= 12 || (c.prison != nil && ch(0.25))) && ch(0.5) {
                 leaving.insert(p.id); hit += 10
                 notes.append(News(g: "family", t: p.rel == "spouse" ? "\(p.first) filed for divorce." : "\(p.first) broke up with you.", p: 80, h: p.rel == "spouse" ? "Divorce papers" : "It's over", tone: "no", ic: "heartx", who: [p]))
