@@ -3,10 +3,10 @@
 Everything that has changed in TrueLife, newest first. **Rule:** every push to GitHub adds an entry here covering everything changed in the whole conversation since the previous entry (see `CLAUDE.md`).
 
 ## Handoff (keep this block current; rewrite it on every push)
-_Last updated: 2026-12-27 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
+_Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
-- **Growth rules by business, and rivals you can buy (web only, 2026-12-28; NOT on the dev branch yet, waiting for Nic's OK):** `BIZ_KIND` and `BIZ_TOP` in `web/src/work.js` set how hard each business is to break into and how big it can get before growth gets dearer (`bizDrag`). Rivals: `coList`, `coAct`, `coYear`, screen `bizco`, test `web/test/takeover.js`.
+- **Growth rules by business, and rivals you can buy (web only, live 2026-12-28):** `BIZ_KIND` and `BIZ_TOP` in `web/src/work.js` set how hard each business is to break into and how big it can get before growth gets dearer (`bizDrag`). Rivals: `coList`, `coAct`, `coYear`, screen `bizco`, test `web/test/takeover.js`.
 - **The iPhone app is level with the web game as of 2026-12-27, Investments included.** `Tests/Fixtures/business.txt` (made by `python3 web/build.py` and then `node web/tools/biz_fixture.js`) holds what the web game shows for all 90 businesses; `testBusinessesMatchTheWeb` must get the same lines. Run the tool again after changing anything in the businesses, then fix Swift until the test passes.
 - **Opening locations hires nobody (web + Swift):** the Facilities popup shows the cost to open and to keep them each year (`bizKeep`, `SLIDE_SUM`, `sumRows`), and staff is hired only under Hire Staff, which says how many people you are short (`bizHeadsText`). Test: `web/test/open_slider.js`.
 - **Investments (web + Swift):** bonds, crypto, funds, penny stocks, stocks, a financial advisor, a newspaper and opinions, in Assets > Investments (no longer locked). Market, prompts and pictures are at the end of `web/src/loans.js` (`mkt`, `mktStep`, `invYear`, `invAction`), screens in `web/src/ui.js`. The market is `S.mkt`, holdings are `c.inv`, and Whole Market Fund money is still `c.invest`. Count invested money with `invAll()`, never `c.invest` alone. In Swift: `Core/Invest.swift` (market, year), `Core/InvestMenu.swift` (prompts, pages), `Views/InvestViews.swift` (coin and bond pictures, chart, newspaper, price strip), saves `s.mkt` and `c.inv`, count with `invAll`. After any change on web: `python3 web/build.py`, `node web/tools/invest_fixture.js`, then fix Swift until `testInvestmentsMatchTheWeb` passes. Test: `web/test/investments.js`.
@@ -255,7 +255,26 @@ _Last updated: 2026-12-27 by Claude · branch `claude/youthful-edison-smj6nu` ·
 
 **Files touched:** `web/src/work.js`, `web/src/ui.js`, `web/src/dev.js`, `web/src/screens2.js`, `web/dist/index.html`, `web/dist/version.txt`, `web/test/takeover.js`, `payroll.js`, `ceo_deep.js`, `CHANGELOG.md`.
 
-**Not done / follow-ups:** the owner's OK, then the push to the dev branch; the iPhone port. The streaming service keeps its own rivals.
+**Not done / follow-ups:** the iPhone port; a deep playtest (a separate session is doing it). The streaming service keeps its own rivals.
+
+### Changed (Shorter project guide in CLAUDE.md) – 2026-12-28, Claude
+**What the owner asked for:** a concise CLAUDE.md (under 100 lines): what the app is, the folder structure, which files handle each major system and how to build it, plus rules to show only errors from build output and to search for code instead of reading whole large files.
+
+**What changed for the player:**
+- Nothing.
+
+**How it works (code):**
+- Web: none.
+- Swift: none.
+- `CLAUDE.md` now holds the overview, folder table, system-to-file map, build and test commands that print only errors, and the token-saving rules. It still imports `AGENTS.md`, which keeps the changelog, style, content and git rules that the old `CLAUDE.md` repeated.
+
+**Web ↔ Swift parity:** not affected.
+
+**Tests:** `python3 web/build.py` and `web/test/judge.js` passed, as a check of the documented commands. The Swift, iPhone and Android commands were not run here.
+
+**Files touched:** `CLAUDE.md`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** None.
 
 ### Changed (Low pay gets you worse workers, and huge online shops grow a little slower) – 2026-12-28, Claude
 **What the owner asked for:** a soft limit that slows online growth a little once a size is crossed, without stopping it, since trillion-dollar companies exist. And lower pay should mean worse employees who don't sell or work as hard, making it much harder to grow.
