@@ -1,5 +1,6 @@
 // Every stat shapes the life: links, event odds and weights, stat-only prompts and choices, the Me screen and the prompt buttons.
 const fs=require("fs"),vm=require("vm"),assert=require("node:assert/strict");
+const devopen=require("./devopen");
 const h=fs.readFileSync(__dirname+"/../dist/index.html","utf8"),engine=h.slice(h.indexOf("const CONTENT = "),h.indexOf("// ---------- Save ----------"));
 vm.runInNewContext(engine+`
 var ui={};const ALL=["health","mood","smarts","charm","fitness","stress","energy","karma"];
@@ -44,14 +45,14 @@ const {chromium}=require("playwright");(async()=>{const b=await chromium.launch(
   if(id==="a_mugger"){await p.click('#mdl [data-a="choose"][data-x="3"]');await p.waitForTimeout(60);assert(/kept your voice level|not in the mood to chat/.test(await ev("JSON.stringify(S.log)")))}}
  // Developer console: every shortcut is tapped, held stats stay put, and every prompt in the list opens at 8 and at 40 or says why not
  await ev(`(()=>{newLife("Test","Person","female",{country:"United States"});C().age=40;C().ed.stage="finished";C().money=5000;S.pending=null;ui.modal=null;ui.stack=[];renderMain()})()`);await p.click("#devtab");
- const tap=x=>p.click(`#dev [data-a="dev"][data-x="${x}"]`),st=k=>ev(`statNow("${k}")`);
+ const tap=async x=>{await devopen(p,`#dev [data-x="${x}"]`);await p.click(`#dev [data-a="dev"][data-x="${x}"]`)},st=k=>ev(`statNow("${k}")`);
  for(const k of ["health","mood","smarts","charm","fitness","energy","stress","karma"]){await tap("stat|"+k+":lo");assert(await st(k)<=20,k);await tap("stat|"+k+":mid");assert(Math.abs(await ev(`edge("${k}")`))<.05,k);await tap("stat|"+k+":hi");assert.equal(await st(k),95)}
  await tap("crowd");assert(/school or have a job/.test(await p.innerText("#dev")));await tap("stat|all:mid");await tap("statev|fit");assert(/No stat prompt fits/.test(await p.innerText("#dev")));
  await tap("stat|all:hi");await tap("stat|stress:lo");await tap("hold");await p.locator(".dvs3").first().scrollIntoViewIfNeeded();await p.waitForTimeout(300);await p.screenshot({path:dir+"/stats_dev.png"});
  for(let i=0;i<5;i++)await ev("S.pending=null,S.pq=[],ageUp(),S.pending=null,S.pq=[],NOTICES.length=0");assert.deepEqual([await st("charm"),await st("karma"),await st("energy"),await st("stress")],[95,95,95,10]);await ev("renderDev()");await tap("hold");assert(!(await ev("!!C().statDev")));
  await tap("statev|fit");assert.equal(await ev("S.pending.kind"),"event");assert(!await p.evaluate(()=>document.getElementById("dev").classList.contains("on")));await ev("S.pending=null,renderMain()");
  const ids=await p.$$eval("#devstatev option",o=>o.map(x=>x.value));assert(ids.length>=46);
- for(const age of [8,40])for(const id of ids){await ev(`(()=>{newLife("Test","Person","female",{country:"United States"});const c=C();c.age=${age};c.ed.stage=${age}<18?"elementary":"finished";S.pending=null;ui.modal=null;ui.stack=[];dev.open=true;renderMain();renderDev()})()`);await p.selectOption("#devstatev",id);await p.click('#dev [data-x="statev"]');
+ for(const age of [8,40])for(const id of ids){await ev(`(()=>{newLife("Test","Person","female",{country:"United States"});const c=C();c.age=${age};c.ed.stage=${age}<18?"elementary":"finished";S.pending=null;ui.modal=null;ui.stack=[];dev.open=true;renderMain();renderDev()})()`);await devopen(p,"#devstatev");await p.selectOption("#devstatev",id);await p.click('#dev [data-x="statev"]');
   const got=await ev("S.pending?.id||''"),note=await p.innerText("#dev");if(age===40)assert.equal(got,id,note.slice(0,120));else assert(got===id||/needs you to be 18/.test(note),id);
   if(got){const n=await ev("S.pending.choices.length"),full=await ev(`EVENTS.find(e=>e.id==="${id}").choices.length`);assert.equal(n,full,id+" shows its stat-only choice");await p.locator('#mdl [data-a="choose"]:enabled').first().click()}}
  assert.deepEqual(errs,[]);console.log("PASS every stat shapes the life (screens and developer console)")}finally{await b.close()}})().catch(e=>{console.error(e);process.exit(1)});

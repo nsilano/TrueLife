@@ -235,6 +235,27 @@ _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` ·
 
 ## [Unreleased]
 
+### Changed (Dev console sorted into groups, with search) – 2026-12-28, Claude
+**What the owner asked for:** "Can we organize the dev console a little bit? It's becoming huge and it's hard to navigate."
+
+**What changed for the player:**
+- The DEV drawer now has a search box and 11 groups that start closed, one open at a time: Money; Age & events; Stats & skills; School, papers & record; Business; Investments; Acting; Movie director; Judge; Fame & social media; Achievements.
+- Search covers every button, dropdown choice (events, achievements, stat prompts, cases, tests) and all 90 business types.
+- Business has a kind-of-business filter. Groups say why something can't be used in this life. Game look: thick borders, blue buttons.
+- Small label changes: "Zero cash", "Open", "Show", "Remove degrees", "Driver's license", "Clear criminal record", "Max acting skill", "Max all", "Zero all". No shortcut was removed.
+
+**How it works (code):**
+- Web: `screens2.js` dev console block (`devBtn`, `devSel`, `devBizHtml`, `devFilter`, `renderDev`; the comment above `const dev` says how to add buttons). `dev.js` `devJudge` also takes `judge|case|<id>` and `judge|test|<n>`. Styles in `shell.html`.
+- Swift: none.
+
+**Web ↔ Swift parity:** web only (Swift TODO: same grouping for `Dev`).
+
+**Tests:** new `web/test/devopen.js` opens a group before a click; dev, dev_business, judge, streaming, achievements, learning_age, child_actor_ui, stats_life, business_sites, takeover pass.
+
+**Files touched:** web/src/screens2.js, web/src/dev.js, web/src/shell.html, web/test/(devopen and the tests above), web/dist, CHANGELOG.md, CLAUDE.md
+
+**Not done / follow-ups:** iPhone console.
+
 ### Added (Growth rules by what a company sells, and buying rivals) – 2026-12-28, Claude
 **What the owner asked for:** no one soft cap for all companies: rules by what a company sells, pricier goods harder to break into; buy shares of competitors, hostile takeovers, be their parent company.
 

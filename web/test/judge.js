@@ -1,5 +1,6 @@
 // The judge career: every new row and popup button is tapped, every popup text fits 375x667, plus the trial, seat, term, appeal, old-save and dev console rules.
 const {chromium}=require("playwright"),fs=require("fs");
+const devopen=require("./devopen");
 (async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:375,height:667},deviceScaleFactor:+process.env.SCALE||1,reducedMotion:"reduce"}),errs=[];p.on("pageerror",e=>errs.push(e.message));p.setDefaultTimeout(4000);
 const dir=process.env.SHOT_DIR||"/tmp",h=fs.readFileSync(__dirname+"/../dist/index.html","utf8").replace(/const (ri=[^\n]*?)?ch=/,m=>m.replace("const","let")),i=h.lastIndexOf("}"),pa=dir+"/judge.html";fs.writeFileSync(pa,h.slice(0,i)+";window.T={ev:x=>eval(x)};"+h.slice(i));
 await p.goto("file://"+pa);await p.click('[data-a="born"]');await p.waitForTimeout(300);
@@ -85,15 +86,15 @@ await t("ten years on the bench pass without errors","const d=sit(1);C().age=45;
 await t("a life with a judge in it can be saved and reopened","const a=JSON.stringify(C().jud);save();return JSON.stringify(JSON.parse(JSON.stringify(C())).jud)===a");
 
 // ---- Dev console ----
-const dev=async x=>{await ev(`dev.open=true;renderDev()`);await p.click(`#dev [data-x="${x}"]`);await p.waitForTimeout(40)};
+const dev=async x=>{await ev(`dev.open=true;renderDev()`);await devopen(p,`#dev [data-x="${x}"]`);await p.click(`#dev [data-x="${x}"]`);await p.waitForTimeout(40)};
 await ev(`fresh({jud:null,lic:{},age:40});C().ed.degrees=[];show()`);await dev("judge|papers");ok("dev: law degree and license",await ev(`C().lic.law&&judCan(0)`));
 for(const r of[0,1,2,3]){await ev(`C().age=60;0`);await dev("judge|seat|"+r);ok("dev: seat "+r,await ev(`onBench()&&judRank()===${r}`))}
 await dev("judge|seat|1");await dev("judge|max");ok("dev: max bars",await ev(`judD().rep===100&&judD().know===100`));await dev("judge|docket");await dev("judge|hears");ok("dev: every hearing",await ev(`new Set(judToday().filter(x=>x.kind==="h").map(x=>x.type)).size>=5`));
-await ev(`dev.open=true;renderDev()`);await p.selectOption("#devcase","homeInvasion");await p.click('#dev [data-x="judge|case"]');ok("dev: chosen case",await ev(`judToday().some(x=>x.k==="homeInvasion")`));await p.locator("#devcase").scrollIntoViewIfNeeded();await p.waitForTimeout(200);await shot("dev console");
+await ev(`dev.open=true;renderDev()`);await devopen(p,"#devcase");await p.selectOption("#devcase","homeInvasion");await p.click('#dev [data-x="judge|case"]');ok("dev: chosen case",await ev(`judToday().some(x=>x.k==="homeInvasion")`));await p.locator("#devcase").scrollIntoViewIfNeeded();await p.waitForTimeout(200);await shot("dev console");
 await ev(`(()=>{const d=judD();for(let i=0;i<60&&!d.log.find(e=>e.v==="G"||e.v==="L");i++){d.docket.push(judCase(1));judAuto()}})()`);
 for(const k of["appeal","truth"]){await dev("judge|back|"+k);await fits("dev "+k);await p.click('#mdl [data-a="okmodal"]')}
 await dev("judge|board");await fits("dev board");await okay();
-await ev(`dev.open=true;renderDev()`);await p.selectOption("#devtest","1");await p.click('#dev [data-x="judge|test"]');await fits("dev test");ok("dev: test of character",await ev(`S.pending?.kind==="judp"`));await ev(`S.pending=null;0`);
+await ev(`dev.open=true;renderDev()`);await devopen(p,"#devtest");await p.selectOption("#devtest","1");await p.click('#dev [data-x="judge|test"]');await fits("dev test");ok("dev: test of character",await ev(`S.pending?.kind==="judp"`));await ev(`S.pending=null;0`);
 await dev("judge|seat|1");await dev("judge|term");await fits("dev term");await ev(`S.pending=null;fresh({age:10});show()`);await dev("judge|papers");ok("dev: too young says so",await ev(`!C().jud?.top&&/Jump to age/.test($("dev").textContent)`));
 ok("no double full stop after p.m.",await ev(`judFill("Stopped at {TIME}. {D} left.",{TIME:"6:05 p.m.",D:"Ana"})==="Stopped at 6:05 p.m. Ana left."`));
 ok("no page errors",errs.length===0,errs.slice(0,5));console.log(f?f+" FAILED":"ALL PASS");await b.close();process.exit(f?1:0)})().catch(e=>{console.error((e.stack||'').match(/judge\.js:\d+:\d+/)?.[0],e.message.slice(0,600));process.exit(1)});

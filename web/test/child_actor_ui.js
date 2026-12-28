@@ -1,4 +1,5 @@
 const {chromium}=require("playwright"),assert=require("node:assert/strict"),fs=require("fs"),os=require("os"),path=require("path");
+const devopen=require("./devopen");
 (async()=>{const b=await chromium.launch(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH,args:["--no-sandbox"]}:{});try{
  const p=await b.newPage({viewport:{width:375,height:667}}),errors=[];p.on("pageerror",e=>errors.push(e.message));p.setDefaultTimeout(5000);
  const h=fs.readFileSync(__dirname+"/../dist/index.html","utf8"),i=h.lastIndexOf("}"),dir=fs.mkdtempSync(path.join(os.tmpdir(),"child-actor-")),file=path.join(dir,"index.html");
@@ -6,7 +7,7 @@ const {chromium}=require("playwright"),assert=require("node:assert/strict"),fs=r
  await p.goto("file://"+file);
  const tap=(a,x)=>p.locator('[data-a="'+a+'"]'+(x?'[data-x="'+x+'"]':'')).first().click();
  await tap("born");await p.evaluate(()=>{T.C().age=6;T.C().ed.stage="elementary";T.renderMain()});
- await p.click("#devtab");await tap("dev","childactor");
+ await p.click("#devtab");await devopen(p,'#dev [data-x="childactor"]');await tap("dev","childactor");
  assert((await p.innerText("#mdl")).includes("A Shot at the Screen"));assert(await p.locator("#mdl").evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight));
  await tap("choose","0");if(await p.locator('[data-a="okmodal"]').isVisible())await tap("okmodal");
  assert(await p.evaluate(()=>T.C().actor.childStarted));

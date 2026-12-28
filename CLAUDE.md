@@ -51,7 +51,7 @@ Web files are in `web/src/`, Swift files in `TrueLife/Core/`.
 | Casino, horse races, martial arts | `casino.js`, `races.js`, `martial.js` | `Casino`, `Races`, `Martial` |
 | Faces, icons | `engine.js`, `art_fn.js` | `Faces`, `Art` |
 | Screens, taps (`H` map), saves, motion | `ui.js`, `screens2.js` | `TrueLife/Views/`, `App/GameStore.swift` |
-| Developer console | `dev.js` | `Dev` |
+| Developer console | `dev.js` (actions), `screens2.js` (drawer: groups and search) | `Dev` |
 
 ## Build and test
 ```sh

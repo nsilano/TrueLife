@@ -1,6 +1,7 @@
 // Achievements: every one can be earned (through the real action where the life itself keeps no record), none comes for free,
 // they survive undo, death, new lives and restarts, and the card never covers a prompt.
 const {chromium}=require("playwright"),fs=require("fs"),os=require("os"),path=require("path");
+const devopen=require("./devopen");
 (async()=>{let h=fs.readFileSync(__dirname+"/../dist/index.html","utf8");const i=h.lastIndexOf("}");h=h.slice(0,i)+";window.T={ev:x=>eval(x)};}"+h.slice(i+1);
 const P=process.env.SHOT_DIR||os.tmpdir(),F=path.join(P,"achievements.html");fs.writeFileSync(F,h);
 const font=w=>`@font-face{font-family:"Baloo 2";font-weight:${w[1]};src:url(data:font/ttf;base64,${fs.readFileSync(`${__dirname}/../../TrueLife/Resources/Fonts/Baloo2-${w[0]}.ttf`).toString("base64")})}`,css=[["Medium",500],["SemiBold",600],["Bold",700],["ExtraBold",800]].map(font).join("");
@@ -65,11 +66,11 @@ await ev(`{S.pending=null;die("old age");renderMain()}`);await pg.click('[data-a
 await pg.click('#cover [data-a="mainmenu"]');await pg.click('.li[data-x="achievements"]');ok("the collection opens after death too",await pg.isVisible("#pgbody .achtop"));
 // ---- Developer console ----
 await ev(`{ui.modal=null;ui.stack=[];newLife("Ana","Reed","female",{country:"United States"});S.pending=null;ACHV={got:{},n:{}};achQ=[];clearTimeout(achT);achT=0;$("achpop").hidden=true;ui.blank=false;ui.setup=null;renderMain()}`);
-const n=()=>ev("Object.keys(ACHV.got).length"),tap=async(x,a="dev")=>{if(!await ev("dev.open"))await pg.click("#devtab");await pg.click(`#dev [data-a="${a}"][data-x="${x}"]`)},hush=()=>ev(`{clearTimeout(achT);achT=0;achQ=[];$("achpop").hidden=true}`);
+const n=()=>ev("Object.keys(ACHV.got).length"),tap=async(x,a="dev")=>{if(!await ev("dev.open"))await pg.click("#devtab");await devopen(pg,`#dev [data-a="${a}"][data-x="${x}"]`);await pg.click(`#dev [data-a="${a}"][data-x="${x}"]`)},hush=()=>ev(`{clearTimeout(achT);achT=0;achQ=[];$("achpop").hidden=true}`);
 await tap("ach|next");ok("console: next one, with its card",await n()===1&&await pg.isVisible("#achpop"));await hush();
-if(process.env.SHOT_DIR){await pg.click("#devtab");await pg.locator("#devach").scrollIntoViewIfNeeded();await shot("ach_dev")}
+if(process.env.SHOT_DIR){await pg.click("#devtab");await devopen(pg,"#devach");await pg.locator("#devach").scrollIntoViewIfNeeded();await shot("ach_dev")}
 await tap("ach|three");ok("console: three share a card",await n()===4&&/3 at once/.test(await pg.innerText("#achpop")));await hush();
-await pg.click("#devtab");await pg.selectOption("#devach","unicorn");await pg.click('#dev [data-x="achin"]');ok("console: any one by name",await ev("!!ACHV.got.unicorn")&&await pg.isVisible("#achpop"));await hush();
+await pg.click("#devtab");await devopen(pg,"#devach");await pg.selectOption("#devach","unicorn");await pg.click('#dev [data-x="achin"]');ok("console: any one by name",await ev("!!ACHV.got.unicorn")&&await pg.isVisible("#achpop"));await hush();
 await tap("ach|all");ok("console: all",await n()===L.length,await n());await hush();
 await tap("achclear");ok("console: clear",await n()===0,await n());await tap("","achopen");ok("console: opens the collection",await pg.isVisible("#pgbody .achtop")&&!await ev("dev.open"));
 ok("no script errors",!errs.length,errs);await b.close();process.exit(bad?1:0)})();

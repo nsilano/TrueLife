@@ -1,5 +1,6 @@
 // Selling locations, warehouses and plants, online shops, and the real rules about them.
 const {chromium}=require("playwright"),fs=require("fs");
+const devopen=require("./devopen");
 (async()=>{const br=await chromium.launch(),p=await br.newPage({viewport:{width:375,height:667},deviceScaleFactor:2,reducedMotion:"reduce"}),errs=[];p.on("pageerror",e=>errs.push(e.message));p.setDefaultTimeout(4000);
 const dir=process.env.SHOT_DIR||"/tmp",h=fs.readFileSync(__dirname+"/../dist/index.html","utf8"),i=h.lastIndexOf("}"),pa=dir+"/sites.html";fs.writeFileSync(pa,h.slice(0,i)+";window.T={ev:x=>eval(x)};"+h.slice(i));
 await p.goto("file://"+pa);await p.click('[data-a="born"]');await p.waitForTimeout(300);
@@ -46,5 +47,5 @@ ok("medicine: US patients only",await rule("pharma","United States")===.15&&awai
 await set("cars");await row("web");ok("the popup explains the dealer rule",/dealers/.test(await txt()));await fits("dealer rule");await shot("law");await done();
 // Heirs, old companies and the dev console.
 ok("an heir buys the warehouses they need",await ev(`(()=>{devBizOpen("books");const b=C().biz;b.locs=40;b.wh=0;b.capital=1e9;b.run=1;b.heir={name:"Ann Lee",ready:70,smarts:70};bizRunYear(b);return b.wh===4||b.wh===5})()`),await ev("C().biz.wh"));
-await set("books");for(const[k,t]of[["web","C().biz.web.lvl===4"],["full","siteLost(C().biz)>0"],["room","!siteLost(C().biz)"],["land",'C().biz.at==="Germany"']]){await ev(`dev.open=true;renderDev()`);await p.click(`#dev [data-x="bizsite|${k}"]`);ok("dev button "+k,await ev(t))}
+await set("books");for(const[k,t]of[["web","C().biz.web.lvl===4"],["full","siteLost(C().biz)>0"],["room","!siteLost(C().biz)"],["land",'C().biz.at==="Germany"']]){await ev(`dev.open=true;renderDev()`);await devopen(p,`#dev [data-x="bizsite|${k}"]`);await p.click(`#dev [data-x="bizsite|${k}"]`);ok("dev button "+k,await ev(t))}
 ok("no page errors",!errs.length,errs);console.log(f?f+" FAILED":"ALL PASS");await br.close();process.exit(f?1:0)})();
