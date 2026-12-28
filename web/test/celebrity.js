@@ -7,9 +7,9 @@ const {chromium}=require("playwright"),assert=require("node:assert/strict"),fs=r
  const tap=(a,x)=>p.click('[data-a="'+a+'"]'+(x?'[data-x="'+x+'"]':''));
  await tap("born");await p.evaluate(()=>{T.C().age=25;T.C().country="Egypt";T.C().money=100000;T.renderMain()});
  assert(!await p.locator('#stats').textContent().then(t=>t.includes("Fame")));
- await tap("tab","activities");assert.equal(await p.locator('[data-x="fame"]').count(),0);
- await p.evaluate(()=>{T.C().fameDev=1;T.renderMain()});assert(await p.locator("#stats").textContent().then(t=>t.includes("Fame")));assert.equal(await p.locator('[data-x="fame"]').count(),0);
- await p.evaluate(()=>{T.C().fameDev=9;T.renderMain()});assert.equal(await p.locator('[data-x="fame"]').count(),0);
+ await tap("tab","activities");assert.equal(await p.locator('#pgbody [data-x="fame"]').count(),0);
+ await p.evaluate(()=>{T.C().fameDev=1;T.renderMain()});assert(await p.locator("#stats").textContent().then(t=>t.includes("Fame")));assert.equal(await p.locator('#pgbody [data-x="fame"]').count(),0);
+ await p.evaluate(()=>{T.C().fameDev=9;T.renderMain()});assert.equal(await p.locator('#pgbody [data-x="fame"]').count(),0);
  await p.evaluate(()=>{T.C().fameDev=10;T.renderMain()});assert.equal(await p.locator('#pgbody [data-x="fame"]').count(),1);assert((await p.locator('#stats').textContent()).includes("Fame"));
  await p.evaluate(()=>{T.C().fameDev=0;T.renderMain()});assert(!(await p.locator('#stats').textContent()).includes("Fame"));
  await p.evaluate(()=>{delete T.C().fameDev;T.renderMain()});

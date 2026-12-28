@@ -1530,7 +1530,7 @@
     },
     {
      "text": "Blame someone else",
-     "result": "You pointed at your sibling or pet. Everyone knew it wasn't them.",
+     "result": "You tried to pin it on someone else. Everyone knew it wasn't them.",
      "effects": {
       "stats": {
        "mood": -4

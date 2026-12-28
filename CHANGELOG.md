@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- **Deep playtest of takeovers and the whole game (2026-12-28, newest entry, web only):** money and logic bugs in buying rivals fixed; old saves from six earlier versions load.
 - **Growth rules by business, and rivals you can buy (web only, live 2026-12-28):** `BIZ_KIND` and `BIZ_TOP` in `web/src/work.js` set how hard each business is to break into and how big it can get before growth gets dearer (`bizDrag`). Rivals: `coList`, `coAct`, `coYear`, screen `bizco`, test `web/test/takeover.js`.
 - **The iPhone app is level with the web game as of 2026-12-27, Investments included.** `Tests/Fixtures/business.txt` (made by `python3 web/build.py` and then `node web/tools/biz_fixture.js`) holds what the web game shows for all 90 businesses; `testBusinessesMatchTheWeb` must get the same lines. Run the tool again after changing anything in the businesses, then fix Swift until the test passes.
 - **Opening locations hires nobody (web + Swift):** the Facilities popup shows the cost to open and to keep them each year (`bizKeep`, `SLIDE_SUM`, `sumRows`), and staff is hired only under Hire Staff, which says how many people you are short (`bizHeadsText`). Test: `web/test/open_slider.js`.
@@ -234,6 +235,31 @@ _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Fixed (takeovers and a second look at the whole game) – 2026-12-28, Claude
+**What the owner asked for:** "Yes add it all and run a deeeep playtest. Like I want every logic issue and bug reported and fixed."
+
+**What changed for the player:**
+- Buying a rival a little at a time now costs the same as buying it in one go. Small bites used to be cheaper.
+- "Sell part of it off" (regulator) no longer shrinks the rival for good if you walk away or lose, and the price prompt says what is left for sale. If you already held shares, your share of the part sold off is paid to you and the result says so.
+- Cut Costs pays your share of the savings (60% owned pays 60%), not all of them.
+- Send Your People shows the real change, is refused when a company is already run perfectly, and court and lawsuit costs can't be paid with money the company doesn't have.
+- A company that would go into debt now sells its shares in other companies first (small stakes first) before the bank closes locations or it goes under, and a year-end note says so.
+- The Rivals row on the company page has a picture from the same set as the rest.
+- "Old Screenshots" no longer says your boss saw the messages when you may have no job. The broken-vase story no longer mentions a sibling or pet you may not have.
+
+**How it works (code):**
+- Web: `web/src/work.js` → `coStakeCost` (price of the whole holding after minus before), `coPart`/`x.cut` (what is for sale after a sell-off, cleared each year and on a lost bid), `coTake`, `coAct`, `coSellForDebt` (called from the yearly debt check). `web/content/events_stories.json`, `events_child.json` text.
+- Swift: only the two event text files copied to `TrueLife/Resources/Content/`.
+- New data: `x.cut` on a rival, temporary. No migration.
+
+**Web ↔ Swift parity:** web only (Swift TODO with the rest of growth rules and takeovers).
+
+**Tests:** `web/test/takeover.js` gained checks for each fix. `web/test/business_ways.js` now clears the life story between businesses (it ran the test browser out of memory); `web/test/celebrity.js` looks for Fame on the page only, not in the developer console. Whole web suite passes. Also run: 3,600 random lives, random business and rival play, random tapping on real screens, and saves from six older versions opened in this one. No Swift code touched.
+
+**Files touched:** `web/src/work.js`, `web/content/events_stories.json`, `web/content/events_child.json`, `web/test/takeover.js`, `web/test/business_ways.js`, `web/test/celebrity.js`, `TrueLife/Resources/Content/events_child.json`, `events_stories.json`, `web/dist/index.html`, `web/dist/version.txt`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** iPhone not covered.
 
 ### Changed (Dev console sorted into groups, with search) – 2026-12-28, Claude
 **What the owner asked for:** "Can we organize the dev console a little bit? It's becoming huge and it's hard to navigate."

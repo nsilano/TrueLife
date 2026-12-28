@@ -560,7 +560,7 @@
     },
     {
      "text": "Call it fake",
-     "result": "The messages were real and your boss saw them.",
+     "result": "The messages were real, and word got around.",
      "effects": {
       "stats": {
        "mood": -10
