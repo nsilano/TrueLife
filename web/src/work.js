@@ -2316,7 +2316,7 @@ function bizDemandUnits(b,p,m=bizMarket()){
 function bizForecast(b){let rev=0,cogs=0;const P=bizPlayOn(b);if(P)({rev,cogs}=P.plan(b));for(const p of b.products){const sold=Math.min(p.units,bizDemandUnits(b,p));rev+=sold*p.price;cogs+=p.units*p.sup.cost}
  return{rev:Math.round(rev),cogs:Math.round(cogs),payroll:bizPayroll(b),rent:bizRent(b),out:bizOut(b,rev),salary:b.salary}}
 // Buyers pay more for a longer track record, so flipping a new company doesn't pay. "track" is the history a bought company came with.
-const bizCash=b=>b.capital-(b.loan||0)+coWorth(b)+(b.play&&bizPlay(b)?.assets?.(b)||0),bizPart=b=>(Math.max(0,b.net)+(b.fudge||0))*(bizSunk(b)?1:Math.min(5,(b.years+(b.track||0))*1.5))+bizPx(bizInd(b.ind).cost)*(b.locs+(b.wh||0))*.3;
+const bizCash=b=>b.capital-(b.loan||0)+coWorth(b)+bizAssets(b),bizPart=b=>(Math.max(0,b.net)+(b.fudge||0))*(bizSunk(b)?1:Math.min(5,(b.years+(b.track||0))*1.5))+bizPx(bizInd(b.ind).cost)*(b.locs+(b.wh||0))*.3;
 function bizValue(b=C().biz){return b?Math.max(0,Math.round(bizCash(b)+bizPart(b))):0}
 // ---- Ownership: outside investors, the stock market and your stake ----
 const bizOwn=b=>b.own??100;
@@ -3092,6 +3092,12 @@ const coRunRow=b=>{if(!coBuys(b))return"";const n=coSubs(b).length,h=(b.riv||[])
 const bizPlay=b=>BIZ_PLAY[b?.ind]||null;
 // Companies from before their industry had its own way to play switch over the first time they're touched.
 function bizPlayOn(b){const P=bizPlay(b);if(P&&!b.play){b.products=[];P.start(b)}else if(P?.way&&WAY[P.way].stale?.(b)){const old=b.play;P.start(b);WAY[P.way].carry(b,old)}return P}
+// A save made before an update can hold a company without what the game reads now, so it is brought up to date as it loads.
+// It keeps everything it had; only what is missing is filled in.
+const BIZ_FIX={guests:b=>{crFix(b);rivFix(b)},fleet:b=>fltFix(b),soft:b=>{swFix(b);softMore(b)},shelf:b=>roadFix(b),land:b=>landFix(b),dig:b=>digFix(b)};
+function bizUpkeep(){const b=S?.c?.biz;if(!b)return;try{const P=bizPlayOn(b);if(!P||!b.play)return;if(motorIs(b))mkFix(b);BIZ_FIX[P.way]?.(b)}catch(e){console.error(e)}}
+// What the company's own things are worth. A fault here must never stop the rest of the game from drawing.
+const bizAssets=b=>{try{return b.play&&bizPlay(b)?.assets?.(b)||0}catch(e){console.error(e);return 0}};
 // The share of the startup cost that is left as company money on the first day.
 const bizSeed=i=>BIZ_PLAY[i.id]?.seed??.25;
 const bizPrompts=()=>BIZ_PROMPTS.concat(...Object.values(BIZ_PLAY).map(P=>P.prompts||[]),BIZ_OWN);

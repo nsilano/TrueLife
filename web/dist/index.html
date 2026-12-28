@@ -2583,7 +2583,7 @@ function normalize(s){const c=s.c,b=blankCharacter();if(!c.country)c.country="Un
  if(!s.fav)s.fav=DEFAULT_FAV.slice();
  c.conds=c.conds.filter(id=>condAge(id,c.age)); // small children used to be able to get anxiety or depression
  repairActorNames(c.actor);settleFaces(c);payFix(c.biz);
- milSetup();if(s===S)milFix();return s}
+ milSetup();if(s===S){milFix();bizUpkeep()}return s}
 // Old saves (v1) get the new fields with sensible defaults.
 function migrate(s){
  if(!s||!s.c)return null;
@@ -7783,7 +7783,7 @@ function bizDemandUnits(b,p,m=bizMarket()){
 function bizForecast(b){let rev=0,cogs=0;const P=bizPlayOn(b);if(P)({rev,cogs}=P.plan(b));for(const p of b.products){const sold=Math.min(p.units,bizDemandUnits(b,p));rev+=sold*p.price;cogs+=p.units*p.sup.cost}
  return{rev:Math.round(rev),cogs:Math.round(cogs),payroll:bizPayroll(b),rent:bizRent(b),out:bizOut(b,rev),salary:b.salary}}
 // Buyers pay more for a longer track record, so flipping a new company doesn't pay. "track" is the history a bought company came with.
-const bizCash=b=>b.capital-(b.loan||0)+coWorth(b)+(b.play&&bizPlay(b)?.assets?.(b)||0),bizPart=b=>(Math.max(0,b.net)+(b.fudge||0))*(bizSunk(b)?1:Math.min(5,(b.years+(b.track||0))*1.5))+bizPx(bizInd(b.ind).cost)*(b.locs+(b.wh||0))*.3;
+const bizCash=b=>b.capital-(b.loan||0)+coWorth(b)+bizAssets(b),bizPart=b=>(Math.max(0,b.net)+(b.fudge||0))*(bizSunk(b)?1:Math.min(5,(b.years+(b.track||0))*1.5))+bizPx(bizInd(b.ind).cost)*(b.locs+(b.wh||0))*.3;
 function bizValue(b=C().biz){return b?Math.max(0,Math.round(bizCash(b)+bizPart(b))):0}
 // ---- Ownership: outside investors, the stock market and your stake ----
 const bizOwn=b=>b.own??100;
@@ -8559,6 +8559,12 @@ const coRunRow=b=>{if(!coBuys(b))return"";const n=coSubs(b).length,h=(b.riv||[])
 const bizPlay=b=>BIZ_PLAY[b?.ind]||null;
 // Companies from before their industry had its own way to play switch over the first time they're touched.
 function bizPlayOn(b){const P=bizPlay(b);if(P&&!b.play){b.products=[];P.start(b)}else if(P?.way&&WAY[P.way].stale?.(b)){const old=b.play;P.start(b);WAY[P.way].carry(b,old)}return P}
+// A save made before an update can hold a company without what the game reads now, so it is brought up to date as it loads.
+// It keeps everything it had; only what is missing is filled in.
+const BIZ_FIX={guests:b=>{crFix(b);rivFix(b)},fleet:b=>fltFix(b),soft:b=>{swFix(b);softMore(b)},shelf:b=>roadFix(b),land:b=>landFix(b),dig:b=>digFix(b)};
+function bizUpkeep(){const b=S?.c?.biz;if(!b)return;try{const P=bizPlayOn(b);if(!P||!b.play)return;if(motorIs(b))mkFix(b);BIZ_FIX[P.way]?.(b)}catch(e){console.error(e)}}
+// What the company's own things are worth. A fault here must never stop the rest of the game from drawing.
+const bizAssets=b=>{try{return b.play&&bizPlay(b)?.assets?.(b)||0}catch(e){console.error(e);return 0}};
 // The share of the startup cost that is left as company money on the first day.
 const bizSeed=i=>BIZ_PLAY[i.id]?.seed??.25;
 const bizPrompts=()=>BIZ_PROMPTS.concat(...Object.values(BIZ_PLAY).map(P=>P.prompts||[]),BIZ_OWN);
@@ -13957,22 +13963,24 @@ function hurtCheck(){if(S.hits){ui.hits=S.hits;delete S.hits}const c=C(),h=c.st.
  if(was&&was.id===ui.hpAt.id&&was.age===c.age&&h<was.h-1)hurtFx(was.h-h>=15?2:1)}
 // In prison the Occupation, Assets and Relationships tabs lock and read "Inmate"; Activities becomes the Prison menu.
 const JAIL_TABS=["work","assets","people"],TAB_NAMES={work:"Occupation",assets:"Assets",people:"Relationships",activities:"Activities"};
-function renderMain(){const mo=motionBefore();drawMain();motionAfter(mo);achTick()}
+function renderMain(){let mo;safely(()=>{mo=motionBefore()});safely(drawMain);safely(()=>motionAfter(mo));safely(achTick)}
 function drawMain(){const c=C();
  if(c.prison&&top()&&["crime","jobs","sector","group","relocate","lifestyle","properties"].includes(top().id))ui.stack=[];
  if(c.prison&&ui.stack.length&&JAIL_TABS.includes(ui.stack[0].id))ui.stack=[];
  document.querySelectorAll("nav .tab").forEach(b=>{const k=b.dataset.x,jail=!!c.prison&&c.alive,locked=jail&&JAIL_TABS.includes(k);b.classList.toggle("jail",locked);b.classList.toggle("cell",jail&&k==="activities");
   b.querySelector(".tl").textContent=locked?"Inmate":jail&&k==="activities"?"Prison":TAB_NAMES[k];b.setAttribute("aria-label",locked?`${TAB_NAMES[k]} (locked while you're in prison)`:b.querySelector(".tl").textContent)});
- $("hdr").innerHTML=headerHtml();
- const L=S.log.length+S.log.reduce((s,y)=>s+y.e.length,0);
+ safely(()=>{$("hdr").innerHTML=headerHtml()});
+ safely(()=>{const L=S.log.length+S.log.reduce((s,y)=>s+y.e.length,0);
  if(L!==ui.lastLogLen){
   $("log").innerHTML=S.log.map(y=>`<div class="yr"><h3>Age ${y.age}</h3>${y.e.map(e=>`<p class="en ${logTone(e[1])}">${esc(e[0])}${e[1]?(e[1].includes("\u0001")?(d=>`<small>${esc(d[0])}</small><details class="emp"><summary>Show all ${esc(d[1].split("\n").length+"")} actions</summary><small>${esc(d[1])}</small></details>`)(e[1].split("\u0001")):`<small>${esc(e[1])}</small>`):""}</p>`).join("")}</div>`).join("");
-  ui.lastLogLen=L;requestAnimationFrame(()=>{$("log").scrollTop=$("log").scrollHeight})}
+  ui.lastLogLen=L;requestAnimationFrame(()=>{$("log").scrollTop=$("log").scrollHeight})}});
  $("age").disabled=!c.alive||!!S.pending||ui.setup||ui.busy;$("undo").hidden=!SET.undo||!ui.undo||!c.alive||ui.setup;
  $("choice").hidden=true;
- renderPage();renderModal();renderCover();statNet();
- $("stats").innerHTML=["health","mood","smarts","charm","fitness"].map(k=>statRow(STAT_LABEL[k],statVal(k),{a:"whyopen",x:k,d:ui.statDelta?.[STAT_LABEL[k]]})).join("")+(fame()>0?statRow("Fame",fame(),{d:ui.statDelta?.Fame}):"");
- hurtCheck()}
+ safely(renderPage,()=>{$("page").hidden=false;$("pgtitle").textContent="Something broke";$("pgr").innerHTML="";$("pgbody").innerHTML=card(null,`<div class="muted">This page couldn't open. Your life is safe. Close it and carry on.</div>`)});safely(renderModal,()=>{ui.modal=null;$("modal").hidden=true});safely(renderCover);safely(statNet);
+ safely(()=>{$("stats").innerHTML=["health","mood","smarts","charm","fitness"].map(k=>statRow(STAT_LABEL[k],statVal(k),{a:"whyopen",x:k,d:ui.statDelta?.[STAT_LABEL[k]]})).join("")+(fame()>0?statRow("Fame",fame(),{d:ui.statDelta?.Fame}):"")});
+ safely(hurtCheck)}
+// One part of the screen failing must not blank the rest. Nothing here writes to the save.
+function safely(f,or){try{f()}catch(e){console.error(e);try{or?.()}catch(x){console.error(x)}}}
 
 // ---------- Pages (full-screen menus) ----------
 const top=()=>ui.stack[ui.stack.length-1];
@@ -15385,7 +15393,7 @@ document.addEventListener("touchend",ev=>{if(!ui.riot||!riotTouch)return;const t
 
 // A phone can keep an old copy of the game open for days. Coming back to it asks the website for the newest build and reloads if there is one.
 // BUILD is filled in by build.py. The life is saved first, and nothing happens in the middle of a game, an exam or setting up a new life.
-const BUILD="8e6e15655e51";
+const BUILD="7c8e46eded33";
 async function freshen(){if(!BUILD||!/^http/.test(location.protocol)||document.hidden||ui.freshing)return;ui.freshing=true;
  try{const r=await fetch("version.txt?"+Date.now(),{cache:"no-store"}),v=r.ok?(await r.text()).trim():"",busy=ui.setup||ui.blank||ui.casino||ui.race||ui.riot||ui.exam||ui.emi||ui.busy||/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName||"");
   // One try per version, so a half-finished deploy can never cause a loop.

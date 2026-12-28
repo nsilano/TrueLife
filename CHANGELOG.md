@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- Old saves: every company is brought up to date as it loads, and one failing screen part no longer blanks the game (web only).
 - **Apps, software and security on iPhone (web + Swift, 2026-12-28):** level with the web, including monthly price against rivals, New Version and break-ins. `TrueLife/Core/WaySoft.swift`.
 - **Transport, hotels and cruise lines on iPhone (web + Swift, 2026-12-28):** level with the web: fares and room rates against rivals, leasing, cab drivers and ride apps, trucking and delivery contracts, driver hours, delivery promises, cruise routes and cleaning. `TrueLife/Core/WayFleet.swift`, `WayGuests.swift`.
 - **AI companies on iPhone (web + Swift, 2026-12-28):** level with the web. `TrueLife/Core/WayAI.swift`. `web/tools/biz_fixture.js` leaves out the businesses iPhone hasn't caught up on yet (listed at its end).
@@ -254,6 +255,25 @@ _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Fixed (the game would not open for a life with an AI company from before the rebuild) – 2026-12-28, Claude
+**What the owner asked for:** "The website is broken" (screenshot: empty home screen, "evaluating 'b.play.dcs.reduce'").
+
+**What changed for the player:**
+- A save with an AI company made before the AI rebuild opens again. The company is brought up to date as it loads, keeping its name, money and users.
+- If one part of the screen ever fails, the rest still draws. A broken page says "This page couldn't open" and can be closed. Drawing never writes to the save.
+
+**How it works (code):**
+- Web: `work.js` → `bizUpkeep()` converts or fills in the current company on every load, year-back and life switch (`engine.js` `normalize`). Before, a company was only converted when its screen was opened, but net worth on the home screen read the new fields first. `bizAssets()` guards the company's value. `ui.js` → `safely()` around each part of `drawMain` and `renderMain`.
+- Swift: none.
+
+**Web ↔ Swift parity:** web only (Swift TODO: check old saves load the same way).
+
+**Tests:** new `web/test/old_saves.js` makes saves of all 90 businesses with three earlier builds from git history, loads them here and draws every company page, goes back a year, plays three years, and covers an heir and a takeover for the AI company. PASS. `ai_company`, `takeover`, `business_ways`, `business`, `main_menu` PASS.
+
+**Files touched:** `web/src/work.js`, `web/src/engine.js`, `web/src/ui.js`, `web/test/old_saves.js`, `web/dist/`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** iPhone check of old saves.
 
 ### Changed (iPhone: transport, hotels and cruise lines match the web) – 2026-12-28, Claude
 **What the owner asked for:** "Yes do it all": bring today's web work to iPhone.

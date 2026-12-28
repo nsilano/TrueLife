@@ -346,22 +346,24 @@ function hurtCheck(){if(S.hits){ui.hits=S.hits;delete S.hits}const c=C(),h=c.st.
  if(was&&was.id===ui.hpAt.id&&was.age===c.age&&h<was.h-1)hurtFx(was.h-h>=15?2:1)}
 // In prison the Occupation, Assets and Relationships tabs lock and read "Inmate"; Activities becomes the Prison menu.
 const JAIL_TABS=["work","assets","people"],TAB_NAMES={work:"Occupation",assets:"Assets",people:"Relationships",activities:"Activities"};
-function renderMain(){const mo=motionBefore();drawMain();motionAfter(mo);achTick()}
+function renderMain(){let mo;safely(()=>{mo=motionBefore()});safely(drawMain);safely(()=>motionAfter(mo));safely(achTick)}
 function drawMain(){const c=C();
  if(c.prison&&top()&&["crime","jobs","sector","group","relocate","lifestyle","properties"].includes(top().id))ui.stack=[];
  if(c.prison&&ui.stack.length&&JAIL_TABS.includes(ui.stack[0].id))ui.stack=[];
  document.querySelectorAll("nav .tab").forEach(b=>{const k=b.dataset.x,jail=!!c.prison&&c.alive,locked=jail&&JAIL_TABS.includes(k);b.classList.toggle("jail",locked);b.classList.toggle("cell",jail&&k==="activities");
   b.querySelector(".tl").textContent=locked?"Inmate":jail&&k==="activities"?"Prison":TAB_NAMES[k];b.setAttribute("aria-label",locked?`${TAB_NAMES[k]} (locked while you're in prison)`:b.querySelector(".tl").textContent)});
- $("hdr").innerHTML=headerHtml();
- const L=S.log.length+S.log.reduce((s,y)=>s+y.e.length,0);
+ safely(()=>{$("hdr").innerHTML=headerHtml()});
+ safely(()=>{const L=S.log.length+S.log.reduce((s,y)=>s+y.e.length,0);
  if(L!==ui.lastLogLen){
   $("log").innerHTML=S.log.map(y=>`<div class="yr"><h3>Age ${y.age}</h3>${y.e.map(e=>`<p class="en ${logTone(e[1])}">${esc(e[0])}${e[1]?(e[1].includes("\u0001")?(d=>`<small>${esc(d[0])}</small><details class="emp"><summary>Show all ${esc(d[1].split("\n").length+"")} actions</summary><small>${esc(d[1])}</small></details>`)(e[1].split("\u0001")):`<small>${esc(e[1])}</small>`):""}</p>`).join("")}</div>`).join("");
-  ui.lastLogLen=L;requestAnimationFrame(()=>{$("log").scrollTop=$("log").scrollHeight})}
+  ui.lastLogLen=L;requestAnimationFrame(()=>{$("log").scrollTop=$("log").scrollHeight})}});
  $("age").disabled=!c.alive||!!S.pending||ui.setup||ui.busy;$("undo").hidden=!SET.undo||!ui.undo||!c.alive||ui.setup;
  $("choice").hidden=true;
- renderPage();renderModal();renderCover();statNet();
- $("stats").innerHTML=["health","mood","smarts","charm","fitness"].map(k=>statRow(STAT_LABEL[k],statVal(k),{a:"whyopen",x:k,d:ui.statDelta?.[STAT_LABEL[k]]})).join("")+(fame()>0?statRow("Fame",fame(),{d:ui.statDelta?.Fame}):"");
- hurtCheck()}
+ safely(renderPage,()=>{$("page").hidden=false;$("pgtitle").textContent="Something broke";$("pgr").innerHTML="";$("pgbody").innerHTML=card(null,`<div class="muted">This page couldn't open. Your life is safe. Close it and carry on.</div>`)});safely(renderModal,()=>{ui.modal=null;$("modal").hidden=true});safely(renderCover);safely(statNet);
+ safely(()=>{$("stats").innerHTML=["health","mood","smarts","charm","fitness"].map(k=>statRow(STAT_LABEL[k],statVal(k),{a:"whyopen",x:k,d:ui.statDelta?.[STAT_LABEL[k]]})).join("")+(fame()>0?statRow("Fame",fame(),{d:ui.statDelta?.Fame}):"")});
+ safely(hurtCheck)}
+// One part of the screen failing must not blank the rest. Nothing here writes to the save.
+function safely(f,or){try{f()}catch(e){console.error(e);try{or?.()}catch(x){console.error(x)}}}
 
 // ---------- Pages (full-screen menus) ----------
 const top=()=>ui.stack[ui.stack.length-1];
