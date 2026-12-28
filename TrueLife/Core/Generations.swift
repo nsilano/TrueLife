@@ -130,6 +130,9 @@ extension Game {
                 let d = n.age - old.age
                 b.pub?.year += d; b.seen = b.seen?.mapValues { $0 + d }; b.rx?.age += d; b.openAge = b.openAge.map { $0 + d }; b.seat = b.seat.map { $0 + d }
                 b.pat = b.pat?.map { var x = $0; x.until += d; if x.hid == true { x.old = true }; return x }; if b.rx?.hid == true { b.rx?.old = true }
+                if var x = b.kit { x.mad = x.mad.map { $0 + d }; x.critic = x.critic.map { $0 + d }; b.kit = x }
+                if var x = b.tal { x.mine = x.mine.map { $0 + d }; b.tal = x }
+                if let L = b.way?.ai?.models { b.way?.ai?.models = L.map { var m = $0; m.born += d; m.end = m.end.map { $0 + d }; m.bye = m.bye.map { $0 + d }; return m } }
                 if !groomed { for i in b.staff.indices { b.staff[i].morale = clamp(b.staff[i].morale - 10) } }
                 n.biz = b; firm = b.name; got.append("control of " + b.name)
             } else { extra = jsRound(Double(bizStake(b)) * 0.9); got.append(Fmt.money(extra) + " from the sale of " + b.name) }

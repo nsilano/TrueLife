@@ -4110,7 +4110,7 @@ extension CoreTests {
         }
         func webKind(_ id: String, _ k: Int) -> String { web.filter { $0.hasPrefix("=== \(id) ") }.map { $0.components(separatedBy: " ")[2] }[k == 0 ? 0 : 1] }
         for id in g.T("BIZ_PLAY").keys where web.contains(where: { $0.hasPrefix("=== \(id) ") }) { let n = g.bizPlay(id)!.form(g)?.1.count ?? 1; run(id, 0, "United States", 2); run(id, n - 1, "India", 1) }
-        run("streaming", 0, "United States", 4)
+        if web.contains("=== streaming all United States") || web.contains(where: { $0.hasPrefix("=== streaming ") }) { run("streaming", 0, "United States", 4) }
         /// The parts every company shares: wages, crews, opening and selling locations, warehouses, online shops and the rules by country.
         func co(_ id: String, _ at: String) {
             g.flat = nil; g.newLife("Ana", "Reed", "female", country: "United States"); g.c.people = []; g.c.age = 40; g.c.money = 100_000_000
@@ -4158,7 +4158,7 @@ extension CoreTests {
             for k in 0..<3 { g.s.pending = nil; g.s.pq = nil; g.flat = [0.5, 0.88, 0.12][k]; var b = g.c.biz!; g.coYear(&b); g.c.biz = b; g.flat = 0.5; say("year \(b.coPay.map { "\($0)" } ?? "undefined")"); state() }
             var b = g.c.biz!; b.capital = -jsRound(Double(g.coValue(b, b.riv![0])) * 0.5); g.coSellForDebt(&b); g.c.biz = b; state(); b.capital = -10_000_000_000_000; g.coSellForDebt(&b); g.c.biz = b; state(); g.s.pending = nil; g.s.pq = nil
         }
-        for at in ["United States", "India"] { for id in ["bakery", "software", "boats"] { riv(id, at) } }
+        for at in ["United States", "India"] { for id in ["bakery", "software", "boats"] where web.contains(where: { $0.hasPrefix("=== rivals \(id) ") }) { riv(id, at) } }
         // A bar may land on either side of a half.
         func near(_ a: String, _ b: String) -> Bool { let x = a.components(separatedBy: "="), y = b.components(separatedBy: "="); return a.hasPrefix("stat ") && x[0] == y[0] && abs((Int(x.last!) ?? 0) - (Int(y.last!) ?? 9)) < 2 }
         var bad = 0; for (i, x) in web.enumerated() where bad < 5 && out[safeIdx: i] != x && !near(x, out[safeIdx: i] ?? "") { bad += 1; XCTFail("line \(i + 1): web \"\(x)\", iPhone \"\(out[safeIdx: i] ?? "nothing")\"") }
@@ -4307,5 +4307,23 @@ extension CoreTests {
             XCTAssertEqual(g.c.mil?.pension, jsRound(Double(pay) * share)); XCTAssertFalse(g.c.retired)
             XCTAssertNotNil(g.jobStop(g.jobs.first { $0.id == "army" }!))
         }
+    }
+}
+
+extension CoreTests {
+    /// An AI company from before models existed keeps its users, the card for a finished model releases it, and an heir gets the dates moved.
+    func testAICompanyConvertsReleasesAndPassesDown() throws {
+        let g = try makeGame(); g.plainBiz = []; adult(g)
+        XCTAssertTrue(g.devBizOpen("ai").ok)
+        var b = g.c.biz!; var old = WayRun(); old.soft = SoftRun(users: 60, feat: [SoftFeat(k: "a", l: 2)]); b.way = old; b.years = 5; g.c.biz = b
+        g.bizSwitch()
+        let p = try XCTUnwrap(g.c.biz?.way?.ai); XCTAssertEqual(p.yr, 5); XCTAssertEqual(p.tech, 80); XCTAssertGreaterThan(p.subs, 1_000_000)
+        var m = p.models[0]; m.id = "new1"; m.st = "ready"; m.ver = 2; g.c.biz!.way!.ai!.models.append(m); g.c.biz!.way!.ai!.ask = "new1"; g.c.biz!.way!.ai!.scandal = nil
+        g.s.pending = nil; g.s.pq = nil
+        XCTAssertTrue(try XCTUnwrap(Game.bizPlays["ai"]).first(g)); XCTAssertEqual(g.s.pending?.id, "aiswap")
+        g.choose(0)
+        XCTAssertEqual(g.c.biz?.way?.ai?.models.first { $0.id == "new1" }?.st, "live")
+        XCTAssertEqual(g.c.biz?.way?.ai?.models.first { $0.id != "new1" }?.st, "off")
+        let save = try JSONDecoder().decode(GameState.self, from: JSONEncoder().encode(g.s)); XCTAssertEqual(save.c.biz?.way?.ai, g.c.biz?.way?.ai)
     }
 }

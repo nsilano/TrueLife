@@ -65,7 +65,8 @@ extension Game {
         ways += ["construction", "cleaning", "security", "paper"].map { BizJobs($0) }
         ways += ["hotel", "cruise"].map { BizGuests($0) }
         ways += ["taxi", "delivery", "trucking", "airline"].map { BizFleet($0) }
-        ways += ["apps", "software", "cyber", "ai"].map { BizSoft($0) }
+        ways += ["apps", "software", "cyber"].map { BizSoft($0) }
+        ways.append(BizAI("ai"))
         ways += [BizGames("games")]
         ways += ["pharma", "biotech", "meddev"].map { BizMed($0) }
         ways += ["mining", "oil"].map { BizDig($0) }

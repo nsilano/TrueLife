@@ -54,6 +54,11 @@ extension Game {
 
         y("job", "work", "b", "First Paycheck", "Get a job.", "payday") { g, f in f.c.job != nil }
         n("gigs", "work", "b", "Side Hustle", "Finish 10 freelance gigs, across all your lives.", "headset", goal: 10) { g, f in g.ach.count("gig") }
+        n("thinking", "biz", "s", "It Says Hmm", "Have 10 million people paying for your AI models.", "brain", goal: 10_000_000) { g, f in Int(f.own?.way?.ai?.subs ?? 0) }
+        y("frontier", "biz", "g", "Smartest Thing in the Room", "Run a model that beats every rival at all six skills.", "brain") { g, f in
+            guard let p = f.own?.way?.ai, p.yr >= 3, let m = (Game.bizPlays["ai"] as? BizAI)?.top(p) else { return false }
+            return m.sk.enumerated().allSatisfy { i, x in p.riv.allSatisfy { x > $0.sk[i] } }
+        }
         y("uniform", "work", "b", "In Uniform", "Serve in the military.", "helmet") { g, f in f.c.job?.sector == "military" }
         y("tour", "work", "b", "Boots on the Ground", "Complete a deployment.", "helmet") { g, f in (f.c.mil?.log ?? []).contains { $0.r == "Completed" } }
         y("medal", "work", "s", "Pinned", "Earn a military medal.", "medal") { g, f in !(f.c.mil?.medals.isEmpty ?? true) }

@@ -516,6 +516,7 @@ extension Game {
     func bizResolve0(_ p: Pending, _ i: Int) -> Bool? {
         guard var b = c.biz, let id = p.id else { return nil }
         let K = bizK(b), one = bizCost(b.ind)
+        if id == "aiswap", let P = bizOwn(b) as? BizAI { let ok = P.swap(self, &b, p.ctx?["m"] ?? "", i); c.biz = b; return ok }
         if let x = bizPromptOf(id) {
             let o = x["c"].array[i], ok = ch(bizChance(b, o)), w = p.ctx ?? [:]
             if o.has("cost") { b.capital -= jsRound(K * o["cost"].double) }

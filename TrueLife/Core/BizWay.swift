@@ -8,6 +8,7 @@ public struct WayRun: Codable, Equatable {
     public var gear: [String: Int] = [:], boss = true, last: [[String]]? = nil, spent: Int? = nil
     public var cellar: CellarRun? = nil, recipe: RecipeRun? = nil, club: ClubRun? = nil, casino: CasinoRun? = nil, shelf: ShelfRun? = nil, runway: RunwayRun? = nil, clients: ClientsRun? = nil, jobs: JobsRun? = nil, guests: GuestsRun? = nil
     public var fleet: FleetRun? = nil, soft: SoftRun? = nil, game: GameRun? = nil, med: MedRun? = nil
+    public var ai: AiRun? = nil
     public var dig: DigRun? = nil, sun: SunRun? = nil, land: LandRun? = nil, park: ParkRun? = nil, rocket: RocketRun? = nil
 }
 /// A year's money before anything changes.

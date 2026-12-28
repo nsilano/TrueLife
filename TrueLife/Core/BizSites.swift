@@ -237,7 +237,7 @@ extension Game {
     static let bizMain: [String: (String, String?)] = [
         "make": ("^bizcar\\|", "^pl_new$"), "kitchen": ("^bizmenu", nil), "talent": ("^bizact\\|", "^bizpool"), "streaming": ("^bizshows", "^bizoffers"), "cinema": ("^bizfilms\\|0", "^bizfilms\\|1"),
         "recipe": ("^pl_item\\|", "^pl_new$"), "shelf": ("^pl_cat\\|", "^pl_add$"), "cellar": ("^bizway\\|cask", "^pl_new$"), "club": ("^(pl_dj\\||bizway\\|book)", nil), "casino": ("^bizway\\|floor", nil),
-        "runway": ("^pl_cur$", "^pl_new$"), "jobs": ("^pl_job\\|", "^bizway\\|bids"), "clients": ("^bizway\\|who", "^bizway\\|hire"), "guests": ("^pl_room\\|", "^pl_wing$"), "soft": ("^bizway\\|feats", "^bizway\\|build"),
+        "runway": ("^pl_cur$", "^pl_new$"), "jobs": ("^pl_job\\|", "^bizway\\|bids"), "clients": ("^bizway\\|who", "^bizway\\|hire"), "guests": ("^pl_room\\|", "^pl_wing$"), "soft": ("^bizway\\|feats", "^bizway\\|build"), "ai": ("^bizway\\|model:", "^bizway\\|train"),
         "game": ("^(pl_proj$|bizway\\|lib)", "^pl_new$"), "med": ("^(pl_trial|pl_med)\\|", "^bizway\\|ideas"), "rocket": ("^pl_job\\|", "^bizway\\|board"), "sun": ("^pl_farm\\|", "^bizway\\|land"), "dig": ("^pl_site\\|", "^bizway\\|land"),
         "land": ("^pl_spot\\|", "^pl_more$"), "fleet": ("^bizway\\|fleet", "^bizway\\|shop"), "park": ("^pl_ride\\|", "^bizway\\|new")]
     func bizSplit(_ b: Business) -> (main: [Block], rest: [Block], names: [String]) {

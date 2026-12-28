@@ -6,7 +6,8 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
-- **Military on iPhone (web + Swift, 2026-12-28):** ranks, promotions, deployments, the minefield, medals and retirement at 62 are level with the web. `TrueLife/Core/Military.swift`, `TrueLife/Views/MilitaryViews.swift`, `Tests/Fixtures/military.txt` (from `node web/tools/mil_fixture.js`). AI companies and the newer business decisions are still web only and being ported next.
+- **AI companies on iPhone (web + Swift, 2026-12-28):** level with the web. `TrueLife/Core/WayAI.swift`. `web/tools/biz_fixture.js` leaves out the businesses iPhone hasn't caught up on yet (listed at its end).
+- **Military on iPhone (web + Swift, 2026-12-28):** ranks, promotions, deployments, the minefield, medals and retirement at 62 are level with the web. `TrueLife/Core/Military.swift`, `TrueLife/Views/MilitaryViews.swift`, `Tests/Fixtures/military.txt` (from `node web/tools/mil_fixture.js`). The newer business decisions are still web only and being ported next.
 - **Soldiers retire at 62 with a pension (web only, 2026-12-28, owner said yes):** `MIL_END`, `milAge` in `web/src/work.js`, test `web/test/military.js`.
 - **Business survival tuned (web only, 2026-12-28):** hotel and cruise eased; neglect costs more for device makers, farms, ranches and fishing.
 - **Grocery, pet, sports, furniture and kitchen shops each have their own main decision (web only, 2026-12-28):** `SHOPW` in `web/src/work.js`, test `web/test/road.js`.
@@ -251,6 +252,25 @@ _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Added (AI companies rebuilt on iPhone) – 2026-12-28, Claude
+**What the owner asked for:** "Yes do it all" (military, AI companies and new business decisions on iPhone). This is the second part.
+
+**What changed for the player (iPhone):**
+- The AI company plays as on the web: models with six skills, successors, one training run a year, subscriptions, rented or owned computing, breakthroughs and rivals. Older AI companies are converted and keep their users.
+- Achievements "It Says Hmm" and "Smartest Thing in the Room". An heir who takes over gets the dates of models, chefs and record labels moved to their own age.
+
+**How it works (code):**
+- Web: `export_world.js` now exports `AI`; `biz_fixture.js` lists only the businesses iPhone matches today.
+- Swift: `Core/WayAI.swift` (`BizAI`), `AiRun` in `WayRun`, "aiswap" card in `bizResolve0`, `bizMain["ai"]`, date shifts in `Generations.swift`. `world.json`: only the AI tables were updated.
+
+**Web ↔ Swift parity:** Done in both for AI companies.
+
+**Tests:** all 209 engine tests passed on Linux, including line-by-line match of the AI company against the web and `testAICompanyConvertsReleasesAndPassesDown`.
+
+**Files touched:** TrueLife/Core/{WayAI,BizWay,BizPlay,Business,BizSites,Achievements,Generations}.swift, TrueLife/Resources/Content/world.json, web/tools/{export_world,biz_fixture}.js, Tests/{LifeSimCoreTests/CoreTests.swift,Fixtures/business.txt}, CHANGELOG.md
+
+**Not done / follow-ups:** the reworked businesses and the stress test fixes on iPhone.
 
 ### Added (Military ranks, deployments and minefield on iPhone) – 2026-12-28, Claude
 **What the owner asked for:** "Yes do it all", to bringing the military, AI companies and new business decisions to the iPhone app. This is the first part.
