@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- **Phones, drones, robots, batteries, toys and electronics each have their own main decision (web only, 2026-12-28):** `DEVW` in `web/src/work.js`, test `web/test/devices.js`.
 - **Oil has an output club; mines choose depth and safety (web only, 2026-12-28):** `SAFETY`, `caveOdds` above `WAY.dig`, test `web/test/kinds.js`.
 - **Apps, business software and security each have their own main decision (web only, 2026-12-28):** money model; big clients; yearly threat. `APPMODE`, `softMore` above `WAY.soft`, test `web/test/kinds.js`.
 - **A store down the road for big shops (web only, 2026-12-28):** grocery, pet, sports, furniture and kitchen stores. `roadFix`, `roadPull` above `WAY.shelf`, test `web/test/road.js`.
@@ -245,6 +246,31 @@ _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Changed (phones, drones, robots, batteries, toys and electronics each get their own main decision) – 2026-12-28, Claude
+**What the owner asked for:** every type run by its own means; the device makers still shared one screen.
+
+**What changed for the player:** on these six, "Factory Robots" is replaced by:
+- Phones, "Carriers and Trade-ins": unlocked; every carrier (18% more buyers, they keep 9%); one carrier (40% more, 18%, 10% a year they drop you). Trade-ins cost 4% of sales, add 6% buyers and double the fans the next phone inherits.
+- Drones, "Who You Sell To": hobby (a 14% a year chance of 3 years of strict flight rules, sales ×0.72); farms and film crews (×1.3 if buyers like it 65+, else ×0.7); military (money ×1.35, but 20% a year the contract is cut to ×0.6 and brand −4).
+- Robotics, "Factory Pilots": 4% of startup cost, 2 years; odds 35% + (liking − 55)/80; success pays 2.8% of startup cost a year for 5 years, up to 4 factories.
+- Batteries, "Raw Materials": buy as you go (price 70% to 160%), a 3-year contract at today's price +3%, or your own mine (25% of startup cost, then 86%). A model released with quick testing has a 10% a year fire: recall 9% of startup cost, brand −14.
+- Toys, "This Year's Fad": a tie-in costs 3.5% of startup cost; 48% (±smarts) it sells 45% more, else 15% less.
+- Electronics, "Shelf Space": small shops (keep 5%); big-box chain (30% more buyers, keeps 14%); own website (14% fewer buyers, keeps nothing). Designs buyers like less than 75 come back (0.4% of sales per point, ×1.5 outside small shops).
+
+**How it works (code):**
+- Web: `web/src/work.js` → `DEVW`, `CARRIER`, `BUYER`, `SUPPLY`, `SHELF`, `pilotOdds`, `mkSel`, `mkRows`; `motorDraw`, `motorSettle`, `motorLaunch`, `motorScreen`, `motorAct` (`deal`, `dealDo`).
+- Swift: nothing.
+- Save fields: `play.carrier`, `trade`, `buyer`, `rules`, `pilot`, `service`, `supply`, `mat`, `lockMat`, `lockYrs`, `fad`, `chase`, `shelf`. Old saves get defaults.
+
+**Web ↔ Swift parity:** web only (Swift TODO: all of the above).
+
+**Tests:** `web/test/devices.js` extended (44 pass); business_ways for the six, car_maker, biz_loops, dev_business, popup_fit, business, business_events, art_filled, icon_audit pass. Swift not touched.
+
+**Files touched:** web/src/work.js, web/test/devices.js, web/dist/, CHANGELOG.md.
+
+**Not done / follow-ups:** trucking and delivery, shops, and the hotel, cruise, device and farm tuning.
+
 
 ### Changed (oil and mining each get their own main decision) – 2026-12-28, Claude
 **What the owner asked for:** every type run by its own means; oil and mining still shared one screen.
