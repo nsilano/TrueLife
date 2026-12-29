@@ -469,12 +469,12 @@ Object.assign(H,{
  pmauto:()=>{const focused=document.activeElement?.matches('[data-a="pmauto"]');out(pmToggleAuto());if(focused)document.querySelector('[data-a="pmauto"]')?.focus({preventScroll:true})},pmask:x=>{const[k,i]=split(x);out(pmAsk(k,i))},proplive:x=>out(propAsk("live",x)),proprent:x=>{if(x!=="home"){const st=listingStop(x);if(st)return out(R(st,false));ui.ls=listingState(x);renderMain();return}out(propAsk("rent",x))},propLease:x=>out(leaseInfo(x)),propmaint:x=>out(propAsk("maint",x)),
  lsclose:()=>{ui.ls=null;renderMain()},lspost:()=>{const L=ui.ls;const r=postListing(L);if(!r.ok||S.rent||(r.modal&&r.modal.tone==="yes"))ui.ls=null;out(r)},rentpick:x=>out(rentChoose(x)),
  proppayoff:x=>out(propAsk("payoff",x)),rentreport:()=>out(rentReporting()),propparty:x=>out(propAsk("party",x)),proprenov:x=>out(propAsk("renov",x)),propsell:x=>out(propAsk("sell",x)),
- propact:x=>{const res=propAct(x);ui.buy=null;out(res);if(res.ok&&x.startsWith("sell"))ui.stack=ui.stack.filter(e=>!/^(property|propinfo|amenities|giftprop)$/.test(e.id));renderMain()},
+ propact:x=>{const e=$("rpay");ui.repayN=e?+sliderVal(e):0;const res=propAct(x);ui.buy=null;out(res);if(res.ok&&x.startsWith("sell"))ui.stack=ui.stack.filter(e=>!/^(property|propinfo|amenities|giftprop)$/.test(e.id));renderMain()},
  propupg:x=>{const q=upgradeQuote(x);if(!q){return}if(!q.left)return out(R("You're out of room for amenities.",false));ui.upg={ref:x};renderMain()},
  upgclose:()=>{ui.upg=null;renderMain()},
  upgdo:()=>{const ref=ui.upg.ref,id=$("upgsel").value;const res=buildAmen(ref,id);if(res.ok)ui.upg=null;out(res)}});
 Object.assign(H,{
- hours:x=>out(setHours(x)),hr:x=>out(reportHR(x)),drive:()=>out(driveCar()),maint:()=>out(maintainCar()),payoffcar:()=>out(payOffCar()),
+ hours:x=>out(setHours(x)),hr:x=>out(reportHR(x)),drive:()=>out(driveCar()),maint:()=>out(maintainCar()),payoffcar:()=>out(carPayAsk()),
  giftcar:x=>{out(giftCar(x));if(!C().car&&top()&&top().id==="giftcar")ui.stack.pop();renderMain()},
  retire:()=>{out(retire());if(!C().job&&top()&&top().id==="job")ui.stack.pop();renderMain()}});
 {const _y=H.yes;H.yes=x=>{

@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- Loans (company, mortgage, car, bank) are repaid by a chosen amount; owner salary is capped only when a board votes on it; founded salons, studios and trade firms start with no team (web only).
 - AI company: the player designs the paid plans (any number; name, price, usage 1x/5x/10x/20x/unlimited), each with its own users, income, computing cost and profit (web only).
 - AI company: star researchers, newest chips, training data choice, human-feedback tuning, ads on the free plan, a Pro plan and company deals (web only).
 - A founded company is named by the player and starts with no staff; a new AI company starts from nothing (web only).
@@ -267,6 +268,26 @@ _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Fixed (repay any amount, uncapped owner salary, empty salons) – 2026-12-29, Claude
+**What the owner asked for:** "Let me set the amount to repay"; "My salary is also capped out... It should only be capped if there is a board that votes on my salaries"; salons and the like start from scratch too.
+
+**What changed for the player:**
+- Repaying a company loan, mortgage, car loan or bank loan opens a slider showing cash left, debt left and interest saved, starting where about a year's costs stay in hand, with a warning below that. No yearly limit. A part-paid mortgage gets smaller yearly payments.
+- A successor repaying the company loan now keeps the year's costs back.
+- Salary: with no board, anything up to the company's cash. The old $20,000 top came from the company owing more than it held. With a board (public company, investor seat, or a CEO job) you ask for a figure and they approve, counter or refuse, once a year.
+- Big pay while the company owes money: after it passes a quarter of the loan the bank adds 2 points of interest, and if the company fails (or is left worthless) the excess is taken back from you. A board cuts pay after a losing year.
+- A founded salon, studio or trade firm starts with no team; the same two starting people are first in line to hire. In a simple simulation about two in three last 7 years (four in five before).
+
+**How it works (code):** Web: `work.js` `repayAsk`, `mortPay`, `carPayAsk`, `loanPayDo`, `bizBoard`, `bizPayFair`, `bizPayCap`, `bizPayMax`, `bizSalaryAsk`, `bizSalarySet`, `bizPayAfter`, `bizClawBack` (new fields `b.drawn`, `b.bankMad`), `foundDo`; `loans.js` `loanPayoffAsk`, `loanPayoff("some")`; `ui.js` `sumRows("repay")`; `screens2.js` handlers. The hired "ask for a raise" uses the same vote.
+
+**Web ↔ Swift parity:** web only (Swift TODO).
+
+**Tests:** new `test/pay.js`; career_life and ceo_paths updated for the new rules; fresh, sliders, ai_company, old_saves, staff, business, business_events, business_ways, loan, work, franchise_credit, ceo_deep, takeover, art_filled, achievements, rename PASS. `payroll.js` still has its one old stale check (robots popup).
+
+**Files touched:** `web/src/`, `web/test/`, `web/dist/`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** iPhone.
 
 ### Added (AI company: design your own plans) – 2026-12-29, Claude
 **What the owner asked for:** "Let me add as many plans as I like and let me customize them... 5x 10x or unlimited usage, and let me set prices and names for all of them."

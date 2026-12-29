@@ -31,9 +31,8 @@ function takeLoan(amt,yrs){const c=C();amt=Math.round(+amt);yrs=+yrs;if(c.age<18
  return act(0,()=>{creditInquiry();c.money+=amt;loanList().push({id:"L"+(S.nextLoan=(S.nextLoan||0)+1),name:(amt>=100000?"Large":amt>=10000?"Personal":"Small")+" loan",orig:amt,bal:amt,rate:q.rate,pay:q.pay,left:yrs,taken:c.age});
   add("mood",3);return R(`The bank approved your ${money(amt)} loan at ${(q.rate*100).toFixed(1)}% over ${yrs} ${yrs===1?"year":"years"}. You'll pay ${money(q.pay)} a year.`,true,null,{title:"Approved!",tone:"yes"})})}
 function loanPayoffAsk(i){const l=loanList()[+i];if(!l)return R("That loan is gone.",false);
- return R("",true,null,{ask:{cat:"Loan",icon:"wallet",title:l.name,desc:`You owe ${money(l.bal)} at ${(l.rate*100).toFixed(1)}% interest.`,rows:[["Balance",money(l.bal)],["Yearly Payment",money(l.pay)],["Years Left",String(l.left)],["Your Cash",money(C().money)]],
-  buttons:[["Pay it off · "+money(l.bal),"all|"+i],["Pay half · "+money(Math.round(l.bal/2)),"half|"+i]],a:"loanact"}})}
-function loanPayoff(kind,i){const c=C(),l=loanList()[+i];if(!l)return R("That loan is gone.",false);const amt=kind==="all"?l.bal:Math.round(l.bal/2);
+ return repayAsk({a:"loanact",cat:"Loan",title:l.name,desc:`${(l.rate*100).toFixed(1)}% interest, ${money(l.pay)} a year, ${l.left} year${l.left===1?"":"s"} left.`,cash:C().money,owed:l.bal,rate:l.rate,reserve:ownYear(),buttons:[["Repay","some|"+i],["Back","cancel|0"]]})}
+function loanPayoff(kind,i){const c=C(),l=loanList()[+i];if(!l)return R("That loan is gone.",false);const amt=kind==="all"?l.bal:kind==="some"?Math.min(l.bal,Math.max(0,Math.floor(c.money)),Math.round(ui.repayN||0)):Math.round(l.bal/2);if(amt<1)return R("You don't have the cash for that.",false);
  if(c.money<amt)return R(`You need ${money(amt)} in cash.`,false);
  return act(0,()=>{const before=creditScore();creditRecord();c.money-=amt;l.bal-=amt;if(l.bal<=0){loanList().splice(+i,1);add("mood",5);return R("You paid off your loan."+creditDelta(before),true,null,{title:"Debt free!",tone:"yes"})}
   l.pay=loanPay(l.bal,l.rate,Math.max(1,l.left));return R(`You paid ${money(amt)} toward your loan. ${money(l.bal)} to go.`)})}

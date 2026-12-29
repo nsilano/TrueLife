@@ -25,7 +25,7 @@ c=fresh();star(c);queueP({kind:"award",step:0,ctx:{t:"A",nm:"B",noms:[{kind:"min
 // Strangers from a set leave quietly
 c=fresh();star(c);c.people=[mkPerson("cast",null,95,null,30)];c.people[0].actorContact=true;const mood=c.st.mood;yPeople();c.age++;yPeople();assert.equal(c.people.length,0);
 // Salary cannot drain a loan, one loan a year, bankruptcy clears loans and blocks new ones
-c=fresh();b=firm();b.capital=1e6;bizAction("loanDo",{pf1:1e5});assert(b.loan>0);const owed=b.loan;S.pending=null;bizAction("loanDo",{pf1:1e5});assert.equal(b.loan,owed);bizAction("salaryDo",{pf1:1e9});assert(b.salary<=Math.max(px(20000),b.capital-b.loan));
+c=fresh();b=firm();b.capital=1e6;bizAction("loanDo",{pf1:1e5});assert(b.loan>0);const owed=b.loan;S.pending=null;bizAction("loanDo",{pf1:1e5});assert.equal(b.loan,owed);bizAction("salaryDo",{pf1:1e9});assert(b.salary<=Math.max(px(20000),b.capital),"the cash is the only limit without a board");
 b.loan=0;b.net=1e9;b.capital=1e12;bizAction("salaryDo",{pf1:5e11});assert.equal(b.salary,5e11,"no limit without debt");
 c=fresh();b=firm();c.money=-5e8;c.loans=[{id:"L1",name:"x",orig:1,bal:5e6,rate:.1,pay:1,left:3}];bankrupt();assert.equal(c.biz,null);assert.equal(c.loans.length,0);assert.equal(loanLimit(),0);c.age+=8;c.money=1e6;assert(loanLimit()>0);
 // Demand drifts
