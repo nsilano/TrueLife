@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- AI company: price sliders work, carried-over companies keep their subscribers, models are named by the player (web only).
 - Old saves: every company is brought up to date as it loads, and one failing screen part no longer blanks the game (web only).
 - **Shops, farming, mines and oil on iPhone (web + Swift, 2026-12-28):** level with the web. Every one of the 90 businesses now passes the web match check.
 - **Device and vehicle makers on iPhone (web + Swift, 2026-12-28):** level with the web for cars, motorcycles, bikes, boats, planes, drones, robotics, electronics, batteries, consoles, phones, chips and toys. `TrueLife/Core/CarMaker.swift`.
@@ -257,6 +258,27 @@ _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Fixed (AI company: price slider, carried-over companies, user counts) and Added (name your models) – 2026-12-29, Claude
+**What the owner asked for:** "I can't change subscription price, the slider moves but the number doesn't change"; "are subscribers different from users"; "every single year I [lose] subs and money"; "let me name the model whatever I want".
+
+**What changed for the player:**
+- Every popup slider now shows the number it is set to (most never did).
+- AI companies carried over from before the rebuild had far more subscribers than their model could hold, so they fell every year. Their model is now level with the rivals' and known well enough to keep them. Companies already carried over are put right once.
+- The AI screens show users, paying and free together, and say why subscribers are falling or what holds them back.
+- You name each model when you start training it (type one, or tap Random name), and can rename any model. New companies start with "Model 1".
+
+**How it works (code):**
+- Web: `ui.js` slider `input` handler updates the label beside any popup slider; new `text` form field and `randname`. `work.js` `aiLevel`, `aiKeep`, `aiHeal` (run from `bizUpkeep`, save flag `play.v`), `aiWhy`, `aiUsers`, `aiClean`, `aiNameAsk`, model field `name`.
+- Swift: none.
+
+**Web ↔ Swift parity:** web only (Swift TODO: the carried-over fix, naming, wording).
+
+**Tests:** new `web/test/sliders.js` (1,000+ sliders), `old_saves.js` and `ai_company.js` extended: PASS. `takeover`, `main_menu` PASS. `business_ways`: one careless-play money check on biotech failed by chance (not touched).
+
+**Files touched:** `web/src/work.js`, `web/src/ui.js`, `web/test/sliders.js`, `web/test/old_saves.js`, `web/test/ai_company.js`, `web/dist/`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** steadier subscriber numbers, demand that never falls, slower rivals, stronger pull for better models, clearer computing power, then quality options, ads and company deals.
 
 ### Changed (iPhone: shops, farming, mines and oil match the web) – 2026-12-28, Claude
 **What the owner asked for:** "Yes do it all": bring the new business decisions to iPhone now.

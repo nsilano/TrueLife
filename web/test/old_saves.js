@@ -35,6 +35,7 @@ for(const [name,rev] of Object.entries(OLD)){
   if(back&&back!=="no year kept")e.push("back: "+back);else e.push(...(await now.ev("look()")).map(x=>"back "+x));
   await load(s.raw);const y=await now.ev(years);if(y)e.push("years: "+y);else e.push(...(await now.ev("look()")).map(x=>"later "+x));
   if(id==="ai"){first=s;
+   await load(s.raw);const k=await now.ev(`(()=>{const b=C().biz,p=b.play;return{subs:p.subs,hold:aiTarget(b).paid/p.subs,lag:aiLag(p),why:aiWhy(b),v:p.v}})()`);ok(name+": the AI company can keep its subscribers, and the screen says where they're heading",k.v===1&&k.hold>.9&&(name!=="before_ai"||k.lag<=8)&&/Next year: about/.test(k.why),k);
    // Left to an heir.
    await load(s.raw);const h=await now.ev(`(()=>{try{const c=C(),k=mkPerson("child","female",24,c.last,80);c.people.push(k);c.alive=false;const L=heirKids();if(!L.length)return"no heir";const r=continueAs(L[0].id);if(!r.ok)return r.m;renderMain();return C().biz?"":"not inherited"}catch(e){return e.message}})()`);
    if(h)e.push("heir: "+h);else e.push(...(await now.ev("look()")).map(x=>"heir "+x));

@@ -3094,7 +3094,7 @@ const bizPlay=b=>BIZ_PLAY[b?.ind]||null;
 function bizPlayOn(b){const P=bizPlay(b);if(P&&!b.play){b.products=[];P.start(b)}else if(P?.way&&WAY[P.way].stale?.(b)){const old=b.play;P.start(b);WAY[P.way].carry(b,old)}return P}
 // A save made before an update can hold a company without what the game reads now, so it is brought up to date as it loads.
 // It keeps everything it had; only what is missing is filled in.
-const BIZ_FIX={guests:b=>{crFix(b);rivFix(b)},fleet:b=>fltFix(b),soft:b=>{swFix(b);softMore(b)},shelf:b=>roadFix(b),land:b=>landFix(b),dig:b=>digFix(b)};
+const BIZ_FIX={guests:b=>{crFix(b);rivFix(b)},fleet:b=>fltFix(b),soft:b=>{swFix(b);softMore(b)},shelf:b=>roadFix(b),ai:b=>aiHeal(b),land:b=>landFix(b),dig:b=>digFix(b)};
 function bizUpkeep(){const b=S?.c?.biz;if(!b)return;try{const P=bizPlayOn(b);if(!P||!b.play)return;if(motorIs(b))mkFix(b);BIZ_FIX[P.way]?.(b)}catch(e){console.error(e)}}
 // What the company's own things are worth. A fault here must never stop the rest of the game from drawing.
 const bizAssets=b=>{try{return b.play&&bizPlay(b)?.assets?.(b)||0}catch(e){console.error(e);return 0}};
@@ -6707,8 +6707,12 @@ const AI={
  // company, model, price a month, how close to the newest technology each skill gets
  riv:[["OpenWindow","ChattyPal",20,[.86,.86,.79,.9,.88,.74]],["Anthropomorph","Clyde",22,[.91,.83,.94,.85,.4,.96]],["Gigglesoft","Gemstone",18,[.8,.93,.76,.76,.93,.82]],["DeepThrift","Bargain",7,[.76,.68,.78,.64,.46,.52]]]};
 const aiK=b=>bizPx(bizInd(b.ind).cost),aiN=n=>n>=1e9?(n/1e9).toFixed(1)+"B":n>=1e6?(n/1e6).toFixed(n>=1e7?0:1)+"M":n>=1e3?Math.round(n/1e3)+"K":String(Math.round(n));
-const aiName=m=>m.fam+" "+m.ver,aiAvg=sk=>Math.round(sk.reduce((t,x)=>t+x,0)/6),aiSeg=(sk,w)=>sk.reduce((t,x,i)=>t+x*AI.skill[i][w],0);
+const aiName=m=>m.name||m.fam+" "+m.ver,aiAvg=sk=>Math.round(sk.reduce((t,x)=>t+x,0)/6),aiSeg=(sk,w)=>sk.reduce((t,x,i)=>t+x*AI.skill[i][w],0);
 const aiLive=p=>p.models.filter(m=>m.st==="live").sort((x,y)=>aiAvg(y.sk)-aiAvg(x.sk)),aiTop=p=>aiLive(p)[0],aiBusy=p=>p.models.find(m=>m.st==="training");
+// A typed name, without the few characters that would upset a screen, and short enough to fit a row.
+const aiClean=t=>[...String(t??"").replace(/[<>&"`\\|{}$]/g,"").replace(/\s+/g," ").trim()].slice(0,18).join("").trim();
+const aiRandName=p=>wNew(AI.fam,p.models.map(m=>m.fam))+" "+ri(1,9);
+const aiNameAsk=(title,text,go,label,was)=>bizAsk(title,text,[],[[label,go],["Never mind","cancel"]],{form:[{id:"ainame",type:"text",label:"Name",val:was||"",rand:1}]});
 // The newest and best live model gets most people. Every older one keeps a few who won't move.
 const aiSplit=(p,m)=>{const L=aiLive(p),n=L.length;return m.st!=="live"?0:m===L[0]?1-.15*(n-1):.15};
 const aiSum=(p,f)=>aiLive(p).reduce((t,m)=>t+aiSplit(p,m)*f(m),0),aiW=m=>AI.size[m.size][4]*(m.focus===1?.6:1);
@@ -6749,8 +6753,8 @@ const aiAdoptCost=b=>Math.round(Math.max(aiK(b)*.25,(b.rev||0)*.08));
 function aiAim(b,o){const p=b.play,par=p.models.find(m=>m.id===o.parent),q=Math.max(.65,Math.min(1.15,.95+(cineCrew(b,"Researcher")-55)/200+(bizBrain(b)-24)/400+(p.lab?.05:0)));
  return o.pts.map((n,i)=>{const from=par?Math.min(p.tech,par.sk[i]*.95):p.tech*.4;return from+(p.tech-from)*Math.min(1,(1-Math.exp(-n*AI.size[o.size][1]*AI.time[o.time][2]/3))*q)})}
 function aiMake(b,o){const p=b.play,par=p.models.find(m=>m.id===o.parent),T=AI.time[o.time],flop=ch(T[4]);
- const sk=aiAim(b,o).map(x=>Math.round(Math.max(5,Math.min(p.tech,x+ri(-3,3)-(flop?14:0))))),fam=par?par.fam:o.fam||wNew(AI.fam,p.models.map(m=>m.fam)),ver=par?Math.max(...p.models.filter(m=>m.fam===fam).map(m=>m.ver))+1:1;
- const m={id:uid(),fam,ver,sk,size:o.size,focus:o.focus,safe:o.safe,st:"training",left:T[1],born:C().age,flop,par:par?.id};p.models.push(m);if(!m.left)aiDone(b,m);return m}
+ const sk=aiAim(b,o).map(x=>Math.round(Math.max(5,Math.min(p.tech,x+ri(-3,3)-(flop?14:0))))),name=aiClean(o.name),fam=par?par.fam:name||"Model",ver=par?Math.max(...p.models.filter(m=>m.fam===fam).map(m=>m.ver))+1:1;
+ const m={id:uid(),fam,ver,name:name||undefined,sk,size:o.size,focus:o.focus,safe:o.safe,st:"training",left:T[1],born:C().age,flop,par:par?.id};p.models.push(m);if(!m.left)aiDone(b,m);return m}
 // Training is over. It waits for you to say what happens to it.
 function aiDone(b,m){const p=b.play,S_=AI.safe[m.safe];m.st="ready";m.left=0;m.born=C().age;p.trust=clamp(p.trust+S_[3]);if(ch(S_[2]*Math.max(.1,1.5-m.sk[5]/p.tech)))p.scandal=m.id;p.ask=m.id}
 // The three skills that changed the most, for the card that asks what to do with a new model.
@@ -6765,10 +6769,22 @@ function aiRelease(b,m,keep){const p=b.play,was=aiTop(p);m.st="live";if(!keep)fo
 function aiRetire(b,m,quiet){const p=b.play,share=aiSplit(p,m);if(m.st!=="live"){m.st="off";return 0}m.st="off";m.end=C().age;const to=aiTop(p),soft=m.bye!=null&&m.bye<C().age;m.bye=null;
  if(!to){m.had={paid:p.subs,biz:p.biz,free:p.free};p.subs=p.biz=p.free=0;return 1}const d=aiAvg(to.sk)-aiAvg(m.sk),f=(d>=0?.05:Math.min(.5,.2-d/50))*(soft?.4:1);p.subs*=1-share*f;p.free*=1-share*f;p.biz*=1-Math.min(.8,share*f*(soft?1:2));
  if(d<0){bizBrand(b,-Math.round(share*(soft?5:12)));p.trust=clamp(p.trust-Math.round(share*8))}return share*f}
-function aiStart(b,p){const big=b.locs>1?b.locs:1;b.locs=1;Object.assign(p,{yr:0,ceil:60,tech:60,next:ri(2,4),price:aiFair(),freeOn:true,bizOn:false,subs:0,biz:0,free:0,aware:.02*big*big,trust:60,chip:1,peak:0,lab:false,rent:250000,dcs:[],models:[],ask:null,scandal:null,boss:true,draft:null,adopting:0});
+function aiStart(b,p){const big=b.locs>1?b.locs:1;b.locs=1;Object.assign(p,{yr:0,ceil:60,tech:60,next:ri(2,4),price:aiFair(),freeOn:true,bizOn:false,subs:0,biz:0,free:0,aware:.02*big*big,trust:60,chip:1,peak:0,lab:false,rent:250000,dcs:[],models:[],ask:null,scandal:null,boss:true,draft:null,adopting:0,v:1});
  p.riv=AI.riv.map(([co,fam,price,k])=>({co,fam,ver:ri(2,4),price:bizPx(price),k,sk:k.map(x=>Math.round(60*x*.9)+ri(-3,3)),tech:60,hype:1}));
- p.models=[{id:uid(),fam:pick(AI.fam),ver:1,sk:[30,32,28,33,24,30].map(x=>x+ri(-3,3)),size:1,focus:0,safe:1,st:"live",born:C().age}];
+ p.models=[{id:uid(),fam:"Model",ver:1,sk:[30,32,28,33,24,30].map(x=>x+ri(-3,3)),size:1,focus:0,safe:1,st:"live",born:C().age}];
  coList(b).forEach((x,k)=>{if(AI.riv[k])x.name=AI.riv[k][0]});const T=aiTarget(b);p.subs=T.paid;p.free=T.free}
+// A company carried over from before models keeps its footing: a model level with the rivals', and known well enough to hold the customers it has.
+const aiLevel=(p,x)=>{const m=aiTop(p);if(m)m.sk=m.sk.map((s,i)=>Math.max(s,Math.round(Math.min(p.tech,p.riv.reduce((t,r)=>t+r.sk[i],0)/p.riv.length*x))))};
+function aiKeep(b){const p=b.play,T=aiTarget(b).paid;if(T>0&&p.subs>T)p.aware=Math.min(1,p.aware*p.subs/T)}
+// Companies carried over before this was so are put right once. One that never trained anything gets the level model too.
+function aiHeal(b){const p=b.play;if(p.v)return;p.v=1;if(p.models.length===1&&!p.models[0].par&&p.aware>=.05)aiLevel(p,.97);aiKeep(b)}
+// The two numbers together, so they add up wherever they show.
+const aiUsers=p=>aiN(p.subs+p.free)+" users: "+aiN(p.subs)+" paying, "+aiN(p.free)+" free",aiAtWork=p=>p.biz>=1?", plus "+aiN(p.biz)+" at work":"";
+// Why the number of subscribers is heading where it is.
+function aiWhy(b){const p=b.play,lag=aiLag(p),need=aiNeed(p),avg=p.riv.reduce((t,r)=>t+r.price,0)/p.riv.length,
+ why=[!aiTop(p)&&"you have no model out",aiTop(p)&&lag>3&&"your best model is "+lag+" points behind a rival",p.price>avg*1.25&&"you charge more than rivals",aiRoom(b,need).all<need*.97&&"there isn't enough computing",p.trust<45&&"the public doesn't trust you"].filter(Boolean),
+ next=aiNext(b).paid,dir=next>p.subs*1.03?1:next<p.subs*.97?-1:0;
+ return aiUsers(p)+aiAtWork(p)+". "+(p.freeOn?"About 1 in 5 users pays, so better models and fairer prices bring in both. ":"")+"Next year: about "+aiN(next)+" paying."+(dir<0?" Losing them because "+(why.join(", and ")||"fewer people have heard of you than pay you now")+".":why.length?" Holding you back: "+why.join(", and ")+".":dir>0?" Word is spreading.":"")}
 // A year of technology: a little every year, and now and then a leap that leaves everybody's best model looking old.
 function aiTech(b,rows){const p=b.play;p.ceil+=2;p.tech+=2;if(p.yr>=p.next){const n=ri(10,16),own=p.lab&&ch(.4);p.ceil+=n;p.next=p.yr+ri(2,5);if(own)p.tech=p.ceil;
   for(const r of p.riv)r.lag=own?2:ri(0,1);
@@ -6778,7 +6794,7 @@ WAY.ai={bar:"trust",matters:"better models, the price, enough computing",goods:"
  start:(b,p)=>aiStart(b,p),
  // Companies from before models existed keep their users, as one model and enough computing for them.
  stale:b=>!b.play.models,carry(b,old){const n=Math.pow((old.users||30)/100,1.7)*5e7*Math.pow(Math.max(1,b.locs),.9),p=b.play,q=Math.min(10,Object.values(old.feat||{}).reduce((t,x)=>t+x,0));b.locs=1;p.yr=Math.min(12,b.years||0);p.ceil=p.tech=60+p.yr*4;p.next=p.yr+ri(2,4);
-  for(const r of p.riv){r.tech=p.tech;r.sk=r.k.map(x=>Math.round(p.tech*x*.9))}p.models[0].sk=p.models[0].sk.map(()=>Math.round(p.tech*(.55+q/40)));p.subs=n*.2;p.free=n*.8;p.aware=Math.min(1,.05+n/3e8)},
+  for(const r of p.riv){r.tech=p.tech;r.sk=r.k.map(x=>Math.round(p.tech*x*.9))}aiLevel(p,.94+q*.012);p.subs=n*.2;p.free=n*.8;p.aware=Math.min(1,.05+n/3e8);aiKeep(b)},
  sum(b,M,luck){const y=aiNext(b,luck),m=aiMoney(b,y),p=b.play;if(luck)p.y=y;return{rev:m.rev,cogs:m.cogs,rows:[["Subscribers",aiN(y.paid)+(y.biz>=1?" + "+aiN(y.biz)+" at work":"")],y.lost>.03?["Turned away",wPct(y.lost)+" of the demand"]:["Computing",money(Math.round(m.rent+m.power))]]}},
  turn(b,M,y,rows){const p=b.play,x=p.y||aiNext(b),was=p.subs;p.subs=x.paid;p.biz=x.biz;p.free=x.free;p.y=null;p.yr++;p.adopting=0;p.peak=Math.max(y.rev,(p.peak||0)*.97);
   if(x.lost>.05){bizBrand(b,-Math.round(x.lost*30));p.trust=clamp(p.trust-Math.round(x.lost*15));rows.push(["Slow and down","Not enough computing"])}
@@ -6797,11 +6813,11 @@ WAY.ai={bar:"trust",matters:"better models, the price, enough computing",goods:"
  // Somebody running the place for you keeps up with the technology, keeps the model fresh and rents what's needed.
  auto(b,rows){const p=b.play;if(!b.run)return;const top=aiTop(p),r=p.models.find(m=>m.st==="ready");if(r){if(!top||aiAvg(r.sk)>aiAvg(top.sk)){aiRelease(b,r);rows.push(["Released",aiName(r)])}else r.st="off";p.ask=null}
   p.boss=true;if(p.tech<p.ceil&&aiAdoptCost(b)<b.capital*.3){const n=aiAdoptCost(b);b.capital-=n;p.spent=(p.spent||0)+n;p.tech=p.ceil;p.adopting=1}
-  if(!aiBusy(p)&&(!top||aiLag(p)>3)){const size=aiCost(b,2)<b.capital*.4?2:aiCost(b,1)<b.capital*.6?1:0,n=aiCost(b,size);if(n<=b.capital){b.capital-=n;p.spent=(p.spent||0)+n;const m=aiMake(b,{size,time:1,safe:1,focus:0,pts:[2,2,2,2,2,2],parent:top?.id});rows.push(["Training",aiName(m)])}}},
- screen(b){const p=b.play,lag=aiLag(p),st=m=>m.st==="live"?aiN((p.subs+p.free)*aiSplit(p,m))+" users"+(m.bye!=null?" · shutting down":""):m.st==="ready"?"Finished, not released":"Training · "+m.left+" year"+(m.left>1?"s":"")+" left";
-  return sec("Your models")+p.models.filter(m=>m.st!=="off").sort((x,y)=>y.born-x.born).map(m=>wGo("model:"+m.id,aiName(m),st(m),"brain","brain",m.st==="training"?{}:{bar:Math.max(3,Math.min(100,Math.round(aiAvg(m.sk)/p.ceil*100)))})).join("")
+  if(!aiBusy(p)&&(!top||aiLag(p)>3)){const size=aiCost(b,2)<b.capital*.4?2:aiCost(b,1)<b.capital*.6?1:0,n=aiCost(b,size);if(n<=b.capital){b.capital-=n;p.spent=(p.spent||0)+n;const m=aiMake(b,{size,time:1,safe:1,focus:0,pts:[2,2,2,2,2,2],parent:top?.id,name:top?.name?mkNextName(top.name):""});rows.push(["Training",aiName(m)])}}},
+ screen(b){const p=b.play,lag=aiLag(p),st=m=>m.st==="live"?aiN((p.subs+p.free)*aiSplit(p,m))+" of your "+aiN(p.subs+p.free)+" users"+(m.bye!=null?" · shutting down":""):m.st==="ready"?"Finished, not released":"Training · "+m.left+" year"+(m.left>1?"s":"")+" left";
+  return card(null,`<div class="muted">${aiWhy(b)}</div>`)+sec("Your models")+p.models.filter(m=>m.st!=="off").sort((x,y)=>y.born-x.born).map(m=>wGo("model:"+m.id,aiName(m),st(m),"brain","brain",m.st==="training"?{}:{bar:Math.max(3,Math.min(100,Math.round(aiAvg(m.sk)/p.ceil*100)))})).join("")
   +wGo("train","Train a New Model",aiBusy(p)?"One is in training":p.ran===p.yr?"Next year":!aiTop(p)?"You have nothing out":lag>8?"You're "+lag+" points behind":lag>0?"A rival is ahead":"You're in front","spark","laptop_code",{off:!!aiBusy(p)||p.ran===p.yr})
-  +sec("The business")+wRow("price","Subscriptions",money(p.price)+" a month · "+aiN(p.subs)+" pay","coin","coins_stack")
+  +sec("The business")+wRow("price","Subscriptions",money(p.price)+" a month · "+aiN(p.subs)+" paying, "+aiN(p.free)+" free","coin","coins_stack")
   +wGo("dc","Computing Power",(n=>"Need "+aiN(n)+" · have "+aiN(aiRoom(b,n).all))(aiNeed(p)),"home","laptop_code")
   +wGo("tech","Technology",p.tech<p.ceil?"A breakthrough to adopt":p.lab?"Your research lab is looking":"Up to date","spark","brain")
   +wGo("market","The Competition",aiRivals(b).length+" rivals","people","chart_arrow")+wGo("old","Retired Models",p.models.filter(m=>m.st==="off").length+" in the drawer","doc","clipboard",{off:!p.models.some(m=>m.st==="off")})},
@@ -6811,13 +6827,13 @@ WAY.ai={bar:"trust",matters:"better models, the price, enough computing",goods:"
    const act=m.st==="ready"?(top?wRow("swap|"+m.id,"Replace "+aiName(top),"Everyone moves to this one","spark","brain")+wRow("both|"+m.id,"Run Both","Each one needs its own computing","people","brain"):wRow("swap|"+m.id,"Release It","Put it in front of people","spark","brain"))
     :m.st==="live"?wGo("train:"+m.id,"Train Its Successor",aiBusy(p)?"One is in training":p.ran===p.yr?"Next year":"Starts from what this one knows","spark","laptop_code",{off:!!aiBusy(p)||p.ran===p.yr})+(m.bye==null?wRow("bye|"+m.id,"Announce It'll Shut Down","Fewer people leave if they're warned","chat","clipboard"):wRow("unbye|"+m.id,"Keep It After All","Take the announcement back","chat","clipboard"))+wRow("stop|"+m.id,"Shut It Down Now","Frees its computing","exit","clipboard")
     :m.st==="off"?wRow("back|"+m.id,"Bring It Back",money(Math.round(aiK(b)*.02)),"spark","brain"):"";
-   return{title:aiName(m),html:card(null,`<div class="muted">${head}</div>`+skills)+act}}
-  if(id==="train"){if(aiBusy(p))return null;const par=p.models.find(m=>m.id===arg&&m.st!=="training");let d=p.draft;if(!d||d.parent!==par?.id)d=p.draft={pts:[2,2,2,2,2,2],size:1,time:1,safe:1,focus:par?.focus||0,parent:par?.id,fam:par?par.fam:wNew(AI.fam,p.models.map(x=>x.fam))};
-   const left=AI.points-d.pts.reduce((t,x)=>t+x,0),aim=aiAim(b,d),cost=aiCost(b,d.size,d.time,d.safe),name=par?par.fam+" "+(Math.max(...p.models.filter(m=>m.fam===par.fam).map(m=>m.ver))+1):d.fam+" 1",set=(k,t,v,note)=>wRow("set|"+k,t+": "+v,note,"wrench","maintenance_wrench");
-   return{title:par?"A successor":"A new model",html:card(null,il("Name",name)+il("Effort left to place",String(left))+il("Cost",money(cost))+il("Company capital",money(b.capital))+`<div class="muted">Tap a skill to put more effort into it. Past five it goes back to none.</div>`+(p.tech<p.ceil?`<div class="muted">You haven't adopted the latest breakthrough (see Technology), so this model stops at ${p.tech}, not ${p.ceil}.</div>`:""))
+   const ren=wRow("rename|"+m.id,"Rename It","Call it whatever you like","doc","clipboard");
+   return{title:aiName(m),html:card(null,`<div class="muted">${head}</div>`+skills)+act+ren}}
+  if(id==="train"){if(aiBusy(p))return null;const par=p.models.find(m=>m.id===arg&&m.st!=="training");let d=p.draft;if(!d||d.parent!==par?.id)d=p.draft={pts:[2,2,2,2,2,2],size:1,time:1,safe:1,focus:par?.focus||0,parent:par?.id};
+   const left=AI.points-d.pts.reduce((t,x)=>t+x,0),aim=aiAim(b,d),cost=aiCost(b,d.size,d.time,d.safe),set=(k,t,v,note)=>wRow("set|"+k,t+": "+v,note,"wrench","maintenance_wrench");
+   return{title:par?"A successor":"A new model",html:card(null,il("Name","You choose when you start")+il("Effort left to place",String(left))+il("Cost",money(cost))+il("Company capital",money(b.capital))+`<div class="muted">Tap a skill to put more effort into it. Past five it goes back to none.</div>`+(p.tech<p.ceil?`<div class="muted">You haven't adopted the latest breakthrough (see Technology), so this model stops at ${p.tech}, not ${p.ceil}.</div>`:""))
     +AI.skill.map(([n,x],i)=>wRow("pt|"+i,n+" "+("●".repeat(d.pts[i])||"–"),(par?par.sk[i]+" now · ":"")+"about "+Math.round(aim[i])+" · rival "+aiBest(p,i),"spark","brain",{bar:Math.max(3,Math.min(100,Math.round(aim[i]/p.ceil*100)))})).join("")
-    +sec("How")+set("size","Size",AI.size[d.size][0],"Bigger gets further and costs more to run")+set("time","Time",AI.time[d.time][0],d.time?"Longer gets further":"Riskier and weaker, out today")+set("safe","Safety",AI.safe[d.safe][0],"Skipping it invites scandals")+set("focus","Built",d.focus?"Cheap to run":"For quality",d.focus?"Needs 40% less computing":"Needs its full share of computing")
-    +(par?"":wRow("rename","Another Name",d.fam,"doc","clipboard"))+wRow("train","Start Training",money(cost)+(left?" · "+left+" effort unused":""),"spark","laptop_code")}}
+    +sec("How")+set("size","Size",AI.size[d.size][0],"Bigger gets further and costs more to run")+set("time","Time",AI.time[d.time][0],d.time?"Longer gets further":"Riskier and weaker, out today")+set("safe","Safety",AI.safe[d.safe][0],"Skipping it invites scandals")+set("focus","Built",d.focus?"Cheap to run":"For quality",d.focus?"Needs 40% less computing":"Needs its full share of computing")+wRow("train","Start Training",money(cost)+(left?" · "+left+" effort unused":""),"spark","laptop_code")}}
   if(id==="dc"){const need=aiNeed(p),R_=aiRoom(b,need),t=aiBusy(p);return{title:"Computing Power",html:card(null,il("Users need room for",aiN(need))+il("Your data centers",aiN(R_.own)+(t?" · some is training":""))+(aiComing(p)?il("Being built",aiN(aiComing(p))):"")+il("Rented now",aiN(R_.rent))
     +il("Rent, per user a year",money(Math.round(aiRent(b))))+il("Own, power per user a year",money(Math.round(aiPower(b))))+`<div class="muted">Too little and it goes slow, and people leave. Too much and you pay for it anyway.</div>`)
    +wRow("boss","Operations Manager",p.boss?"Rents what you're short of, for 12% extra":"Not hired: you set the rent","id","job_executive")+(p.boss?"":wRow("rent","Rented Computing",aiN(p.rent)+" users · "+money(Math.round(p.rent*aiRent(b)))+" a year","coin","coins_stack"))
@@ -6831,9 +6847,11 @@ WAY.ai={bar:"trust",matters:"better models, the price, enough computing",goods:"
  act(b,op,a,v){const p=b.play,m=p.models.find(x=>x.id===a),d=p.draft,quiet=R("",false);
   if(op==="pt"){if(!d)return quiet;const i=wNum(a,0,5,0),left=AI.points-d.pts.reduce((t,x)=>t+x,0);d.pts[i]=d.pts[i]<AI.most&&left>0?d.pts[i]+1:0;return quiet}
   if(op==="set"){if(!d||!["size","time","safe","focus"].includes(a))return quiet;d[a]=(d[a]+1)%{size:4,time:3,safe:3,focus:2}[a];return quiet}
-  if(op==="rename"){if(!d)return quiet;d.fam=wNew(AI.fam,[d.fam,...p.models.map(x=>x.fam)]);return quiet}
-  if(op==="train"){if(aiBusy(p))return bizNo("One model in training at a time.");if(p.ran===p.yr)return bizNo("Your team has only just finished a run. They can start the next one next year.");if(!d)return bizNo("Choose what to train first.");const o={...d,pts:d.pts.slice()};if(!o.pts.some(x=>x))return bizNo("Put some effort into at least one skill.");
-   const n=aiCost(b,o.size,o.time,o.safe),no=wBuy(b,n);if(no)return no;const x=aiMake(b,o);p.ran=p.yr;p.draft=null;ui.stack=ui.stack.filter(s=>!String(s.arg||"").startsWith("train"));return bizDone(x.st==="ready"?aiName(x)+" is ready":"Training started",x.st==="ready"?"Rushed and finished. Open it to decide what happens to it.":aiName(x)+" is learning. It cost "+money(n)+", and your data centers will hum about it.")}
+  if(op==="rename"){if(!m)return quiet;return aiNameAsk("Rename "+aiName(m),"Up to 18 letters and numbers.","pl_renameDo|"+m.id,"Save the name",aiName(m))}
+  if(op==="renameDo"){const n=aiClean(v.ainame);if(!m||!n)return bizNo("It needs a name.");m.name=n;return bizDone("Renamed","From now on it answers to "+n+". Mostly.")}
+  if(op==="train"||op==="trainDo"){if(aiBusy(p))return bizNo("One model in training at a time.");if(p.ran===p.yr)return bizNo("Your team has only just finished a run. They can start the next one next year.");if(!d)return bizNo("Choose what to train first.");const o={...d,pts:d.pts.slice()};if(!o.pts.some(x=>x))return bizNo("Put some effort into at least one skill.");
+   const n=aiCost(b,o.size,o.time,o.safe);if(op==="train")return aiNameAsk("Name your model",d.parent?"What should the successor to "+aiName(p.models.find(x=>x.id===d.parent)||{fam:"it",ver:""})+" be called?":"What should the new model be called?","pl_trainDo","Start training · "+money(n));
+   o.name=aiClean(v.ainame);if(!o.name)return bizNo("It needs a name. Type one, or tap Random name.");const no=wBuy(b,n);if(no)return no;const x=aiMake(b,o);p.ran=p.yr;p.draft=null;ui.stack=ui.stack.filter(s=>!String(s.arg||"").startsWith("train"));return bizDone(x.st==="ready"?aiName(x)+" is ready":"Training started",x.st==="ready"?"Rushed and finished. Open it to decide what happens to it.":aiName(x)+" is learning. It cost "+money(n)+", and your data centers will hum about it.")}
   if(op==="swap"||op==="both"){if(!m||m.st!=="ready")return bizNo("It isn't waiting any more.");aiRelease(b,m,op==="both");return bizDone(aiName(m)+" is out",(m.flop?"People have noticed it isn't very good.":"People are asking it things already.")+(op==="both"?" Both models are running, and both need computing.":""))}
   if(op==="back"){if(!m||m.st!=="off")return bizNo("It's already on.");if(aiLive(p).length>=3)return bizNo("Three models at once is all your team can keep up.");const no=wBuy(b,Math.round(aiK(b)*.02));if(no)return no;const only=!aiTop(p);m.st="live";m.end=null;if(!m.missed){m.missed=1;p.trust=clamp(p.trust+3)}if(only){const T=aiTarget(b),h=m.had,most=(k)=>Math.min(T[k]*.4,h?h[k]*.6:1/0);p.subs=most("paid");p.free=most("free");p.biz=most("biz")}return bizDone("It's back",aiName(m)+" is running again. It says it missed you, which is worrying.")}
   if(op==="bye"){if(!m||m.st!=="live")return bizNo("It isn't running.");m.bye=C().age;return bizDone("Announced",aiName(m)+" shuts down when this year is out. People have time to get used to it.")}
