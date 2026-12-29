@@ -25,8 +25,19 @@ ok("the rows add up to what users need",await ev(`(()=>{const L=aiLoad(C().biz),
 ok("unfinished campuses say what's coming and when",await ev(`(()=>{const b=C().biz;b.play.dcs=[{k:3,n:2,left:2}];const o=bizOver(b);return !!o&&/\\+200M ready in 2 years/.test(o.sub)})()`));
 ok("an old save's block of campuses counts in full",await ev(`(()=>{const b=C().biz,p=b.play;p.dcs=[{k:3,n:2,left:0},{k:1,n:3,left:0}];return aiOwn(p)===206e6&&p.dcs.length===5})()`));
 // Building says how long it lasts, growth waits in line instead of spilling over, and the free plan can be tightened.
-await ev(`(()=>{const b=C().biz,p=b.play;ui.modal=null;ui.buy=null;p.boss=0;p.rent=0;p.subs=30e6;p.biz=0;p.free=40e6;p.models=p.models.filter(m=>m.st!=="training");p.dcs=[{k:3,n:1,left:0}];ui.stack=[{id:"work"},{id:"biz"},{id:"bizway",arg:"dc"}];renderMain()})()`);
+await ev(`(()=>{const b=C().biz,p=b.play;ui.modal=null;ui.buy=null;p.boss=0;p.rent=0;p.subs=30e6;p.biz=0;p.free=40e6;p.models=p.models.filter(m=>m.st!=="training");p.dcs=[{k:3,n:1,left:0}];C().country="United States";b.capital=81e9;ui.stack=[{id:"work"},{id:"biz"},{id:"bizway",arg:"dc"}];renderMain()})()`);
 await p.click('#pgbody [data-x="bizway|building:3"]');await p.click('#pgbody [data-x="pl_dc|3"]');ok("a new campus says how long it lasts",/Enough for/.test(await p.textContent("#mdl")),(await p.textContent("#mdl")).slice(0,200));
+const quote=async n=>await p.textContent("#pfamt")===await ev("countText("+n+",+document.getElementById('ain').dataset.each,true)");
+ok("a campus shows its construction total at one",await quote(1));
+await p.click('#mdl [data-x="ain|1"]');ok("plus updates the construction total",await quote(2));
+await p.locator("#ain").fill("4");ok("the slider shows the total for four campuses",await quote(4));
+ok("the capacity estimate stays visible alongside the total",/Enough for/.test(await p.textContent("#mdl")));
+await p.click('#mdl [data-x="ain|-1"]');ok("minus updates the construction total",await quote(3));
+await p.click("#pfamt");await p.fill("#rgtype","4");await p.press("#rgtype","Enter");ok("typing a quantity updates the total",await quote(4));
+ok("the build quote fits 375x667",await p.evaluate(()=>{const m=document.getElementById("mdl"),r=m.getBoundingClientRect();return m.scrollHeight<=m.clientHeight+2&&r.top>=0&&r.bottom<=668}));
+const cost=await ev("+document.getElementById('ain').dataset.each*4"),cash=await ev("C().biz.capital");
+await p.click('#mdl [data-x="pl_dcDo|3"]');ok("the displayed construction total is what the company pays",await ev("C().biz.capital")===cash-cost);
+
 ok("a full company queues new users and loses none",await ev(`(()=>{const b=C().biz,p=b.play;p.dcs=[{k:3,n:1,left:0}];p.subs=aiNeed(b)>0?p.subs*(98e6/aiNeed(b)):p.subs;p.free=0;p.subs*=98e6/aiNeed(b);const x=aiNext(b);return x.need<=104e6&&x.lost===0})()`));
 await ev(`(()=>{ui.buy=null;ui.modal=null;const p=C().biz.play;p.freeOn=true;p.freeLim=false;p.free=40e6;ui.stack=[{id:"work"},{id:"biz"},{id:"bizway",arg:"plans"}];renderMain()})()`);
 const f0=await ev("aiNeed(C().biz)");await p.click('#pgbody [data-x="pl_freeplan"]');await p.click('#mdl [data-x="pl_freelim"]');ok("a limited free plan takes less computing",await ev("C().biz.play.freeLim")&&await ev("aiNeed(C().biz)")<f0);

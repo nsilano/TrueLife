@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-29 by ChatGPT · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- Web: All AI data center build sliders show the exact total construction cost beside the count, with the capacity-duration estimate retained.
 - AI computing demand grows slower, new users queue when full, free users are slowed first, free plan can be limited (web only).
 - AI computing: users are served first and training only uses spare room, so finished data centers count in full (web only).
 - Web: Four facility pages split existing groups without changing capacity. Upgrade cooling, expand or install five-year chips. Sale value excludes upgrades and tracks original construction cost.
@@ -60,6 +61,21 @@ Older open items: riot mini-game; replace placeholder car, plane and app names b
 - One dismiss button per popup. Children appear only in Relationships. Other games' screenshots are layout references only; all text and art original.
 
 ## [Unreleased]
+
+### Fixed (data center build quantity shows total cost) – 2026-12-29, ChatGPT
+**What the owner asked for:** Restore the total construction price beside the selected number of server plants.
+
+**What changed for the player:** All four AI computing facility build prompts show quantity × unit construction price beside the count; for example 4 × $7,999,926,877 shows 4 · $31,999,707,508. The amount updates with the slider, plus/minus controls and typed quantity. The “Enough for” estimate remains unchanged.
+
+**How it works (code):** Web `ui.js`: the `dclast` summary uses the count-and-cost formatter at initial render and in `slideText`, with exact money formatting even above $1 trillion. No cost, capacity, or save-data changes.
+
+**Web ↔ Swift parity:** Web only; Swift deferred by owner.
+
+**Tests:** JS syntax and web build passed; direct execution of the formatter and slider-summary code passed for counts 1–50, trillion-dollar totals and the rent count. Added Playwright coverage in `web/test/capacity.js` for actual quantity interactions, popup fit and charged price; browser run blocked by missing Chromium executable. Swift not compiled.
+
+**Files touched:** CHANGELOG.md, IPHONE_BACKLOG.md, web/src/ui.js, web/test/capacity.js, web/dist/index.html, web/dist/version.txt.
+
+**Not done / follow-ups:** Run browser regression when Chromium is available; Swift port remains on hold.
 
 ### Changed (computing demand grows at a pace you can build for) – 2026-12-29, Claude
 **What the owner asked for:** "I build data centers and I can't keep up with it... maybe we should slow down the amount of users." and "I think it's partly cause of the free plan".
