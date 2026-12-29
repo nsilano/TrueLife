@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- AI company: any number of models can run at once (web only).
 - Companies, yours or bought, can be renamed (web only).
 - **No yearly limit on vacations (web only, 2026-12-29):** later trips in a year count for less. `vacation` in `web/src/actions.js`.
 - Staff numbers only change when the player changes them or places close (web only).
@@ -263,6 +264,21 @@ _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Changed (AI company: no limit on running models) – 2026-12-29, Claude
+**What the owner asked for:** "I also should be able to have as many running AI models as I want... I can close them as I see fit."
+
+**What changed for the player:** Any number of models can run; only you shut them down. Releasing a model offers to replace just your best one or run alongside all. The newest and best gets most users and the others share at most 45%, so models never multiply users. Each extra model costs computing (+12% each, as before); the computing page lists what each model uses.
+
+**How it works (code):** Web: `work.js` `aiSplit`, `aiRelease`, `aiLoad`, `view("model"|"dc")`, `act("back")`. Swift: none.
+
+**Web ↔ Swift parity:** web only (Swift TODO).
+
+**Tests:** `ai_company` extended (12 models) PASS; `old_saves` PASS.
+
+**Files touched:** `web/src/work.js`, `web/test/ai_company.js`, `web/dist/`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** quality options, ads, company deals.
 
 ### Added (rename your company) – 2026-12-29, Claude
 **What the owner asked for:** "Also let me rename my company."
