@@ -36,3 +36,5 @@ Swift is level with web `414c60b` (batches 1 to 6).
 - Demand pacing: waitlist, free users first, limited free plan, lower heavy-use computing, build popup 'Enough for'.
 
 - AI data center build sliders: exact total construction price beside quantity; preserve capacity-duration estimate.
+
+- Projected AI skills leaderboard, all-rival skill comparisons, explicit allocated effort controls; 0–5 year training with 12/12/16/20/25/30 points and adopted technology gains for 3–5-year projects.

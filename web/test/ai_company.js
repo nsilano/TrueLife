@@ -13,9 +13,16 @@ await ev(`window.mkco=(cash=5e8)=>{const c=C();c.country="United States";c.age=3
 await ev("mkco()");await home();await shot("company");
 ok("it opens with one model, a few users and four rivals",await ev(`(()=>{const p=C().biz.play;return aiLive(p).length===1&&p.subs>0&&p.riv.length===4&&C().biz.locs===1&&C().biz.riv[0].name===p.riv[0].co})()`));
 // Train a successor by tapping.
-await tap("bizway|train");await shot("train");ok("the training page shows every skill",await p.locator('#pgbody [data-x^="pl_pt|"]').count()===6);
-await tap("pl_pt|2");ok("with no effort left a skill goes up only after one is emptied",await ev("C().biz.play.draft.pts.join()")==="0,2,0,2,2,2"||await ev("C().biz.play.draft.pts.reduce((a,b)=>a+b)")<=12);
-await ev("C().biz.play.draft.pts=[2,2,2,2,2,2]");await tap("pl_pt|0");await tap("pl_pt|2");ok("effort moves between skills, never past twelve",await ev(`(()=>{const d=C().biz.play.draft;return d.pts[0]===0&&d.pts[2]===3&&d.pts.reduce((a,b)=>a+b)<=12})()`),await ev("C().biz.play.draft.pts"));
+await tap("bizway|train");await shot("train");ok("the leaderboard shows all six skills",await p.locator('#pgbody [data-x^="bizway|trainskill:"]').count()===6);
+await tap("bizway|trainskill:0");ok("a skill compares previous and all four rivals",/Previous:/.test(await p.textContent("#pgbody"))&&await ev("C().biz.play.riv.every(r=>document.getElementById('pgbody').textContent.includes(r.co))"));await ev("H.back()");
+await tap("bizway|traincompare");ok("all rivals can be compared by every skill",await p.locator("#pgbody .card").count()===6);await ev("H.back()");
+await tap("bizway|traintime");await tap("pl_duration|5");ok("five years gives 30 possible effort",await ev("aiEffort(C().biz.play.draft)")===30);
+await tap("bizway|traineffort");await shot("effort");await tap("pl_effortReset");ok("reset allocates five in each skill",await ev("C().biz.play.draft.pts.every(x=>x===5)"));await ev("H.back()");
+await tap("bizway|traintime");await tap("pl_duration|1");ok("shortening a run flags excess effort",await ev("aiEffortLeft(C().biz.play.draft)")===-18);
+await tap("bizway|traineffort");await tap("pl_effortReset");ok("reset respects the shorter run",await ev("C().biz.play.draft.pts.every(x=>x===2)"));
+ok("plus is disabled at full budget",await p.locator('#pgbody [data-x="pl_pt|2:1"]').isDisabled());
+await tap("pl_pt|0:-1");await tap("pl_pt|2:1");ok("effort moves one point without cycling",await ev("C().biz.play.draft.pts.join()")==="1,2,3,2,2,2");
+await ev("H.back()");
 await tap("pl_set|size");await tap("pl_set|size");await tap("pl_set|size");ok("size cycles",await ev("C().biz.play.draft.size")===0);
 const cap=await ev("C().biz.capital");await tap("pl_train");await fits("name your model");await shot("name");
 ok("no name is filled in for you",await p.inputValue("#ainame")==="");await p.click('#mdl [data-x="pl_trainDo"]');await p.waitForTimeout(150);ok("without a name nothing starts",await ev("C().biz.play.models.length")===1);

@@ -41,6 +41,32 @@ const mkco=(cash=5e8)=>{const c=C();c.country="United States";c.age=35;c.prison=
  drop(40,true);assert.equal(t.sk[0],10);drop(40,false);drop(50,false);assert.equal(t.sk[0],13);aiAdvance(b);assert.equal(t.left,1)
 }
 {
+ const b=mkco(1e12),p=b.play;p.boss=false;p.rent=1e9;p.lab=true;
+ const parent=aiTop(p),draft={pts:[2,2,2,2,2,2],size:0,time:1,safe:1,focus:1,parent:parent.id};
+ p.draft=draft;
+ assert.equal(aiEffortLeft(draft),0);
+ bizAction("pl_pt|2:1");assert.equal(draft.pts[2],2);
+ bizAction("pl_pt|0:-1");bizAction("pl_pt|2:1");assert.equal(draft.pts.join(),"1,2,3,2,2,2");
+ bizAction("pl_duration|5");assert.equal(aiEffort(draft),30);bizAction("pl_effortReset");assert(draft.pts.every(x=>x===5));
+ bizAction("pl_duration|1");assert.equal(aiEffortLeft(draft),-18);assert(!bizAction("pl_trainDo",{ainame:"Too many"}).ok);assert.equal(aiRuns(p).length,0);
+ bizAction("pl_duration|5");draft.size=3;draft.focus=0;
+ const flagshipAim=aiAvg(aiAim(b,draft)),budget={...draft,pts:[2,2,2,2,2,2],time:1,size:0,focus:1};
+ assert(flagshipAim>aiAvg(aiAim(b,budget)));assert(aiCost(b,3,5)>aiCost(b,0,1));assert(aiCost(b,3,5)>aiCost(b,3,2));
+ const cash=b.capital;assert(bizAction("pl_trainDo",{ainame:"Flagship"}).ok);const long=aiRuns(p)[0],initial=aiAvg(long.sk);assert.equal(long.left,5);assert.equal(long.planYears,5);assert(long.research);assert(b.capital<cash);
+ for(let y=1;y<=5;y++){
+  p.draft={...budget,pts:budget.pts.slice(),parent:parent.id};assert(bizAction("pl_trainDo",{ainame:"Budget "+y}).ok);
+  const short=aiRuns(p).find(m=>m!==long);assert(short&&aiW(short)<aiW(long));assert.equal(short.left,1);
+  p.tech+=2;p.ceil+=2;aiAdvance(b);assert.equal(short.st,"ready");aiRelease(b,short,true);
+  assert.equal(long.left,5-y);assert(aiAvg(long.sk)>=initial);if(y<5)assert.equal(long.st,"training");
+ }
+ assert.equal(long.st,"ready");assert(aiAvg(long.sk)>initial);assert(long.sk.every(v=>v<=p.tech));assert.equal(aiLive(p).length,6);
+ aiRelease(b,long,true);assert.equal(aiLive(p).length,7);
+ p.draft={...budget};const html=WAY.ai.view(b,"train").html;
+ assert.equal((html.match(/data-x="bizway\\|trainskill:/g)||[]).length,6);
+ assert(WAY.ai.view(b,"traincompare").html.includes(p.riv[0].co));assert(WAY.ai.view(b,"traineffort").html.includes("pl_pt|0:-1"));
+ console.log("Five-year flagship alongside five one-year releases; effort budget, costs, technology and leaderboard PASS");
+}
+{
  const b=mkco(1e10),p=b.play;p.dcs=[{k:0,n:23,left:0}];assert.equal(aiOwn(p),5750000);assert.equal(p.dcs.length,23);
  const d=p.dcs[0],price=siteSale(d);assert.equal(sitePower(b,d),250000*aiPower(b));
  for(let i=0;i<3;i++){bizAction("pl_expandDo|all0");assert(p.dcs.every(x=>x.up));siteYear(p,[])}

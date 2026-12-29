@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-29 by ChatGPT · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- Web: Projected skills now use the approved leaderboard with individual/all-rival comparisons, explicit effort controls and a visible budget. Training runs can take up to five years, with more effort, higher cost and adopted technology gains during long projects. Short budget models can release in other slots.
 - Web: All AI data center build sliders show the exact total construction cost beside the count, with the capacity-duration estimate retained.
 - AI computing demand grows slower, new users queue when full, free users are slowed first, free plan can be limited (web only).
 - AI computing: users are served first and training only uses spare room, so finished data centers count in full (web only).
@@ -61,6 +62,27 @@ Older open items: riot mini-game; replace placeholder car, plane and app names b
 - One dismiss button per popup. Children appear only in Relationships. Other games' screenshots are layout references only; all text and art original.
 
 ## [Unreleased]
+
+### Changed (projected skills leaderboard and long-term AI training) – 2026-12-29, ChatGPT
+**What the owner asked for:** Use Concept C for projected skills, make training effort adjustable, and allow inexpensive models to be released while a premium model trains for up to five years.
+
+**What changed for the player:**
+- Compact six-row leaderboard: technology ceiling, lead count, projected score, strongest rival score and signed lead. Tap any skill to compare all rivals and the previous model; use Compare All Competitors for all six.
+- Allocate Training Effort opens dedicated plus/minus controls, a remaining-points counter and a reset to an even distribution. No more tap-to-cycle. Training is blocked if shortening the duration leaves too many allocated points.
+- Direct Training Time selection: rush, 1, 2, 3, 4 or 5 years. Effort budgets respectively 12, 12, 16, 20, 25 and 30; each skill still takes up to 5 points. Existing 2/3 concurrent slots remain.
+- Training reach multipliers for 3/4/5 years: 1.60/1.85/2.10; cost multipliers 1.80/2.30/2.90; flop chances 1.5%/1%/0.8%. Existing rush, 1- and 2-year costs/reach/risk stay the same. Costs paid upfront as before.
+- Long projects incorporate subsequent adopted technology in proportion to the skill's learning rate, never exceeding the lab ceiling. Other projects share available computing and may delay completion, but starting a short project later does not permanently downgrade a long project's skills. Existing Cheap to Run focus (40% less computing) and small model sizes remain.
+- A training model shows planned duration and remaining years, with an indication when insufficient computing may extend it.
+
+**How it works (code):** Web `work.js`: AI.time/effort data, aiEffort helpers, aiLearning/aiAim, aiMake and aiAdvance, training views, explicit point/duration actions and validation. `shell.html`: scoped leaderboard and effort-control styles. New optional planYears and research (tech, rates, credit) fields are only needed by new projects; old training saves retain their timing and behavior.
+
+**Web ↔ Swift parity:** Web only; Swift deferred by owner.
+
+**Tests:** `company_balance.js` passed twice including five concurrent one-year budget releases beside a five-year flagship, higher quality and costs, skill ceiling, point limits, shortening and UI markup. JS syntax and web build passed. `ai_company.js` updated for actual leaderboard navigation and effort controls; Playwright launch blocked by missing browser executable, so mobile layout and browser interactions remain unverified. Swift not compiled.
+
+**Files touched:** CHANGELOG.md, IPHONE_BACKLOG.md, web/src/work.js, web/src/shell.html, web/test/ai_company.js, web/test/company_balance.js, web/dist/index.html, web/dist/version.txt.
+
+**Not done / follow-ups:** Verify layout in browser on phone; Swift port remains on hold.
 
 ### Fixed (data center build quantity shows total cost) – 2026-12-29, ChatGPT
 **What the owner asked for:** Restore the total construction price beside the selected number of server plants.
