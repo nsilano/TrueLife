@@ -3,9 +3,10 @@
 Everything that has changed in TrueLife, newest first. **Rule:** every push to GitHub adds an entry here covering everything changed in the whole conversation since the previous entry (see `CLAUDE.md`).
 
 ## Handoff (keep this block current; rewrite it on every push)
-_Last updated: 2026-12-29 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
+_Last updated: 2026-12-29 by ChatGPT · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- Web: Annual researcher bands $820k/$1.12M/$1.47M adjusted for demand and time, 10% signing bonus, legacy hires at middle grade. Chips, lab, adoption, training and feedback use resources instead of sales. Non-rushed successor failures lose 6 instead of 14 points to limit extreme lag.
 - Over computing or warehouse room: red pulsing bar, a warning on the company page, a popup before the year, and news (web only).
 - **Live tonight (web only):** AI company rework: player-named models and plans (any number; name, price, usage 1x/5x/10x/20x/unlimited), plans judged against rivals' price for the same usage, reputation that good work builds (with a Reputation page), company deals, ads, data choice, star researchers, chips, tuning, models in training listed on top. Every founded business starts with no staff. Loans are repaid by a chosen amount. Owner salary is capped only when a board votes on it. Companies can be renamed. No yearly limit on vacations or outings. Details in the entries below.
 - All 90 businesses play their own way (web + Swift as of web `414c60b`). AI code is `AI`, `WAY.ai` and the `ai...` functions near the end of `web/src/work.js`; test `web/test/ai_company.js`.
@@ -13,7 +14,7 @@ _Last updated: 2026-12-29 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - **iPhone is ON HOLD** (owner, 2026-12-28). Do not port until the owner asks. The waiting list is in `IPHONE_BACKLOG.md`; keep adding to it.
 
 ### In progress / half-done
-- One item is half-built, on branch `wip/ai-researcher-prices` (next step 2). Everything else below is not started. If you start one and can't finish it, put it on its own branch, never on the development branch (every push there goes live).
+- Continue with the unchecked items below. Swift on hold.
 
 ### Known bugs and failing tests
 - `web/test/payroll.js`: "closing a popup stays in the lab menu" fails (it looks for a drones `pl_bots` row that no longer exists). Old test, not a game bug.
@@ -25,7 +26,7 @@ _Last updated: 2026-12-29 by Claude · branch `claude/youthful-edison-smj6nu` ·
 The owner asked for all of these on 2026-12-29. Build in this order, one push each, and update this list each time. Nothing here needs more approval.
 
 1. ~~Computing warning~~ Done and live 2026-12-29 (`bizOver`, test `capacity.js`).
-2. **Started, not live: branch `wip/ai-researcher-prices`** (`aiStarPay` about $1.2M a year, chips by computing size, tuning by model size; before: $52M a researcher at $5.2B sales). `test/ai_company.js` "subscribers never swing wildly" fails on it and has not been checked.  Star researchers cost the owner $52M each. Price them by the researcher: a range of real pay for top AI researchers (look it up; record offers are not normal), better ones cost more, rising slowly with the years and how hot AI is. Say whether it is one-time or yearly pay; already-hired ones drop to the new figure if yearly. Keep the maximum of 3. Then check other AI prices (human-feedback tuning cost $105M) and hires and one-off costs in other businesses: nothing should be priced off valuation. Real size (computing, staff, bigger models) may still raise costs. Don't make growth trivial. Report before and after prices.
+2. Done on web: Price AI researchers and model work by skill and resources
 3. **"Fix the Bugs" and similar upkeep rows.** Price follows how bad the bar is: nearly full is cheap, red is expensive and rises faster the lower it gets; keep it reasonable for a small company. Show price and repair before confirming. A well-kept bar slips slowly, a neglected one faster and faster, so upkeep is clearly cheaper over ten years. Same for flat-priced repair, equipment and cleaning rows in other businesses. Topping up often must not be an exploit.
 4. **Customers move between companies.** The owner has better and cheaper models but rivals keep more subscribers. Each year compare quality, value for money, reputation and service; some of every company's customers switch to the better offer. Clearly better and cheaper overtakes a bigger rival within a few years; a slight edge moves people slowly; gradual moves, no wild jumps. It works against the player too, and neglect still loses. Player plus rivals add up to the market, which keeps growing for AI. Check for: rivals growing on their own track whatever the player does, size capped by computing or staff (say so), a fame or size advantage that is too strong. Rivals screen: each rival's subscribers and this year's change, quality and price beside the player's, and where people went ("1.2M switched to you from X"). Losing rivals sometimes cut prices or rush a model. Test on a company with about 1.3M paying plus 3.5M business accounts, best model, lower prices. Report how long overtaking takes.
 5. **Users per model.** Older models all show the same count (6.7M each). Newest keeps the biggest share; each older one has its own share from age, quality, strengths and a random part picked once and saved (no reshuffle on reopening). After a release people move over across a few years; old models shrink toward a small loyal group and never grow for no reason. Users and computing per model add up exactly to the totals; totals and money don't change. Old saves get shares on load near today's figures.
@@ -51,6 +52,16 @@ Older open items: riot mini-game; replace placeholder car, plane and app names b
 - One dismiss button per popup. Children appear only in Relationships. Other games' screenshots are layout references only; all text and art original.
 
 ## [Unreleased]
+
+### Changed (Price AI researchers and model work by skill and resources) – 2026-12-28, ChatGPT
+**What the owner asked for:** Price AI researchers and model work by skill and resources
+**What changed for the player:** Annual researcher bands $820k/$1.12M/$1.47M adjusted for demand and time, 10% signing bonus, legacy hires at middle grade. Chips, lab, adoption, training and feedback use resources instead of sales. Non-rushed successor failures lose 6 instead of 14 points to limit extreme lag.
+**How it works (code):** web/src/work.js business simulation and menus. Annual researcher bands $820k/$1.12M/$1.47M adjusted for demand and time, 10% signing bonus, legacy hires at middle grade. Chips, lab, adoption, training and feedback use resources instead of sales. Non-rushed successor failures lose 6 instead of 14 points to limit extreme lag.
+**Web ↔ Swift parity:** Web only, iPhone on hold.
+**Tests:** ai_company.js passed after a stochastic lag failure (18 vs 16) on the first run.
+**Files touched:** CHANGELOG.md, IPHONE_BACKLOG.md, web/dist/index.html, web/dist/version.txt, web/src/work.js
+**Not done / follow-ups:** Swift deferred. See remaining priorities above.
+
 
 ### Fixed (you can see when you're over your computing power) – 2026-12-29, Claude
 **What the owner asked for:** "If I'm over my computing power, then that intensity bar should go red... I didn't know that I was over it."

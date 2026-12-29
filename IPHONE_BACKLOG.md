@@ -18,3 +18,5 @@ Swift is level with web `414c60b` (batches 1 to 6).
 - Model list order: training, ready, then newest (web `316793a`).
 - Reputation earned by good work, the Reputation page, plan value by usage (web `7a71fed`).
 - Over-limit warning: red pulsing bars, company page row, popup before the year, news (`bizOver`).
+
+- Annual researcher bands $820k/$1.12M/$1.47M adjusted for demand and time, 10% signing bonus, legacy hires at middle grade. Chips, lab, adoption, training and feedback use resources instead of sales. Non-rushed successor failures lose 6 instead of 14 points to limit extreme lag.

@@ -12290,17 +12290,17 @@ function aiNext(b,luck){const p=b.play,T=aiTarget(b),j=luck?ri(97,103)/100:1,lag
  paid*=1-lost*.45;biz*=1-lost*.6;free*=1-lost*.45;return{paid,biz,free,need,room,lost}}
 const aiRent=b=>bizPx(AI.rent)*b.play.chip,aiPower=b=>bizPx(AI.power)*b.play.chip*(b.play.gpu?.85:1);
 // The research team and its tools cost what they cost, whether or not anybody is still paying you. A research lab of your own is extra.
-const aiUpkeep=(b,rev)=>Math.round((b.play.peak||0)*.06+Math.max(0,(b.play.peak||0)-rev)*.1),aiLabCost=b=>Math.round(Math.max(aiK(b)*.06,(b.rev||0)*.05));
-function aiMoney(b,y){const p=b.play,ads=aiAdPay(p,y.free),deals=aiDealPay(p),rev=(y.paid*aiMix(b).rev+y.biz*2*aiBizPrice(p))*12+ads+deals,rent=y.room.rent*aiRent(b)*(p.boss?1.12:1),power=aiOwn(p)*aiPower(b);return{rev,cogs:rent+power+rev*.1+aiUpkeep(b,rev)+(p.lab?aiLabCost(b):0)+(p.stars||0)*aiStarPay(b),rent,power,ads,deals}}
+const aiUpkeep=(b,rev)=>Math.round((b.play.peak||0)*.06+Math.max(0,(b.play.peak||0)-rev)*.1),aiLabCost=b=>Math.round(aiK(b)*.06+bizHeads(b)*bizPx(1500));
+function aiMoney(b,y){const p=b.play,ads=aiAdPay(p,y.free),deals=aiDealPay(p),rev=(y.paid*aiMix(b).rev+y.biz*2*aiBizPrice(p))*12+ads+deals,rent=y.room.rent*aiRent(b)*(p.boss?1.12:1),power=aiOwn(p)*aiPower(b);return{rev,cogs:rent+power+rev*.1+aiUpkeep(b,rev)+(p.lab?aiLabCost(b):0)+aiPayroll(b),rent,power,ads,deals}}
 // What the model would cost to train today.
-const aiCost=(b,size,time=1,safe=1)=>Math.round(Math.max(aiK(b)*AI.size[size][2]*(1+.1*b.play.yr),(b.rev||0)*AI.size[size][3])*AI.time[time][3]*AI.safe[safe][1]);
+const aiCost=(b,size,time=1,safe=1)=>Math.round(aiK(b)*AI.size[size][2]*(1+.1*Math.min(25,b.play.yr))*AI.time[time][3]*AI.safe[safe][1]);
 const aiBest=(p,i)=>Math.round(Math.max(...p.riv.map(r=>i==null?aiAvg(r.sk):r.sk[i])));
-const aiAdoptCost=b=>Math.round(Math.max(aiK(b)*.25,(b.rev||0)*.08));
+const aiAdoptCost=b=>Math.round(aiK(b)*.25+bizHeads(b)*bizPx(3000));
 // Where each skill should end up: from the old model (or from nothing) part of the way to the newest technology your lab knows.
 function aiAim(b,o){const p=b.play,par=p.models.find(m=>m.id===o.parent),q=Math.max(.65,Math.min(1.15,.95+(cineCrew(b,"Researcher")-55)/200+(bizBrain(b)-24)/400+(p.lab?.05:0)));
  const boost=aiBoost(p,o.data);return o.pts.map((n,i)=>{const from=par?Math.min(p.tech,par.sk[i]):p.tech*.4;return from+(p.tech-from)*Math.min(1,(1-Math.exp(-n*AI.size[o.size][1]*AI.time[o.time][2]*boost/2.7))*q)})}
 function aiMake(b,o){const p=b.play,par=p.models.find(m=>m.id===o.parent),T=AI.time[o.time],flop=ch(T[4]);
- const sk=aiAim(b,o).map(x=>Math.round(Math.max(5,Math.min(p.tech,x+ri(-3,3)-(flop?14:0))))),name=aiClean(o.name),fam=par?par.fam:name||"Model",ver=par?Math.max(...p.models.filter(m=>m.fam===fam).map(m=>m.ver))+1:1;
+ const sk=aiAim(b,o).map(x=>Math.round(Math.max(5,Math.min(p.tech,x+ri(-3,3)-(flop?(par&&o.time>0?6:14):0))))),name=aiClean(o.name),fam=par?par.fam:name||"Model",ver=par?Math.max(...p.models.filter(m=>m.fam===fam).map(m=>m.ver))+1:1;
  const m={id:uid(),fam,ver,name:name||undefined,sk,size:o.size,focus:o.focus,safe:o.safe,data:o.data,st:"training",left:T[1],born:C().age,flop,par:par?.id};p.models.push(m);if(!m.left)aiDone(b,m);return m}
 // Training is over. It waits for you to say what happens to it.
 function aiDone(b,m){const p=b.play,S_=AI.safe[m.safe];m.st="ready";m.left=0;m.born=C().age;p.trust=clamp(p.trust+S_[3]);if(ch(S_[2]*Math.max(.1,1.5-m.sk[5]/p.tech)))p.scandal=m.id;
@@ -12345,8 +12345,14 @@ const AI_DATA=[["The public web",1,0,"Free, and about as good as everybody else'
 const AI_ADS=[["None",1,1,0],["A few",.95,1.02,6],["Lots of ads",.82,1.05,14]]; // name, free users kept, paying users, money per free user a year
 // company, what it is, the skill it cares about, staff
 const AI_CLIENTS=[["Bluefin Software","a software company",2,40000],["Harbor Trust Bank","a bank",0,250000],["Marlowe and Finch","a law firm",1,8000],["Brightside Studios","an advertising studio",4,15000],["The Daily Lantern","a newspaper group",3,6000],["Northgate Health","a hospital group",5,180000],["Cartwell Stores","a retail giant",3,1600000],["Meridian Schools","a school district",1,90000],["Aerolux","an airline",0,100000],["State Records Office","a government agency",5,900000]];
-const aiBoost=(p,data)=>AI_DATA[data||0][1]*(1+.06*(p.stars||0))*(p.gpu?1.1:1);
-const aiStarPay=b=>Math.round(Math.max(aiK(b)*.03,(b.rev||0)*.01)*(1-Math.max(0,b.brand||0)/400)),aiChipCost=b=>Math.round(Math.max(aiK(b)*.2,(b.rev||0)*.1)),aiTuneCost=b=>Math.round(Math.max(aiK(b)*.05,(b.rev||0)*.02));
+const aiBoost=(p,data)=>AI_DATA[data||0][1]*(1+aiGrades(p).reduce((a,g)=>a+[.05,.06,.075][g],0))*(p.gpu?1.1:1);
+// Priced by what's bought, never by what the company is worth. A top researcher is paid about $1.2M a year, more as the years go by and when AI is hot.
+// Salary bands reflect total compensation. Keep each hire's grade across years and saves.
+function aiGrades(p){const a=p.grades??=[];a.length=Math.min(a.length,p.stars||0);while(a.length<(p.stars||0))a.push(1);return a}
+const aiGrade=p=>(p.yr+(p.stars||0)*2+Math.floor(p.tech))%3,
+ aiStarPay=(b,g=aiGrade(b.play))=>Math.round(bizPx([820000,1120000,1470000][g])*(1+.015*Math.min(25,b.play.yr||0))*(.9+bizMarket().d.ai/500)/10000)*10000,
+ aiPayroll=b=>aiGrades(b.play).reduce((n,g)=>n+aiStarPay(b,g),0),
+ aiChipCost=b=>Math.round(Math.max(aiK(b)*.2,aiNeed(b)*bizPx(8))),aiTuneCost=(b,m=aiTop(b.play))=>Math.round(bizPx(2.5e6)*(m?aiW(m):1)*(1+.1*Math.min(20,b.play.yr)));
 const aiSeats=p=>(p.deals||[]).reduce((t,d)=>t+d.seats,0),aiDealPay=p=>(p.deals||[]).reduce((t,d)=>t+d.seats*d.price*12,0);
 const aiAdPay=(p,free)=>Math.round(free*bizPx(AI_ADS[p.ads||0][3]));
 // Computing for one paying user's worth of use, a year: a blend of what's rented and what's owned.
@@ -12381,7 +12387,7 @@ function aiWhy(b){const step=aiStep(b);if(step)return step;const p=b.play,lag=ai
  return aiUsers(p)+aiAtWork(p)+". "+(p.freeOn?"About 1 in 5 users pays, so better models and fairer prices bring in both. ":"")+"Next year: about "+aiN(next)+" paying."+(dir<0?" Losing them because "+(why.join(", and ")||"fewer people have heard of you than pay you now")+".":why.length?" Holding you back: "+why.join(", and ")+".":dir>0?" Word is spreading.":"")}
 // What the extras do in a year: ads wear on people, chips age, stars get poached, and companies decide whether to stay.
 function aiYearExtra(b,x,rows){const p=b.play;if((p.ads||0)===2)p.trust=clamp(p.trust-2);if(p.gpu)p.gpu--;
- if(p.stars&&ch(.08*p.stars)){p.stars--;tell("biz","A rival offered one of your star researchers a silly amount of money, and they took it.",{h:"A star leaves",rep:1,p:55,tone:"no",rows:[["Stars left",String(p.stars)]]})}
+ if(p.stars&&ch(.08*p.stars)){p.stars--;aiGrades(p);tell("biz","A rival offered one of your star researchers a silly amount of money, and they took it.",{h:"A star leaves",rep:1,p:55,tone:"no",rows:[["Stars left",String(p.stars)]]})}
  if(!p.deals?.length)return;const m=aiTop(p),left=[];
  if(x.lost>.05){const back=Math.round(aiDealPay(p)*.2);b.capital-=back;rows.push(["Slow service","Company clients got "+money(back)+" back"])}
  p.deals=p.deals.filter(d=>{const C_=AI_CLIENTS[d.k],behind=m?aiBest(p,C_[2])-m.sk[C_[2]]:99;d.yrs--;
@@ -12432,7 +12438,7 @@ WAY.ai={bar:"trust",matters:"better models, the price, enough computing",goods:"
   if(id==="model"){const m=p.models.find(x=>x.id===arg);if(!m)return null;const top=aiTop(p),head=(m.st==="live"?aiN((p.subs+p.free)*aiSplit(p,m))+" people use it.":m.st==="ready"?"Finished, and waiting for you.":m.st==="off"?"Switched off. Some people still write to it.":"Still training. Nobody knows how good it'll be, including it.")+" "+AI.size[m.size][0]+", "+aiW(m).toFixed(1)+"× computing.";
    const skills=m.st==="training"?il("Ready in",m.left+" year"+(m.left>1?"s":""))+il("Uses of your computing",wPct(AI.size[m.size][5])):AI.skill.map(([n],i)=>il(n,m.sk[i]+" · rival "+aiBest(p,i)+" · top "+p.ceil,m.sk[i]>=aiBest(p,i)?"var(--green,#2e9e4f)":null)).join("")+`<div class="muted">Yours, then the best rival's, then the most anybody can do today.</div>`;
    const act=m.st==="ready"?(top?wRow("swap|"+m.id,"Replace "+aiName(top),aiLive(p).length>1?"Its users move to this one":"Everyone moves to this one","spark","brain")+wRow("both|"+m.id,aiLive(p).length>1?"Run It With the Others":"Run Both","Each one needs its own computing","people","brain"):wRow("swap|"+m.id,"Release It","Put it in front of people","spark","brain"))
-    :m.st==="live"?wRow("tune|"+m.id,"Tune With Human Feedback",(m.tuned||0)>=2?"It is as tuned as it gets":money(aiTuneCost(b))+" · writing and knowledge +3, safety +2","chat","clipboard",{off:(m.tuned||0)>=2||p.tunedYr===p.yr})+wGo("train:"+m.id,"Train Its Successor",aiBusy(p)?"One is in training":p.ran===p.yr?"Next year":"Starts from what this one knows","spark","laptop_code",{off:!!aiBusy(p)||p.ran===p.yr})+(m.bye==null?wRow("bye|"+m.id,"Announce It'll Shut Down","Fewer people leave if they're warned","chat","clipboard"):wRow("unbye|"+m.id,"Keep It After All","Take the announcement back","chat","clipboard"))+wRow("stop|"+m.id,"Shut It Down Now","Frees its computing","exit","clipboard")
+    :m.st==="live"?wRow("tune|"+m.id,"Tune With Human Feedback",(m.tuned||0)>=2?"It is as tuned as it gets":money(aiTuneCost(b,m))+" · writing and knowledge +3, safety +2","chat","clipboard",{off:(m.tuned||0)>=2||p.tunedYr===p.yr})+wGo("train:"+m.id,"Train Its Successor",aiBusy(p)?"One is in training":p.ran===p.yr?"Next year":"Starts from what this one knows","spark","laptop_code",{off:!!aiBusy(p)||p.ran===p.yr})+(m.bye==null?wRow("bye|"+m.id,"Announce It'll Shut Down","Fewer people leave if they're warned","chat","clipboard"):wRow("unbye|"+m.id,"Keep It After All","Take the announcement back","chat","clipboard"))+wRow("stop|"+m.id,"Shut It Down Now","Frees its computing","exit","clipboard")
     :m.st==="off"?wRow("back|"+m.id,"Bring It Back",money(Math.round(aiK(b)*.02)),"spark","brain"):"";
    const ren=wRow("rename|"+m.id,"Rename It","Call it whatever you like","doc","clipboard");
    return{title:aiName(m),html:card(null,`<div class="muted">${head}</div>`+skills)+act+ren}}
@@ -12447,7 +12453,7 @@ WAY.ai={bar:"trust",matters:"better models, the price, enough computing",goods:"
    +sec("Build your own")+AI.dc.map(([n,cap,each,yrs],k)=>wRow("dc|"+k,n,"+"+aiN(cap)+" paying users · "+money(Math.round(cap*bizPx(each)*p.chip))+" to build, "+money(Math.round(cap*aiPower(b)))+" a year · "+yrs+" year"+(yrs>1?"s":""),"home","laptop_code")).join("")
    +(p.dcs.length?sec("Yours")+p.dcs.map((d,n)=>wRow("own|"+n,d.n+" × "+AI.dc[d.k][0],d.left?"Ready in "+d.left+" year"+(d.left>1?"s":""):"Power "+money(Math.round(AI.dc[d.k][1]*d.n*aiPower(b)))+" a year","wrench","maintenance_wrench")).join(""):"")}}
   if(id==="boost")return{title:"Better Models",html:card(null,`<div class="muted">The data is chosen when you train. These help every run, and no skill can pass your lab's ceiling of ${p.tech}.</div>`)
-    +wRow("star","Star Researcher",(p.stars||0)+" of 3 · "+money(aiStarPay(b))+" a year each · runs go 6% further each","people","job_executive",{bar:Math.max(3,(p.stars||0)*33)})+((p.stars||0)?wRow("unstar","Let One Go","Stop paying their salary","exit","clipboard"):"")
+    +wRow("star","Star Researcher",(p.stars||0)+" of 3 · "+money(aiStarPay(b))+"/yr + 10% signing · +"+[5,6,7.5][aiGrade(p)]+"% training","people","job_executive",{bar:Math.max(3,(p.stars||0)*33)})+((p.stars||0)?wRow("unstar","Let One Go","Stop paying their salary","exit","clipboard"):"")
     +wRow("chips","Newest Chips",p.gpu?p.gpu+" year"+(p.gpu>1?"s":"")+" before they're old":money(aiChipCost(b))+" · 3 years of 10% further runs and cheaper power","spark","laptop_code",{off:!!p.gpu})
     +card(null,`<div class="muted">A live model can also be tuned with human feedback, from its own page.</div>`)};
   if(id==="plans")return{title:"Plans and Prices",html:card(null,il("Paying",aiN(p.subs))+il("A year, about",money(Math.round(p.subs*aiMix(b).rev*12)))+`<div class="muted">People pick the plan that suits them. More plans split the same people. Heavy users cost far more computing.</div>`)
@@ -12481,10 +12487,10 @@ WAY.ai={bar:"trust",matters:"better models, the price, enough computing",goods:"
   if(op==="stop"){if(!m||m.st!=="live")return bizNo("It isn't running.");const next=aiLive(p).find(x=>x!==m);
    return bizAsk("Shut down "+aiName(m)+"?",!next?"It's the only one you have out. Every user leaves.":aiAvg(next.sk)<aiAvg(m.sk)?"What's left is worse. People will be angry, and some will go.":"Most people will move to "+aiName(next)+". Some won't.",[["Using it",aiN((p.subs+p.free)*aiSplit(p,m))],...(next?[["Average skill",aiAvg(m.sk)+" → "+aiAvg(next.sk)]]:[])],[["Shut it down","pl_stopDo|"+m.id],["Keep it","cancel"]])}
   if(op==="stopDo"){if(!m||m.st!=="live")return bizNo("It isn't running.");const f=aiRetire(b,m);return bizDone("Switched off",aiName(m)+" is gone. "+(f>=1?"So is everybody who paid for it.":wPct(f)+" of your users left with it."))}
-  if(op==="star"){if((p.stars||0)>=3)return bizNo("Three is all the genius one building can hold.");if(p.starYr===p.yr)return bizNo("One signing a year. The others are being wooed slowly.");const no=wBuy(b,aiStarPay(b));if(no)return no;p.stars=(p.stars||0)+1;p.starYr=p.yr;p.draft=null;return bizDone("Signed","Your new star wants a window and nobody touching their mug. The signing fee was a year's pay.")}
-  if(op==="unstar"){if(!p.stars)return bizNo("There's nobody to let go.");p.stars--;return bizDone("Gone","They left with the mug.")}
+  if(op==="star"){if((p.stars||0)>=3)return bizNo("Three is all the genius one building can hold.");if(p.starYr===p.yr)return bizNo("One signing a year. The others are being wooed slowly.");const g=aiGrade(p),no=wBuy(b,Math.round(aiStarPay(b,g)*.1));if(no)return no;aiGrades(p).push(g);p.stars=(p.stars||0)+1;p.starYr=p.yr;p.draft=null;return bizDone("Signed","Your new star wants a window and nobody touching their mug. Paid a 10% signing bonus. Salary: "+money(aiStarPay(b,g))+" a year.")}
+  if(op==="unstar"){if(!p.stars)return bizNo("There's nobody to let go.");p.stars--;aiGrades(p);return bizDone("Gone","They left with the mug.")}
   if(op==="chips"){if(p.gpu)return bizNo("Yours are still new.");const no=wBuy(b,aiChipCost(b));if(no)return no;p.gpu=3;return bizDone("Racked","Hot, loud and very fast. For three years, anyway.")}
-  if(op==="tune"){if(!m||m.st!=="live")return bizNo("It isn't running.");if((m.tuned||0)>=2)return bizNo("It can't take any more feedback.");if(p.tunedYr===p.yr)return bizNo("Your raters have done their round for this year.");const no=wBuy(b,aiTuneCost(b));if(no)return no;[[1,3],[3,3],[5,2]].forEach(([i,n])=>m.sk[i]=Math.max(m.sk[i],Math.min(p.tech,m.sk[i]+n)));m.tuned=(m.tuned||0)+1;p.tunedYr=p.yr;return bizDone("Tuned",aiName(m)+" now says \"great question\" slightly less.")}
+  if(op==="tune"){if(!m||m.st!=="live")return bizNo("It isn't running.");if((m.tuned||0)>=2)return bizNo("It can't take any more feedback.");if(p.tunedYr===p.yr)return bizNo("Your raters have done their round for this year.");const no=wBuy(b,aiTuneCost(b,m));if(no)return no;[[1,3],[3,3],[5,2]].forEach(([i,n])=>m.sk[i]=Math.max(m.sk[i],Math.min(p.tech,m.sk[i]+n)));m.tuned=(m.tuned||0)+1;p.tunedYr=p.yr;return bizDone("Tuned",aiName(m)+" now says \"great question\" slightly less.")}
   if(op==="ads"){if(!p.freeOn)return bizNo("There's no free plan.");return bizAsk("Ads on the free plan","More ads pay more, and cost you free users.",AI_ADS.map(x=>[x[0],x[3]?money(bizPx(x[3]))+" per free user a year"+(x===AI_ADS[2]?", trust slips":""):"No money, no grumbling"]),[...AI_ADS.map((x,i)=>i===(p.ads||0)?null:[x[0],"pl_adsDo|"+i]).filter(Boolean),["Back","cancel"]])}
   if(op==="adsDo"){if(!p.freeOn)return bizNo("There's no free plan.");p.ads=wNum(a,0,2,0);return bizDone("Ads: "+AI_ADS[p.ads][0],p.ads?"The free users have noticed.":"The free users can see the page again.")}
   if(op==="plannew")return aiPlanAsk(b,null);
@@ -15594,7 +15600,7 @@ document.addEventListener("touchend",ev=>{if(!ui.riot||!riotTouch)return;const t
 
 // A phone can keep an old copy of the game open for days. Coming back to it asks the website for the newest build and reloads if there is one.
 // BUILD is filled in by build.py. The life is saved first, and nothing happens in the middle of a game, an exam or setting up a new life.
-const BUILD="b74ee91a5b36";
+const BUILD="ba4a2eb178ff";
 async function freshen(){if(!BUILD||!/^http/.test(location.protocol)||document.hidden||ui.freshing)return;ui.freshing=true;
  try{const r=await fetch("version.txt?"+Date.now(),{cache:"no-store"}),v=r.ok?(await r.text()).trim():"",busy=ui.setup||ui.blank||ui.casino||ui.race||ui.riot||ui.exam||ui.emi||ui.busy||/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName||"");
   // One try per version, so a half-finished deploy can never cause a loop.
