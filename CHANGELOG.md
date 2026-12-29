@@ -7,6 +7,7 @@ _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` ·
 
 ### State of the game right now
 - Companies, yours or bought, can be renamed (web only).
+- **No yearly limit on vacations (web only, 2026-12-29):** later trips in a year count for less. `vacation` in `web/src/actions.js`.
 - Staff numbers only change when the player changes them or places close (web only).
 - AI company: computing shown in paying users with a breakdown; releases say how many people they win (web only).
 - AI company: subscribers move gradually, rivals are slower, big growing markets never shrink (web only).
@@ -277,6 +278,23 @@ _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` ·
 **Files touched:** `web/src/work.js`, `web/src/ui.js`, `web/test/rename.js`, `web/dist/`, `CHANGELOG.md`.
 
 **Not done / follow-ups:** AI quality options, ads, company deals.
+### Changed (no limit on vacations) – 2026-12-29, Claude
+**What the owner asked for:** "Remove vacation limit why would there be a vacation limit?"
+
+**What changed for the player:**
+- Take as many trips a year as you can pay for. Before, it stopped at 2 ("You've done that enough this year").
+- The first two trips of a year count in full. The third counts half, the fourth a quarter, and so on. A trip always lifts mood and eases stress a little; lasting charm, learning and fitness soon stop.
+- Still blocked: not enough money, prison, on the run, under 18. A hired pilot's own trip limit and budget (set by the player, off by default) still apply to jet trips.
+
+**How it works (code):** Web: `actions.js` `vacation` no longer calls `yrLimit("trip")`; it counts trips in `yrCount("trip")` and scales the gains. No new save fields. Swift: none.
+
+**Web ↔ Swift parity:** web only (Swift TODO: `Actions.swift` still has `yrLimit("trip", 2, …)`).
+
+**Tests:** new `web/test/vacation_limit.js`; jet_vacation, trip_bank, stats_life, meet pass; a save that had hit the old limit can travel again.
+
+**Files touched:** `web/src/actions.js`, `web/test/vacation_limit.js`, `web/dist/`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** None.
 
 ### Fixed (staff numbers no longer change by themselves) – 2026-12-29, Claude
 **What the owner asked for:** "Hire staff is also buggy why does it go down? If I match a number of employees it shouldn't decrease unless I close data centers."
