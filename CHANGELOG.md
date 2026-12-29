@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- AI company: reputation rises with good models and says why; plans judged by price for the usage given (web only).
 - AI company: the model list shows training first, then waiting, then running newest first (web only).
 - Loans (company, mortgage, car, bank) are repaid by a chosen amount; owner salary is capped only when a board votes on it; founded salons, studios and trade firms start with no team (web only).
 - AI company: the player designs the paid plans (any number; name, price, usage 1x/5x/10x/20x/unlimited), each with its own users, income, computing cost and profit (web only).
@@ -269,6 +270,26 @@ _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Fixed (reputation earned by good work, and plans judged by the usage they give) – 2026-12-29, Claude
+**What the owner asked for:** "even though I have some of the best AI models in the market my reputation doesn't seem to be going up" and "Prices for different plans and whats rivals charge should scale with how much I'm offering".
+
+**What changed for the player:**
+- Cause: reputation lost 30% every year and model quality didn't count, so it stuck around 5 to 15. Good reputation now fades only 10% in a good year, in every business. Bad reputation still heals.
+- AI: leading the market adds up to 9 a year, trailing takes up to 6. Public trust heals toward 60 by itself. Reputation now helps win users, company deals and hires.
+- New "Reputation" row on the company page lists what is raising and lowering it.
+- Every plan is compared with rivals' price for the same usage (about $20 for 1x, $100 for 5x, $150 for 10x, $200 for 20x, $300 for 50x), with a verdict: great value, fair, pricey, very pricey. That value, not the sticker price, drives sign-ups, reputation and warnings.
+- More heavy users, so fair 10x and 20x plans win a real share. The plan rows show the card fees between income, computing and profit.
+
+**How it works (code):** `work.js`: year-end brand block (`b.repy`), `aiRepList`, op `rep`, `AI_GOING`, `aiGoing`, `aiValue`, `aiVerdict`, `aiMix`, `AI_SEG`. `ui.js` sum "planv". `art_fn.js` icon.
+
+**Web ↔ Swift parity:** web only (Swift TODO).
+
+**Tests:** ai_company (new reputation and value checks), pay, sliders, business, art_filled, achievements, takeover, ceo_paths, car_maker, kitchens, biz_loops, fresh, movie_theater PASS. movie_theater now names the theater and hires staff (it was stale after the from-scratch change). payroll keeps one old failing check ("closing a popup stays in the lab menu").
+
+**Files touched:** `web/src/work.js`, `web/src/ui.js`, `web/src/art_fn.js`, `web/test/ai_company.js`, `web/test/movie_theater.js`, `web/dist/`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** Customers moving between rivals and the player.
 
 ### Changed (models in training on top) – 2026-12-29, Claude
 **What the owner asked for:** "Can we also keep models in training on top".

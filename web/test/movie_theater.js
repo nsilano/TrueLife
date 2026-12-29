@@ -9,11 +9,11 @@ const clear=async()=>{for(let k=0;k<6&&await p.isVisible("#modal");k++){const x=
 const go=async s=>{await ev(`ui.modal=null;ui.buy=null;ui.stack=${JSON.stringify(s)};renderMain()`)},home=()=>go([{id:"work"},{id:"biz"}]);
 const tap=async x=>{if(!await p.locator(`#pgbody [data-x="${x}"]`).count()&&await p.locator('#pgbody [data-x="bizrun"]').count())await p.click('#pgbody [data-x="bizrun"]');await p.click(`#pgbody [data-x="${x}"]`);await p.waitForTimeout(80)},press=async x=>{await p.click(`#mdl [data-x="${x}"]`);await p.waitForTimeout(80)};
 await ev(`window.person_=(sm=60,deg=[])=>{const c=C();c.age=35;c.prison=null;c.fugitive=false;c.retired=false;c.alive=true;c.biz=null;c.bizPast=[];c.job=null;c.money=9e7;c.stress=30;c.karma=50;c.ed.degrees=deg;for(const k in c.st)c.st[k]=60;c.st.smarts=sm;c.yr.uses={};S.pending=null;S.pq=[];S.bizM=null;ui.modal=null;ui.buy=null;return c};
- window.theater=(kind="local")=>{person_();bizAction("foundDo|cinema",{bzkind:kind});const b=C().biz;b.capital=5e7;return b}`);
+ window.theater=(kind="local")=>{person_();bizAction("foundDo|cinema",{bzkind:kind});const b=C().biz;b.capital=5e7;bizHire(b,bizNeed(b));return b}`);
 // 1. Open one through the real popup.
 await ev("person_()");await go([{id:"work"},{id:"business"},{id:"bizindustries",arg:"fun"}]);await tap("found|cinema");const t0=await p.textContent("#mdl");
 ok("the start popup asks what kind of theater",/What kind of theater/.test(t0)&&!/Main product/.test(t0)&&/know-how/i.test(t0));await fits("start");await shot("start");
-await press("foundDo|cinema");await press("salaryDo");await clear();ok("theater opened with films to book",await ev(`(()=>{const b=C().biz;return b.play.kind==="local"&&b.play.screens===3&&!b.products.length&&[0,1,2].every(n=>cineIn(b,n).length>=10)})()`));
+await p.fill("#coname","Reel House");await press("foundDo|cinema");await press("salaryDo");await clear();ok("theater opened with films to book",await ev(`(()=>{const b=C().biz;return b.play.kind==="local"&&b.play.screens===3&&!b.products.length&&[0,1,2].every(n=>cineIn(b,n).length>=10)})()`));
 await home();const page=await (async()=>{const m=await p.textContent("#pgbody");await p.click('#pgbody [data-x="bizrun"]');const r=await p.textContent("#pgbody");await home();return m+r})();ok("company page is about films, not products",/On Your Screens/.test(page)&&/Ticket Price/.test(page)&&!/Add New Product|Products/.test(page));await shot("company");
 // 2. Every row opens something that fits.
 await ev("C().biz.capital=5e7");

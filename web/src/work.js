@@ -2579,12 +2579,13 @@ function bizYear(){if(C().biz)C().biz.crew??=bizCrew(C().biz);
  const extra=bizOut(b,rev),full=bizHeads(b)/bizNeed(b);cogs+=extra;if(bizSite(b))bizWebYear(b,b.wrows=[]);
  const salary=c.prison||c.fugitive||b.run?0:Math.min(b.salary,Math.max(0,b.capital+rev-cogs+paid)),payroll=bizPayroll(b),rent=bizRent(b);
  const red=Math.round(Math.max(0,-b.capital)*BIZ_OD),interest=Math.round((b.loan||0)*bizRate(b))+red,pre=Math.round(rev-cogs-payroll-rent-salary-interest),tax=Math.max(0,Math.round(pre*.2)),net=pre-tax;
- b.capital+=net+paid;b.net=net+salary;bizPayAfter(b,salary);b.brand=Math.round((b.brand||0)*.7);{const per=bizPer(b);b.rev=Math.round(rev);if(b.run&&bizPer(b)!==per)b.crew=Math.max(0,Math.round(full*bizNeed(b))-b.staff.length)}b.years++;c.money+=salary;c.bizPay=(c.bizPay||0)+salary;
+ b.capital+=net+paid;b.net=net+salary;bizPayAfter(b,salary);{const per=bizPer(b);b.rev=Math.round(rev);if(b.run&&bizPer(b)!==per)b.crew=Math.max(0,Math.round(full*bizNeed(b))-b.staff.length)}b.years++;c.money+=salary;c.bizPay=(c.bizPay||0)+salary;
  b.reports.unshift({age:c.age,rev:Math.round(rev),cogs:Math.round(cogs),payroll,rent,salary,tax,net,interest});b.reports.length=Math.min(10,b.reports.length);
  if(b.comp<2)bizBrand(b,(payWork(b.comp)-1)*20);
  if(b.known!=null){const was=b.known;b.known=Math.min(100,was+bizKnownUp(b));if(b.known>=100){delete b.known;if(was<100)tell("biz","Buyers trust "+b.name+" now. It sells as much as any known name in the business.",{h:"They know your name",rep:1,p:58})}}
  // Word of mouth: happy customers build the brand, and overcharging for ordinary quality burns it.
- const n=b.products.length||1;bizBrand(b,Y?Y.word+(fame()>30?(fame()-30)/10:0):b.products.reduce((t,p)=>{const k=p.price/bizBase(p.type);return t+(p.rating-50)/10+(k>=1.25&&p.sup.q<75?-20*(k-1):k<=.9?4:0)},0)/n+(fame()>30?(fame()-30)/10:0));
+ // A good name builds on itself over the years. It only drains quickly when the year gives nobody a reason to speak well of you; a bad one heals.
+ const n=b.products.length||1,fm=fame()>30?(fame()-30)/10:0,word=Y?Y.word+(fame()>30?(fame()-30)/10:0):b.products.reduce((t,p)=>{const k=p.price/bizBase(p.type);return t+(p.rating-50)/10+(k>=1.25&&p.sup.q<75?-20*(k-1):k<=.9?4:0)},0)/n+(fame()>30?(fame()-30)/10:0),had=b.brand||0;b.brand=Math.round(had*(had>0&&word>0?.9:.7));b.repy=[["Customers, this past year",Math.round(word-fm)],["Your fame",Math.round(fm)],[had>0?"Fading with time":"Old trouble healing",b.brand-had]];bizBrand(b,word);
  const drift=payMorale(b.comp)+(c.st.charm>=70?1:0)+Math.round((c.karma-50)/15);for(const s of b.staff)s.morale=clamp(s.morale+drift+ri(-8,6));
  const quit=b.staff.filter(s=>s.morale<20&&ch(.5));if(quit.length){b.staff=b.staff.filter(s=>!quit.includes(s));b.staff.push(...bizStaff(b.ind,quit.length,b.comp));tell("biz",quit.map(s=>s.name).join(", ")+" quit "+b.name+". "+(quit.length>1?"Replacements were":"A replacement was")+" hired at the usual pay, so you still have "+bizHeads(b).toLocaleString()+".",{b:"",rep:1,row:["Quit",quit.map(s=>s.name).join(", ")]})}
  // How well you run it depends on you: sharp, trained and rested leaders slip less.
@@ -2850,6 +2851,8 @@ function bizAction(cmd,v){v=v||{};return act(0,()=>{
  if(op==="marketDo"){const k=Math.round(+v.bzad||0),film=k===5?activeProduction():null,ad=film?["a spot in "+film.title,.03,15]:k===4&&fame()>=30?["your own face",.01,Math.round(fame()/3)]:BIZ_ADS[clamp(k)]||BIZ_ADS[0],cost=Math.round(K*ad[1]);if(b.capital<cost)return bizNo("The company can't afford it.");if(!once("ad"))return bizNo("One big campaign a year.");b.capital-=cost;const gain=Math.max(1,ad[2]+ri(-4,4));bizBrand(b,gain);if(film)film.pop=clamp((film.pop??film.score)+4);return bizDone("Campaign launched","Brand +"+gain+" with "+(film?ad[0]+". The film got a boost too":ad[0].toLowerCase())+".")}
  if(op==="loan"){const room=b.run?0:Math.max(0,Math.round((bizValue(b)+(b.loan||0))*.5)-(b.loan||0));return bizAsk("Company loan","The bank lends to the company at "+Math.round(bizRate(b)*1000)/10+"% a year. The more you know about business, the less you pay.",[["Owed now",money(b.loan||0)],["Company capital",money(b.capital)],...(b.run?[]:[["Can borrow",money(room)]])],[...(room>=1?[["Borrow","loanDo"]]:[]),...((b.loan||0)>0?[["Repay what you can","loanPay"]]:[]),["Back","cancel"]],room>=1?{form:[{id:"pf1",type:"range",label:"Amount",min:1,max:room,step:Math.max(1,Math.round(room/100)),val:Math.round(room/2)||1}]}:undefined)}
  if(op==="loanDo"){const room=Math.max(0,Math.round((bizValue(b)+(b.loan||0))*.5)-(b.loan||0)),n=Math.min(room,Math.max(0,Math.round(+v.pf1||0)));if(n<1)return bizNo("The bank won't lend more.");if(!once("loan"))return bizNo("One company loan a year.");b.loan=(b.loan||0)+n;b.capital+=n;return bizDone("Loan approved",money(n)+" added to company capital.")}
+ if(op==="rep"){const ai=b.ind==="ai"&&b.play,L=ai?[...aiRepList(b),...(b.brand>0?[["Fading with time",-Math.round(b.brand*.1)]]:b.brand<0?[["Old trouble healing",-Math.round(b.brand*.3)]]:[])]:b.repy;
+  return bizAsk("Reputation",(b.brand||0)<0?"Your name is mud. It heals if you stop giving people reasons.":ai?"A good name wins users, company deals and star hires. This is what's moving it.":"A good name wins customers. This is what moved it.",L?L.filter(x=>x[1]).map(([t,d])=>[t,signed(d)]):[["So far","Run it for a year"]],[["Back","cancel"]],{meters:[["Reputation",Math.max(0,b.brand||0)]]})}
  if(op==="loanPay"){if(!(b.loan>0))return bizNo("The company doesn't owe anything.");const r=b.reports?.[0],year=r?r.cogs+r.payroll+r.rent+r.salary+r.interest:bizPayroll(b)+bizRent(b)+b.salary+Math.round(b.loan*bizRate(b));
   return repayAsk({a:"biz",cat:"Business",title:"Repay the loan",desc:"Choose how much company cash goes to the bank.",cashName:"Company cash",cash:b.capital,owed:b.loan,rate:bizRate(b),reserve:year,buttons:[["Repay","loanPayDo"],["Back","cancel"]]})}
  if(op==="loanPayDo"){const n=Math.min(b.loan||0,Math.max(0,Math.floor(b.capital)),Math.max(0,Math.round(+v.rpay||0)));if(n<1)return bizNo("There's no spare capital to repay with.");b.loan-=n;b.capital-=n;if(!b.loan){b.drawn=0;b.bankMad=0}return bizDone("Loan payment","You repaid "+money(n)+". "+money(b.loan)+" left.")}
@@ -2978,7 +2981,7 @@ function bizScreen(){const c=C(),b=c.biz;if(!b)return bizHomeScreen();const i=bi
  if(b.run)return{title:"Company",html:bizRow("me","Owner of "+b.name,"Performance","briefcase",{bar:b.perf})+(P?bizRow("stock","Stock "+bizSharePrice(P.price)+" ("+(P.change>=0?"+":"")+P.change+"%)","Shareholder confidence","chart",{bar:P.conf}):"")+succ+bizRow("industry",i.name+" (Industry)","Demand",i.icon,{art:industryIcon[i.id],bar:m.d[i.id]})
   +sec("Money")+bizRow("reports","Annual Reports",b.reports.length?"Last year's numbers":"Ready after your first year","doc",{off:!b.reports.length})+bizRow("sheet","Balance Sheet ("+money(b.capital)+")","Company money and costs","chart")+bizRow("bonus","Take Money Out","As the owner","coin")+bizRow("invest","Invest","Put more money in","wallet")+bizRow("valuation","Valuation","What is it worth?","scale")
   +(b.loan?bizRow("loan","Company Loan",money(b.loan)+" owed","wallet"):"")+sec("Ownership")+bizRow("holders","Shareholders","You own "+Math.round(bizOwn(b))+"%","people")+(P?win+bizRow("divs","Dividends",P.payout+"% of profit","coin")+bizRow("sellShares","Sell Shares","Cash out part of your stake","exit")+bizRow("buyShares","Buy Shares","Own more of it","wallet")+bizRow("private","Take Private","Buy everyone out","lock")+bizRow("resign","Sell Out","Sell all your shares","exit"):bizRow("sell","Sell","Sell the company","exit"))};
- const market=sec("Growth")+coRunRow(b)+bizRow("market","Marketing",(b.brand||0)<0?"Your name is mud right now":"Brand","party",{bar:Math.max(0,b.brand||0)})+bizRow("loan","Company Loan",b.loan?money(b.loan)+" owed":"Borrow to grow","wallet")
+ const market=sec("Growth")+coRunRow(b)+bizRow("rep","Reputation",(b.brand||0)<0?"In the mud · see why":"See what's moving it","star",{bar:Math.max(0,b.brand||0)})+bizRow("market","Marketing",(b.brand||0)<0?"Your name is mud right now":"Advertise the company","party")+bizRow("loan","Company Loan",b.loan?money(b.loan)+" owed":"Borrow to grow","wallet")
   +(H?"":sec("Ownership")+bizRow("holders","Shareholders","You own "+Math.round(bizOwn(b))+"%","people")
   +(P?bizRow("meeting","Shareholder Meeting",P.guide!=null?"Forecast "+money(P.target):"Set next year's forecast","chat")+win+bizRow("divs","Dividends",P.payout+"% of profit","coin")+bizRow("sellShares","Sell Shares","Cash out part of your stake","exit")+bizRow("buyShares","Buy Shares","Own more of it","wallet")+bizRow("buyback","Buyback","Company buys its own shares","star")+bizRow("issue","Issue Shares","Raise more money","spark")+bizRow("private","Take Private","Buy everyone out","lock")
    :bizRow("raiseCap","Find Investors","Sell a slice for cash","people")+bizRow("ipo","Go Public",bizIpoStop(b)||(b.road?.age===c.age?"Roadshow under way":"Ready for an IPO"),"chart")));
@@ -6770,14 +6773,20 @@ const aiSync=p=>{p.price=p.plans.length?Math.min(...p.plans.map(x=>x.price)):aiF
 // A company from before custom plans keeps the same two, with the same numbers.
 function aiPlanFix(p){if(p.plans)return;p.plans=[{id:uid(),name:"Standard",price:p.price,use:1},...(p.pro?[{id:uid(),name:"Pro",price:bizPx(200),use:6}]:[])];delete p.pro;aiSync(p)}
 // Who wants how much: [share of people, how many times the basic plan's usage they'd get through].
-const AI_SEG=[[.7,1],[.2,2.5],[.07,7],[.025,15],[.005,50]],AI_USE=[1,5,10,20,0],aiWorth=x=>x<=6?Math.pow(x,1.2):Math.pow(6,1.2)*Math.pow(x/6,.6);
+const AI_SEG=[[.65,1],[.2,3],[.09,7],[.045,14],[.015,35]],AI_USE=[1,5,10,20,0];
+// What the big labs charge for how much use, as they really do: $20 basic, $100 for five times, about $200 for ten to twenty. Bigger plans cost less per unit.
+const AI_GOING=[[1,20],[5,100],[10,150],[20,200],[50,300]];
+function aiGoing(u){const n=u||50;let i=1;while(i<AI_GOING.length-1&&n>AI_GOING[i][0])i++;const[a,x]=AI_GOING[i-1],[b,y]=AI_GOING[i];return bizPx(Math.max(20,x+(y-x)*(Math.min(n,b)-a)/(b-a)))}
+// A price is judged against what the usage it gives would cost elsewhere. 1 is the going rate.
+const aiWorthIt=x=>x.price/aiGoing(x.use),aiValue=p=>p.plans.length?Math.min(...p.plans.map(aiWorthIt)):1,aiVerdict=r=>r<=.75?"great value":r<=1.15?"fair":r<=1.6?"pricey":"very pricey";
 const AI_PLAN_NAMES="Starter Plus Max Turbo Studio Power Infinite Scholar Tinkerer Deluxe Summit Orbit".split(" ");
 // Splits the same crowd over the plans. More plans never means more copies of anybody: each kind of user weighs the best deal for them, and picks.
 function aiMix(b,plans=b.play.plans){const p=b.play,cheap=plans.length?Math.min(...plans.map(x=>x.price)):aiFair(),lag=aiTop(p)?aiLag(p):9,boost=lag<0?1.1:lag>5?.85:1,low={},tie={};
  // Nobody pays more for the same usage, so only the cheapest at each level is in the running.
  for(const x of plans)if(!(x.use in low)||x.price<low[x.use])low[x.use]=x.price;const L=plans.filter(x=>x.price===low[x.use]);for(const x of L)tie[x.use]=(tie[x.use]||0)+1;
  const by={},out={paid:0,by};for(const x of plans)by[x.id]={n:0,u:0};if(!L.length)return{...out,rev:0,use:1};
- for(const[share,need]of AI_SEG){const q=L.map(x=>aiWorth(Math.min(need,x.use||need))*aiFair()/Math.max(1,x.price)*(x.use===1?1:boost)),m=Math.max(...q),w=q.map((v,i)=>Math.pow(v/m,8)/tie[L[i].use]),W=w.reduce((t,v)=>t+v,0),
+ for(const[share,need]of AI_SEG){// Each asks what the part they'd really use is worth at the going rate, and marks a plan down if they'd run out.
+  const q=L.map(x=>{const got=Math.min(need,x.use||need);return aiGoing(got)/Math.max(1,x.price)*Math.pow(got/need,.8)*(x.use===1?1:boost)}),m=Math.max(...q),w=q.map((v,i)=>Math.pow(v/m,8)/tie[L[i].use]),W=w.reduce((t,v)=>t+v,0),
    n=share*aiBase(b,Math.min(cheap,Math.max(aiFair()/m,aiFair()/1.5))).paid;out.paid+=n;
   L.forEach((x,i)=>{const k=n*w[i]/W;by[x.id].n+=k;by[x.id].u+=k*(x.use?Math.min(need,x.use):need>=7?need*1.5:need)})}
  let rev=0,use=0;for(const x of plans){const d=by[x.id],f=out.paid?d.n/out.paid:0;d.u=d.n?d.u/d.n:x.use||1;d.f=f;rev+=f*x.price;use+=f*d.u}return{...out,rev,use:use||1}}
@@ -6857,7 +6866,7 @@ const AI_ADS=[["None",1,1,0],["A few",.95,1.02,6],["Lots of ads",.82,1.05,14]]; 
 // company, what it is, the skill it cares about, staff
 const AI_CLIENTS=[["Bluefin Software","a software company",2,40000],["Harbor Trust Bank","a bank",0,250000],["Marlowe and Finch","a law firm",1,8000],["Brightside Studios","an advertising studio",4,15000],["The Daily Lantern","a newspaper group",3,6000],["Northgate Health","a hospital group",5,180000],["Cartwell Stores","a retail giant",3,1600000],["Meridian Schools","a school district",1,90000],["Aerolux","an airline",0,100000],["State Records Office","a government agency",5,900000]];
 const aiBoost=(p,data)=>AI_DATA[data||0][1]*(1+.06*(p.stars||0))*(p.gpu?1.1:1);
-const aiStarPay=b=>Math.round(Math.max(aiK(b)*.03,(b.rev||0)*.01)),aiChipCost=b=>Math.round(Math.max(aiK(b)*.2,(b.rev||0)*.1)),aiTuneCost=b=>Math.round(Math.max(aiK(b)*.05,(b.rev||0)*.02));
+const aiStarPay=b=>Math.round(Math.max(aiK(b)*.03,(b.rev||0)*.01)*(1-Math.max(0,b.brand||0)/400)),aiChipCost=b=>Math.round(Math.max(aiK(b)*.2,(b.rev||0)*.1)),aiTuneCost=b=>Math.round(Math.max(aiK(b)*.05,(b.rev||0)*.02));
 const aiSeats=p=>(p.deals||[]).reduce((t,d)=>t+d.seats,0),aiDealPay=p=>(p.deals||[]).reduce((t,d)=>t+d.seats*d.price*12,0);
 const aiAdPay=(p,free)=>Math.round(free*bizPx(AI_ADS[p.ads||0][3]));
 // Computing for one paying user's worth of use, a year: a blend of what's rented and what's owned.
@@ -6870,14 +6879,24 @@ function aiPlanShift(b,plans,id){const p=b.play,a=aiMix(b),z=aiMix(b,plans),was=
 function aiPlanApply(b,plans,f){const p=b.play;p.plans=plans;aiSync(p);p.subs*=1-f;p.biz*=1-f/2}
 // The popup for one plan: a name, a price and how much use it allows.
 function aiPlanAsk(b,x){const p=b.play,v=x||{name:"",price:p.plans.length?Math.min(bizPx(500),p.price*5):bizPx(20),use:p.plans.length?5:1},uses=[...new Set([...AI_USE,v.use])].sort((i,j)=>(i||1e9)-(j||1e9));
- return bizAsk(x?x.name:"A new plan",x?"Change anything. You'll see who it moves before it happens.":"Name it, price it, and say how much use it allows.",[["Rivals charge",money(Math.min(...p.riv.map(r=>r.price)))+" to "+money(Math.max(...p.riv.map(r=>r.price)))]],
-  [[x?"Save":"Add the plan","pl_planDo|"+(x?x.id:"new")],...(x?[["Remove this plan","pl_planCut|"+x.id]]:[]),["Back","cancel"]],{form:[{id:"planname",type:"text",label:"Name",val:v.name,rand:"plan"},{id:"planprice",type:"range",label:"Price a month",min:Math.max(1,bizPx(3)),max:bizPx(500),step:1,val:v.price},{id:"planuse",label:"Usage",opts:uses.map(u=>[u,u?u+"x"+(u===1?" (basic)":""):"Unlimited"]),val:v.use}]})}
+ return bizAsk(x?x.name:"A new plan",x?"Change anything. You'll see who it moves before it happens.":"Name it, price it, and say how much use it allows.",[],
+  [[x?"Save":"Add the plan","pl_planDo|"+(x?x.id:"new")],...(x?[["Remove this plan","pl_planCut|"+x.id]]:[]),["Back","cancel"]],{form:[{id:"planname",type:"text",label:"Name",val:v.name,rand:"plan"},{id:"planprice",type:"range",label:"Price a month",min:Math.max(1,bizPx(3)),max:bizPx(500),step:1,val:v.price,sum:"planv",co:String(v.use)},{id:"planuse",label:"Usage",opts:uses.map(u=>[u,u?u+"x"+(u===1?" (basic)":""):"Unlimited"]),val:v.use}]})}
 // Would they sign? Their skill against the best rival's, your price, your name, and how well you talk.
 function aiPitch(b,k,price){const p=b.play,C_=AI_CLIENTS[k],m=aiTop(p),gap=m?m.sk[C_[2]]-aiBest(p,C_[2]):-40;
- return gap*2+(bizPx(30)-price)/bizPx(30)*40+(p.trust-60)/3+(bizBrain(b)-20)/3+(C().st.charm-50)/5+6}
+ return gap*2+(bizPx(30)-price)/bizPx(30)*40+(p.trust-60)/3+(b.brand||0)/8+(bizBrain(b)-20)/3+(C().st.charm-50)/5+6}
+// What the public is saying about you this year, and by how much. The list is what the reputation page shows.
+function aiRepList(b,grew){const p=b.play,m=aiTop(p),lag=m?aiLag(p):99,g=grew??aiNext(b).paid-p.subs,L=[];
+ L.push(!m?["You have no model out",-6]:lag<=-4?["You lead the market",9]:lag<=0?["Your model is one of the best",7]:lag<=3?["Your model is close to the best",4]:lag<=8?["Your model is behind the best",0]:["Your model is far behind",-6]);
+ if(Math.abs(p.trust-60)>=4)L.push([p.trust>60?"People trust you":"People don't trust you",Math.round((p.trust-60)/8)]);
+ if(g>p.subs*.02)L.push(["More people are signing up",1]);else if(g<-p.subs*.02)L.push(["People are leaving",-1]);
+ if(m?.safe===2)L.push(["Your model was tested thoroughly",1]);
+ const v=aiValue(p);if(p.plans.length&&v>1.6)L.push(["None of your plans is good value",-3]);else if(p.plans.length&&v<=1.05)L.push(["Fair prices",1]);
+ if((p.ads||0)===2&&p.freeOn)L.push(["Lots of ads",-3]);
+ if(aiRoom(b,aiNeed(b)).all<aiNeed(b)*.95)L.push(["Not enough computing: slow and down",-4]);
+ return L}
 // Why the number of subscribers is heading where it is.
-function aiWhy(b){const step=aiStep(b);if(step)return step;const p=b.play,lag=aiLag(p),need=aiNeed(b),avg=p.riv.reduce((t,r)=>t+r.price,0)/p.riv.length,
- why=[!aiTop(p)&&"you have no model out",aiTop(p)&&lag>3&&"your best model is "+lag+" points behind a rival",p.price>avg*1.25&&"you charge more than rivals",aiRoom(b,need).all<need*.97&&"there isn't enough computing",p.trust<45&&"the public doesn't trust you"].filter(Boolean),
+function aiWhy(b){const step=aiStep(b);if(step)return step;const p=b.play,lag=aiLag(p),need=aiNeed(b),
+ why=[!aiTop(p)&&"you have no model out",aiTop(p)&&lag>3&&"your best model is "+lag+" points behind a rival",aiValue(p)>1.25&&"your plans cost more than rivals' for the same usage",aiRoom(b,need).all<need*.97&&"there isn't enough computing",p.trust<45&&"the public doesn't trust you"].filter(Boolean),
  next=aiNext(b).paid,dir=next>p.subs*1.03?1:next<p.subs*.97?-1:0;
  return aiUsers(p)+aiAtWork(p)+". "+(p.freeOn?"About 1 in 5 users pays, so better models and fairer prices bring in both. ":"")+"Next year: about "+aiN(next)+" paying."+(dir<0?" Losing them because "+(why.join(", and ")||"fewer people have heard of you than pay you now")+".":why.length?" Holding you back: "+why.join(", and ")+".":dir>0?" Word is spreading.":"")}
 // What the extras do in a year: ads wear on people, chips age, stars get poached, and companies decide whether to stay.
@@ -6904,7 +6923,7 @@ WAY.ai={bar:"trust",matters:"better models, the price, enough computing",goods:"
   if(x.lost>.05){bizBrand(b,-Math.round(x.lost*30));p.trust=clamp(p.trust-Math.round(x.lost*15));rows.push(["Slow and down","Not enough computing"])}
   {const t=aiTop(p);if(t&&C().age-t.born<=1&&p.subs>was*1.03)rows.unshift([aiName(t),"Brought in "+aiN(p.subs-was)+" paying users"])}
   aiYearExtra(b,x,rows);
-  const top=aiTop(p);p.aware=Math.min(1,p.aware*(1.24-((p.ads||0)===2?.05:0)+Math.max(-.5,Math.min(.4,top?(aiMine(p,2)-aiRef(p))/30:-.5))+Math.max(0,b.brand||0)/200+(p.freeOn?.1:0))+.003);
+  const top=aiTop(p);p.aware=Math.min(1,p.aware*(1.24-((p.ads||0)===2?.05:0)+Math.max(-.5,Math.min(.4,top?(aiMine(p,2)-aiRef(p))/30:-.5))+Math.max(0,b.brand||0)/400+(p.freeOn?.1:0))+.003);
   for(const m of p.models)if(m.st==="live"&&m.bye!=null&&m.bye<C().age){aiRetire(b,m);rows.push(["Shut down",aiName(m)])}
   for(const d of p.dcs)if(d.left){d.left--;if(!d.left)rows.push(["Built",d.n+" × "+AI.dc[d.k][0].toLowerCase()])}
   for(const m of p.models.slice())if(m.st==="training"){m.left--;if(m.left<=0)aiDone(b,m)}
@@ -6915,7 +6934,8 @@ WAY.ai={bar:"trust",matters:"better models, the price, enough computing",goods:"
   p.models=[...p.models.filter(m=>m.st!=="off"),...p.models.filter(m=>m.st==="off").slice(-8)];p.chip+=(1-p.chip)*.4;
   // Say so while there's still time to do something about it.
   const lag=aiTop(p)?aiLag(p):0;if(lag>8)tell("biz",(p.tech<p.ceil?"There's a breakthrough you haven't adopted, and no model of yours can catch up without it. ":"")+(lag>18?"Your models are far behind. Customers are leaving, and the bills aren't. Train something bold, cut the price, sell data centers, specialize, or sell while it's still worth something.":"Your best model is falling behind the others. Train its successor before customers notice for good."),{h:lag>18?"Serious trouble":"Falling behind",rep:1,p:lag>18?70:57,tone:"no",rows:[["Behind the best rival by",lag+" points"]]});
-  return(p.subs>was?3:-2)+(p.trust-60)/10+(p.price>aiFair()*1.6?-4:0)},
+  if(p.trust<60)p.trust=clamp(p.trust+Math.ceil((60-p.trust)*.2));if(top&&aiLag(p)<=0)p.trust=clamp(p.trust+2);if(top?.safe===2)p.trust=clamp(p.trust+1);
+  return aiRepList(b,p.subs-was).reduce((t,x)=>t+x[1],0)},
  // Somebody running the place for you keeps up with the technology, keeps the model fresh and rents what's needed.
  auto(b,rows){const p=b.play;if(!b.run)return;const top=aiTop(p),r=p.models.find(m=>m.st==="ready");if(r){if(!top||aiAvg(r.sk)>aiAvg(top.sk)){aiRelease(b,r,false,true);rows.push(["Released",aiName(r)])}else r.st="off";p.ask=null}
   p.boss=true;if(p.tech<p.ceil&&aiAdoptCost(b)<b.capital*.3){const n=aiAdoptCost(b);b.capital-=n;p.spent=(p.spent||0)+n;p.tech=p.ceil;p.adopting=1}
@@ -6953,7 +6973,7 @@ WAY.ai={bar:"trust",matters:"better models, the price, enough computing",goods:"
     +wRow("freeplan","Free Plan: "+(p.freeOn?"on":"off"),p.freeOn?aiN(p.free)+" users · computing "+money(Math.round(p.free*.07*aiUnit(b))):"Nobody can try it for nothing","people","chart_arrow")
     +wRow("ads","Ads on the Free Plan: "+AI_ADS[p.ads||0][0],!p.freeOn?"There's no free plan to show them on":["Earns nothing, annoys nobody","5% fewer free users, a few more pay to skip them","18% fewer free users, trust slips every year"][p.ads||0],"chat","clipboard",{off:!p.freeOn})
     +wRow("work","Business Plan: "+(p.bizOn?"on":"off"),p.bizOn?aiN(p.biz)+" accounts at "+money(aiBizPrice(p)*2)+" a month":"Companies pay double your cheapest plan","home","tl26_160")
-    +sec("Paid plans")+aiPlanRows(b).map(({x,n,rev,cost,profit})=>wRow("plan|"+x.id,x.name+" · "+money(x.price),aiN(n)+" · "+aiUse(x.use)+" · in "+money(Math.round(rev))+" · computing "+money(Math.round(cost))+" · "+(profit<0?"LOSES "+money(Math.round(-profit)):"profit "+money(Math.round(profit))),profit<0?"exit":"coin",profit<0?"chart_arrow":"coins_stack")).join("")
+    +sec("Paid plans")+aiPlanRows(b).map(({x,n,rev,cost,profit})=>wRow("plan|"+x.id,x.name+" · "+money(x.price),aiN(n)+" · "+aiUse(x.use)+" · "+aiVerdict(aiWorthIt(x))+" · in "+money(Math.round(rev))+" · computing "+money(Math.round(cost))+" · fees "+money(Math.round(rev*.1))+" · "+(profit<0?"LOSES "+money(Math.round(-profit)):"profit "+money(Math.round(profit))),profit<0?"exit":"coin",profit<0?"chart_arrow":"coins_stack")).join("")
     +wRow("plannew","Add a Plan","As many as you like","spark","tl26_138")};
   if(id==="earn")return{title:"Ways to Earn",html:card("A year, about",il("Paid plans",money(Math.round(p.subs*aiMix(b).rev*12)))+il("Business plan",money(Math.round(p.biz*2*aiBizPrice(p)*12)))+il("Ads",money(aiAdPay(p,p.free)))+il("Company deals",money(aiDealPay(p))))
     +wRow("ads","Ads on the Free Plan: "+AI_ADS[p.ads||0][0],!p.freeOn?"There's no free plan to show them on":["Earns nothing, annoys nobody","5% fewer free users, a few more pay to skip them","18% fewer free users, trust slips every year"][p.ads||0],"chat","chart_arrow",{off:!p.freeOn})
@@ -7022,7 +7042,7 @@ WAY.ai={bar:"trust",matters:"better models, the price, enough computing",goods:"
  words:b=>{const p=b.play;return{model:p?.star||(p&&aiTop(p)?aiName(aiTop(p)):"your model")}},
  fx(b,e){const p=b.play,all=(m,n)=>{if(m)m.sk=m.sk.map(x=>Math.max(5,Math.min(p.tech,x+n)))};if(e.viral)p.aware=Math.min(1,p.aware*1.6+.02);if(e.short)p.chip=1.45;if(e.cheap)p.chip=.75;if(e.flee){p.subs*=.88;p.biz*=.82;p.free*=.9}if(e.dumber)all(aiTop(p),-4);if(e.halt){const m=aiBusy(p);if(m)m.left++}},
  bars:b=>({"Public trust":b.play.trust}),nudge:(b,n)=>{b.play.trust=clamp(b.play.trust+n)},assets:b=>b.play.dcs.reduce((t,d)=>t+AI.dc[d.k][1]*bizPx(AI.dc[d.k][2])*d.n*.45,0),
- tip(b){const p=b.play,need=aiNeed(b),lag=aiLag(p);return!aiTop(p)?"You have nothing out. Release a model.":aiRoom(b,need).all<need*.95?"People are waiting in line. Rent or build more computing.":p.tech<p.ceil?"There's been a breakthrough. Adopt it before you train again.":lag>6&&!aiBusy(p)?"Your model is falling behind. Train its successor.":aiOwn(p)<need*.4&&need>1e6?"You rent most of your computing. Owning it is far cheaper.":p.price>aiFair()*1.4?"Even your cheapest plan costs more than the others. The model had better be worth it.":"Keep the next model coming."},
+ tip(b){const p=b.play,need=aiNeed(b),lag=aiLag(p);return!aiTop(p)?"You have nothing out. Release a model.":aiRoom(b,need).all<need*.95?"People are waiting in line. Rent or build more computing.":p.tech<p.ceil?"There's been a breakthrough. Adopt it before you train again.":lag>6&&!aiBusy(p)?"Your model is falling behind. Train its successor.":aiOwn(p)<need*.4&&need>1e6?"You rent most of your computing. Owning it is far cheaper.":aiValue(p)>1.4?"Your plans cost more than the others' for the same usage. The model had better be worth it.":"Keep the next model coming."},
  dev:{ready:["A new model, ready now",b=>{const m=aiMake(b,{size:2,focus:0,time:0,safe:2,pts:[2,2,2,2,2,2],parent:aiTop(b.play)?.id});return aiName(m)+" is ready, average skill "+aiAvg(m.sk)+"."}],big:["10 million subscribers",b=>{const p=b.play;p.subs=1e7;p.free=p.freeOn?4e7:0;p.aware=1;return"10M pay every month."}],dc:["A data campus, built",b=>{b.play.dcs.push({k:2,n:1,left:0});return"Room for 15M users."}],leap:["A breakthrough next year",b=>{b.play.next=b.play.yr+1;return"Next year raises the ceiling."}],behind:["Rivals leap ahead",b=>{const p=b.play;p.ceil+=20;for(const r of p.riv){r.tech=p.ceil;r.sk=r.sk.map(x=>x+20)}return"Every rival is 20 points better."}],scandal:["Scandal next year",b=>{b.play.scandal=aiTop(b.play)?.id;return"Next year your model says something terrible."}]}};
 wayAdd("ai","ai",{matters:"better models, the price, enough computing",prod:["the model","the app"],things:"the model",gear:{},shop:"The lab"});
 Object.assign(BIZ_PLAY.ai,{fixed:1,seed:.6,skip:["shortage","pricewar","recall","bigorder","theft","neighbors","abroad","copycat"],
