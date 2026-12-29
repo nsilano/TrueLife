@@ -10,14 +10,14 @@ const saved=await old.ev(`(()=>{const c=C();c.age=35;c.country="United States";c
 for(const kind of ["new","old save"]){
  if(kind==="new")await now.ev(`C().age=35;C().country="United States";C().money=9e8;devBizOpen("ai")`);
  else await now.ev(`localStorage.setItem(SAVE_KEY,${JSON.stringify(saved)});S=load();ui.stack=[];ui.lastLogLen=-1`);
- await now.ev(`S.pending=null;S.pq=[];ui.modal=null;ui.buy=null;ui.stack=[{id:"work"},{id:"biz"},{id:"bizrun"}];renderMain()`);
- await p.click('#pgbody [data-x="pl_price"]');await p.waitForTimeout(400);
+ await now.ev(`S.pending=null;S.pq=[];ui.modal=null;ui.buy=null;ui.stack=[{id:"work"},{id:"biz"},{id:"bizway",arg:"plans"}];renderMain()`);
+ const pid=await now.ev("C().biz.play.plans[0].id");await p.click('#pgbody [data-x="pl_plan|'+pid+'"]');await p.waitForTimeout(400);
  const was=await p.textContent("#pfamt"),price=await now.ev("C().biz.play.price");
- await p.evaluate(()=>{const e=document.getElementById("aiprice");e.value=+e.value+7;e.dispatchEvent(new Event("input",{bubbles:true}))});
+ await p.evaluate(()=>{const e=document.getElementById("planprice");e.value=+e.value+7;e.dispatchEvent(new Event("input",{bubbles:true}))});
  ok(kind+": dragging changes the number shown",await p.textContent("#pfamt")!==was,[was,await p.textContent("#pfamt")]);
- await p.click('#mdl [data-x="aiprice|1"]');ok(kind+": plus changes it too",(await p.textContent("#pfamt")).includes(String(price+8)),[price,await p.textContent("#pfamt")]);
+ await p.click('#mdl [data-x="planprice|1"]');ok(kind+": plus changes it too",(await p.textContent("#pfamt")).includes(String(price+8)),[price,await p.textContent("#pfamt")]);
  if(kind==="old save")await p.screenshot({path:dir+"/sl_price.png"});
- await p.click('#mdl [data-x="pl_priceDo"]');await p.waitForTimeout(150);
+ await p.click('#mdl [data-x^="pl_planDo|"]');await p.waitForTimeout(400);if(await p.locator('#mdl [data-x="pl_planOk"]').count())await p.click('#mdl [data-x="pl_planOk"]');await p.waitForTimeout(150);
  ok(kind+": the new price is saved",await now.ev("C().biz.play.price")===price+8&&JSON.parse(await now.ev("localStorage.getItem(SAVE_KEY)")).c.biz.play.price===price+8,[price,await now.ev("C().biz.play.price")])}
 // Every slider the businesses and the bank can open.
 await now.ev(`window.sweep=()=>{const bad=[];let n=0;const check=where=>{for(const e of document.querySelectorAll("#mdl .pform input[type=range]")){n++;const l=e.previousElementSibling.querySelector("b");const to=+e.value===+e.max?+e.min:+e.max;if(+e.max===+e.min)continue;e.value=to;e.dataset.p="";e.dispatchEvent(new Event("input",{bubbles:true}));

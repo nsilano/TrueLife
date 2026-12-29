@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- AI company: the player designs the paid plans (any number; name, price, usage 1x/5x/10x/20x/unlimited), each with its own users, income, computing cost and profit (web only).
 - AI company: star researchers, newest chips, training data choice, human-feedback tuning, ads on the free plan, a Pro plan and company deals (web only).
 - A founded company is named by the player and starts with no staff; a new AI company starts from nothing (web only).
 - AI company: any number of models can run at once (web only).
@@ -266,6 +267,27 @@ _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Added (AI company: design your own plans) – 2026-12-29, Claude
+**What the owner asked for:** "Let me add as many plans as I like and let me customize them... 5x 10x or unlimited usage, and let me set prices and names for all of them."
+
+**What changed for the player:**
+- "Plans and Prices" replaces the Subscriptions popup and the Pro toggle. Free plan, ads and business plan have their own rows.
+- Add, edit or remove any number of paid plans: name (typed or Random), price $3–500 a month, usage 1x (basic), 5x, 10x, 20x or unlimited.
+- People split across the plans by what suits them; the same usage level only ever sells at its cheapest price, so copies add nothing. More plans add some money (five sensible plans about +45% over one) but not multiples.
+- Unlimited draws the heaviest users; priced cheap it loses money. Each row shows users, income, computing cost and profit or loss.
+- A price rise or removal first shows who moves and who leaves. Removing the last plan leaves nobody paying.
+- Saved companies get "Standard" at their price, plus "Pro" ($200, 6x) if they had it.
+
+**How it works (code):** Web: `work.js` `aiMix`, `aiTarget`/`aiBase`, `aiPlanRows`, `aiPlanShift`, `aiPlanAsk`, `aiPlanFix` (run from `aiHeal`), ops `plannew/plan/planDo/planOk/planCut/planCutDo/freeplan`; `p.plans=[{id,name,price,use}]` (use 0 = unlimited), `p.price` is now the cheapest plan; business accounts pay twice that, capped at $80. `aiNeed`/`aiDemand` take the company. `ui.js` random plan name.
+
+**Web ↔ Swift parity:** web only (Swift TODO).
+
+**Tests:** `ai_company.js` (plan taps, exploits, old-save conversion), `sliders.js` (plan price slider), old_saves, fresh, staff, rename, art_filled, achievements, business, career_life PASS.
+
+**Files touched:** `web/src/work.js`, `web/src/ui.js`, `web/test/ai_company.js`, `web/test/sliders.js`, `web/dist/`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** iPhone.
 
 ### Added (AI company: better models, more ways to earn, company deals) – 2026-12-29, Claude
 **What the owner asked for:** "Add more options to push quality higher", "add an option to make ads or something to generate more revenue" and "add ways to make deals with other big companies in the game to use enterprise accounts for the AI".
