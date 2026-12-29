@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-29 by ChatGPT · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- Web: AI technology now has eight R&D disciplines, independent 1–5 year projects, adjustable budgets/teams, research successes and failures, three discovery levels per discipline, specialist recruiting, patent filing, three-year competitive licenses, autonomous rival R&D, real skill/efficiency/safety/power effects and annual reporting.
 - Web: Every company keeps all annual reports. The yearly popup shows only headline results, and AI shows all users (including free, business accounts and contracted seats) with a green gain/red loss arrow. Full year-end financial and industry-specific operating snapshots are selectable in Annual Reports.
 - Web: Eight independent AI competitors at launch (four new rivals also migrated into existing saves). AI acquisitions face market-share review, a hard monopoly block and a minimum of four independent rivals. Government privacy/safety/competition events carry fines and ongoing compliance costs.
 - Web: All AI skill comparison pages use one leaderboard. Training preview separates current users, existing training, new training, total needs, available capacity and the after-release estimate; current computing page explains shortfalls accurately.
@@ -27,9 +28,11 @@ _Last updated: 2026-12-29 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 - **iPhone is ON HOLD** (owner, 2026-12-28). Do not port until the owner asks. The waiting list is in `IPHONE_BACKLOG.md`; keep adding to it.
 
 ### In progress / half-done
+- Owner wants ideas for deeper corporate capital spending, personal high-net-worth activities/assets, and more nuanced valuation. Brainstorm only; do not implement those until approved. Extend R&D concepts into other appropriate industries with sector-specific effects in separate approved work.
 - Continue with the unchecked items below. Swift on hold.
 
 ### Known bugs and failing tests
+- `web/test/ai_research_ui.js` cannot start because Playwright Chromium is not installed in this execution environment. Research engine and generated-screen tests pass.
 - Pages deployment run 52574662627 built successfully but failed at GitHub artifact discovery; the retry found duplicate artifacts. Deployment now uses unique per-attempt names and a short registration delay.
 - Browser test environment lacks the Playwright Chromium executable; annual reports engine/rendered-HTML tests pass for all 90 industries, but phone-size visual/tap testing could not run here.
 - `web/test/payroll.js`: "closing a popup stays in the lab menu" fails (it looks for a drones `pl_bots` row that no longer exists). Old test, not a game bug.
@@ -68,6 +71,28 @@ Older open items: riot mini-game; replace placeholder car, plane and app names b
 - One dismiss button per popup. Children appear only in Relationships. Other games' screenshots are layout references only; all text and art original.
 
 ## [Unreleased]
+
+### Added (Strategic AI research and development) – 2026-12-29, ChatGPT
+**What the owner asked for:** Implement the four approved ideas to expand AI Technology: specialize research, earn exclusive advantages, manage research budgets/teams and patent or license inventions, and make projects uncertain while competitors conduct their own R&D. Brainstorm corporate spending, personal wealth/luxury, and valuation separately without changing them yet.
+
+**What changed for the player:**
+- Technology opens a research hub linking Projects, Team, Discoveries & Patents and Rival Research. Open the lab with confirmation; three separate R&D slots, fourth unlocked by four specialist hires. Lab closure requires no active R&D, no specialist employees and at most two model runs. Model training remains separate.
+- Eight disciplines, each with three levels. Architecture +4 all skill ceilings per level; training efficiency −10% training cost and computing reservation, +10% training progress per level; computing efficiency −8% user computing per level; reasoning +6 reasoning ceiling; multimodal +6 images/video; safety +6 safety ceiling and −12% model scandal/non-antitrust review probability; custom chips −8% owned data center power cost; memory/context +4 knowledge and writing ceilings. These are proprietary boosts on top of adopted base technology, independent of periodic public discoveries. Research doesn't retroactively change released model scores.
+- Projects run 1–5 years. Choose lean/standard/intensive funding (0.5×/1×/2.5×) and 0–3 assigned discipline specialists. Base annual budgets are respectively $120M/$85M/$100M/$90M/$100M/$65M/$250M/$80M, scaled by local currency, 1+min(24, prior annual revenue/$8B), and 1+0.3× existing research level. Budget is fixed at project creation, adjustable by intensity; it is expensed each year. Final success odds average yearly chances, clamp(23%+7.5% per planned year+11% per funding index+6% per assigned specialist−9% per earlier level, 15%, 92%). Failed/canceled work provides no upgrade or refund. Research progress is yearly, independent from model training.
+- Specialists: three per field max, $1.8M/year ($2.4M custom chips), 15% signing bonus. Salary expense and project cost settle in financials. Manage assignments and future funding, view estimated success and cost, cancel with confirmation. Discovery results and all history retained. Safety discovery adds five trust points.
+- File a patent for max($1M, 2% cumulative project cost). A license to an independent rival transfers that tech level permanently, paying max($2M, 12% of project cost)/year for three years. A rival already at that level cannot buy it again. Private discoveries retained without a patent; competitors can independently invent similar technology. This is a simplified in-game licensing system, not real legal patent enforcement.
+- Rivals choose a discipline, preferentially one matching their business strengths (35% when eligible), research for 2–5 years and have a 61% success chance; same three levels, model cap advances, training chance +4 percentage points per level and efficiency advantages affect market pull. Existing saves start at zero R&D levels without altering existing models. Annual reports include project expenses, specialist payroll, royalties, progress/results, and discoveries.
+
+**How it works (code):** work.js AI_RD, aiRd*, aiSkillCap/aiRivalCap, aiAim/Make/Advance, aiDemand/FreeNeed/Room/Load/Unit/Cost/Power, aiDone, aiRegulatoryPrompt, aiMoney, WAY.ai screen/view/act/turn and report snapshot/detail. Optional p.rd levels/team/projects/history/patents/licenses and rival rdLevels/rdProject, optional long-model research caps. No save reset. No personal wealth/valuation/other corporate spending expansion changes.
+
+**Web ↔ Swift parity:** Web only; backlog updated. Swift on hold.
+
+**Tests:** company_balance.js deterministic success/failure/cancel, budget and staff actions, cap/compute/training/power effects, patent and royalty expiry, rivals, serialization and historical report recording. All existing 90 industry reports tests pass. ai_research_ui.js real navigation/phone prompt test added, can't execute due to missing Chromium. Swift not compiled.
+
+**Files touched:** web/src/work.js, web/test/company_balance.js, web/test/ai_research_ui.js, web/dist/index.html, web/dist/version.txt, CHANGELOG.md, IPHONE_BACKLOG.md.
+
+**Not done / follow-ups:** Mobile visual test, Swift parity, tuning of late-game budgets against player feedback. Brainstorm company and personal spending, valuation improvements and other industry R&D; not implemented pending approval.
+
 
 ### Fixed (Pages deployment artifact race) – 2026-12-29, ChatGPT
 **What the owner asked for:** Publish the report archive so it can be played on the web.

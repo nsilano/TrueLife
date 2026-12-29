@@ -126,4 +126,30 @@ const mkco=(cash=5e8)=>{const c=C();c.country="United States";c.age=35;c.prison=
  for(const id of BIZ_IND.map(i=>i.id).filter(id=>id!=="ai")){mkco();C().biz=null;devBizOpen(id);const b=C().biz;b.capital=1e12;b.salary=0;NEWS=[];C().age++;bizYear();const r=b.reports[0];assert(r,id);assert(!r.ai,id);assert(bizReportsScreen("0").html.includes("Income statement"),id);assert(NEWS.find(n=>n.annualBrief),id);assert(!/undefined|NaN/.test(bizReportsScreen("0").html),id);console.log(id,"annual report PASS")}
  NEWS=null;
 }
+{
+ const b=mkco(2e12),p=b.play;
+ assert(!p.rd);assert.equal(aiRdCompute(p),1);const originalNeed=aiNeed(b),originalCost=aiCost(b,2,3),originalPower=aiPower(b),originalCaps=aiCaps(p);p.lab=true;
+ assert(bizAction("pl_rdHireDo|0").ok);assert.equal(aiRd(p).team[0],1);assert(aiRdPayroll(p)>0);
+ assert(bizAction("pl_rdStartDo|0:2:2:1").ok);assert(bizAction("pl_rdStartDo|1:1:2:0").ok);assert(bizAction("pl_rdStartDo|2:1:1:0").ok);assert(!bizAction("pl_rdStartDo|3:1:2:0").ok);assert(!bizAction("pl_rdStartDo|0:1:2:0").ok);
+ const r=aiRd(p),q=r.projects[0],base=aiRdBudget(q);assert(bizAction("pl_rdModifyDo|"+q.id+":0:1").ok);assert(aiRdBudget(q)<base);
+ const finance=aiMoney(b,aiNext(b));assert.equal(finance.rdProjects,aiRdProjectCost(p));assert.equal(finance.rdPayroll,aiRdPayroll(p));assert(finance.cogs>=finance.rdProjects+finance.rdPayroll);
+ for(const x of ["tech","rdprojects","rdteam","rddiscoveries","rdrivals"])assert(!/undefined|NaN/.test(WAY.ai.view(b,x).html),x);
+ assert(WAY.ai.view(b,"rdproject",q.id).html.includes("Estimated success"));
+ const oldRnd=rnd;rnd=()=>.001;let rows=[];p.yr++;aiRdYear(b,rows);assert.equal(q.left,1);assert.equal(r.levels[1],1);assert.equal(r.levels[2],1);assert.equal(aiCost(b,2,3),Math.round(aiK(b)*AI.size[2][2]*(1+.1*Math.min(25,p.yr))*AI.time[3][3]*AI.safe[1][1]*.9));assert(Math.abs(aiNeed(b)-originalNeed*.92)<.01);assert.equal(r.projects.length,1);
+ p.yr++;aiRdYear(b,rows);assert.equal(r.levels[0],1);assert(aiCaps(p).every((n,i)=>n===originalCaps[i]+4));assert.equal(r.projects.length,0);
+ const d=r.patents.find(a=>a.k===0);assert(d);assert(bizAction("pl_rdPatentDo|0:1").ok);const rival=p.riv[0];assert(bizAction("pl_rdLicenseDo|0:1:0").ok);assert.equal(rival.rdLevels[0],1);assert(!bizAction("pl_rdLicenseDo|0:1:0").ok);assert.equal(aiRdLicensePay(p),aiRdLicenseFee(d));
+ for(let y=0;y<3;y++){assert(aiMoney(b,aiNext(b)).royalties>0);p.yr++;aiRdYear(b,[])}assert.equal(aiRdLicensePay(p),0);
+ assert(bizAction("pl_rdStartDo|6:1:2:0").ok);p.yr++;aiRdYear(b,[]);assert.equal(r.levels[6],1);assert.equal(aiPower(b),originalPower*.92);
+ assert(bizAction("pl_rdStartDo|3:1:0:0").ok);rnd=()=>.999;p.yr++;aiRdYear(b,[]);assert.equal(r.levels[3],0);assert(r.history.some(x=>x.k===3&&x.status==="Failed"));
+ assert(bizAction("pl_rdStartDo|3:2:1:0").ok);const cancel=r.projects.find(x=>x.k===3);assert(bizAction("pl_rdCancelDo|"+cancel.id).ok);assert(r.history.some(x=>x.id===cancel.id&&x.status==="Canceled"));
+ assert(p.riv.some(v=>v.rdLevels.some(Boolean)||v.rdProject));
+ const restored=clone(p);assert.equal(aiRd(restored).levels[0],1);assert.equal(aiSkillCap(restored,0),p.tech+4);
+ rnd=oldRnd;
+ const live=p.models[0];const aim=aiAim(b,{size:3,time:5,safe:1,focus:0,pts:[5,5,5,5,5,5],parent:live.id});assert(aim.every((x,i)=>x<=aiSkillCap(p,i)));
+ assert(WAY.ai.view(b,"rdpatent","0:1").html.includes("Patented"));
+ console.log("R&D: projects, budgets, staff, failure, cancellation, discoveries, real computing/cost/cap effects, patents, royalties and rivals PASS");
+}
+{
+ const b=mkco(1e12),p=b.play;p.lab=true;aiRdNew(b,0,3,1,0);const cost=aiRdProjectCost(p);NEWS=[];C().age++;bizYear();const r=b.reports[0];assert.equal(r.ai.finance.rdProjects,cost);assert.equal(r.ai.rd.projects[0].left,2);assert(bizReportsScreen("0").html.includes("Research &amp; development"));assert.equal(r.ai.finance.royalties,0);NEWS=null;console.log("R&D annual accounts and saved report PASS")
+}
 `,ctx);
