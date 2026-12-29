@@ -30,6 +30,7 @@ _Last updated: 2026-12-29 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 - Continue with the unchecked items below. Swift on hold.
 
 ### Known bugs and failing tests
+- Pages deployment run 52574662627 built successfully but failed at GitHub artifact discovery; the retry found duplicate artifacts. Deployment now uses unique per-attempt names and a short registration delay.
 - Browser test environment lacks the Playwright Chromium executable; annual reports engine/rendered-HTML tests pass for all 90 industries, but phone-size visual/tap testing could not run here.
 - `web/test/payroll.js`: "closing a popup stays in the lab menu" fails (it looks for a drones `pl_bots` row that no longer exists). Old test, not a game bug.
 - `web/test/business_ways.js` takes over 10 minutes for all 90; run it with a few ids (`node test/business_ways.js ai cinema`). Its "careless play" checks can fail by chance.
@@ -67,6 +68,22 @@ Older open items: riot mini-game; replace placeholder car, plane and app names b
 - One dismiss button per popup. Children appear only in Relationships. Other games' screenshots are layout references only; all text and art original.
 
 ## [Unreleased]
+
+### Fixed (Pages deployment artifact race) – 2026-12-29, ChatGPT
+**What the owner asked for:** Publish the report archive so it can be played on the web.
+
+**What changed for the player:** No gameplay changes; deployment retries no longer use duplicate artifact names.
+
+**How it works (code):** The Pages workflow names artifacts with the run attempt and waits 20 seconds for artifact registration before deployment. The deploy action uses the same artifact name.
+
+**Web ↔ Swift parity:** Deployment only. Swift on hold.
+
+**Tests:** Previous run built and uploaded successfully but artifact discovery failed; rerun found duplicate names. New workflow must pass on GitHub.
+
+**Files touched:** .github/workflows/deploy-pages.yml, CHANGELOG.md.
+
+**Not done / follow-ups:** Verify new Pages workflow and live version.
+
 
 ### Added (Annual report archive for all businesses) – 2026-12-29, ChatGPT
 **What the owner asked for:** Show total AI users and annual gains/losses in the short yearly popup; keep each annual report in the existing menu with complete financial and industry-specific breakdowns. Apply relevant AI feature concepts across other industries where they make sense, preserving unique business gameplay.
