@@ -9,6 +9,7 @@ Swift is level with web `414c60b` (batches 1 to 6).
 - After an Investments change: the same with `node web/tools/invest_fixture.js` and `testInvestmentsMatchTheWeb`.
 
 ## Waiting
+- Annual report archives for all industries: preserve every year, immutable financial/operating snapshots and navigable details, AI total users and signed year-over-year gains/losses, cohort/revenue/cost/computing/competition breakdowns, compact yearly popup, graceful old-save fallback.
 - Old saves (web `49f5b1a`): every old company is brought up to date at load before net worth is read; partly covered by `wayFix`, the rest not reviewed.
 - No vacation limit (web `c07d0e0`): remove `yrLimit("trip", 2, …)` in `Actions.swift`, keep counting, scale gains by 0.5^(n-1) from the third trip.
 - No boat or plane outing limit (web `c068edf`): drop the `g.used` check in `useGarage`; outings share the vacation trip count and fade.

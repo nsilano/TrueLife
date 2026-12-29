@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-29 by ChatGPT · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- Web: Every company keeps all annual reports. The yearly popup shows only headline results, and AI shows all users (including free, business accounts and contracted seats) with a green gain/red loss arrow. Full year-end financial and industry-specific operating snapshots are selectable in Annual Reports.
 - Web: Eight independent AI competitors at launch (four new rivals also migrated into existing saves). AI acquisitions face market-share review, a hard monopoly block and a minimum of four independent rivals. Government privacy/safety/competition events carry fines and ongoing compliance costs.
 - Web: All AI skill comparison pages use one leaderboard. Training preview separates current users, existing training, new training, total needs, available capacity and the after-release estimate; current computing page explains shortfalls accurately.
 - Web: Projected skills now use the approved leaderboard with individual/all-rival comparisons, explicit effort controls and a visible budget. Training runs can take up to five years, with more effort, higher cost and adopted technology gains during long projects. Short budget models can release in other slots.
@@ -29,6 +30,7 @@ _Last updated: 2026-12-29 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 - Continue with the unchecked items below. Swift on hold.
 
 ### Known bugs and failing tests
+- Browser test environment lacks the Playwright Chromium executable; annual reports engine/rendered-HTML tests pass for all 90 industries, but phone-size visual/tap testing could not run here.
 - `web/test/payroll.js`: "closing a popup stays in the lab menu" fails (it looks for a drones `pl_bots` row that no longer exists). Old test, not a game bug.
 - `web/test/business_ways.js` takes over 10 minutes for all 90; run it with a few ids (`node test/business_ways.js ai cinema`). Its "careless play" checks can fail by chance.
 - `web/test/meet.js` fails now and then when the test character dies.
@@ -54,6 +56,7 @@ Older open items: riot mini-game; replace placeholder car, plane and app names b
 - Update this file in the same commit, commit `web/dist` with the source, `git pull` first, push to `claude/youthful-edison-smj6nu`. Don't say it is live until the Pages run succeeded (`web/dist/version.txt` matches https://nsilano.github.io/TrueLife/version.txt).
 
 ### Owner's standing requests and preferences
+- When the owner asks for AI-business features, extend the same concept to other industries wherever it makes business sense. Preserve unique industry mechanics, not a reskinned AI business; skip irrelevant features.
 - Bugs: fix and push without asking. Major balance changes and new features need the owner's yes first (the list above already has it).
 - Save usage: only the tests that matter, short replies.
 - Web first; iPhone on hold.
@@ -64,6 +67,26 @@ Older open items: riot mini-game; replace placeholder car, plane and app names b
 - One dismiss button per popup. Children appear only in Relationships. Other games' screenshots are layout references only; all text and art original.
 
 ## [Unreleased]
+
+### Added (Annual report archive for all businesses) – 2026-12-29, ChatGPT
+**What the owner asked for:** Show total AI users and annual gains/losses in the short yearly popup; keep each annual report in the existing menu with complete financial and industry-specific breakdowns. Apply relevant AI feature concepts across other industries where they make sense, preserving unique business gameplay.
+
+**What changed for the player:**
+- AI annual popup: exact combined individual paid, free, workplace accounts, and separately contracted seats, with green ▲ gain, red ▼ loss, or neutral zero; compare to previous year-end or actual opening counts if no earlier detailed report. Profit/loss and salary remain. All other businesses show revenue, profit/loss and salary only.
+- Annual Reports is now a navigable list, newest first, with every saved year retained (removed ten-report cap). Details use saved snapshots, never current values for older years. Income statement, capital, debt, estimated value, staffing, condition, quarterly results (when applicable), industry metrics, product production/sales, and full available operating highlights.
+- AI adds four user cohorts with deltas and paid/workplace total, actual revenue sources and direct-cost breakdown, estimated subscription-plan allocation, model individual users, contracted seats, data centers, computing, research and regulatory/market information. Future annual reports record these fields. Historical reports lacking these fields still show their stored numbers with an explicit missing-data note; previously discarded years cannot be recovered.
+- Annual news is kept separate from other business news so the compact report doesn't accumulate unrelated rows. No game-economy or balance changes intended.
+
+**How it works (code):** Web: work.js bizYear creates persistent report snapshots, bizReportsScreen renders the common archive and industry-specific cards, aiReportUsers/Snapshot/Brief capture totals and deltas, wYear preserves full operating rows and captures AI revenue/cost data from aiMoney. screens2.js registers bizreports; engine.js newsCards separates the short annual report, ui.js colors the delta. Existing reports remain valid, optional fields only. Swift unchanged.
+
+**Web ↔ Swift parity:** Web only; Swift on hold, backlog updated.
+
+**Tests:** web/test/company_balance.js runs all 90 industries and checks 12-year AI archive retention, immutable historical values, actual user counts, growth and arrow colors, reconciliation of revenue, missing legacy fields, links/details, and other business report rendering. Passed. web/test/annual_reports_ui.js tests popup size and real archive navigation; blocked by missing Chromium binary. Swift not compiled.
+
+**Files touched:** CHANGELOG.md, IPHONE_BACKLOG.md, web/src/work.js, web/src/engine.js, web/src/screens2.js, web/src/ui.js, web/test/company_balance.js, web/test/annual_reports_ui.js, web/dist/index.html, web/dist/version.txt.
+
+**Not done / follow-ups:** Mobile browser test and Swift parity pending; legacy user details cannot be reconstructed. Continue applying future industry expansion concepts where appropriate.
+
 
 ### Changed (readable AI computing, consistent skills and stronger competition) – 2026-12-29, ChatGPT
 **What the owner asked for:** Explain the training computing estimate in plain language, use Concept C throughout all AI skill pages, and add more rivals and government regulation to make monopoly takeovers difficult.

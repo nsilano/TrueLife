@@ -106,4 +106,24 @@ const mkco=(cash=5e8)=>{const c=C();c.country="United States";c.age=35;c.prison=
  for(let i=0;i<5;i++)siteYear(p,[]);assert.equal(siteLevel(d),3);
  const cash=b.capital;bizAction("pl_ownDo|"+d.id);assert.equal(b.capital,cash+price);assert.equal(p.dcs.length,22)
 }
+{
+ const b=mkco(1e13),p=b.play;p.freeOn=true;p.bizOn=true;p.rent=1e10;const opening=aiReportUsers(p);
+ assert.equal(opening.total,opening.paid+opening.free+opening.business+opening.contracts);
+ NEWS=[];C().age++;bizYear();const r=b.reports[0];assert(r.ai);assert.equal(r.ai.previous.total,opening.total);assert.equal(r.ai.users.total,aiReportUsers(p).total);
+ const news=NEWS.find(n=>n.annualBrief);assert(news);assert.equal(news.rows[0][0],"Total users");assert.equal(news.rows[0][1],reportCount(r.ai.users.total));assert.equal(news.rows[1][2],r.ai.users.total>opening.total?"green":r.ai.users.total<opening.total?"coral":"mut");
+ assert.equal(r.net,r.pre-r.tax);assert(Math.abs(r.rev-(r.ai.finance.individual+r.ai.finance.business+r.ai.finance.ads+r.ai.finance.deals))<2);
+ assert(bizReportsScreen().html.includes("bizreports|0"));assert(bizReportsScreen("0").html.includes("User base"));assert(bizReportsScreen("0").html.includes("Revenue sources"));
+ const saved=JSON.stringify(r);p.subs+=10000;assert.equal(JSON.stringify(r),saved);
+ for(let y=0;y<11;y++){C().age++;S.pending=null;S.pq=[];C().yr.uses={};b.capital=1e13;bizYear()}
+ assert.equal(b.reports.length,12);assert.equal(JSON.stringify(b.reports[11]),saved);assert.equal(b.reports[0].ai.previous.total,b.reports[1].ai.users.total);
+ assert.equal(aiReportBrief({net:0,ai:{users:{total:50},previous:{total:100}}})[1][2],"coral");
+ assert.equal(aiReportBrief({net:0,ai:{users:{total:100},previous:{total:50}}})[1][2],"green");
+ b.reports.push({age:21,rev:5,cogs:1,payroll:1,rent:0,salary:0,tax:0,net:3,interest:0});assert(bizReportsScreen("12").html.includes("not recorded"));
+ console.log("Annual reports: exact total and change, revenue reconciliation, twelve saved years, detail UI, legacy records PASS");
+ NEWS=null;
+}
+{
+ for(const id of BIZ_IND.map(i=>i.id).filter(id=>id!=="ai")){mkco();C().biz=null;devBizOpen(id);const b=C().biz;b.capital=1e12;b.salary=0;NEWS=[];C().age++;bizYear();const r=b.reports[0];assert(r,id);assert(!r.ai,id);assert(bizReportsScreen("0").html.includes("Income statement"),id);assert(NEWS.find(n=>n.annualBrief),id);assert(!/undefined|NaN/.test(bizReportsScreen("0").html),id);console.log(id,"annual report PASS")}
+ NEWS=null;
+}
 `,ctx);

@@ -499,15 +499,17 @@ function newsCard(L){const top=L[0],works=L.filter(n=>n.film),many=works.length>
 function newsCards(prompts){const all=NEWS||[],c=C();NEWS=null;if(!all.length||!c.alive)return;
  // A baby born this year gets its family face before it goes on the card.
  settleFaces(c);for(const q of all.flatMap(n=>n.who||[]))if(!q.dna)q.dna=c.people.find(x=>x.id===q.id)?.dna;
+ const annual=all.filter(n=>n.annualBrief&&c.biz).map(n=>newsCard([n]));
  const has=(k,id)=>prompts.some(p=>p.kind===k&&(!id||p.ctx?.id===id)),by={};
  for(const n of all){
+  if(n.annualBrief)continue;
   // The interview about a film shows how it did, and an offer or a bad quarter that has its own prompt isn't told twice.
   const tour=n.film&&prompts.find(p=>["carpet","pressTour"].includes(p.kind)&&p.ctx?.t===n.film);if(tour){tour.rows=[...(tour.rows||[]),...n.brief];continue}
   if(n.offer&&has("reboot")||n.qtr&&has("bizev","qtr")||n.rep&&!c.biz)continue;
   (by[n.g]||(by[n.g]=[])).push(n)}
- const L=Object.values(by).filter(G=>G.some(n=>!n.soft)).map(G=>G.sort((x,y)=>y.p-x.p)).sort((x,y)=>y[0].p-x[0].p),room=prompts.length>1?1:2,own=L.length<=room+1?L:L.slice(0,room),rest=L.slice(own.length),cards=own.map(newsCard);
+ const L=Object.values(by).filter(G=>G.some(n=>!n.soft)).map(G=>G.sort((x,y)=>y.p-x.p)).sort((x,y)=>y[0].p-x[0].p),room=Math.max(0,(prompts.length>1?1:2)-annual.length),own=L.length<=room+1?L:L.slice(0,room),rest=L.slice(own.length),cards=own.map(newsCard);
  if(rest.length)cards.push({kicker:"Your year",icon:"doc",title:"Also this year",tone:"",body:rest.flatMap(G=>G.filter(n=>!n.soft&&!n.row).slice(0,3).map(n=>n.t)).join("\n\n"),rows:[],folks:[]});
- NOTICES.unshift(...cards)}
+ NOTICES.unshift(...annual,...cards)}
 
 function ageUp(){const c=C();if(!c.alive||S.pending)return;if(zeroHealth())return;const oldFame=fame();NEWS=[];
  c.age++;c.yr=newYear();if(c.age>=16&&c.held&&c.held.length){const h=c.held;c.held=[];if(!c.car){const i=h.findIndex(k=>!k.stored);if(i>=0)c.car=h.splice(i,1)[0]}c.cars=(c.cars||[]).concat(h);write("The cars your parent left you are finally yours to drive.")}S.log.push({age:c.age,e:[]});
