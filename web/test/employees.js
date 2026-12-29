@@ -12,7 +12,7 @@ assert(!useGarage(0).ok);assert(!useGarage(0,true).ok);
 assert.equal(garageTripAsk(0).ask.a,"pilottrain");
 let quote=pilotTrainCosts(air.name);cash=c.money;assert(pilotTrain(air.name).ok);assert.equal(c.money,cash-quote.total);
 assert(pilotCertified(air.name));assert.equal(garageTripAsk(0).ask.buttons.length,1);
-cash=c.money;assert(useGarage(0,true).ok);assert.equal(c.money,cash-Math.max(50,Math.round(c.garage[0].value*.002))-staffFee("pilot",c.garage[0]));assert.equal(employee("pilot").trips,1);assert(!useGarage(0,true).ok);
+cash=c.money;assert(useGarage(0,true).ok);assert.equal(c.money,cash-Math.max(50,Math.round(c.garage[0].value*.002))-staffFee("pilot",c.garage[0]));assert.equal(employee("pilot").trips,1);S.pending=null;assert(useGarage(0,true).ok);assert.equal(employee("pilot").trips,2);
 assert(staffHire("captain").ok);assert(staffHire("finance").ok);assert(staffHire("social").ok);assert(staffHire("mechanic").ok);
 c.social.acc={instagram:{f:100000,fake:0,posts:0,yp:0,ver:false},youtube:{f:100000,fake:0,posts:0,yp:5,ver:false}};
 const passive= socialIncomeRows().find(r=>r[0]==="Social media payouts")[1];

@@ -123,13 +123,14 @@ const tripCost=(kind,opt,tier)=>{const K=TRIPS[kind],O=K&&tripOpt(kind,opt),J=je
  if(kind!=="vacation")return Math.round(O.base*T2.mult/10)*10;
  const km=O.km||0;if(J)return Math.round(O.base*2.2/10)*10+Math.round(2*(J.fuel*Math.max(.5,km/2000)+J.fee*Math.max(1,km/4000)));
  return Math.round((O.base*T2.mult+(O.legacy?0:(60+km*.14)*(T2.fm||1)))/10)*10};
+// Vacations and boat or plane outings share one count: go as often as you like, but after two in a year each counts half as much as the one before.
+function outing(){const n=yrCount("trip"),f=n<2?1:.5**(n-1);yrBump("trip");return{some:v=>Math.sign(v)*Math.max(1,Math.round(Math.abs(v)*f)),lasting:v=>Math.round(v*f)}}
 function vacation(arg){const c=C(),[kind,opt,tier]=String(arg||"").split("|"),K=TRIPS[kind],O=K&&tripOpt(kind,opt),J=jetTier(kind,tier),T2=J||(K&&K.tiers[tier]);if(!O||!T2)return R("Pick a trip.",false);
  if(c.age<18)return R("You'll need to be 18 to plan your own trips.",false);const cost=tripCost(kind,opt,tier);
  if(J){const km=O.km||0,stop=staffTripStop("pilot",Math.round(2*(J.fuel*Math.max(.5,km/2000)+J.fee*Math.max(1,km/4000))));if(stop)return R(stop,false)}
  if(c.money<cost)return R(`This trip costs ${money(cost)}.`,false);c.money-=cost;let jt="";if(J){const m=employee("pilot");m.trips=(m.trips||0)+1;jt=`${m.name} flew you there in your ${J.g.name}. `}
  
- // Go as often as you like. The first two trips of a year count in full; each one after that counts half as much as the one before.
- const n=yrCount("trip"),f=n<2?1:.5**(n-1),some=v=>v>0?Math.max(1,Math.round(v*f)):Math.round(v*f),lasting=v=>Math.round(v*f);yrBump("trip");
+ const {some,lasting}=outing();
  add("mood",some(O.mood*T2.q));calm(some(O.stress*T2.q));glow(some(5));if(O.charm)add("charm",lasting(O.charm));if(O.learn)c.learn=Math.min(40,c.learn+lasting(O.learn));if(O.fitness)add("fitness",lasting(O.fitness));
  if(O.risk&&ch(O.risk)){if(!hasCond(O.cond))c.conds.push(O.cond);return R(jt+O.hurt)}
  const tx=O.text||pick(O.texts).replace("{n}",O.short);
