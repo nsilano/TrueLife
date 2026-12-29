@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-29 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- Over computing or warehouse room: red pulsing bar, a warning on the company page, a popup before the year, and news (web only).
 - **Live tonight (web only):** AI company rework: player-named models and plans (any number; name, price, usage 1x/5x/10x/20x/unlimited), plans judged against rivals' price for the same usage, reputation that good work builds (with a Reputation page), company deals, ads, data choice, star researchers, chips, tuning, models in training listed on top. Every founded business starts with no staff. Loans are repaid by a chosen amount. Owner salary is capped only when a board votes on it. Companies can be renamed. No yearly limit on vacations or outings. Details in the entries below.
 - All 90 businesses play their own way (web + Swift as of web `414c60b`). AI code is `AI`, `WAY.ai` and the `ai...` functions near the end of `web/src/work.js`; test `web/test/ai_company.js`.
 - Everything else (acting, directing, judge, military, investments, achievements, main menu, portraits, Android) works as described in older entries.
@@ -23,7 +24,7 @@ _Last updated: 2026-12-29 by Claude · branch `claude/youthful-edison-smj6nu` ·
 ### Next steps (in priority order)
 The owner asked for all of these on 2026-12-29. Build in this order, one push each, and update this list each time. Nothing here needs more approval.
 
-1. **Computing warning (quick, do first).** The owner didn't notice being over computing power (45M used of 39M). Everywhere computing shows (company page, Run the Lab row, Computing Power page): green with room, amber from about 85%, red at 100% and above. When over, the red row says it in words ("Over by 6M, people are being turned away") and shows without scrolling on the company page. The bar must visibly run past the limit or pulse gently. Before ending a year while over, one short popup offers to rent, build, shut down an old model or carry on; no nagging every year after "carry on". The yearly news says how many were turned away and what reputation it cost. Check renting works ("Rented now: 14K" while 6M over looked wrong) and offer it there. Same rule for other businesses with a limit the player can overrun (factories, warehouses). Computing code: `aiNeed`, `aiOwn`, `aiRoom`, `AI.dc`, `AI.rent`.
+1. ~~Computing warning~~ Done and live 2026-12-29 (`bizOver`, test `capacity.js`).
 2. **Prices must not scale with company value.** Star researchers cost the owner $52M each. Price them by the researcher: a range of real pay for top AI researchers (look it up; record offers are not normal), better ones cost more, rising slowly with the years and how hot AI is. Say whether it is one-time or yearly pay; already-hired ones drop to the new figure if yearly. Keep the maximum of 3. Then check other AI prices (human-feedback tuning cost $105M) and hires and one-off costs in other businesses: nothing should be priced off valuation. Real size (computing, staff, bigger models) may still raise costs. Don't make growth trivial. Report before and after prices.
 3. **"Fix the Bugs" and similar upkeep rows.** Price follows how bad the bar is: nearly full is cheap, red is expensive and rises faster the lower it gets; keep it reasonable for a small company. Show price and repair before confirming. A well-kept bar slips slowly, a neglected one faster and faster, so upkeep is clearly cheaper over ten years. Same for flat-priced repair, equipment and cleaning rows in other businesses. Topping up often must not be an exploit.
 4. **Customers move between companies.** The owner has better and cheaper models but rivals keep more subscribers. Each year compare quality, value for money, reputation and service; some of every company's customers switch to the better offer. Clearly better and cheaper overtakes a bigger rival within a few years; a slight edge moves people slowly; gradual moves, no wild jumps. It works against the player too, and neglect still loses. Player plus rivals add up to the market, which keeps growing for AI. Check for: rivals growing on their own track whatever the player does, size capped by computing or staff (say so), a fame or size advantage that is too strong. Rivals screen: each rival's subscribers and this year's change, quality and price beside the player's, and where people went ("1.2M switched to you from X"). Losing rivals sometimes cut prices or rush a model. Test on a company with about 1.3M paying plus 3.5M business accounts, best model, lower prices. Report how long overtaking takes.
@@ -50,6 +51,25 @@ Older open items: riot mini-game; replace placeholder car, plane and app names b
 - One dismiss button per popup. Children appear only in Relationships. Other games' screenshots are layout references only; all text and art original.
 
 ## [Unreleased]
+
+### Fixed (you can see when you're over your computing power) – 2026-12-29, Claude
+**What the owner asked for:** "If I'm over my computing power, then that intensity bar should go red... I didn't know that I was over it."
+
+**What changed for the player:**
+- Computing and warehouse bars: green with room, amber from 85%, red and pulsing past the limit (they used to look like good full bars).
+- Over the limit, a red row at the top of the company page says by how much. Tap it to fix it.
+- Pressing Age while over asks first: rent, build, shut an old model, or carry on. "Carry on" is not asked again until the trouble has gone and come back.
+- The year's news says how many people were turned away and what reputation it cost.
+
+**How it works (code):** `work.js`: `bizOver`, `bizOverRow`, `bizOverAsk`, `b.overOk`, `tell` in the AI turn and `bizWebYear`. `ui.js`: `loadCol`, li `load`, `age`, `ovage`, `ovgo|`. `shell.html`: `.over` style.
+
+**Web ↔ Swift parity:** web only (Swift TODO).
+
+**Tests:** new `capacity.js`, ai_company, business_sites, art_filled, pay.
+
+**Files touched:** `web/src/work.js`, `web/src/ui.js`, `web/src/shell.html`, `web/test/capacity.js`, `web/dist/`, `CHANGELOG.md`, `IPHONE_BACKLOG.md`.
+
+**Not done / follow-ups:** None.
 
 ### Fixed (reputation earned by good work, and plans judged by the usage they give) – 2026-12-29, Claude
 **What the owner asked for:** "even though I have some of the best AI models in the market my reputation doesn't seem to be going up" and "Prices for different plans and whats rivals charge should scale with how much I'm offering".

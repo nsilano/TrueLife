@@ -17,3 +17,4 @@ Swift is level with web `414c60b` (batches 1 to 6).
 - Repay any loan amount with a slider; salary capped only by a board, with board vote and claw-back; new salons, studios and trade firms start empty (web `531e065`).
 - Model list order: training, ready, then newest (web `316793a`).
 - Reputation earned by good work, the Reputation page, plan value by usage (web `7a71fed`).
+- Over-limit warning: red pulsing bars, company page row, popup before the year, news (`bizOver`).

@@ -117,6 +117,7 @@ ICONS.face='<circle cx="12" cy="12" r="9"/><path d="M9 9.5v.5M15 9.5v.5M8.5 14.5
 const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICONS[k]||ICONS.spark}</svg>`;
 const icoHtml=o=>{if(o.pic)return{cls:" art",html:`<img src="${o.pic}" alt="">`};const k=menuArt(o);return k&&ART[k]?{cls:" art",html:artImg(k)}:{cls:" none",html:""}};
 const barColor=v=>v>=50?"var(--green)":v>=25?"var(--yellow)":"var(--coral)";
+const loadCol=r=>r>=1?"#FF5C5C":r>=.85?"#FFB347":"#5EE6A8";
 const barColorInv=v=>v<=40?"var(--green)":v<=65?"var(--yellow)":"var(--coral)";
 const HUE={Health:"#FF5C7A",Mood:"#FFC857",Smarts:"#59C2FF",Charm:"#FF7AB6",Fitness:"#4FE0A0",Energy:"#B48CFF",Karma:"#9AA9FF",Bond:"#FF7AB6",Fame:"#FFC857"};
 const fillFor=(l,v,inv)=>HUE[l]&&!inv?`linear-gradient(90deg,${HUE[l]}88,${HUE[l]});box-shadow:0 0 8px ${HUE[l]}66`:(inv?barColorInv:barColor)(v);
@@ -256,7 +257,7 @@ function li(o){if(o.a==="go"&&LOCKED.has(String(o.x||"").split("|")[0]))o={...o,
  const face=o.face||(/^(person|castperson)\|/.test(o.x)?person(o.x.split("|")[1]):null);
  const isSwitch=typeof o.checked==="boolean";
  const semantics=isSwitch?` role="switch" aria-checked="${o.checked}" aria-label="${esc(o.title)}"${o.sub?` aria-describedby="${esc(o.a)}-description"`:""}`:"";
- return`<button class="li${isSwitch?" switch-row":""}"${semantics} data-a="${o.a}" data-x="${esc(o.x??"")}"${o.off?" disabled":""}>${face?portrait(face,40):`<span class="ic ${o.tint||""}${icoHtml(o).cls}">${icoHtml(o).html}</span>`}<span class="tx"><b>${esc(o.title)}${o.t2?` <span class="t2">${esc(o.t2)}</span>`:""}</b>${o.sub?`<span${isSwitch?` id="${esc(o.a)}-description"`:""} class="${o.warn?"w":o.subc||""}">${esc(o.sub)}</span>`:""}${o.bar!=null?`<span class="mb"><i style="width:${o.bar}%;background:${barColor(o.bar)}"></i></span>`:""}</span>${o.tag?`<span class="tag${o.tagc?" "+o.tagc:""}">${esc(o.tag)}</span>`:""}${isSwitch?'<span class="switch-track" aria-hidden="true"></span>':`<span class="end${o.nav?"":" dots"}">${esc(o.end??(o.nav?"›":"•••"))}</span>`}</button>`}
+ return`<button class="li${isSwitch?" switch-row":""}"${semantics} data-a="${o.a}" data-x="${esc(o.x??"")}"${o.off?" disabled":""}>${face?portrait(face,40):`<span class="ic ${o.tint||""}${icoHtml(o).cls}">${icoHtml(o).html}</span>`}<span class="tx"><b>${esc(o.title)}${o.t2?` <span class="t2">${esc(o.t2)}</span>`:""}</b>${o.sub?`<span${isSwitch?` id="${esc(o.a)}-description"`:""} class="${o.warn?"w":o.subc||""}">${esc(o.sub)}</span>`:""}${o.load!=null?`<span class="mb${o.load>1.005?" over":""}"><i style="width:${Math.max(3,Math.min(100,Math.round(o.load*100)))}%;background:${loadCol(o.load)}"></i></span>`:""}${o.bar!=null?`<span class="mb"><i style="width:${o.bar}%;background:${barColor(o.bar)}"></i></span>`:""}</span>${o.tag?`<span class="tag${o.tagc?" "+o.tagc:""}">${esc(o.tag)}</span>`:""}${isSwitch?'<span class="switch-track" aria-hidden="true"></span>':`<span class="end${o.nav?"":" dots"}">${esc(o.end??(o.nav?"›":"•••"))}</span>`}</button>`}
 const confirmBox=(key,q,yes)=>ui.confirm===key?`<div class="confirm"><b>${esc(q)}</b><div><button data-a="cancel">Cancel</button><button class="d" data-a="yes" data-x="${key}">${esc(yes)}</button></div></div>`:"";
 const STAT_LABEL={health:"Health",mood:"Mood",smarts:"Smarts",charm:"Charm",energy:"Energy",fitness:"Fitness",stress:"Stress"};
 const statVal=k=>k==="fitness"?C().fit:k==="stress"?C().stress:C().st[k];
@@ -385,7 +386,7 @@ function renderPage(){const pg=$("page");const t=top();if(!t){pg.hidden=true;ui.
  const keep=$("pgbody").scrollTop;$("pgbody").innerHTML=banner+r.html;$("pgbody").scrollTop=keep}
 function logTone(d){if(!d)return"";const m=/\$/.test(d);const neg=/(^|, )-/.test(d.split(",")[0])&&!m?"":"";
  if(/Got |-\d+ (Health|Mood)/.test(d))return"bad";if(m)return/-\$/.test(d)?"bad":"good";if(/\+\d/.test(d))return"good";return""}
-const traitBar=(l,v,col)=>`<div class="tb"><span>${l}</span><div class="bar"><i style="width:${v}%;background:${col}"></i></div></div>`;
+const traitBar=(l,v,col,over)=>`<div class="tb${over?" over":""}"><span>${l}</span><div class="bar"><i style="width:${v}%;background:${col}"></i></div></div>`;
 function personCard(p){traitsOf(p);const ic=p.g==="male"?"♂":"♀";
  return`<div class="mp">${portrait(p,64)}<div class="mpn"><b>${esc(p.first+" "+p.last)}</b><span>${ic} · Age ${p.age}</span><span>${esc(p.occ||"")}</span>${p.actorFame?`<span>Fame: ${esc(fameWord(p.actorFame))}</span>`:""}</div></div>
  <div class="tbs">${traitBar("Looks",p.looks,"#FF7AB6")}${traitBar("Smarts",p.smarts,"#59C2FF")}${traitBar("Money",p.wealth,"#5EE6A8")}${traitBar("Wild",p.crazy,"#FFC857")}</div>`}
@@ -1070,7 +1071,7 @@ function newLogText(n){const all=[];S.log.forEach(y=>y.e.forEach(e=>all.push(e[0
 const split=x=>{const i=String(x).indexOf("|");return i<0?[x,""]:[x.slice(0,i),x.slice(i+1)]};
 const H={
  lovesearch:x=>out(loveSearch(x)),
- age:()=>{if(!S.pending&&C().alive)undoPush();const before=clone(C()),oldFame=fame();NOTICES.length=0;ageUp();setStatDelta(statChanges(before,C(),oldFame));ui.out=null;ui.why=null;ui.mq=C().alive?NOTICES.splice(0):[];S.mq=ui.mq.length?[...ui.mq]:null;ui.modal=ui.mq.shift()||null;save();renderMain()},
+ age:()=>{const ask=!S.pending&&C().alive&&bizOverAsk();if(ask)return out(ask);if(!S.pending&&C().alive)undoPush();const before=clone(C()),oldFame=fame();NOTICES.length=0;ageUp();setStatDelta(statChanges(before,C(),oldFame));ui.out=null;ui.why=null;ui.mq=C().alive?NOTICES.splice(0):[];S.mq=ui.mq.length?[...ui.mq]:null;ui.modal=ui.mq.shift()||null;save();renderMain()},
  milflag:()=>{const f=S.pending?.f;if(!f)return;f.mode=f.mode==="flag"?"dig":"flag";ui.milSure=false;save();renderMain()},
  mildet:()=>{const f=S.pending?.f;if(!f?.det)return;f.mode=f.mode==="detect"?"dig":"detect";ui.milSure=false;save();renderMain()},
  milsure:()=>{ui.milSure=true;renderMain()},
@@ -1101,7 +1102,7 @@ const H={
   if(r.ok||r.ask)save();out(r)},
  inv:x=>{const v={};for(const q of ui.buy?.form||[]){const e=document.getElementById(q.id);if(e)v[q.id]=sliderVal(e)}ui.buy=null;if(x==="cancel"){renderMain();return}
   const r=x==="news"?(mkt(),R("",false,null,{ask:{a:"inv",title:"Headlines",cat:"Investing",icon:"doc",art:"job_reporter",desc:"The top money stories this year.",rows:[],buttons:[["Put it down","cancel"]],paper:true}})):invAction(x,v);if(r.ok||r.ask)save();out(r)},
- biz:x=>{const f=ui.buy?.form||[],v={};for(const q of f){const e=document.getElementById(q.id);if(e)v[q.id]=sliderVal(e)}ui.buy=null;if(x==="cancel"){renderMain();return}const had=!!C().biz,r=bizAction(x,v);if(had!==!!C().biz){ui.stack=C().biz?[{id:"work"},{id:"biz"}]:[{id:"work"}];$("pgbody").scrollTop=0}if(r.ok||r.ask)save();out(r)},
+ biz:x=>{const f=ui.buy?.form||[],v={};for(const q of f){const e=document.getElementById(q.id);if(e)v[q.id]=sliderVal(e)}ui.buy=null;if(x==="cancel"){renderMain();return}if(x==="ovage"){C().biz.overOk=1;return H.age()}if(x.startsWith("ovgo|")){const v2=x.slice(5);ui.stack=[{id:"work"},{id:"biz"},...(v2?[{id:"bizway",arg:v2}]:[])];renderMain();return}const had=!!C().biz,r=bizAction(x,v);if(had!==!!C().biz){ui.stack=C().biz?[{id:"work"},{id:"biz"}]:[{id:"work"}];$("pgbody").scrollTop=0}if(r.ok||r.ask)save();out(r)},
  casting:x=>{ui.buy=null;if(x==="cancel"){renderMain();return}const was=activeProduction(),r=actorAction(x);const top=ui.stack[ui.stack.length-1];if(top?.id==="project"&&!(top.arg==="tv"?C().actor?.show:C().actor?.film))ui.stack.pop();if(r.ok&&!was&&activeProduction()){ui.stack=[{id:"work"},{id:"actor"}];$("pgbody").scrollTop=0}if(r.ask)save();out(r)},
  erchoice:x=>{ui.buy=null;if(x==="cancel")renderMain();else out(runAct("er",x))},
  kidpay:x=>{const q=x.split("|");ui.buy=null;if(q[0]==="cancel"){renderMain();return}KIDPAY=q[0];try{out(runAct(q[1],q.slice(2).join("|")||undefined))}finally{KIDPAY=null}},
