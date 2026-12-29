@@ -398,8 +398,11 @@ struct BuyPopup: View {
         return info.split.isEmpty ? [] : shares.count == info.split.count ? shares : info.split.map { $0.1 }
     }
 
-    /// On a small phone a few buttons stay put at the bottom and the rest scrolls above them.
-    private var pinned: Bool { UIScreen.main.bounds.height <= 700 && info.displayButtons.count <= 4 }
+    /// On a small phone, or when the prompt is long, a few buttons stay put at the bottom and the rest scrolls above them.
+    private var pinned: Bool {
+        let long = info.rows.count + info.meters.count + info.forms.count * 2 + info.displayButtons.count >= 10
+        return (long || UIScreen.main.bounds.height <= 700) && info.displayButtons.count <= 4
+    }
     private var choices: some View {
         VStack(spacing: tight || pinned ? 9 : 12) {
             ForEach(Array(info.displayButtons.enumerated()), id: \.offset) { (_, b) in

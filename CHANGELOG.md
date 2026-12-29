@@ -285,6 +285,22 @@ _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` ·
 **Files touched:** `web/src/work.js`, `web/src/ui.js`, `web/test/`, `web/dist/`, `CHANGELOG.md`.
 
 **Not done / follow-ups:** other types still start with their basic assets (vehicles, menu, first car and so on). AI quality options, ads, company deals.
+### Fixed (iPhone: long questions keep their buttons on screen) – 2026-12-29, Claude
+**What the owner asked for:** bring today's work to iPhone and check the new screens.
+
+**What changed for the player:**
+- iPhone: a long question (for example the pet shop's Animals and Vet) keeps its buttons at the bottom while the text scrolls above them, on every phone size.
+
+**How it works (code):**
+- Swift: `BuyPopup.pinned` in `Views/RootView.swift` also pins when the prompt is long.
+
+**Web ↔ Swift parity:** Swift only.
+
+**Tests:** SwiftUI file parse-checked; the Mac build and iPhone SE screen tour check it.
+
+**Files touched:** `TrueLife/Views/RootView.swift`, `CHANGELOG.md`.
+
+**Not done:** web changes made after this batch's cut (AI company tweaks, renaming companies, vacations, staff number) are not on iPhone yet.
 
 ### Changed (AI company: no limit on running models) – 2026-12-29, Claude
 **What the owner asked for:** "I also should be able to have as many running AI models as I want... I can close them as I see fit."
