@@ -18,4 +18,11 @@ const mkco=(cash=5e8)=>{const c=C();c.country="United States";c.age=35;c.prison=
  const L=aiPool(b);assert.equal(Math.round(p.subs+p.biz)+L.reduce((n,t)=>n+t.n,0),Math.round(aiMarket(p)));if(!lead&&p.subs+p.biz>Math.max(...L.map(t=>t.n)))lead=i}
  console.log("Years to lead",lead);assert(lead);
 }
+{
+ const b=mkco(),p=b.play;p.subs=20000000;p.free=0;
+ for(let i=0;i<5;i++)p.models.push({...p.models[0],id:"copy"+i,born:C().age+i});
+ const need=aiNeed(b);aiAudience(p);let old=p.models.slice(0,-1).map(m=>m.users);assert.equal(new Set(old).size,5);
+ p.yr++;p.subs*=2;aiAudience(p);assert(p.models.slice(0,-1).every((m,i)=>m.users<old[i]));
+ assert.equal(p.models.reduce((n,m)=>n+m.users,0),p.subs);const used=aiLoad(b);assert(Math.abs(used.models.reduce((n,m)=>n+m[1],0)-used.need)<.001);
+}
 `,ctx);

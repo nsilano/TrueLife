@@ -24,3 +24,5 @@ Swift is level with web `414c60b` (batches 1 to 6).
 - Upkeep shows exact cost and gain up to 35. Wear accelerates from 4 to 22 points. Fleet repairs and ride safety prices follow wear. No charge at full condition.
 
 - AI companies share the growing paid and workplace market. Track changes and net switching, service and capacity limits, rival discounts and rushed releases.
+
+- Older live models retain loyal users and migrate annually. Store loyalty, core, shareYear, releaseYear and users lazily. Keep blended billing unchanged and reconcile per-model computing.
