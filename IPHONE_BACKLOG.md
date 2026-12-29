@@ -33,3 +33,4 @@ Swift is level with web `414c60b` (batches 1 to 6).
 
 - Four facility pages split existing groups without changing capacity. Upgrade cooling, expand or install five-year chips. Sale value excludes upgrades and tracks original construction cost.
 - Computing: users served first, training takes spare room only, coming-soon text (`aiRoom`, `aiSoon`).
+- Demand pacing: waitlist, free users first, limited free plan, lower heavy-use computing, build popup 'Enough for'.

@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-29 by ChatGPT · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- AI computing demand grows slower, new users queue when full, free users are slowed first, free plan can be limited (web only).
 - AI computing: users are served first and training only uses spare room, so finished data centers count in full (web only).
 - Web: Four facility pages split existing groups without changing capacity. Upgrade cooling, expand or install five-year chips. Sale value excludes upgrades and tracks original construction cost.
 - Web: Parallel runs share researchers and capacity. Rush jobs use one slot for the year. Better releases can teach each unfinished model once, up to three points without relaying boosts.
@@ -59,6 +60,28 @@ Older open items: riot mini-game; replace placeholder car, plane and app names b
 - One dismiss button per popup. Children appear only in Relationships. Other games' screenshots are layout references only; all text and art original.
 
 ## [Unreleased]
+
+### Changed (computing demand grows at a pace you can build for) – 2026-12-29, Claude
+**What the owner asked for:** "I build data centers and I can't keep up with it... maybe we should slow down the amount of users." and "I think it's partly cause of the free plan".
+
+**What changed for the player:**
+- Above 1M paying users, yearly growth is at most 1.22x (1.35x with a new model, 1.6x when clearly best and cheapest; was 1.35x, 1.7x, 1.95x).
+- Heavy use costs half as much computing above 1x (2.6x usage counts as 1.8x).
+- When full (and no operations manager), new sign-ups wait in line instead of spilling over.
+- Free users are slowed first (small reputation cost). Paying users are lost only when more than 10% over, half as hard the first year unless there's under half the room needed.
+- Free plan: generous, limited (half the computing per free user, 30% fewer sign up) or off.
+- The build popup shows "Enough for about N years" for the number chosen.
+- A company that is clearly best and cheapest now takes about 9 years to pass the biggest rival in the balance test (was 6).
+
+**How it works (code):** `work.js`: `aiComp`, `aiFreeW`, `aiFreeNeed`, `aiDemand`, `aiLoad`, `aiTarget`, `aiNext`, `bizOver`, ops `freeplan`/`freelim`, `p.freeLim`, `p.over`. `ui.js` sum `dclast`.
+
+**Web ↔ Swift parity:** web only (Swift TODO).
+
+**Tests:** capacity, ai_company, pay, company_balance, sliders PASS. 30 simulated companies over 10 years: none ever over; one fifth of the mid-size ones had a single year of losses.
+
+**Files touched:** `web/src/work.js`, `web/src/ui.js`, `web/test/capacity.js`, `web/dist/`, `CHANGELOG.md`, `IPHONE_BACKLOG.md`.
+
+**Not done / follow-ups:** None.
 
 ### Fixed (training no longer eats your data centers) – 2026-12-29, Claude
 **What the owner asked for:** "it's saying I'm over computing power and I'm turning people away, even though I just built 2 gigacenters and I should have room for 200 million people."
