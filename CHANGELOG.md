@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- AI company: star researchers, newest chips, training data choice, human-feedback tuning, ads on the free plan, a Pro plan and company deals (web only).
 - A founded company is named by the player and starts with no staff; a new AI company starts from nothing (web only).
 - AI company: any number of models can run at once (web only).
 - Companies, yours or bought, can be renamed (web only).
@@ -265,6 +266,26 @@ _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Added (AI company: better models, more ways to earn, company deals) – 2026-12-29, Claude
+**What the owner asked for:** "Add more options to push quality higher", "add an option to make ads or something to generate more revenue" and "add ways to make deals with other big companies in the game to use enterprise accounts for the AI".
+
+**What changed for the player:**
+- Training has a Data choice: public web (free), licensed (+15% run, +25% cost), scrape everything (+20%, +8% cost, 25% chance of a lawsuit).
+- Better Models page: up to 3 star researchers (runs 6% further each, yearly pay of 3% of startup size or 1% of revenue, one signing a year, a rival can poach one, 8% a year each) and Newest Chips (10% further runs and cheaper power for 3 years). No skill passes the lab's ceiling.
+- A live model can be tuned with human feedback twice, once a year (writing +3, knowledge +3, safety +2).
+- Ways to Earn page: ads on the free plan (None; A few $6 per free user a year, 5% fewer free users; Lots $14, 18% fewer, trust −2 a year, slower word of mouth) and a $200-a-month Pro plan (about 3% of paying users, each uses far more computing). The page and year report show what each earns.
+- Company Deals page: ten game-world companies, each caring about one skill. Pitch a price per person ($5–60) and 1, 3 or 5 years; they accept, counter at about 75%, or refuse (model quality against rivals, price, trust, smarts and degrees, charm). A company only buys from a lab with at least as many paying users as it has staff. Deals pay yearly, use computing, renew or leave, and get 20% back if service was slow.
+
+**How it works (code):** Web: `work.js` `AI_DATA`, `AI_ADS`, `AI_CLIENTS`, `aiBoost`, `aiPitch`, `aiYearExtra`, `aiMoney`, `aiDemand`, `aiLoad`, `WAY.ai` screens and ops; `ui.js` empty result banner. New save fields `play.stars`, `gpu`, `ads`, `pro`, `deals`, `pitched`, model `data`, `tuned`, all optional.
+
+**Web ↔ Swift parity:** web only (Swift TODO).
+
+**Tests:** `web/test/ai_company.js` taps each new row; with ai_company, old_saves, fresh, staff, rename, art_filled, achievements, business, career_life PASS. 30 simulated AI lives per owner style: careful use of everything roughly doubles to triples early profit; never retraining still declines.
+
+**Files touched:** `web/src/work.js`, `web/src/ui.js`, `web/test/ai_company.js`, `web/dist/`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** iPhone.
 
 ### Changed (a new company starts from scratch) – 2026-12-29, Claude
 **What the owner asked for:** "When I start a new company why does it automatically name it for me... I should start from literal scratch and other AI companies start at the same level as me."

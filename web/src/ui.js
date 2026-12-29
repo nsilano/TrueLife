@@ -381,7 +381,7 @@ function renderPage(){const pg=$("page");const t=top();if(!t){pg.hidden=true;ui.
  $("pgb").innerHTML=root?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>';
  $("pgb").setAttribute("aria-label",root?"Close":"Back");
  $("pgtitle").textContent=r.title;$("pgr").innerHTML=r.right||"";
- const banner=ui.out&&!ui.out.modal?`<div class="banner ${ui.out.ok?"":"no"}"><i></i><span>${esc(ui.out.m)}</span></div>`:"";
+ const banner=ui.out&&ui.out.m&&!ui.out.modal?`<div class="banner ${ui.out.ok?"":"no"}"><i></i><span>${esc(ui.out.m)}</span></div>`:"";
  const keep=$("pgbody").scrollTop;$("pgbody").innerHTML=banner+r.html;$("pgbody").scrollTop=keep}
 function logTone(d){if(!d)return"";const m=/\$/.test(d);const neg=/(^|, )-/.test(d.split(",")[0])&&!m?"":"";
  if(/Got |-\d+ (Health|Mood)/.test(d))return"bad";if(m)return/-\$/.test(d)?"bad":"good";if(/\+\d/.test(d))return"good";return""}
