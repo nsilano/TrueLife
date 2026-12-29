@@ -1,0 +1,15 @@
+const fs=require("node:fs"),vm=require("node:vm"),assert=require("node:assert/strict"),h=fs.readFileSync(__dirname+"/../dist/index.html","utf8");
+const end=h.indexOf("try{\n S=load();");
+const stub={addEventListener(){},querySelectorAll(){return []},getElementById(){return null},body:{}};
+const ctx={console,assert,document:stub,window:{addEventListener(){}},localStorage:{getItem(){return null},setItem(){}},setTimeout(){},clearTimeout(){}};
+vm.runInNewContext(h.slice(h.indexOf("const CONTENT = "),end)+`
+newLife("Alex","Moss","male",{country:"United States"});
+const mkco=(cash=5e8)=>{const c=C();c.country="United States";c.age=35;c.prison=null;c.fugitive=false;c.retired=false;c.alive=true;c.biz=null;c.bizPast=[];c.job=null;c.money=9e8;c.st.smarts=80;S.pending=null;S.pq=[];c.yr.uses={};devBizOpen("ai");const b=C().biz;b.capital=cash;b.salary=0;return b};
+{
+ const b=mkco(),p=b.play,g=bizSect(bizInd(b.ind)).g;
+ const prices=()=>[aiStarPay(b),aiTuneCost(b),aiCost(b,2),aiLabCost(b),aiAdoptCost(b)];
+ let before=prices();b.rev=5.2e9;assert.deepEqual(prices(),before);console.log("Annual researcher, tuning, training, lab, adoption",before);
+ const ten=limit=>{b.up=100;let spent=0;for(let i=0;i<10;i++){b.up=Math.max(0,b.up-wearLoss(b.up));if(b.up<=limit||i===9)while(b.up<100){const q=upkeepQuote(b,g);spent+=q.cost;b.up+=q.gain}}return spent};
+ console.log("10 years maintained / neglected",ten(99),ten(30));assert(ten(99)<ten(30));
+}
+`,ctx);
