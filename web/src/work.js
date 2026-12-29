@@ -6874,7 +6874,9 @@ const AI_ADS=[["None",1,1,0],["A few",.95,1.02,6],["Lots of ads",.82,1.05,14]]; 
 // company, what it is, the skill it cares about, staff
 const AI_CLIENTS=[["Bluefin Software","a software company",2,40000],["Harbor Trust Bank","a bank",0,250000],["Marlowe and Finch","a law firm",1,8000],["Brightside Studios","an advertising studio",4,15000],["The Daily Lantern","a newspaper group",3,6000],["Northgate Health","a hospital group",5,180000],["Cartwell Stores","a retail giant",3,1600000],["Meridian Schools","a school district",1,90000],["Aerolux","an airline",0,100000],["State Records Office","a government agency",5,900000]];
 const aiBoost=(p,data)=>AI_DATA[data||0][1]*(1+.06*(p.stars||0))*(p.gpu?1.1:1);
-const aiStarPay=b=>Math.round(Math.max(aiK(b)*.03,(b.rev||0)*.01)*(1-Math.max(0,b.brand||0)/400)),aiChipCost=b=>Math.round(Math.max(aiK(b)*.2,(b.rev||0)*.1)),aiTuneCost=b=>Math.round(Math.max(aiK(b)*.05,(b.rev||0)*.02));
+// Priced by what's bought, never by what the company is worth. A top researcher is paid about $1.2M a year, more as the years go by and when AI is hot.
+const aiStarPay=b=>Math.round(bizPx(1.2e6)*(1+.03*Math.min(20,b.play?.yr||0))*(.8+bizMarket().d.ai/300)*(1-Math.max(0,b.brand||0)/400)/1e4)*1e4,
+ aiChipCost=b=>Math.round(Math.max(aiK(b)*.2,aiNeed(b)*bizPx(8))),aiTuneCost=b=>Math.round(bizPx(2.5e6)*(aiTop(b.play)?aiW(aiTop(b.play)):1)*(1+.1*Math.min(20,b.play.yr)));
 const aiSeats=p=>(p.deals||[]).reduce((t,d)=>t+d.seats,0),aiDealPay=p=>(p.deals||[]).reduce((t,d)=>t+d.seats*d.price*12,0);
 const aiAdPay=(p,free)=>Math.round(free*bizPx(AI_ADS[p.ads||0][3]));
 // Computing for one paying user's worth of use, a year: a blend of what's rented and what's owned.
