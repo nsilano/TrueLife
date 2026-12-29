@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- AI company: the model list shows training first, then waiting, then running newest first (web only).
 - Loans (company, mortgage, car, bank) are repaid by a chosen amount; owner salary is capped only when a board votes on it; founded salons, studios and trade firms start with no team (web only).
 - AI company: the player designs the paid plans (any number; name, price, usage 1x/5x/10x/20x/unlimited), each with its own users, income, computing cost and profit (web only).
 - AI company: star researchers, newest chips, training data choice, human-feedback tuning, ads on the free plan, a Pro plan and company deals (web only).
@@ -268,6 +269,22 @@ _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Changed (models in training on top) – 2026-12-29, Claude
+**What the owner asked for:** "Can we also keep models in training on top".
+
+**What changed for the player:**
+- "Your models": in training, then finished and waiting, then running from newest to oldest.
+
+**How it works (code):** Web: `work.js` `aiRank` in the `WAY.ai` screen.
+
+**Web ↔ Swift parity:** web only (Swift TODO).
+
+**Tests:** ai_company PASS.
+
+**Files touched:** `web/src/work.js`, `web/dist/`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** None.
 
 ### Fixed (repay any amount, uncapped owner salary, empty salons) – 2026-12-29, Claude
 **What the owner asked for:** "Let me set the amount to repay"; "My salary is also capped out... It should only be capped if there is a board that votes on my salaries"; salons and the like start from scratch too.

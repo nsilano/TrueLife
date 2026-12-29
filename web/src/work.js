@@ -6741,6 +6741,8 @@ const AI={
  // company, model, price a month, how close to the newest technology each skill gets
  riv:[["OpenWindow","ChattyPal",20,[.86,.86,.79,.9,.88,.74]],["Anthropomorph","Clyde",22,[.91,.83,.94,.85,.4,.96]],["Gigglesoft","Gemstone",18,[.8,.93,.76,.76,.93,.82]],["DeepThrift","Bargain",7,[.76,.68,.78,.64,.46,.52]]]};
 const aiK=b=>bizPx(bizInd(b.ind).cost),aiN=n=>n>=1e9?(n/1e9).toFixed(1)+"B":n>=1e6?(n/1e6).toFixed(n>=1e7?0:1)+"M":n>=1e3?Math.round(n/1e3)+"K":String(Math.round(n));
+// The list reads from what is being made, to what waits, to what is out, newest first.
+const aiRank=m=>m.st==="training"?0:m.st==="ready"?1:2;
 const aiName=m=>m.name||m.fam+" "+m.ver,aiAvg=sk=>Math.round(sk.reduce((t,x)=>t+x,0)/6),aiSeg=(sk,w)=>sk.reduce((t,x,i)=>t+x*AI.skill[i][w],0);
 const aiLive=p=>p.models.filter(m=>m.st==="live").sort((x,y)=>aiAvg(y.sk)-aiAvg(x.sk)),aiTop=p=>aiLive(p)[0],aiBusy=p=>p.models.find(m=>m.st==="training");
 // A typed name, without the few characters that would upset a screen, and short enough to fit a row.
@@ -6919,7 +6921,7 @@ WAY.ai={bar:"trust",matters:"better models, the price, enough computing",goods:"
   p.boss=true;if(p.tech<p.ceil&&aiAdoptCost(b)<b.capital*.3){const n=aiAdoptCost(b);b.capital-=n;p.spent=(p.spent||0)+n;p.tech=p.ceil;p.adopting=1}
   if(!aiBusy(p)&&(!top||aiLag(p)>3)){const size=aiCost(b,2)<b.capital*.4?2:aiCost(b,1)<b.capital*.6?1:0,n=aiCost(b,size);if(n<=b.capital){b.capital-=n;p.spent=(p.spent||0)+n;const m=aiMake(b,{size,time:1,safe:1,focus:0,pts:[2,2,2,2,2,2],parent:top?.id,name:top?.name?mkNextName(top.name):""});rows.push(["Training",aiName(m)])}}},
  screen(b){const p=b.play,lag=aiLag(p),st=m=>m.st==="live"?aiN((p.subs+p.free)*aiSplit(p,m))+" of your "+aiN(p.subs+p.free)+" users"+(m.bye!=null?" · shutting down":""):m.st==="ready"?"Finished, not released":"Training · "+m.left+" year"+(m.left>1?"s":"")+" left";
-  return card(null,`<div class="muted">${aiWhy(b)}</div>`)+sec("Your models")+p.models.filter(m=>m.st!=="off").sort((x,y)=>y.born-x.born).map(m=>wGo("model:"+m.id,aiName(m),st(m),"brain","brain",m.st==="training"?{}:{bar:Math.max(3,Math.min(100,Math.round(aiAvg(m.sk)/p.ceil*100)))})).join("")
+  return card(null,`<div class="muted">${aiWhy(b)}</div>`)+sec("Your models")+p.models.filter(m=>m.st!=="off").sort((x,y)=>aiRank(x)-aiRank(y)||y.born-x.born||y.ver-x.ver).map(m=>wGo("model:"+m.id,aiName(m),st(m),"brain","brain",m.st==="training"?{}:{bar:Math.max(3,Math.min(100,Math.round(aiAvg(m.sk)/p.ceil*100)))})).join("")
   +wGo("train","Train a New Model",aiBusy(p)?"One is in training":p.ran===p.yr?"Next year":!aiTop(p)?"You have nothing out":lag>8?"You're "+lag+" points behind":lag>0?"A rival is ahead":"You're in front","spark","laptop_code",{off:!!aiBusy(p)||p.ran===p.yr})
   +sec("The business")+wGo("plans","Plans and Prices",(p.plans.length?p.plans.length+" paid plan"+(p.plans.length>1?"s":"")+" from "+money(p.price):"No paid plan")+" · "+aiN(p.subs)+" paying, "+aiN(p.free)+" free","coin","coins_stack")
   +(n=>{const all=aiRoom(b,n).all;return wGo("dc","Computing Power","Using "+aiN(n)+" of "+aiN(all),"home","laptop_code",{bar:Math.max(3,Math.min(100,Math.round(n/Math.max(1,all)*100)))})})(aiNeed(b))
