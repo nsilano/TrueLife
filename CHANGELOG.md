@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-29 by ChatGPT · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- AI computing: users are served first and training only uses spare room, so finished data centers count in full (web only).
 - Web: Four facility pages split existing groups without changing capacity. Upgrade cooling, expand or install five-year chips. Sale value excludes upgrades and tracks original construction cost.
 - Web: Parallel runs share researchers and capacity. Rush jobs use one slot for the year. Better releases can teach each unfinished model once, up to three points without relaying boosts.
 - Web: Skill bars compare each skill to its strongest rival with a named marker, verdict and shared technology ceiling.
@@ -58,6 +59,25 @@ Older open items: riot mini-game; replace placeholder car, plane and app names b
 - One dismiss button per popup. Children appear only in Relationships. Other games' screenshots are layout references only; all text and art original.
 
 ## [Unreleased]
+
+### Fixed (training no longer eats your data centers) – 2026-12-29, Claude
+**What the owner asked for:** "it's saying I'm over computing power and I'm turning people away, even though I just built 2 gigacenters and I should have room for 200 million people."
+
+**What changed for the player:**
+- Cause: each model in training reserved a share of ALL your computing (up to 45% per run), so more buildings meant more room taken. With several big runs nothing was left for users.
+- Users are now served first. Training takes only spare room (sized from the user load) and runs slower when it doesn't fit. Only users can put you over.
+- The Computing page adds up: users need, training, total room, spare or over by. It shows retooling cuts, and what is being built and when.
+- The over warning says "+200M ready in 2 years" while buildings are unfinished.
+
+**How it works (code):** `work.js`: `aiRoom`, `aiSoon`, `aiLoad` rows, `aiPreview`, `bizOver`, computing page.
+
+**Web ↔ Swift parity:** web only (Swift TODO).
+
+**Tests:** capacity (2 finished, 2 unfinished, old block save), ai_company, pay, company_balance PASS.
+
+**Files touched:** `web/src/work.js`, `web/test/capacity.js`, `web/test/ai_company.js`, `web/dist/`, `CHANGELOG.md`, `IPHONE_BACKLOG.md`.
+
+**Not done / follow-ups:** Demand growth pacing (next push).
 
 ### Changed (Manage individual data centers and bulk upgrades) – 2026-12-28, ChatGPT
 **What the owner asked for:** Manage individual data centers and bulk upgrades

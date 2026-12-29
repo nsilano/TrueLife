@@ -2976,7 +2976,7 @@ const BIZ_OWNER="me industry reports sheet holders stock divs divsDo sellShares 
 // ---- Screens ----
 // Anything the player can overrun (computing, warehouses, plants) is found and shown the same way.
 function bizOver(b){if(!b||b.run||!bizPlayOn(b))return null;
- if(b.ind==="ai"){const need=aiNeed(b),all=aiRoom(b,need).all;return need>all*1.005?{title:"Over computing power",sub:"Over by "+aiN(need-all)+", people are being turned away",load:need/Math.max(1,all),x:"ovgo|dc",ai:1}:null}
+ if(b.ind==="ai"){const need=aiNeed(b),all=aiRoom(b,need).all;return need>all*1.005?{title:"Over computing power",sub:"Over by "+aiN(need-all)+", people are being turned away"+(aiSoon(b.play)?". "+aiSoon(b.play)+", rent until then":""),load:need/Math.max(1,all),x:"ovgo|dc",ai:1}:null}
  return bizSite(b)&&!b.over&&siteFull(b)>1.005?{title:"Over "+bizSite(b)[0]+" room",sub:"Over by "+Math.round((siteFull(b)-1)*100)+"%, orders are being turned away",load:siteFull(b),x:"site"}:null}
 const bizOverRow=b=>{const o=bizOver(b);return o?li({a:"biz",x:o.x,title:o.title,sub:o.sub,subc:"ovs",icon:"wrench",art:o.ai?wArt("laptop_code"):"tl26_531",load:o.load}):""};
 // Asked once before a year goes by over the limit. Carrying on is remembered until the trouble is gone.
@@ -6890,15 +6890,17 @@ const aiNeed=b=>aiDemand(b,{paid:b.play.subs,biz:b.play.biz,free:b.play.free});
 const aiRuns=p=>p.models.filter(m=>m.st==="training"),aiSlots=p=>p.lab?3:2,
  aiUsed=p=>aiRuns(p).length+(p.rushYear===p.yr?p.rushed||0:0),aiMaxed=p=>aiUsed(p)>=aiSlots(p),
  aiSlotText=p=>aiRuns(p).length+" of "+aiSlots(p)+" in training"+(aiUsed(p)>aiRuns(p).length?" · rush slots reset next year":"")+(p.lab?"":" · Research Lab unlocks 3");
+// Users are served first: training only ever gets the room left over, and runs slower when that isn't enough. Only users can put you over.
 function aiRoom(b,need,extra){
- const p=b.play,own0=aiOwn(p)*(p.adopting?.75:1),jobs=aiRuns(p).concat(extra?[extra]:[]),
- reserve=jobs.reduce((t,m)=>t+AI.size[m.size][5],0),rent=p.boss?Math.max(0,need*1.04-own0+Math.max(need,own0)*reserve):p.rent,
- total=own0+rent,training=Math.round(Math.max(need,total/(p.boss?1+reserve:1))*reserve),
- own=Math.max(0,own0-training),all=Math.max(0,total-training);
- return{own,rent,all,total,training,ratio:total/Math.max(1,need+training)}
+ const p=b.play,own=aiOwn(p)*(p.adopting?.75:1),jobs=aiRuns(p).concat(extra?[extra]:[]),
+ reserve=jobs.reduce((t,m)=>t+AI.size[m.size][5],0),rent=p.boss?Math.max(0,need*(1.04+reserve)-own):p.rent,
+ total=own+rent,training=Math.round(need*reserve),used=Math.min(training,Math.max(0,total-need));
+ return{own,rent,all:total,total,training,used,ratio:total/Math.max(1,need+training)}
 }
+// What's on the way, so being over doesn't look like the new buildings don't count.
+const aiSoon=p=>{const L=aiSites(p).filter(d=>d.left);if(!L.length)return"";const y=Math.min(...L.map(d=>d.left));return"+"+aiN(L.filter(d=>d.left===y).reduce((t,d)=>t+siteCap(d),0))+" ready in "+y+" year"+(y>1?"s":"")};
 function aiPreview(b,d){const need=aiNeed(b),r=aiRoom(b,need,d),load=(need+r.training)/Math.max(1,r.total);
- return il("Users + training",aiN(need)+" + "+aiN(r.training))+traitBar(aiN(need+r.training)+" of "+aiN(r.total),Math.min(100,Math.round(load*100)),loadCol(load),load>1)+il("Research team",aiRuns(b.play).length?(load>1?"Shared · slower":"Shared"):"Focused")}
+ return il("Users + training",aiN(need)+" + "+aiN(r.training))+traitBar(aiN(need+r.training)+" of "+aiN(r.total),Math.min(100,Math.round(load*100)),loadCol(need>r.total?load:Math.min(.9,load)),need>r.total)+il("Research team",aiRuns(b.play).length?(load>1?"Shared · slower":"Shared"):"Focused")}
 function aiAdvance(b){
  const p=b.play,runs=aiRuns(p),room=aiRoom(b,aiNeed(b)),count=runs.length;
  for(const m of runs){
@@ -6982,7 +6984,7 @@ const aiUsers=p=>aiN(p.subs+p.free)+" users: "+aiN(p.subs)+" paying, "+aiN(p.fre
 // Computing is counted in paying users: a free user takes a fraction of one, a business account more, and bigger or extra models raise all of it.
 function aiLoad(b){const p=b.play,w=aiSum(p,aiW)||1,extra=1+.12*Math.max(0,aiLive(p).length-1),need=aiNeed(b),R_=aiRoom(b,need),U=aiMix(b).use,base=(p.subs*U+p.free*.07+p.biz*1.6+aiSeats(p)*1.6)*w;return{need,R_,w,rows:[
  [U>1.05?"Paying users, "+U.toFixed(1)+"× usage":"Paying users",aiN(p.subs*U)],...(p.free>=1?[["Free users (light use)",aiN(p.free*.07)]]:[]),...(p.biz>=1?[["Business accounts",aiN(p.biz*1.6)]]:[]),...(aiSeats(p)?[["Company deals",aiN(aiSeats(p)*1.6)]]:[]),
- ...(Math.abs(w-1)>=.05?[["Model size","×"+w.toFixed(1)]]:[]),...(extra>1?[["Keeping "+aiLive(p).length+" models up","+"+aiN(base*(extra-1))]]:[])],
+ ...(Math.abs(w-1)>=.005?[["Model size ×"+w.toFixed(1),(w>1?"+":"−")+aiN(Math.abs(base-base/w))]]:[]),...(extra>1?[["Keeping "+aiLive(p).length+" models up","+"+aiN(base*(extra-1))]]:[])],
  models:aiModelLoad(p,need).sort((x,y)=>y[1]-x[1])}}
 const aiFull=b=>{const L=aiLoad(b),x=L.need?L.need/Math.max(1,L.R_.all):0;return x>1.03?"Full. It runs slow, people are turned away and trust drops. Build a data center, rent more, shut down an older model or turn off the free plan.":x>.9&&!b.play.boss?"Nearly full. Build or rent more before it overflows.":b.play.boss?"Your operations manager rents whatever you're short of, so nobody waits. Owning is far cheaper than renting.":"There's room to spare."};
 // More ways to make a model better, to earn from it, and to sell it to whole companies.
@@ -7092,7 +7094,7 @@ WAY.ai={bar:"trust",matters:"better models, the price, enough computing",goods:"
    return{title:par?"A successor":"A new model",html:card(null,aiPreview(b,d)+il("Effort left to place",String(left))+il("Cost",money(cost))+il("Company capital",money(b.capital))+il("Computing once released",aiN(aiNeed(b)/(aiSum(p,aiW)||1)*AI.size[d.size][4]*(d.focus===1?.6:1)))+`<div class="muted">Tap a skill to put more effort into it. Past five it goes back to none.</div>`+(p.tech<p.ceil?`<div class="muted">You haven't adopted the latest breakthrough (see Technology), so this model stops at ${p.tech}, not ${p.ceil}.</div>`:""))
     +card("Projected skills",aiSkillView(p,aim,d,par))
     +sec("How")+set("data","Data",AI_DATA[d.data||0][0],AI_DATA[d.data||0][3])+set("size","Size",AI.size[d.size][0],"Bigger gets further and costs more to run")+set("time","Time",AI.time[d.time][0],d.time?"Longer gets further":"Riskier and weaker, out today")+set("safe","Safety",AI.safe[d.safe][0],"Skipping it invites scandals")+set("focus","Built",d.focus?"Cheap to run":"For quality",d.focus?"Needs 40% less computing":"Needs its full share of computing")+wRow("train","Start Training",money(cost)+(left?" · "+left+" effort unused":""),"spark","laptop_code")}}
-  if(id==="dc"){const need=aiNeed(b),R_=aiRoom(b,need),t=aiBusy(p);return{title:"Computing Power",html:card("What's using it",aiLoad(b).rows.map(x=>il(x[0],x[1])).join("")+il("In use",aiN(need))+traitBar(aiN(need)+" of "+aiN(R_.all),Math.min(100,Math.round(need/Math.max(1,R_.all)*100)),loadCol(need/Math.max(1,R_.all)),need>R_.all*1.005)+`<div class="muted">${aiFull(b)}</div>`)+(L=>L.length>1?card("Which models use it",L.map(x=>il(x[0],aiN(x[1]))).join("")):"")(aiLoad(b).models)+card("What you have",il("Your data centers",aiN(R_.own)+(t?" · some is training":""))+(aiComing(p)?il("Being built",aiN(aiComing(p))):"")+il("Rented now",aiN(R_.rent))
+  if(id==="dc"){const need=aiNeed(b),R_=aiRoom(b,need),t=aiBusy(p);return{title:"Computing Power",html:card("What's using it",aiLoad(b).rows.map(x=>il(x[0],x[1])).join("")+il("Users need",aiN(need))+(R_.training?il("Training, from spare room",aiN(R_.used)+(R_.used<R_.training*.995?" of "+aiN(R_.training)+" · slower":"")):"")+il("Total room",aiN(R_.all))+il(need>R_.all?"Over by":"Spare",aiN(Math.abs(R_.all-need-(need>R_.all?0:R_.used))))+traitBar(aiN(need)+" of "+aiN(R_.all),Math.min(100,Math.round(need/Math.max(1,R_.all)*100)),loadCol(need/Math.max(1,R_.all)),need>R_.all*1.005)+`<div class="muted">${aiFull(b)}</div>`)+(L=>L.length>1?card("Which models use it",L.map(x=>il(x[0],aiN(x[1]))).join("")):"")(aiLoad(b).models)+card("What you have",il("Your data centers",aiN(aiOwn(p)))+(p.adopting?il("Retooling for the breakthrough","−"+aiN(aiOwn(p)*.25)+" this year"):"")+(aiComing(p)?il("Being built",aiSoon(p)+(aiComing(p)>Number.MIN_VALUE&&aiSites(p).filter(d=>d.left).some((d,i,L)=>d.left!==L[0].left)?" · "+aiN(aiComing(p))+" in all":"")):"")+il("Rented now",aiN(R_.rent))
     +il("Rent, per user a year",money(Math.round(aiRent(b))))+il("Own, power per user a year",money(Math.round(aiPower(b))))+`<div class="muted">All counted in paying users. Too much and you pay for it anyway.</div>`)
    +wRow("boss","Operations Manager",p.boss?"Rents what you're short of, for 12% extra":"Not hired: you set the rent","id","job_executive")+(p.boss?"":wRow("rent","Rented Computing",aiN(p.rent)+" users · "+money(Math.round(p.rent*aiRent(b)))+" a year","coin","coins_stack"))
    +sec("Data centers")+AI.dc.map(([name,cap],k)=>{

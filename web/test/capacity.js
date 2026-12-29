@@ -17,4 +17,11 @@ ok("the year's news says who was turned away",await ev(`[ui.modal,...(ui.mq||[])
 await ev("ui.modal=null;ui.mq=[];S.mq=null;S.pending=null;S.pq=[];ui.out=null;renderMain()");await p.click('[data-a="age"]');ok("and it doesn't nag again",await ev("C().age")===age+2||!/Carry on anyway/.test(await p.textContent("#mdl")));
 await ev("ui.modal=null;ui.mq=[];S.mq=null;S.pending=null;S.pq=[];C().biz.play.boss=1;ui.stack=[{id:'work'},{id:'biz'}];renderMain()");ok("with room again the warning goes",await p.locator('#pgbody [data-x="ovgo|dc"]').count()===0);
 await ev("ui.stack=[];renderMain()");await p.click('[data-a="age"]');ok("and it would ask afresh next time",await ev("C().biz.overOk===undefined"));
+// The numbers add up: two finished campuses hold 200M whatever is training; unfinished ones say when.
+await ev(`(()=>{ui.modal=null;ui.buy=null;ui.mq=[];S.pending=null;S.pq=[];const b=C().biz,p=b.play;p.boss=0;p.rent=0;p.subs=30e6;p.biz=2e6;p.free=40e6;const m={...p.models[0],id:"t1",st:"training",left:1,size:3},n={...m,id:"t2"};p.models.push(m,n);p.dcs=[{k:3,n:2,left:0}];ui.stack=[{id:"work"},{id:"biz"},{id:"bizway",arg:"dc"}];renderMain()})()`);
+ok("two finished campuses are enough, with two big runs going",await ev(`(()=>{const b=C().biz;return aiRoom(b,aiNeed(b)).all===200e6&&!bizOver(b)})()`),await ev("[aiNeed(C().biz),aiRoom(C().biz,aiNeed(C().biz)).all]"));
+ok("the page shows total room and what's spare",/Total room200M/.test(await p.textContent("#pgbody"))&&/Spare/.test(await p.textContent("#pgbody")));
+ok("the rows add up to what users need",await ev(`(()=>{const L=aiLoad(C().biz),num=s=>{const m=/^([+−]?)([0-9.]+)([KMB]?)$/.exec(s);return m?(m[1]==="−"?-1:1)*m[2]*({K:1e3,M:1e6,B:1e9}[m[3]]||1):NaN};return Math.abs(L.rows.reduce((t,r)=>t+num(r[1]),0)-L.need)<L.need*.03})()`),await ev("JSON.stringify(aiLoad(C().biz).rows)"));
+ok("unfinished campuses say what's coming and when",await ev(`(()=>{const b=C().biz;b.play.dcs=[{k:3,n:2,left:2}];const o=bizOver(b);return !!o&&/\\+200M ready in 2 years/.test(o.sub)})()`));
+ok("an old save's block of campuses counts in full",await ev(`(()=>{const b=C().biz,p=b.play;p.dcs=[{k:3,n:2,left:0},{k:1,n:3,left:0}];return aiOwn(p)===206e6&&p.dcs.length===5})()`));
 ok("no errors",!errs.length,errs.slice(0,3));await b.close()})();
