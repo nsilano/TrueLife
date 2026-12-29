@@ -12,4 +12,8 @@ ok("no lasting charm or learning from endless repeats",L.slice(5).every(x=>x.cha
 ok("no money, no trip",await ev(`C().money=0;go().ok===false`));
 ok("not from prison",await ev(`C().money=1e9;C().prison={left:2,sentence:2};const r=go();C().prison=null;r.ok===false`));
 ok("not on the run",await ev(`C().fugitive={years:1};const r=go();C().fugitive=null;r.ok===false`));
+const G=await ev(`(()=>{const c=C();c.age=40;c.yr=newYear();c.money=1e9;c.lic.boat=true;c.garage=[{name:"Sunfish",kind:"boat",value:1e5,cond:100}];const out=[];for(let i=0;i<8;i++){S.pending=null;S.pq=[];ui.modal=null;c.st.mood=20;c.stress=80;const m=c.money,r=useGarage(0);out.push({ok:r.ok,paid:m-c.money,mood:c.st.mood-20,relief:80-c.stress})}S.pending=null;const v=go();return{out,n:yrCount("trip"),v}})()`);
+ok("a boat goes out as often as you pay for fuel",G.out.every(x=>x.ok&&x.paid>0));
+ok("later outings relieve less",G.out[7].mood<=1&&G.out[7].relief<=1&&G.out[0].relief===8);
+ok("outings and vacations share one count",G.n===9&&G.v.mood<=1&&G.v.charm===0);
 console.log(errs.length?"FAIL page errors "+errs.slice(0,3):"PASS no page errors");await br.close()})();

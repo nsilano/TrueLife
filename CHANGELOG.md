@@ -11,7 +11,7 @@ _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - A founded company is named by the player and starts with no staff; a new AI company starts from nothing (web only).
 - AI company: any number of models can run at once (web only).
 - Companies, yours or bought, can be renamed (web only).
-- **No yearly limit on vacations (web only, 2026-12-29):** later trips in a year count for less. `vacation` in `web/src/actions.js`.
+- **No yearly limit on vacations or boat and plane outings (web only, 2026-12-29):** they share one count and later ones count for less. `outing` in `web/src/actions.js`.
 - Staff numbers only change when the player changes them or places close (web only).
 - AI company: computing shown in paying users with a breakdown; releases say how many people they win (web only).
 - AI company: subscribers move gradually, rivals are slower, big growing markets never shrink (web only).
@@ -288,6 +288,23 @@ _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` ·
 **Files touched:** `web/src/work.js`, `web/src/ui.js`, `web/test/ai_company.js`, `web/test/sliders.js`, `web/dist/`, `CHANGELOG.md`.
 
 **Not done / follow-ups:** iPhone.
+### Changed (no limit on boat and plane outings) – 2026-12-29, Claude
+**What the owner asked for:** vacations shouldn't be limited ("Remove vacation limit"; then "Finish all that stuff and push it"). The coordinator applied the same to owned boats and planes.
+
+**What changed for the player:**
+- A boat or plane you own can go out as often as you can pay for. Before, once a year each.
+- Outings and vacations share one count: the first two in a year are full, then each counts half as much as the one before (mood and stress relief, at least 1).
+- A hired pilot's own trip limit and budget still apply.
+
+**How it works (code):** Web: `actions.js` `outing()` (new), used by `vacation`; `market.js` `useGarage` uses it and no longer checks `g.used`. Swift: none.
+
+**Web ↔ Swift parity:** web only (Swift TODO).
+
+**Tests:** `web/test/vacation_limit.js` and `employees.js` updated; they, employee_terms, pilot_certification, jet_vacation, trip_bank, meet pass. A save that had used its outing can go again.
+
+**Files touched:** `web/src/{actions,market}.js`, `web/test/{vacation_limit,employees}.js`, `web/dist/`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** None.
 
 ### Added (AI company: better models, more ways to earn, company deals) – 2026-12-29, Claude
 **What the owner asked for:** "Add more options to push quality higher", "add an option to make ads or something to generate more revenue" and "add ways to make deals with other big companies in the game to use enterprise accounts for the AI".
