@@ -74,6 +74,7 @@ Also log tooling, process and documentation changes (like this file) the same wa
 - `ICONS_NEEDED.md` and `ICON_LIST.md` track icon art that still needs drawing.
 
 ## 4. Workflow rule: web first, then Swift
+- **iPhone is on hold (owner, 2026-12-28):** build on web only and add what Swift still needs to `IPHONE_BACKLOG.md` until the owner asks for the next iPhone batch.
 - Build each feature in the **web version first**, make it fully work, and test it with Playwright.
 - Then **port it to Swift** with the same numbers, odds, text and flow. Big features must exist in both. If you can't port something yet, write that down under "Not done" and in the Handoff block.
 - Keep the two engines in step. A function in `web/src/actions.js` should have a Swift twin with the same name where possible, usually in `TrueLife/Core/Actions.swift` or a topic file (e.g. `Justice.swift`, `PrisonLife.swift`, `CrimeForms.swift`).

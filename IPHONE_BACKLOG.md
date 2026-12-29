@@ -1,0 +1,19 @@
+# iPhone backlog (web features Swift doesn't have yet)
+
+**On hold since 2026-12-28 (owner).** Don't start porting until the owner asks. Add one line per web change.
+
+Swift is level with web `414c60b` (batches 1 to 6).
+
+## How to keep the two the same
+- After a business change: `python3 web/build.py`, `node web/tools/export_world.js TrueLife/Resources/Content/world.json`, `node web/tools/biz_fixture.js`, then fix Swift until `testBusinessesMatchTheWeb` passes. New web `const` tables must be named in `export_world.js`.
+- After an Investments change: the same with `node web/tools/invest_fixture.js` and `testInvestmentsMatchTheWeb`.
+
+## Waiting
+- Old saves (web `49f5b1a`): every old company is brought up to date at load before net worth is read; partly covered by `wayFix`, the rest not reviewed.
+- No vacation limit (web `c07d0e0`): remove `yrLimit("trip", 2, …)` in `Actions.swift`, keep counting, scale gains by 0.5^(n-1) from the third trip.
+- No boat or plane outing limit (web `c068edf`): drop the `g.used` check in `useGarage`; outings share the vacation trip count and fade.
+- AI company up to web `d42de00`: price slider label, old companies brought up to date, player-named models and companies, rename, users and paying counts, steady subscribers, slower rivals, big-tech demand never falls, computing page, staff count no longer drops, unlimited models, founded businesses start with no staff and AI from nothing, data choice, star researchers, chips, tuning, ads, Pro plan, company deals.
+- Custom plans with price and usage (web `e33abd8` onward).
+- Repay any loan amount with a slider; salary capped only by a board, with board vote and claw-back; new salons, studios and trade firms start empty (web `531e065`).
+- Model list order: training, ready, then newest (web `316793a`).
+- Reputation earned by good work, the Reputation page, plan value by usage (web `7a71fed`).
