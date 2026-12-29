@@ -7649,7 +7649,7 @@ const bizDragSum=(i,n)=>{const r=bizRoomN(i),T=Math.max(r,bizTopN(i)),e=bizKindO
 const bizKnown=b=>b.known??100,bizTrusted=b=>{const k=bizKindOf(bizInd(b.ind));return k.start+(1-k.start)*bizKnown(b)/100};
 const bizKnownUp=b=>{const y=bizKindOf(bizInd(b.ind)).yrs;return y?100/y*Math.max(.4,.5+b.perf/200+(b.brand||0)/160+(bizBrain(b)-24)/250):100},bizSalesAt=i=>bizPx(bizRoomN(i)*bizOne(i));
 const bizNamed=b=>Math.min(24,bizSeats(b));
-const bizHeadsText=b=>{const n=bizNeed(b)-bizHeads(b);return(n>0?"Short "+n.toLocaleString()+" "+(n===1?"person":"people")+" · ":"Fully staffed · ")+bizHeads(b).toLocaleString()+" of "+bizNeed(b).toLocaleString()};
+const bizHeadsText=b=>{const n=bizNeed(b)-bizHeads(b);return(n>0?"Short "+n.toLocaleString()+" · ":"Fully staffed · ")+"you have "+bizHeads(b).toLocaleString()+", need "+bizNeed(b).toLocaleString()};
 function bizHire(b,n){n=Math.min(n,bizRoom(b));b.crew=bizCrew(b);const k=Math.min(n,Math.max(0,bizNamed(b)-b.staff.length));if(k)b.staff.push(...bizStaff(b.ind,k,b.comp).map(s=>({...s,role:pick(bizInd(b.ind).roles)})));b.crew+=n-k;return n}
 // Closing a location sends its share of the unnamed crew home too.
 function bizShut(b,n){const was=b.locs,crew=bizCrew(b);b.locs=Math.max(1,b.locs-n);b.crew=Math.min(Math.round(crew*b.locs/was),Math.max(0,bizSeats(b)-b.staff.length))}
@@ -8009,7 +8009,7 @@ function bizDrive(b){const c=C(),L=[],r=b.reports,put=(k,t,n)=>{if(k)L.push([t,n
  put(c.st.mood<30,"Low mood",-3);put(c.stress>80,"Stress",-4);put(c.st.health<35,"Poor health",-4);put(c.st.health>=35&&c.st.health<50,"Run-down",-2);put(c.st.health>=80,"Good health",1);put(c.fit>=70,"In great shape",1);put(c.fit<25,"Out of shape",-2);put(c.addict.alcohol>60,"Drinking",-4);
  if(r[0]){put(r[0].net>0,"Profit",3);put(r[0].net<0,"Losses",-5);put(r[1]&&r[0].net>0&&r[0].net>r[1].net,"Growth",2);put(b.products.some(p=>(p.left||0)>p.units*.25),"Unsold stock",-3)}
  put(bothJobs(),"Franchise schedule",-8);put(b.staff.length&&mor>=65,"Happy staff",2);put(b.staff.length&&mor<35,"Unhappy staff",-3);return L}
-function bizYear(){
+function bizYear(){if(C().biz)C().biz.crew??=bizCrew(C().biz);
  const c=C(),b=c.biz;
  // A buyer can still find the fake numbers after you've sold.
  if(c.bizHeat&&!c.prison){const h=c.bizHeat;if(c.age-h.age>3)c.bizHeat=null;else if(ch(.15)){c.bizHeat=null;write((h.hired?"The board of ":"The new owners of ")+h.name+" found the fake numbers and called the police.");startTrial("cooking the books",[1,5],"You were charged with faking the accounts of "+h.name+" before you "+(h.hired?"left":"sold it")+".");return}}
@@ -8024,7 +8024,7 @@ function bizYear(){
  // The year that just ended is settled at the demand you planned for; then the market moves.
  const last=S.bizM&&S.bizM.who===c.first+c.last?S.bizM:null,M=last||bizMarket(),was=M.d[b.ind];
  b.at=b.at||c.country;
- b.staff=b.staff.filter(s=>!s.kin||person(s.kin)?.alive);
+ b.crew??=bizCrew(b);{const n=b.staff.length;b.staff=b.staff.filter(s=>!s.kin||person(s.kin)?.alive);b.crew+=n-b.staff.length}
  coYear(b);if(b.run)bizRunYear(b);b.up=clamp(bizUp(b)-ri(7,14));
  const Y=play?play.year(b,M):null;let rev=Y?Y.rev:0,cogs=Y?Y.cogs:0;const paid=Y?Y.paid:0,vol=bizT(bizInd(b.ind),"vol")*(bizSeat(b)?.7:1);
  for(const p of b.products){const want=Math.round(bizDemandUnits(b,p,M)*Math.max(.3,1+ri(-15,15)*vol/100)),sold=Math.min(p.units,want);p.sales=Math.round(sold*p.price);rev+=p.sales;cogs+=p.units*p.sup.cost;
@@ -8032,14 +8032,14 @@ function bizYear(){
  const extra=bizOut(b,rev),full=bizHeads(b)/bizNeed(b);cogs+=extra;if(bizSite(b))bizWebYear(b,b.wrows=[]);
  const salary=c.prison||c.fugitive||b.run?0:Math.min(b.salary,Math.max(0,b.capital+rev-cogs+paid),bizOutside(b)||b.loan>0?bizPayMax(b):Infinity),payroll=bizPayroll(b),rent=bizRent(b);
  const red=Math.round(Math.max(0,-b.capital)*BIZ_OD),interest=Math.round((b.loan||0)*bizRate(b))+red,pre=Math.round(rev-cogs-payroll-rent-salary-interest),tax=Math.max(0,Math.round(pre*.2)),net=pre-tax;
- b.capital+=net+paid;b.net=net+salary;b.brand=Math.round((b.brand||0)*.7);{const per=bizPer(b);b.rev=Math.round(rev);if(bizPer(b)!==per)b.crew=Math.max(0,Math.round(full*bizNeed(b))-b.staff.length)}b.years++;c.money+=salary;c.bizPay=(c.bizPay||0)+salary;
+ b.capital+=net+paid;b.net=net+salary;b.brand=Math.round((b.brand||0)*.7);{const per=bizPer(b);b.rev=Math.round(rev);if(b.run&&bizPer(b)!==per)b.crew=Math.max(0,Math.round(full*bizNeed(b))-b.staff.length)}b.years++;c.money+=salary;c.bizPay=(c.bizPay||0)+salary;
  b.reports.unshift({age:c.age,rev:Math.round(rev),cogs:Math.round(cogs),payroll,rent,salary,tax,net,interest});b.reports.length=Math.min(10,b.reports.length);
  if(b.comp<2)bizBrand(b,(payWork(b.comp)-1)*20);
  if(b.known!=null){const was=b.known;b.known=Math.min(100,was+bizKnownUp(b));if(b.known>=100){delete b.known;if(was<100)tell("biz","Buyers trust "+b.name+" now. It sells as much as any known name in the business.",{h:"They know your name",rep:1,p:58})}}
  // Word of mouth: happy customers build the brand, and overcharging for ordinary quality burns it.
  const n=b.products.length||1;bizBrand(b,Y?Y.word+(fame()>30?(fame()-30)/10:0):b.products.reduce((t,p)=>{const k=p.price/bizBase(p.type);return t+(p.rating-50)/10+(k>=1.25&&p.sup.q<75?-20*(k-1):k<=.9?4:0)},0)/n+(fame()>30?(fame()-30)/10:0));
  const drift=payMorale(b.comp)+(c.st.charm>=70?1:0)+Math.round((c.karma-50)/15);for(const s of b.staff)s.morale=clamp(s.morale+drift+ri(-8,6));
- const quit=b.staff.filter(s=>s.morale<20&&ch(.5));if(quit.length){b.staff=b.staff.filter(s=>!quit.includes(s));tell("biz",quit.map(s=>s.name).join(", ")+" quit "+b.name+".",{b:"",rep:1,row:["Quit",quit.map(s=>s.name).join(", ")]})}
+ const quit=b.staff.filter(s=>s.morale<20&&ch(.5));if(quit.length){b.staff=b.staff.filter(s=>!quit.includes(s));b.staff.push(...bizStaff(b.ind,quit.length,b.comp));tell("biz",quit.map(s=>s.name).join(", ")+" quit "+b.name+". "+(quit.length>1?"Replacements were":"A replacement was")+" hired at the usual pay, so you still have "+bizHeads(b).toLocaleString()+".",{b:"",rep:1,row:["Quit",quit.map(s=>s.name).join(", ")]})}
  // How well you run it depends on you: sharp, trained and rested leaders slip less.
  const away=c.prison||c.fugitive;
  if(b.run){const h=b.heir;b.perf=clamp(Math.round((b.perf+bizRunFit(b))/2)+ri(-4,4));h.ready=clamp(h.ready+2);const fee=Math.round(Math.max(0,net)*bizRunCut(b));b.capital-=fee;if(fee)tell("biz",h.name+" was paid "+money(fee)+" for running "+b.name+".",{b:"",rep:1,row:["Paid to "+h.name,money(fee)]})}
@@ -8564,7 +8564,7 @@ function bizPlayOn(b){const P=bizPlay(b);if(P&&!b.play){b.products=[];P.start(b)
 // A save made before an update can hold a company without what the game reads now, so it is brought up to date as it loads.
 // It keeps everything it had; only what is missing is filled in.
 const BIZ_FIX={guests:b=>{crFix(b);rivFix(b)},fleet:b=>fltFix(b),soft:b=>{swFix(b);softMore(b)},shelf:b=>roadFix(b),ai:b=>aiHeal(b),land:b=>landFix(b),dig:b=>digFix(b)};
-function bizUpkeep(){const b=S?.c?.biz;if(!b)return;try{const P=bizPlayOn(b);if(!P||!b.play)return;if(motorIs(b))mkFix(b);BIZ_FIX[P.way]?.(b)}catch(e){console.error(e)}}
+function bizUpkeep(){const b=S?.c?.biz;if(!b)return;try{const P=bizPlayOn(b);b.crew??=bizCrew(b);if(!P||!b.play)return;if(motorIs(b))mkFix(b);BIZ_FIX[P.way]?.(b)}catch(e){console.error(e)}}
 // What the company's own things are worth. A fault here must never stop the rest of the game from drawing.
 const bizAssets=b=>{try{return b.play&&bizPlay(b)?.assets?.(b)||0}catch(e){console.error(e);return 0}};
 // The share of the startup cost that is left as company money on the first day.
@@ -15422,7 +15422,7 @@ document.addEventListener("touchend",ev=>{if(!ui.riot||!riotTouch)return;const t
 
 // A phone can keep an old copy of the game open for days. Coming back to it asks the website for the newest build and reloads if there is one.
 // BUILD is filled in by build.py. The life is saved first, and nothing happens in the middle of a game, an exam or setting up a new life.
-const BUILD="3f780dfb821a";
+const BUILD="ee3539f335e1";
 async function freshen(){if(!BUILD||!/^http/.test(location.protocol)||document.hidden||ui.freshing)return;ui.freshing=true;
  try{const r=await fetch("version.txt?"+Date.now(),{cache:"no-store"}),v=r.ok?(await r.text()).trim():"",busy=ui.setup||ui.blank||ui.casino||ui.race||ui.riot||ui.exam||ui.emi||ui.busy||/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName||"");
   // One try per version, so a half-finished deploy can never cause a loop.

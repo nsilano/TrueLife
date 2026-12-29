@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- Staff numbers only change when the player changes them or places close (web only).
 - AI company: computing shown in paying users with a breakdown; releases say how many people they win (web only).
 - AI company: subscribers move gradually, rivals are slower, big growing markets never shrink (web only).
 - AI company: price sliders work, carried-over companies keep their subscribers, models are named by the player (web only).
@@ -260,6 +261,24 @@ _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Fixed (staff numbers no longer change by themselves) – 2026-12-29, Claude
+**What the owner asked for:** "Hire staff is also buggy why does it go down? If I match a number of employees it shouldn't decrease unless I close data centers."
+
+**What changed for the player:**
+- The staff number stays where you put it, in every business. Cause: each year the company recalculated its head count to keep the same share of what it "needed", so when the need fell (for AI, when sales or data centers changed), staff quietly left.
+- People who quit over low morale are replaced at the usual pay, and the news says so.
+- The staff row reads "Short N · you have X, need Y".
+
+**How it works (code):** Web: `work.js` `bizYear` (rescale only when a hired CEO runs it, replacements), `bizUpkeep` stores `b.crew`, `bizHeadsText`. Swift: none.
+
+**Web ↔ Swift parity:** web only (Swift TODO: same).
+
+**Tests:** new `web/test/staff.js` (every business, 12 years, old save) PASS; `business`, `old_saves`, `ai_company` PASS. `payroll`: updated the streaming check; the robots row it taps was already gone, and the cleaning-crew money check is too close to call by chance.
+
+**Files touched:** `web/src/work.js`, `web/test/staff.js`, `web/test/payroll.js`, `web/dist/`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** company renaming, AI quality options, ads, company deals.
 
 ### Changed (AI company: computing power made clear; a better model is seen to win people) – 2026-12-29, Claude
 **What the owner asked for:** "Can we make computer power needs make more sense"; "have higher quality models draw more subscribers and users".
