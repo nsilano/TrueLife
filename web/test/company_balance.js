@@ -67,6 +67,38 @@ const mkco=(cash=5e8)=>{const c=C();c.country="United States";c.age=35;c.prison=
  console.log("Five-year flagship alongside five one-year releases; effort budget, costs, technology and leaderboard PASS");
 }
 {
+ const b=mkco(1e12),p=b.play;p.boss=false;p.subs=1e7;p.free=0;p.biz=0;p.dcs=[];p.rent=aiNeed(b)*1.2;
+ const d={size:2,time:1,pts:[2,2,2,2,2,2],safe:1,focus:0,parent:aiTop(p).id},q=aiCapacityQuote(b,d);
+ assert.equal(q.existing,0);assert.equal(q.added,q.r.training);assert(q.short>0&&!q.userShort);assert.equal(q.r.used,q.r.all-q.need);
+ assert(aiCapacityStatus(q).desc.includes("Current users are covered"));p.rent=aiNeed(b)*.8;assert(aiCapacityQuote(b,d).userShort>0);
+ p.rent=aiNeed(b)*10;assert(aiCapacityQuote(b,d).spare>0);p.boss=true;p.rent=0;assert(aiCapacityQuote(b,d).r.rent>aiCapacityQuote(b,d).now.rent);
+ const m=aiTop(p),html=WAY.ai.view(b,"market").html,model=WAY.ai.view(b,"model",m.id).html;
+ assert.equal((html.match(/ai-skill-row/g)||[]).length,6);assert.equal((model.match(/ai-skill-row/g)||[]).length,6);
+ assert(!model.includes("Allocate Training Effort"));assert(WAY.ai.view(b,"modelskill",m.id+":0").html.includes(p.riv[0].co));
+ assert(WAY.ai.view(b,"modelcompare",m.id).html.includes("Reasoning"));assert(WAY.ai.view(b,"train").html.includes("This new model (training)"));
+ assert(WAY.ai.view(b,"dc").html.includes("Training")||WAY.ai.view(b,"dc").html.includes("Users are served first"));
+ console.log("Computing estimates: full, training shortfall, user shortfall, auto rent; shared skill layout PASS");
+}
+{
+ const b=mkco(1e13),p=b.play;assert.equal(p.riv.length,8);assert.equal(coList(b).length,8);assert.equal(aiRivals(b).length,8);
+ // Existing saves receive new rivals without changing player accounts or prior ownership.
+ const was=p.subs;p.riv=p.riv.slice(0,4);b.riv=b.riv.slice(0,4);b.riv[0].own=20;p.riv.forEach(r=>r.accounts=1e6);aiHeal(b);aiHeal(b);
+ assert.equal(p.riv.length,8);assert.equal(b.riv.length,8);assert.equal(b.riv[0].own,20);assert.equal(p.subs,was);assert(p.riv.slice(4).every(r=>r.accounts>0));
+ // Test a dominant player: all takeover paths are blocked, including a hostile bid and pre-existing clearance.
+ const x=coList(b)[0];p.subs=aiMarket(p)*.60;p.biz=0;assert(aiMergerQuote(b,x).blocked);const capital=b.capital;
+ assert.equal(bizAction("co_offer|"+x.id,{bzprem:75}).ask.title,"Acquisition blocked");assert.equal(bizAction("co_bid|"+x.id,{bzprem:75}).ask.title,"Acquisition blocked");x.aiClearedYear=C().age;
+ assert(!coTake(b,x,1000,"hostile").ok);assert.equal(x.own,20);assert.equal(b.capital,capital);
+ // Minimum independent rivals stops buyouts even when the player's current share is small.
+ p.subs=aiMarket(p)*.01;for(let i=1;i<=4;i++){b.riv[i].own=100;b.riv[i].aiShare=.01}assert.equal(aiRivals(b).length,4);assert(aiMergerQuote(b,x).blocked);
+ for(let i=1;i<=4;i++)b.riv[i].own=0;delete x.no;delete x.aiClearedYear;p.subs=aiMarket(p)*.31;const candidate=b.riv.find(c=>aiMergerQuote(b,c).review);assert(candidate);const review=bizAction("co_offer|"+candidate.id,{bzprem:75});assert.equal(review.ask.title,"Competition review");
+ const forceRng=want=>{for(let seed=0;seed<10000;seed++){S.rng=seed;if(want(rnd())){S.rng=seed;return}}throw Error("No seed")};forceRng(v=>v>.9);assert(!coAct(b,"aireview",candidate.id+"|friend",{}).ok);assert.equal(candidate.aiDeniedUntil,C().age+2);assert(!coSub(candidate));
+ const other=b.riv.find(c=>c!==candidate&&aiMergerQuote(b,c).review);assert(other);assert.equal(bizAction("co_bid|"+other.id,{bzprem:75}).ask.title,"Competition review");
+ forceRng(v=>v<.01);assert.equal(coAct(b,"aireview",other.id+"|hostile",{}).ask.title,"Regulator approved");assert.equal(other.aiClearedYear,C().age);assert(coTake(b,other,1000,"hostile").ok);assert(coSub(other));
+ p.yr=4;p.subs=aiMarket(p)*.4;forceRng(v=>v<.01);assert(aiRegulatoryPrompt(b));assert.equal(S.pending.ctx.id,"airegulation");assert.equal(S.pending.title,"Competition investigation");S.pending=null;S.pq=[];const r=aiRegQuote(b,"competition"),cash=b.capital;assert(aiRegResolve(b,0,r));assert.equal(b.capital,cash-r.comply);assert.equal(p.regUntil,p.yr+3);assert(aiMoney(b,aiNext(b)).reg>0);
+ p.yr=p.regUntil;assert.equal(aiMoney(b,aiNext(b)).reg,0);assert(WAY.ai.view(b,"regulation").html.includes("50%"));
+ console.log("Eight-rival saved-game migration, acquisition hard blocks, review and regulation expenses PASS");
+}
+{
  const b=mkco(1e10),p=b.play;p.dcs=[{k:0,n:23,left:0}];assert.equal(aiOwn(p),5750000);assert.equal(p.dcs.length,23);
  const d=p.dcs[0],price=siteSale(d);assert.equal(sitePower(b,d),250000*aiPower(b));
  for(let i=0;i<3;i++){bizAction("pl_expandDo|all0");assert(p.dcs.every(x=>x.up));siteYear(p,[])}

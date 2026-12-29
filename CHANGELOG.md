@@ -6,6 +6,8 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-29 by ChatGPT · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- Web: Eight independent AI competitors at launch (four new rivals also migrated into existing saves). AI acquisitions face market-share review, a hard monopoly block and a minimum of four independent rivals. Government privacy/safety/competition events carry fines and ongoing compliance costs.
+- Web: All AI skill comparison pages use one leaderboard. Training preview separates current users, existing training, new training, total needs, available capacity and the after-release estimate; current computing page explains shortfalls accurately.
 - Web: Projected skills now use the approved leaderboard with individual/all-rival comparisons, explicit effort controls and a visible budget. Training runs can take up to five years, with more effort, higher cost and adopted technology gains during long projects. Short budget models can release in other slots.
 - Web: All AI data center build sliders show the exact total construction cost beside the count, with the capacity-duration estimate retained.
 - AI computing demand grows slower, new users queue when full, free users are slowed first, free plan can be limited (web only).
@@ -62,6 +64,26 @@ Older open items: riot mini-game; replace placeholder car, plane and app names b
 - One dismiss button per popup. Children appear only in Relationships. Other games' screenshots are layout references only; all text and art original.
 
 ## [Unreleased]
+
+### Changed (readable AI computing, consistent skills and stronger competition) – 2026-12-29, ChatGPT
+**What the owner asked for:** Explain the training computing estimate in plain language, use Concept C throughout all AI skill pages, and add more rivals and government regulation to make monopoly takeovers difficult.
+
+**What changed for the player:**
+- Training preview shows computing units required by existing users, other training jobs and the new model separately, total/full-training requirement and available capacity; a two-color allocation bar and plain-language shortage message show that users are served first. If applicable, shows extra capacity the operations manager rents automatically. Project cost, capital, remaining effort and after-release estimate are grouped separately; after-release estimate is not an extra training demand. Computing Power now distinguishes training needs from actual allocation and no longer claims spare room when training is short.
+- The Competition and all live, ready and retired model skill pages now use the same six-skill leaderboard, with per-skill and all-competitor detail and previous model scores. Effort controls remain draft-only; models still training do not reveal their unpublished actual results.
+- Four additional rivals: Northquill/Cedar, Prismvale/Chroma, Coppermind/Sparrow and Tandem Forge/Atlas. They specialize in different skills and charge different prices. Existing saves retain their accounts, existing rivals and holdings; new rivals join once. Independent rivals redistribute 6% of their remaining market among themselves toward competitive offerings yearly. Reduced the special cheapest/best-player demand floor from 65% to 42% of the market before service/awareness adjustments; organic growth remains possible.
+- Fictional antitrust rules for AI companies: acquisitions at 30–49.99% estimated combined market share need review (65% approval below 40%, 25% at 40% or more; 1% of target value as fee, denied applications wait two years). Acquisitions reaching 50% or leaving fewer than four independent rivals are hard-blocked, including hostile bids and deals that previously had approval. Minority stakes still allowed. Estimates use current paying/business accounts, with controlled holdings counted conservatively. Rules visible in Government Regulation, Competition and rival details.
+- Government prompts for AI companies with at least 1M paid/workplace accounts and two years in business, with a three-year cooldown: privacy and safety reviews (15% annual chance), competition review at group share of at least 40% (40% annual chance). Accepting requirements costs 0.8%/1% of revenue base (minimum startup-cost base), improves trust +6/brand +3 and adds 2/3 years of compliance. Challenges cost 0.25%, 45%/30% chance of success; losing adds a 2%/3% fine, trust −8, brand −6 and oversight. Ongoing oversight costs 0.5% of annual revenue.
+
+**How it works (code):** Web `work.js`: aiCapacityQuote/Status/Meter/Notice and aiPreview; aiSkillBoard/Detail and model routes; AI.riv, aiExpandRivals, aiSwitch and aiNext; AI-specific aiMergerQuote/Ask, coLaw/coTake/coAct and rival pages; aiRegQuote/Prompt/Resolve and aiMoney. `shell.html`: scoped capacity bar and notice styling. Optional saved fields aiShare, aiClearedYear, aiDeniedUntil, regLast, regUntil; old holdings conservatively count 5% per subsidiary when their prior acquisition share was not recorded.
+
+**Web ↔ Swift parity:** Web only; Swift on hold.
+
+**Tests:** `company_balance.js` passes including old-save migration, eight competitors, all skill views and capacity statuses, review denial/approval, hard-blocked friendly/hostile takeovers, oversight and expiry, parallel flagship regression. JS syntax and web build pass. Playwright coverage updated in `ai_company.js`; Chromium executable missing, so visual/mobile interaction testing unavailable. Swift not compiled.
+
+**Files touched:** CHANGELOG.md, IPHONE_BACKLOG.md, web/src/work.js, web/src/shell.html, web/test/ai_company.js, web/test/company_balance.js, web/dist/index.html, web/dist/version.txt.
+
+**Not done / follow-ups:** Device layout verification, tune antitrust and competition difficulty with gameplay feedback, Swift port deferred.
 
 ### Changed (projected skills leaderboard and long-term AI training) – 2026-12-29, ChatGPT
 **What the owner asked for:** Use Concept C for projected skills, make training effort adjustable, and allow inexpensive models to be released while a premium model trains for up to five years.

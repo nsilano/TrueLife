@@ -619,6 +619,10 @@ select option{background:#13233A;color:#E6EDF7}select:disabled{opacity:.5}
 .ai-summary{display:grid;grid-template-columns:1.3fr 1fr;gap:12px;padding:2px 0 8px}.ai-summary>div{display:flex;flex-direction:column;gap:3px}.ai-summary small{font-size:12px;color:var(--mut);font-weight:700}.ai-summary strong{font-size:24px;line-height:1.15;font-variant-numeric:tabular-nums}
 .ai-skill-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(36px,.75fr) minmax(36px,.75fr) minmax(36px,.65fr);gap:6px;align-items:center;text-align:right;font-variant-numeric:tabular-nums}.ai-skill-grid>*:first-child{text-align:left}.ai-skill-head{font-size:11px;font-weight:700;color:var(--mut);padding:4px 0}.ai-skill-row{width:100%;background:transparent;color:var(--ink);border:0;border-bottom:1px solid var(--div);border-radius:0;padding:8px 0;font-size:13px;min-height:38px}.ai-skill-row>span:first-child{white-space:normal;overflow-wrap:break-word}.ai-skill-row>span:nth-child(3){color:var(--mut)}.ai-skill-row:active{background:#ffffff0a}
 .ai-effort-row{display:grid;grid-template-columns:minmax(0,1fr) 36px 44px 36px;gap:5px;align-items:center;padding:6px 0;border-bottom:1px solid var(--div);font-size:14px}.ai-effort-row b{text-align:center;font-variant-numeric:tabular-nums}.ai-effort-row .rgb{width:34px;height:34px;min-width:0;padding:0}.ai-effort-row button:disabled{opacity:.3;cursor:default}
+/* Computing preview: separate requirements from allocated capacity. */
+.ai-cap-total{border-top:1px solid var(--div);border-bottom:1px solid var(--div);padding:9px 0;display:flex;flex-direction:column;gap:8px}
+.tb.ai-cap-meter{display:flex;flex-direction:column;align-items:stretch;gap:5px}.ai-cap-bar{display:flex;height:12px}.ai-cap-bar>span{height:100%;display:block;flex-shrink:0}.ai-cap-key{display:flex;justify-content:space-between;gap:6px;color:var(--mut);font-size:11px;font-weight:600}.ai-cap-key>span{display:flex;gap:4px;align-items:center}.ai-cap-key i{width:8px;height:8px;border-radius:2px;display:inline-block}
+.ai-cap-notice{background:#0a162680;border-radius:9px;padding:9px 10px;display:flex;flex-direction:column;gap:4px}.ai-cap-notice b{font-size:14px}.ai-cap-notice small{font-size:12px;line-height:1.4;color:var(--mut)}
 </style>
 </head>
 <body>
@@ -7966,7 +7970,7 @@ function bizResolve(p,i){const b=C().biz;if(!b)return;const was=bizBars(b),cap0=
  if(b.staff.length!==jobs)rows.push(["Employees",signed(b.staff.length-jobs)]);const d=b.capital-cap0;if(d)rows.push(["Company capital",(d>0?"+":"−")+money(Math.abs(d))]);
  S.verdict={kicker:"Business",title:p.title,tone:(good??sum>=0)?"yes":"no",rows:rows.length?rows:undefined,icon:"briefcase"}}
 function bizResolve0(p,i){
- const c=C(),b=c.biz;if(!b)return;const K=bizK(b),id=p.ctx.id;
+ const c=C(),b=c.biz;if(!b)return;const K=bizK(b),id=p.ctx.id;if(id==="airegulation"&&isAICompetition(b))return aiRegResolve(b,i,p.ctx);
  const pay=f=>{const n=Math.round(K*f);b.capital-=n;return money(n)},brand=d=>bizBrand(b,d),conf=d=>bizConf(b,d),mor=d=>{for(const s of b.staff)s.morale=clamp(s.morale+d)};
  const x=bizPrompts().find(q=>q.id===id);
  if(x){const o=x.c[i],ok=ch(bizChance(b,o));if(o.cost)pay(o.cost);const e=ok?o.ok:o.bad;bizFx(b,e,p.ctx);write(bizFill(e.t,p.ctx));if(e.trial)startTrial(e.trial,[1,5],"You were charged with "+e.trial+" at "+b.name+".");return o.p==null?undefined:ok}
@@ -8530,7 +8534,7 @@ const coSub=x=>x.own>50,coSubs=b=>(b.riv||[]).filter(coSub),coWorth=b=>(b.riv||[
 // Fewer rivals to fight: every company you control adds a little to your own sales.
 const coLift=b=>1+Math.min(.1,coSubs(b).length*.03);
 // Your slice of the whole trade, with the biggest real company of the kind holding about a third of it.
-const coShare=(b,x)=>(bizReach(b)+coSubs(b).reduce((t,y)=>t+(y===x?0:y.n),0)+(x?x.n:0))/(bizTopN(bizInd(b.ind))*3),CO_LIMIT=.3;
+const coShare=(b,x)=>isAICompetition(b)?aiMergerQuote(b,x).combined:(bizReach(b)+coSubs(b).reduce((t,y)=>t+(y===x?0:y.n),0)+(x?x.n:0))/(bizTopN(bizInd(b.ind))*3),CO_LIMIT=.3;
 // The more of it you already hold, the dearer the next slice, so buying in small bites costs the same as buying in one go.
 const coStakeCost=(b,x,p)=>Math.round(coValue(b,x)*p/100*(1+(2*x.own+p)/200)),coStakeBack=(b,x,p)=>Math.round(coValue(b,x)*p/100*.97);
 // What is actually for sale: the company, or what is left of it after a part is sold off to please the regulator (x.cut).
@@ -8540,11 +8544,27 @@ const coLoanRoom=(b,x)=>Math.round(coValue(b,coPart(x))*.5),coCanPay=(b,x,n)=>Ma
 function coPay(b,n){const cash=Math.min(n,Math.max(0,b.capital)),lent=n-cash;b.capital-=cash;if(lent)b.loan=(b.loan||0)+lent;return lent}
 const CO_PREM=[20,35,50,75],coOdds=(b,x,prem,hostile)=>Math.min(.95,Math.max(.05,(hostile?.05:-.05)+prem/100+x.own/150+(50-x.h)/150+(C().st.charm-50)/400+(bizBrain(b)-24)/400+(hostile?(b.brand||0)/500:(C().karma-50)/250)));
 const coPct=n=>Math.round(n*100)+"%",coBiz=b=>bizKind(bizInd(b.ind));
-function coTake(b,x,cost,how){let back=0;if(x.cut){if(x.own){const share=x.own/100,part=Math.round(x.paid*(x.n-x.cut)/x.n);back=Math.round(coValue(b,{...x,n:x.n-x.cut})*share*.97);b.capital+=back;x.paid-=part}x.n=x.cut;delete x.cut}const lent=coPay(b,cost);x.paid+=cost;x.own=100;delete x.bid;bizConf(b,how==="hostile"?-4:5);bizBrand(b,how==="hostile"?-3:3);add("mood",10);add("stress",how==="hostile"?6:2);
+// AI's in-game competition authority uses paid and workplace accounts, not store count.
+function aiMergerQuote(b,x){
+ const p=b.play,total=Math.max(1,Math.round(aiMarket(p)),Math.round(p.subs+p.biz)),own=Math.min(1,(p.subs+p.biz)/total),
+ held=Math.min(1-own,coSubs(b).reduce((n,c)=>n+Math.max(0,c.aiShare??.05),0)),current=own+held,
+ k=x?b.riv.findIndex(c=>c.id===x.id):-1,r=p.riv[k],independent=aiRivals(b).length,
+ target=r&&!coSub(x)?(aiRivalSubs(b,r)/total)*Math.max(0,1-current)/Math.max(1e-9,1-own):0,combined=Math.min(1,current+target);
+ const blocked=!!x&&!coSub(x)&&(combined>=.50||independent<=4),review=!!x&&!blocked&&combined>=.30;
+ return{current,target,combined,independent,blocked,review,odds:combined>=.40?.25:.65}
+}
+const isAICompetition=b=>b.ind==="ai"&&Array.isArray(b.play?.riv);
+function aiMergerAsk(b,x,then){
+ const q=aiMergerQuote(b,x);
+ if(q.blocked)return bizAsk("Acquisition blocked",q.independent<=4?"The competition authority will not allow this deal: fewer than four independent AI rivals would remain.":"The competition authority blocked this acquisition because it would put your group at or above 50% of the market.",[["Current group share",coPct(q.current)],["After acquisition",coPct(q.combined)],["Independent rivals after deal",String(q.independent-1)]],[["Understood","cancel"]]);
+ if(q.review&&x.aiClearedYear!==C().age)return bizAsk("Competition review","The government must approve this acquisition. The review fee is non-refundable.",[["After acquisition",coPct(q.combined)],["Legal and review fees",money(Math.round(coValue(b,x)*.01))],["Chance of approval",coPct(q.odds)]],[["Request approval","co_aireview|"+x.id+"|"+then],["Walk away","cancel"]]);
+ return null
+}
+function coTake(b,x,cost,how){if(isAICompetition(b)){const q=aiMergerQuote(b,x);if(q.blocked||q.review&&x.aiClearedYear!==C().age)return coLost(b,x,"The competition authority did not clear the deal. You cannot buy this rival.");x.aiShare=q.target}let back=0;if(x.cut){if(x.own){const share=x.own/100,part=Math.round(x.paid*(x.n-x.cut)/x.n);back=Math.round(coValue(b,{...x,n:x.n-x.cut})*share*.97);b.capital+=back;x.paid-=part}x.n=x.cut;delete x.cut}const lent=coPay(b,cost);x.paid+=cost;x.own=100;delete x.bid;bizConf(b,how==="hostile"?-4:5);bizBrand(b,how==="hostile"?-3:3);add("mood",10);add("stress",how==="hostile"?6:2);
  write(b.name+(how==="hostile"?" took over ":" bought ")+x.name+" for "+money(cost)+".");
  return bizDone(how==="hostile"?"It's yours":"Deal signed",x.name+" now belongs to "+b.name+". You paid "+money(cost)+(lent?", "+money(lent)+" of it borrowed":"")+". "+(how==="hostile"?"Their old boss left with a box and a very long look.":"Their boss stays on to run it.")+(back?" Your share of the part sold off came to "+money(back)+".":""))}
 // The regulator steps in when one owner would hold too much of a trade.
-function coLaw(b,x,then){const s=coShare(b,x);if(s<=CO_LIMIT)return null;return bizAsk("The regulator objects","With "+x.name+" you'd hold about "+coPct(Math.min(1,s))+" of the whole trade. Over "+coPct(CO_LIMIT)+" and the government calls it a monopoly.",[["You can","Sell part of it off first"],["Or","Argue it in court"],["Court costs",money(Math.round(coValue(b,x)*.02))]],
+function coLaw(b,x,then){if(isAICompetition(b))return aiMergerAsk(b,x,then);const s=coShare(b,x);if(s<=CO_LIMIT)return null;return bizAsk("The regulator objects","With "+x.name+" you'd hold about "+coPct(Math.min(1,s))+" of the whole trade. Over "+coPct(CO_LIMIT)+" and the government calls it a monopoly.",[["You can","Sell part of it off first"],["Or","Argue it in court"],["Court costs",money(Math.round(coValue(b,x)*.02))]],
  [["Sell part of it off","co_split|"+x.id+"|"+then],["Fight it in court","co_court|"+x.id+"|"+then],["Walk away","cancel"]])}
 // The board's answer to a hostile bid.
 const CO_DEF={pill:["Poison pill","Their board is letting every other shareholder buy new shares half price, to water yours down.",["Take them to court","co_sue"]],knight:["A white knight",null,["Outbid them","co_raise"]],staff:["The staff revolt","Their people say they'll walk out the day you walk in.",["Promise no layoffs","co_promise"]]};
@@ -8562,14 +8582,19 @@ function coAct(b,op,arg,v){const c=C(),[id,then]=String(arg||"").split("|"),x=co
  if(op==="buyDo"){let p=Math.max(1,Math.min(49-x.own,Math.round(+v.bzco)||1));while(p>1&&coStakeCost(b,x,p)>b.capital)p--;const n=coStakeCost(b,x,p);if(x.own>50||p<1||n>b.capital)return bizNo("You can't buy that much.");const was=x.own;b.capital-=n;x.own+=p;x.paid+=n;return bizDone("Shares bought",b.name+" now owns "+Math.round(x.own)+"% of "+x.name+"."+(was<5&&x.own>=5?" Their board noticed, and hired a very expensive law firm.":""))}
  if(op==="sell"){if(x.own<1)return bizNo("You don't own any of it.");return bizAsk("Sell shares","Sell your piece of "+x.name+" back to the market. It takes 3% for the trouble.",[["You hold",Math.round(x.own)+"%"],["All of it fetches",money(coStakeBack(b,x,x.own))],["You paid",money(x.paid)]],[["Sell","co_sellDo|"+x.id],["Keep them","cancel"]],{form:[{id:"bzco",type:"range",label:"Percent to sell",min:1,max:Math.round(x.own),val:Math.round(x.own),sum:"unstake",co:x.id}]})}
  if(op==="sellDo"){if(x.own<1)return bizNo("You don't own any of it.");const p=Math.min(x.own,Math.max(1,Math.round(+v.bzco)||x.own)),n=coStakeBack(b,x,p),part=Math.round(x.paid*p/x.own);b.capital+=n;x.paid-=part;x.own-=p;if(x.own<1){x.own=0;x.paid=0}return bizDone("Sold","You sold "+Math.round(p)+"% of "+x.name+" for "+money(n)+". "+(n>=part?"You made "+money(n-part)+".":"You lost "+money(part-n)+"."))}
- if(op==="friend"||op==="hostile"){const h=op==="hostile";if(x.own>50)return bizNo("It's already yours.");if(x.no===c.age)return bizNo("They've said no once this year. Give it time.");if(!coCanPay(b,x,coPrice(b,x,20)))return bizNo("You can't raise the money. Even a low offer is "+money(coPrice(b,x,20))+", and the bank lends half at most.");
+ if(op==="friend"||op==="hostile"){const h=op==="hostile";if(x.own>50)return bizNo("It's already yours.");if(x.no===c.age||isAICompetition(b)&&x.aiDeniedUntil>c.age)return bizNo("You cannot try this deal again yet.");if(isAICompetition(b)&&aiMergerQuote(b,x).blocked)return aiMergerAsk(b,x,op);if(!coCanPay(b,x,coPrice(b,x,20)))return bizNo("You can't raise the money. Even a low offer is "+money(coPrice(b,x,20))+", and the bank lends half at most.");
   return bizAsk(h?"Hostile takeover":"Offer to buy it",h?"Go over their board's head and offer every shareholder a price. The board will fight.":"Ask "+x.name+"'s board to sell. Politely, with a number.",[[x.cut?"What's for sale":"Whole company",money(coValue(b,coPart(x)))],["You hold",Math.round(x.own)+"%"+(x.own?" · buying the other "+(100-Math.round(x.own))+"%":"")],["Company capital",money(b.capital)],["Bank will lend",money(coLoanRoom(b,x))]],[[h?"Make the bid":"Make the offer",(h?"co_bid|":"co_offer|")+x.id],["Never mind","cancel"]],
    {form:[{id:"bzprem",label:"Your price",opts:CO_PREM.map(q=>[q,q+"% over: "+money(coPrice(b,x,q))+" · "+coPct(coOdds(b,x,q,h))+(coCanPay(b,x,coPrice(b,x,q))?"":" · can't pay")]),val:coCanPay(b,x,coPrice(b,x,35))?35:20}]})}
- if(op==="offer"||op==="bid"){const h=op==="bid",prem=CO_PREM.includes(+v.bzprem)?+v.bzprem:35,cost=coPrice(b,x,prem);if(x.own>50||x.no===c.age)return bizNo("Not this year.");if(!coCanPay(b,x,cost))return bizNo("You can't raise "+money(cost)+".");
-  if(!x.cleared){const law=coLaw(b,coPart(x),h?"hostile":"friend");if(law){x.bid={prem};return law}}
+ if(op==="offer"||op==="bid"){const h=op==="bid",prem=CO_PREM.includes(+v.bzprem)?+v.bzprem:35,cost=coPrice(b,x,prem);if(x.own>50||x.no===c.age||isAICompetition(b)&&x.aiDeniedUntil>c.age)return bizNo("Not this year.");if(!coCanPay(b,x,cost))return bizNo("You can't raise "+money(cost)+".");
+  if(isAICompetition(b)||!x.cleared){const law=coLaw(b,isAICompetition(b)?x:coPart(x),h?"hostile":"friend");if(law){x.bid={prem};return law}}
   if(!h){if(!ch(coOdds(b,x,prem,false))){x.no=c.age;return bizNo(x.name+"'s board said no, thank you, and then no again. A hostile bid goes around them.")}return coTake(b,x,cost,"friend")}
   x.bid={prem};if(ch(coOdds(b,x,prem,true)))return coTake(b,x,cost,"hostile");x.bid.def=pick(["pill","knight","staff"]);x.no=c.age;return coFight(b,x)}
- if(op==="split"||op==="court"){const prem=x.bid?.prem??35;
+ if(op==="aireview"){if(!isAICompetition(b)||!x.bid||x.aiDeniedUntil>c.age)return bizNo("There is no review to continue.");const q=aiMergerQuote(b,x),prem=x.bid.prem??35,n=Math.round(coValue(b,x)*.01);
+  if(q.blocked)return aiMergerAsk(b,x,then);if(!q.review||x.aiClearedYear===c.age)return bizNo("No additional review is needed.");if(b.capital<n)return bizNo("The company cannot afford the review fee.");
+  b.capital-=n;if(!ch(q.odds)){x.aiDeniedUntil=c.age+2;return coLost(b,x,"The competition authority denied the deal. No new application for two years. Review fees: "+money(n)+".")}
+  x.aiClearedYear=c.age;return bizAsk("Regulator approved","This deal is cleared for this year. The rival’s board still has to accept.",[["Group share",coPct(q.combined)],["Offer",money(coPrice(b,x,prem))]],[["Proceed",(then==="hostile"?"co_bid|":"co_offer|")+x.id],["Walk away","cancel"]],{form:[{id:"bzprem",label:"Offer",opts:CO_PREM.map(v=>[v,v+"% over: "+money(coPrice(b,x,v))]),val:prem}]})
+ }
+ if(op==="split"||op==="court"){if(isAICompetition(b))return bizNo("AI deals must pass the competition review; a court or split cannot bypass it.");const prem=x.bid?.prem??35;
   if(op==="split"){const full=bizTopN(bizInd(b.ind))*3,room=full*CO_LIMIT-(coShare(b,x)*full-x.n),n=Math.floor(Math.min(x.n,room)*10)/10;if(n<Math.max(1,x.n*.1))return coLost(b,x,"Even a small piece of "+x.name+" is too much. You're simply too big already.");x.cut=n;x.cleared=1}
   else{if(b.capital<Math.round(coValue(b,x)*.02))return bizNo("The company can't afford the lawyers.");const n=fee(.02);if(!ch(Math.min(.7,.3+(c.st.smarts-50)/200+(c.karma-50)/300)))return coLost(b,x,"The court sided with the government. The lawyers kept "+money(n)+".");x.cleared=1}
   const cost=coPrice(b,x,prem),said=op==="split"?"The regulator is happy once part of "+x.name+" is sold off first, so there is less of it to buy. ":"You won in court. ";return bizAsk(op==="split"?"Cut down to size":"Cleared",said+"The deal can go ahead.",[["Price now",money(cost)]],[["Go ahead",(then==="hostile"?"co_bid|":"co_offer|")+x.id],["Drop it","cancel"]],{form:[{id:"bzprem",label:"Your price",opts:CO_PREM.map(q=>[q,q+"% over: "+money(coPrice(b,x,q))+" · "+coPct(coOdds(b,x,q,then==="hostile"))]),val:prem}]})}
@@ -8602,7 +8627,7 @@ function bizCoScreen(id){const b=C().biz;if(!b||b.run||!coBuys(b))return bizScre
  if(!x){const mine=L.filter(coSub);return{title:"Rivals",html:card(null,`<div class="muted">Buy a slice of a rival, or all of it. A company you control pays you its profit. Your share of the trade: ${pctOf(Math.min(1,coShare(b)))}.</div>`)
    +(mine.length?sec("Your companies")+mine.map(y=>li({a:"go",x:"bizco|"+y.id,nav:true,icon:i.icon,art,title:y.name,sub:coRowSub(b,y),bar:y.h})).join(""):"")+sec("Other names")+L.filter(y=>!coSub(y)).sort((p,q)=>p.n-q.n).map(y=>li({a:"go",x:"bizco|"+y.id,nav:true,icon:i.icon,art,title:y.name,sub:coRowSub(b,y),bar:y.h})).join("")}}
  const sub=coSub(x),row=(k,t,u,ic,a,o={})=>li({a:"biz",x:"co_"+k+"|"+x.id,title:t,sub:u,icon:ic,art:a,...o});
- return{title:sub?"Your Company":"Rival",html:card(null,`<div class="big">${esc(x.name)}</div>`+il("Worth",money(coValue(b,x)))+il("Sales a year",money(coSales(b,x)))+il("Profit a year",(coProfit(b,x)<0?"−":"")+money(Math.abs(coProfit(b,x))))+il("You hold",Math.round(x.own)+"%")+statRow("How well it's run",x.h)+(sub?"":`<div class="muted">Under half of it pays you a small dividend. Over half, it's yours: you get all your share of its profit, or its losses.</div>`))
+ return{title:sub?"Your Company":"Rival",html:card(null,`<div class="big">${esc(x.name)}</div>`+il("Worth",money(coValue(b,x)))+il("Sales a year",money(coSales(b,x)))+il("Profit a year",(coProfit(b,x)<0?"−":"")+money(Math.abs(coProfit(b,x))))+il("You hold",Math.round(x.own)+"%")+(isAICompetition(b)&&!sub?il("Group share if acquired",coPct(aiMergerQuote(b,x).combined))+il("Competition approval",aiMergerQuote(b,x).blocked?"Blocked":aiMergerQuote(b,x).review?"Review required":"No extra review"):"")+statRow("How well it's run",x.h)+(sub?"":`<div class="muted">Under half of it pays you a small dividend. Over half, it's yours: you get all your share of its profit, or its losses.</div>`))
   +(sub?sec("Running it")+row("name","Rename It","Call it whatever you like","doc","clipboard")+row("fund","Put Money In",money(Math.round(coValue(b,x)*.1))+" · better and bigger","coin","tl26_131")+row("send","Send Your People",money(Math.round(coValue(b,x)*.03))+" · teach them your way","people","tl26_160")+row("cut","Cut Costs","Cash now, worse later","exit","tl26_517")+row("sell","Sell It","Part or all of it","wallet","tl26_137")
    :sec("Activities")+(x.bid?.def?row("resume","Finish the Fight",CO_DEF[x.bid.def][0]+" · their board is waiting","bolt","tl26_142"):"")+row("buy","Buy Shares","A slice, on the market","wallet","tl26_146")+(x.own?row("sell","Sell Shares","Cash out","exit","tl26_145"):"")+row("friend","Offer to Buy It","Ask their board nicely","chat","handshake")+row("hostile","Hostile Takeover","Go over their board's head","bolt","tl26_142"))}}
 const coRunRow=b=>{if(!coBuys(b))return"";const n=coSubs(b).length,h=(b.riv||[]).filter(x=>x.own&&!coSub(x)).length;return li({a:"go",x:"bizco",nav:true,icon:"people",art:"tl26_530",title:"Rivals",sub:n?"You own "+n+" of them":h?"You hold shares in "+h:"Buy shares, or buy them out"})};
@@ -12230,7 +12255,7 @@ const AI={
  rent:55,power:18,points:12,most:5,effort:[12,12,16,20,25,30],
  fam:"Nimbus Quill Echo Pebble Sage Lumen Otter Comet Maple Sprout".split(" "),
  // company, model, price a month, how close to the newest technology each skill gets
- riv:[["OpenWindow","ChattyPal",20,[.86,.86,.79,.9,.88,.74]],["Anthropomorph","Clyde",22,[.91,.83,.94,.85,.4,.96]],["Gigglesoft","Gemstone",18,[.8,.93,.76,.76,.93,.82]],["DeepThrift","Bargain",7,[.76,.68,.78,.64,.46,.52]]]};
+ riv:[["OpenWindow","ChattyPal",20,[.86,.86,.79,.9,.88,.74]],["Anthropomorph","Clyde",22,[.91,.83,.94,.85,.4,.96]],["Gigglesoft","Gemstone",18,[.8,.93,.76,.76,.93,.82]],["DeepThrift","Bargain",7,[.76,.68,.78,.64,.46,.52]],["Northquill","Cedar",24,[.96,.88,.94,.77,.55,.86]],["Prismvale","Chroma",16,[.75,.77,.72,.93,.97,.7]],["Coppermind","Sparrow",9,[.82,.81,.85,.76,.62,.8]],["Tandem Forge","Atlas",19,[.84,.9,.83,.82,.69,.98]]]};
 const aiK=b=>bizPx(bizInd(b.ind).cost),aiN=n=>n>=1e9?(n/1e9).toFixed(1)+"B":n>=1e6?(n/1e6).toFixed(n>=1e7?0:1)+"M":n>=1e3?Math.round(n/1e3)+"K":String(Math.round(n));
 // The list reads from what is being made, to what waits, to what is out, newest first.
 const aiRank=m=>m.st==="training"?0:m.st==="ready"?1:2;
@@ -12288,7 +12313,7 @@ function aiSwitch(b,x){
  let left=total-next,remaining=swap;
  L.forEach(({r,n,share},i)=>{
   const last=i===L.length-1,move=last?remaining:Math.trunc(swap*(swap>0?n/Math.max(1,aiMarket(p)-old):share));
-  const count=last?left:Math.min(left,Math.max(0,Math.round(n-move+(growth-newcomers)*share)));
+  const retained=n-move+(growth-newcomers)*share;const count=last?left:Math.min(left,Math.max(0,Math.round(retained*.94+(total-next)*share*.06)));
   remaining-=move;left-=count;r.accounts=count;r.delta=count-n;r.switched=move;
   if(move>n*.04&&ch(.3)){if(ch(.5))r.price=Math.max(bizPx(4),Math.round(r.price*.9));else{r.ver++;r.sk=r.sk.map(v=>Math.min(p.ceil,v+2))}}
  });
@@ -12377,8 +12402,30 @@ function aiRoom(b,need,extra){
 }
 // What's on the way, so being over doesn't look like the new buildings don't count.
 const aiSoon=p=>{const L=aiSites(p).filter(d=>d.left);if(!L.length)return"";const y=Math.min(...L.map(d=>d.left));return"+"+aiN(L.filter(d=>d.left===y).reduce((t,d)=>t+siteCap(d),0))+" ready in "+y+" year"+(y>1?"s":"")};
-function aiPreview(b,d){const need=aiNeed(b),r=aiRoom(b,need,d),load=(need+r.training)/Math.max(1,r.total);
- return il("Users + training",aiN(need)+" + "+aiN(r.training))+traitBar(aiN(need+r.training)+" of "+aiN(r.total),Math.min(100,Math.round(load*100)),loadCol(need>r.total?load:Math.min(.9,load)),need>r.total)+il("Research team",aiRuns(b.play).length?(load>1?"Shared · slower":"Shared"):"Focused")}
+// All amounts are comparable computing units, not head counts.
+function aiCapacityQuote(b,d){
+ const need=aiNeed(b),now=aiRoom(b,need),r=d?aiRoom(b,need,d):now,total=need+r.training;
+ return{need,now,r,existing:now.training,added:Math.max(0,r.training-now.training),total,short:Math.max(0,total-r.all),spare:Math.max(0,r.all-total),userShort:Math.max(0,need-r.all)}
+}
+function aiCapacityStatus(q){
+ const{r,userShort,short,spare}=q;
+ if(userShort>0)return{tone:"var(--coral)",title:"Not enough computing for current users",desc:"Users get priority. Training gets only what is left. Build or rent more computing to cover everyone."};
+ if(short>0)return{tone:"var(--yellow)",title:aiN(short)+" more needed for full training",desc:"Current users are covered. Training gets "+aiN(r.used)+" of the "+aiN(r.training)+" it needs. Projects may take longer or have less computing to learn from."};
+ return{tone:"var(--green)",title:spare>0?aiN(spare)+" capacity left over":"All needs covered · no capacity left",desc:r.training?"Current users and training have enough computing.":"Current users have enough computing."}
+}
+function aiCapacityMeter(b,q){
+ const{need,r}=q,den=Math.max(1,r.all),user=Math.min(need,r.all)/den*100,train=Math.min(100-user,r.used/den*100),over=need-aiFreeNeed(b.play,b.play.free)>r.all*1.005;
+ return '<div class="tb ai-cap-meter'+(over?' over':'')+'"><div class="bar ai-cap-bar"><span style="width:'+user+'%;background:var(--green)"></span><span style="width:'+train+'%;background:#61aaff"></span></div><div class="ai-cap-key"><span><i style="background:var(--green)"></i>Users</span><span><i style="background:#61aaff"></i>Training</span><span><i style="background:var(--sbg)"></i>Unused</span></div></div>'
+}
+function aiCapacityNotice(q){const x=aiCapacityStatus(q);return '<div class="ai-cap-notice"><b style="color:'+x.tone+'">'+esc(x.title)+'</b><small>'+esc(x.desc)+'</small></div>'}
+function aiPreview(b,d){
+ const q=aiCapacityQuote(b,d),{need,now,r,existing,added,total}=q,count=aiRuns(b.play).length;
+ return '<div class="muted">Estimated at today’s usage. Numbers are computing units, not people. Current users come first.</div>'
+ +il("Current users",aiN(need))+(count?il("Other models training",aiN(existing)):"")+il("This new model (training)","+"+aiN(added))
+ +'<div class="ai-cap-total">'+il("Total computing needed",aiN(total))+il("Available capacity",aiN(r.all))+'</div>'
+ +(b.play.boss&&r.rent>now.rent?il("Extra rented automatically",aiN(r.rent-now.rent)):"")
+ +aiCapacityMeter(b,q)+aiCapacityNotice(q)+il("Research team",count?"Shared across "+(count+1)+" projects":"Dedicated to this project")
+}
 function aiAdvance(b){
  const p=b.play,runs=aiRuns(p),room=aiRoom(b,aiNeed(b)),count=runs.length;
  for(const m of runs){
@@ -12394,7 +12441,7 @@ function aiAdvance(b){
 function aiNext(b,luck){const p=b.play,T=aiTarget(b),j=luck?ri(97,103)/100:1,lag=aiLag(p),late=Math.max(0,Math.min(.1,(lag-8)/100)),fresh=aiTop(p)&&C().age-aiTop(p).born<=1,
  most=()=>p.subs<1e6?2:edge?1.6:fresh?1.35:1.22,move=(was,to)=>{const x=was+(to*j-was)*(to>was?.45:.3+late);return was>0?Math.max(was*(.84-late),Math.min(was*most(),x)):x};
  const rivals=aiRivals(b),edge=aiTop(p)&&rivals.length&&aiLag(p)<-4&&p.price<Math.min(...rivals.map(r=>r.price)),service=Math.min(1,bizHeads(b)/Math.max(1,bizNeed(b)))*(.5+bizUp(b)/200)*(.5+p.trust/200);
- const pull=edge&&p.subs>0?aiMarket(p)*.65*service*Math.min(1,.25+p.aware*3):0;
+ const pull=edge&&p.subs>0?aiMarket(p)*.42*service*Math.min(1,.25+p.aware*3):0;
  let paid=move(p.subs,Math.max(pull,T.paid)),biz=move(p.biz,T.biz),free=T.free?move(p.free,T.free):0;const scale=Math.min(1,aiMarket(p)/Math.max(1,paid+biz));paid*=scale;biz*=scale;let need=aiDemand(b,{paid,biz,free}),room=aiRoom(b,need),wait=0;
  // Close to full, new people wait in line instead of piling in.
  const now=aiNeed(b);if(!p.boss&&need>room.all*1.02&&need>now){const g=Math.max(0,Math.min(1,(room.all*1.02-now)/(need-now))),held=(x,was)=>{if(x<=was)return x;wait+=(x-was)*(1-g);return was+(x-was)*g};paid=held(paid,p.subs);biz=held(biz,p.biz);free=held(free,p.free);need=aiDemand(b,{paid,biz,free});room=aiRoom(b,need)}
@@ -12404,33 +12451,39 @@ function aiNext(b,luck){const p=b.play,T=aiTarget(b),j=luck?ri(97,103)/100:1,lag
 const aiRent=b=>bizPx(AI.rent)*b.play.chip,aiPower=b=>bizPx(AI.power)*b.play.chip*(b.play.gpu?.85:1);
 // The research team and its tools cost what they cost, whether or not anybody is still paying you. A research lab of your own is extra.
 const aiUpkeep=(b,rev)=>Math.round((b.play.peak||0)*.06+Math.max(0,(b.play.peak||0)-rev)*.1),aiLabCost=b=>Math.round(aiK(b)*.06+bizHeads(b)*bizPx(1500));
-function aiMoney(b,y){const p=b.play,ads=aiAdPay(p,y.free),deals=aiDealPay(p),rev=(y.paid*aiMix(b).rev+y.biz*2*aiBizPrice(p))*12+ads+deals,rent=y.room.rent*aiRent(b)*(p.boss?1.12:1),power=aiSites(p).reduce((n,d)=>n+(d.left?0:sitePower(b,d)),0);return{rev,cogs:rent+power+rev*.1+aiUpkeep(b,rev)+(p.lab?aiLabCost(b):0)+aiPayroll(b),rent,power,ads,deals}}
+// Fictional AI regulation: a paid compliance program or a contested review, with costs scaled to company turnover.
+function aiRegQuote(b,kind){
+ const rev=Math.max(aiK(b),b.rev||0),major=kind==="competition";
+ return{kind,comply:Math.round(rev*(major?.01:.008)),legal:Math.round(rev*.0025),fine:Math.round(rev*(major?.03:.02)),odds:major?.30:.45,years:major?3:2}
+}
+function aiRegulatoryPrompt(b){
+ const p=b.play;if(p.yr<2||p.subs+p.biz<1e6||p.yr-(p.regLast??-10)<3)return false;
+ const share=aiMergerQuote(b).current,dominant=share>=.40;
+ if(!ch(dominant?.40:.15))return false;const kind=dominant?"competition":pick(["privacy","safety"]),q=aiRegQuote(b,kind);p.regLast=p.yr;
+ const title={competition:"Competition investigation",privacy:"Data privacy audit",safety:"AI safety review"}[kind],desc={competition:"Regulators are concerned about your market power. They want fair access for customers and independent competitors.",privacy:"The government wants stronger safeguards for customer data and independent audits.",safety:"The government wants independent testing and reporting on your AI systems."}[kind];
+ queueP({kind:"bizev",ctx:{id:"airegulation",...q},cat:"Government",title,tone:"no",text:desc,rows:[...(dominant?[["Your group share",coPct(share)]]:[]),["Comply",money(q.comply)+" · oversight for "+q.years+" years"],["Challenge",money(q.legal)+" · "+coPct(q.odds)+" chance"],["Fine if you lose",money(q.fine)]],choices:opts("Accept the requirements","Challenge the decision")});return true
+}
+function aiRegResolve(b,i,q){
+ const p=b.play,oversight=()=>{p.regUntil=Math.max(p.regUntil||0,p.yr+q.years)};
+ if(i===0){b.capital-=q.comply;oversight();p.trust=clamp(p.trust+6);bizBrand(b,3);write(b.name+" accepted the regulation. Compliance cost "+money(q.comply)+", with "+q.years+" years of oversight.");return true}
+ b.capital-=q.legal;if(ch(q.odds)){write(b.name+" successfully challenged the decision. Legal fees cost "+money(q.legal)+".");return true}
+ b.capital-=q.fine;oversight();p.trust=clamp(p.trust-8);bizBrand(b,-6);write(b.name+" lost its regulatory challenge and was fined "+money(q.fine)+", plus "+q.years+" years of oversight.");return false
+}
+function aiMoney(b,y){const p=b.play,ads=aiAdPay(p,y.free),deals=aiDealPay(p),rev=(y.paid*aiMix(b).rev+y.biz*2*aiBizPrice(p))*12+ads+deals,rent=y.room.rent*aiRent(b)*(p.boss?1.12:1),power=aiSites(p).reduce((n,d)=>n+(d.left?0:sitePower(b,d)),0);const reg=p.regUntil>p.yr?Math.round(rev*.005):0;return{rev,cogs:rent+power+rev*.1+aiUpkeep(b,rev)+(p.lab?aiLabCost(b):0)+aiPayroll(b)+reg,rent,power,ads,deals,reg}}
 // What the model would cost to train today.
 const aiCost=(b,size,time=1,safe=1)=>Math.round(aiK(b)*AI.size[size][2]*(1+.1*Math.min(25,b.play.yr))*AI.time[time][3]*AI.safe[safe][1]);
-function aiSkillView(p,sk,d,par){
- const L=AI.skill.map(([name],i)=>{const rival=p.riv.reduce((a,r)=>r.sk[i]>a.sk[i]?r:a),score=Math.round(sk[i]),diff=score-Math.round(rival.sk[i]);
- return {name,score,diff,rival,verdict:diff?Math.abs(diff)+(diff>0?" ahead":" behind"):"Even",color:diff>0?"#64dfa9":diff<0?"#ff917d":"inherit"}});
- const close=L.slice().sort((a,b)=>Math.abs(a.diff)-Math.abs(b.diff))[0],pct=x=>Math.min(100,100*x/p.ceil);
- const summary='<div class="muted">Ahead in '+L.filter(v=>v.diff>0).length+' of '+L.length+' skills. Closest: '+close.name+', '+close.verdict+'.<br>Best possible today: '+p.ceil+'. Improves with technology.</div>';
- return summary+L.map(({name,score,diff,rival,verdict,color},i)=>{
- const line='<div style="display:flex;justify-content:space-between;gap:4px;margin-top:9px"><b>'+esc(name)+' '+score+'</b><b style="color:'+color+'">'+verdict+'</b></div>';
- const scale='<div class="bar" style="position:relative;height:9px;margin:5px 0"><i style="width:'+pct(score)+'%;background:#54dca5"></i><span style="position:absolute;top:0;bottom:0;left:clamp(0px,'+pct(rival.sk[i])+'%,calc(100% - 3px));width:3px;background:white"></span></div>';
- const note='<div class="muted">'+esc(rival.co)+' '+Math.round(rival.sk[i])+(par?' · Previous '+par.sk[i]:'')+'</div>';
- return d?'<button class="li" style="text-align:left;padding:5px 0" data-a="biz" data-x="pl_pt|'+i+'"><span class="tx">'+line+scale+note+'<b>Effort '+d.pts[i]+' / 5</b></span></button>':line+scale+note
- }).join("")
-}
-// Draft leaderboard: a short comparison, then dedicated effort and rival pages.
-function aiDraftBoard(b,d,aim){
- const p=b.play,rows=AI.skill.map(([name],i)=>{const rival=Math.round(Math.max(...p.riv.map(r=>r.sk[i]))),score=Math.round(aim[i]);return{name,i,rival,score,diff:score-rival}});
- const lead=rows.filter(x=>x.diff>0).length;
+// One leaderboard for draft, live, ready and retired models, and the competition page.
+function aiSkillBoard(b,sk,d=null,m=null){
+ const p=b.play,rows=AI.skill.map(([name],i)=>{const rival=Math.round(Math.max(0,...aiRivals(b).map(r=>r.sk[i]))),score=Math.round(sk[i]);return{name,i,rival,score,diff:score-rival}});
+ const lead=rows.filter(x=>x.diff>0).length,route=d?"trainskill:":"modelskill:"+m.id+":",all=d?"traincompare":"modelcompare:"+m.id;
  return '<div class="ai-summary"><div><small>Technology ceiling</small><strong>'+p.ceil+'</strong>'+(p.tech<p.ceil?'<small>Your lab: '+p.tech+'</small>':'')+'</div><div><small>Leading skills</small><strong style="color:var(--green)">'+lead+'/6</strong></div></div>'
  +'<div class="ai-skill-head ai-skill-grid"><span>Skill</span><span>Yours</span><span>Rival</span><span>Lead</span></div>'
- +rows.map(({name,i,rival,score,diff})=>'<button class="ai-skill-row ai-skill-grid" data-a="go" data-x="bizway|trainskill:'+i+'" aria-label="Compare '+esc(name)+'"><span>'+esc(name)+'</span><b>'+score+'</b><span>'+rival+'</span><b style="color:'+(diff>0?'var(--green)':diff<0?'var(--coral)':'var(--mut)')+'">'+signed(diff)+'</b></button>').join("")
- +wGo("traineffort","Allocate Training Effort",aiEffortUsed(d)+"/"+aiEffort(d)+" points allocated · "+(aiEffortLeft(d)<0?(-aiEffortLeft(d))+" to remove":aiEffortLeft(d)+" available"),"wrench","brain")
- +wGo("traincompare","Compare All Competitors","Projected and previous model by skill","chart","chart_arrow")
+ +rows.map(({name,i,rival,score,diff})=>'<button class="ai-skill-row ai-skill-grid" data-a="go" data-x="bizway|'+route+i+'" aria-label="Compare '+esc(name)+'"><span>'+esc(name)+'</span><b>'+score+'</b><span>'+rival+'</span><b style="color:'+(diff>0?'var(--green)':diff<0?'var(--coral)':'var(--mut)')+'">'+signed(diff)+'</b></button>').join("")
+ +(d?wGo("traineffort","Allocate Training Effort",aiEffortUsed(d)+"/"+aiEffort(d)+" points allocated · "+(aiEffortLeft(d)<0?(-aiEffortLeft(d))+" to remove":aiEffortLeft(d)+" available"),"wrench","brain"):"")
+ +wGo(all,"Compare All Competitors",d?"Projected and previous model by skill":"Model and previous version by skill","chart","chart_arrow")
 }
-function aiDraftCompare(b,d,i){const p=b.play,aim=aiAim(b,d),par=p.models.find(m=>m.id===d.parent),name=AI.skill[i][0],score=Math.round(aim[i]),rivals=p.riv.slice().sort((a,z)=>z.sk[i]-a.sk[i]);
- return card(name,il("Your projected model",score+" / "+p.ceil)+(par?il("Previous: "+aiName(par),String(Math.round(par.sk[i]))):"")+rivals.map(r=>il(r.co,Math.round(r.sk[i])+" · You "+signed(score-Math.round(r.sk[i])))).join(""))
+function aiSkillDetail(b,sk,par,i,projected){const p=b.play,name=AI.skill[i][0],score=Math.round(sk[i]),rivals=aiRivals(b).slice().sort((a,z)=>z.sk[i]-a.sk[i]);
+ return card(name,il(projected?"Your projected model":"Your model",score+" / "+p.ceil)+(par?il("Previous: "+aiName(par),String(Math.round(par.sk[i]))):"")+rivals.map(r=>il(r.co,Math.round(r.sk[i])+" · You "+signed(score-Math.round(r.sk[i])))).join(""))
 }
 function aiEffortScreen(b,d){const left=aiEffortLeft(d);return card(null,il("Allocated",aiEffortUsed(d)+" / "+aiEffort(d))+il(left<0?"Remove points":"Points available",String(Math.abs(left)))+'<div class="muted">Each skill takes up to '+AI.most+' points. Longer projects unlock more effort.</div>')
  +card("Training effort",AI.skill.map(([name],i)=>'<div class="ai-effort-row"><span>'+esc(name)+'</span><button class="rgb" data-a="biz" data-x="pl_pt|'+i+':-1" aria-label="Reduce '+esc(name)+'"'+(!d.pts[i]?' disabled':'')+'>−</button><b>'+d.pts[i]+' / '+AI.most+'</b><button class="rgb" data-a="biz" data-x="pl_pt|'+i+':1" aria-label="Increase '+esc(name)+'"'+(d.pts[i]>=AI.most||left<=0?' disabled':'')+'>+</button></div>').join(""))
@@ -12467,10 +12520,19 @@ function aiRelease(b,m,keep,all){const p=b.play,was=aiTop(p);aiAudience(p);m.rel
 function aiRetire(b,m,quiet){const p=b.play,share=aiSplit(p,m);if(m.st!=="live"){m.st="off";return 0}m.st="off";m.end=C().age;const to=aiTop(p),soft=m.bye!=null&&m.bye<C().age;m.bye=null;
  if(!to){m.had={paid:p.subs,biz:p.biz,free:p.free};p.subs=p.biz=p.free=0;return 1}const d=aiAvg(to.sk)-aiAvg(m.sk),f=(d>=0?.05:Math.min(.5,.2-d/50))*(soft?.4:1);p.subs*=1-share*f;p.free*=1-share*f;p.biz*=1-Math.min(.8,share*f*(soft?1:2));
  if(d<0){bizBrand(b,-Math.round(share*(soft?5:12)));p.trust=clamp(p.trust-Math.round(share*8))}return share*f}
+// New competitors are appended once; old ownership, model skills, prices, and customer totals are left intact.
+function aiExpandRivals(b){
+ const p=b.play;if(p.riv.length>=AI.riv.length&&b.riv?.length>=p.riv.length)return;const L=coList(b),prev=p.riv.reduce((n,r)=>n+(r.accounts||0),0),oldWeight=p.riv.reduce((n,r)=>n+aiPull(aiSeg(r.sk,2),aiRef(p),r.price)*r.hype,0),T=bizTopN(bizInd(b.ind));
+ for(let k=0;k<AI.riv.length;k++){
+  const [co,fam,price,skill]=AI.riv[k];let r=p.riv[k];
+  if(!r){r={co,fam,ver:Math.max(1,Math.round(p.yr/2)+1),price:bizPx(price),k:skill,sk:skill.map(x=>Math.max(5,Math.min(p.ceil,Math.round(p.ceil*x*aiRamp(p))))),tech:p.ceil,hype:1};if(prev>0)r.accounts=Math.max(1,Math.round(prev*aiPull(aiSeg(r.sk,2),aiRef(p),r.price)/Math.max(.001,oldWeight)));p.riv.push(r)}
+  if(!L[k])L.push({id:"co"+k,name:r.co,n:Math.max(2,Math.round(T*[.025,.035,.015,.04][(k-4+4)%4]*10)/10),h:ri(45,75),own:0,paid:0});
+ }
+}
 function aiStart(b,p){const big=b.locs>1?b.locs:1;b.locs=1;Object.assign(p,{yr:0,ceil:60,tech:60,next:ri(2,4),price:aiFair(),freeOn:true,bizOn:false,subs:0,biz:0,free:0,aware:.02*big*big,trust:60,chip:1,peak:0,lab:false,rent:250000,dcs:[],models:[],ask:null,scandal:null,boss:true,draft:null,adopting:0,v:1,plans:[{id:uid(),name:"Standard",price:aiFair(),use:1}]});
  p.riv=AI.riv.map(([co,fam,price,k])=>({co,fam,ver:ri(2,4),price:bizPx(price),k,sk:k.map(x=>Math.round(60*x*.9)+ri(-3,3)),tech:60,hype:1}));
  p.models=[{id:uid(),fam:"Model",ver:1,sk:[30,32,28,33,24,30].map(x=>x+ri(-3,3)),size:1,focus:0,safe:1,st:"live",born:C().age}];
- coList(b).forEach((x,k)=>{if(AI.riv[k])x.name=AI.riv[k][0]});const T=aiTarget(b);p.subs=T.paid;p.free=T.free}
+ coList(b).forEach((x,k)=>{if(AI.riv[k])x.name=AI.riv[k][0]});aiExpandRivals(b);const T=aiTarget(b);p.subs=T.paid;p.free=T.free}
 // A company you found yourself starts with nothing: no model, no users, no computing. The other labs are just as new.
 const aiRamp=p=>p.fresh?Math.min(1,.65+p.yr*.07):1;
 function aiFromZero(b){const p=b.play;Object.assign(p,{fresh:1,models:[],subs:0,biz:0,free:0,boss:false,rent:0,aware:.008});for(const r of p.riv){r.sk=r.k.map(x=>Math.round(p.tech*x*.65));r.ver=1}}
@@ -12482,7 +12544,7 @@ const aiStep=b=>{const p=b.play;if(p.models.some(m=>m.st==="live"||m.st==="off")
 const aiLevel=(p,x)=>{const m=aiTop(p);if(m)m.sk=m.sk.map((s,i)=>Math.max(s,Math.round(Math.min(p.tech,p.riv.reduce((t,r)=>t+r.sk[i],0)/p.riv.length*x))))};
 function aiKeep(b){const p=b.play,T=aiTarget(b).paid;if(T>0&&p.subs>T)p.aware=Math.min(1,p.aware*p.subs/T)}
 // Companies carried over before this was so are put right once. One that never trained anything gets the level model too.
-function aiHeal(b){const p=b.play;aiPlanFix(p);if(p.v)return;p.v=1;if(p.models.length===1&&!p.models[0].par&&p.aware>=.05)aiLevel(p,.97);aiKeep(b)}
+function aiHeal(b){const p=b.play;aiPlanFix(p);aiExpandRivals(b);if(p.v)return;p.v=1;if(p.models.length===1&&!p.models[0].par&&p.aware>=.05)aiLevel(p,.97);aiKeep(b)}
 // The two numbers together, so they add up wherever they show.
 const aiUsers=p=>aiN(p.subs+p.free)+" users: "+aiN(p.subs)+" paying, "+aiN(p.free)+" free",aiAtWork=p=>p.biz+aiSeats(p)>=1?", plus "+aiN(p.biz+aiSeats(p))+" at work":"";
 // Computing is counted in paying users: a free user takes a fraction of one, a business account more, and bigger or extra models raise all of it.
@@ -12490,7 +12552,7 @@ function aiLoad(b){const p=b.play,w=aiSum(p,aiW)||1,extra=1+.12*Math.max(0,aiLiv
  [U>1.05?"Paying users, "+aiComp(U).toFixed(1)+"× computing":"Paying users",aiN(p.subs*aiComp(U))],...(p.free>=1?[["Free users ("+(p.freeLim?"limited":"light use")+")",aiN(p.free*aiFreeW(p))]]:[]),...(p.biz>=1?[["Business accounts",aiN(p.biz*1.6)]]:[]),...(aiSeats(p)?[["Company deals",aiN(aiSeats(p)*1.6)]]:[]),
  ...(Math.abs(w-1)>=.005?[["Model size ×"+w.toFixed(1),(w>1?"+":"−")+aiN(Math.abs(base-base/w))]]:[]),...(extra>1?[["Keeping "+aiLive(p).length+" models up","+"+aiN(base*(extra-1))]]:[])],
  models:aiModelLoad(p,need).sort((x,y)=>y[1]-x[1])}}
-const aiFull=b=>{const L=aiLoad(b),x=L.need?L.need/Math.max(1,L.R_.all):0;return x>1.03?"Full. It runs slow, people are turned away and trust drops. Build a data center, rent more, shut down an older model or turn off the free plan.":x>.9&&!b.play.boss?"Nearly full. Build or rent more before it overflows.":b.play.boss?"Your operations manager rents whatever you're short of, so nobody waits. Owning is far cheaper than renting.":"There's room to spare."};
+
 // More ways to make a model better, to earn from it, and to sell it to whole companies.
 const AI_DATA=[["The public web",1,0,"Free, and about as good as everybody else's."],["Licensed data",1.15,.25,"Better. You pay for it, and nobody can sue."],["Scrape everything",1.2,.08,"Better and cheap. One time in four, somebody sues."]];
 const AI_ADS=[["None",1,1,0],["A few",.95,1.02,6],["Lots of ads",.82,1.05,14]]; // name, free users kept, paying users, money per free user a year
@@ -12555,7 +12617,7 @@ WAY.ai={bar:"trust",matters:"better models, the price, enough computing",goods:"
  // Companies from before models existed keep their users, as one model and enough computing for them.
  stale:b=>!b.play.models,carry(b,old){const n=Math.pow((old.users||30)/100,1.7)*5e7*Math.pow(Math.max(1,b.locs),.9),p=b.play,q=Math.min(10,Object.values(old.feat||{}).reduce((t,x)=>t+x,0));b.locs=1;p.yr=Math.min(12,b.years||0);p.ceil=p.tech=60+p.yr*4;p.next=p.yr+ri(2,4);
   for(const r of p.riv){r.tech=p.tech;r.sk=r.k.map(x=>Math.round(p.tech*x*.9))}aiLevel(p,.94+q*.012);p.subs=n*.2;p.free=n*.8;p.aware=Math.min(1,.05+n/3e8);aiKeep(b)},
- sum(b,M,luck){const y=aiNext(b,luck),m=aiMoney(b,y),p=b.play;if(luck)p.y=y;return{rev:m.rev,cogs:m.cogs,rows:[["Subscribers",aiN(y.paid)+(y.biz+aiSeats(p)>=1?" + "+aiN(y.biz+aiSeats(p))+" at work":"")],...(m.ads?[["From ads",money(m.ads)]]:[]),...(m.deals?[["From company deals",money(m.deals)]]:[]),y.lost>.03?["Turned away",wPct(y.lost)+" of the demand"]:["Computing",money(Math.round(m.rent+m.power))]]}},
+ sum(b,M,luck){const y=aiNext(b,luck),m=aiMoney(b,y),p=b.play;if(luck)p.y=y;return{rev:m.rev,cogs:m.cogs,rows:[["Subscribers",aiN(y.paid)+(y.biz+aiSeats(p)>=1?" + "+aiN(y.biz+aiSeats(p))+" at work":"")],...(m.ads?[["From ads",money(m.ads)]]:[]),...(m.deals?[["From company deals",money(m.deals)]]:[]),...(m.reg?[["Regulatory compliance",money(m.reg)]]:[]),y.lost>.03?["Turned away",wPct(y.lost)+" of the demand"]:["Computing",money(Math.round(m.rent+m.power))]]}},
  turn(b,M,y,rows){const p=b.play,x=p.y||aiNext(b),was=p.subs;aiSwitch(b,x);p.subs=x.paid;p.biz=x.biz;p.free=x.free;p.y=null;p.yr++;p.adopting=0;p.peak=Math.max(y.rev,(p.peak||0)*.97);
   p.over=x.lost>0?(p.over||0)+1:0;if(x.wait>Math.max(1000,p.subs*.02))rows.push(["Waitlist",aiN(x.wait)+" waiting for room"]);if(x.slow>.2){bizBrand(b,-1);rows.push(["Free users","Slowed down to make room"])}
   if(x.lost>.02){const k=x.lost>.05?Math.round(x.lost*30):0,n=aiN(x.paid*x.lost/Math.max(.05,1-x.lost));if(k){bizBrand(b,-k);p.trust=clamp(p.trust-Math.round(x.lost*15));rows.push(["Slow and down","Not enough computing"])}
@@ -12585,28 +12647,32 @@ WAY.ai={bar:"trust",matters:"better models, the price, enough computing",goods:"
   +sec("The business")+wGo("plans","Plans and Prices",(p.plans.length?p.plans.length+" paid plan"+(p.plans.length>1?"s":"")+" from "+money(p.price):"No paid plan")+" · "+aiN(p.subs)+" paying, "+aiN(p.free)+" free","coin","coins_stack")
   +(n=>{const all=aiRoom(b,n).all;return wGo("dc","Computing Power","Using "+aiN(n)+" of "+aiN(all),"home","laptop_code",{load:n/Math.max(1,all)})})(aiNeed(b))
   +wGo("tech","Technology",p.tech<p.ceil?"A breakthrough to adopt":p.lab?"Your research lab is looking":"Up to date","spark","brain")
-  +wGo("boost","Better Models",(p.stars||p.gpu)?(p.stars||0)+" star"+(p.stars===1?"":"s")+(p.gpu?" · new chips":""):"Researchers and chips","brain","brain")+wGo("earn","Ways to Earn",(p.ads||0)?AI_ADS[p.ads][0]+" on the free plan":"Ads on the free plan","coin","coins_stack")+wGo("deals","Company Deals",(p.deals||[]).length?(p.deals.length+" signed · "+money(aiDealPay(p))+" a year"):"Sell to whole workplaces","people","tl26_160")+wGo("market","The Competition",aiRivals(b).length+" rivals","people","chart_arrow")+wGo("old","Retired Models",p.models.filter(m=>m.st==="off").length+" in the drawer","doc","clipboard",{off:!p.models.some(m=>m.st==="off")})},
+  +wGo("boost","Better Models",(p.stars||p.gpu)?(p.stars||0)+" star"+(p.stars===1?"":"s")+(p.gpu?" · new chips":""):"Researchers and chips","brain","brain")+wGo("earn","Ways to Earn",(p.ads||0)?AI_ADS[p.ads][0]+" on the free plan":"Ads on the free plan","coin","coins_stack")+wGo("deals","Company Deals",(p.deals||[]).length?(p.deals.length+" signed · "+money(aiDealPay(p))+" a year"):"Sell to whole workplaces","people","tl26_160")+wGo("market","The Competition",aiRivals(b).length+" independent rivals","people","chart_arrow")+wGo("regulation","Government Regulation",coPct(aiMergerQuote(b).current)+" group share"+(p.regUntil>p.yr?" · oversight active":""),"doc","clipboard")+wGo("old","Retired Models",p.models.filter(m=>m.st==="off").length+" in the drawer","doc","clipboard",{off:!p.models.some(m=>m.st==="off")})},
  view(b,id,arg){const p=b.play;
   if(id==="model"){const m=p.models.find(x=>x.id===arg);if(!m)return null;const top=aiTop(p),head=(m.st==="live"?Math.round(Math.round(p.subs+p.free)*aiSplit(p,m)).toLocaleString()+" people use it.":m.st==="ready"?"Finished, and waiting for you.":m.st==="off"?"Switched off. Some people still write to it.":"Still training. Nobody knows how good it'll be, including it.")+" "+AI.size[m.size][0]+", "+aiW(m).toFixed(1)+"× computing.";
-   const skills=m.st==="training"?il("Ready in",m.left+" year"+(m.left>1?"s":"")+(aiRoom(b,aiNeed(b)).ratio<1?" or longer":""))+(m.planYears?il("Planned training",m.planYears+" year"+(m.planYears>1?"s":"")):"")+(m.research?il("Research","Learning as technology improves"):"")+il("Uses of your computing",wPct(AI.size[m.size][5])):aiSkillView(p,m.sk,null,p.models.find(x=>x.id===m.par));
+   const skills=m.st==="training"?il("Ready in",m.left+" year"+(m.left>1?"s":"")+(aiRoom(b,aiNeed(b)).ratio<1?" or longer":""))+(m.planYears?il("Planned training",m.planYears+" year"+(m.planYears>1?"s":"")):"")+(m.research?il("Research","Learning as technology improves"):"")+il("Uses of your computing",wPct(AI.size[m.size][5])):aiSkillBoard(b,m.sk,null,m);
    const act=m.st==="ready"?(top?wRow("swap|"+m.id,"Replace "+aiName(top),aiLive(p).length>1?"Its users move to this one":"Everyone moves to this one","spark","brain")+wRow("both|"+m.id,aiLive(p).length>1?"Run It With the Others":"Run Both","Each one needs its own computing","people","brain"):wRow("swap|"+m.id,"Release It","Put it in front of people","spark","brain"))
     :m.st==="live"?wRow("tune|"+m.id,"Tune With Human Feedback",(m.tuned||0)>=2?"It is as tuned as it gets":money(aiTuneCost(b,m))+" · writing and knowledge +3, safety +2","chat","clipboard",{off:(m.tuned||0)>=2||p.tunedYr===p.yr})+wGo("train:"+m.id,"Train Its Successor",aiSlotText(p),"spark","laptop_code",{off:aiMaxed(p)})+(m.bye==null?wRow("bye|"+m.id,"Announce It'll Shut Down","Fewer people leave if they're warned","chat","clipboard"):wRow("unbye|"+m.id,"Keep It After All","Take the announcement back","chat","clipboard"))+wRow("stop|"+m.id,"Shut It Down Now","Frees its computing","exit","clipboard")
     :m.st==="off"?wRow("back|"+m.id,"Bring It Back",money(Math.round(aiK(b)*.02)),"spark","brain"):"";
    const ren=wRow("rename|"+m.id,"Rename It","Call it whatever you like","doc","clipboard");
    return{title:aiName(m),html:card(null,`<div class="muted">${head}</div>`+skills)+act+ren}}
+  if(id==="modelskill"||id==="modelcompare"){const [mid,k]=String(arg).split(":"),m=p.models.find(x=>x.id===mid&&x.st!=="training");if(!m)return null;const par=p.models.find(x=>x.id===m.par),i=+k;
+   if(id==="modelskill")return AI.skill[i]?{title:AI.skill[i][0],html:aiSkillDetail(b,m.sk,par,i,false)}:null;
+   return{title:"Compare Competitors",html:AI.skill.map((_,i)=>aiSkillDetail(b,m.sk,par,i,false)).join("")}
+  }
   if(id==="train"){if(aiMaxed(p))return null;const par=p.models.find(m=>m.id===arg&&m.st==="live")||aiTop(p);let d=p.draft;if(!d||d.parent!==par?.id)d=p.draft={pts:[2,2,2,2,2,2],size:1,time:1,safe:1,focus:par?.focus||0,parent:par?.id};
    const left=aiEffortLeft(d),aim=aiAim(b,d),cost=Math.round(aiCost(b,d.size,d.time,d.safe)*(1+AI_DATA[d.data||0][2])),set=(k,t,v,note)=>wRow("set|"+k,t+": "+v,note,"wrench","maintenance_wrench");
-   return{title:par?"A successor":"A new model",html:card(null,aiPreview(b,d)+il(left<0?"Remove effort points":"Effort left to place",String(Math.abs(left)))+il("Cost",money(cost))+il("Company capital",money(b.capital))+il("Computing once released",aiN(aiNeed(b)/(aiSum(p,aiW)||1)*AI.size[d.size][4]*(d.focus===1?.6:1)))+(d.time>=3?`<div class="muted">This long project incorporates technology your lab learns during training. You can build other models alongside it.</div>`:"")+(p.tech<p.ceil?`<div class="muted">You haven't adopted the latest breakthrough (see Technology), so this model stops at ${p.tech}, not ${p.ceil}.</div>`:""))
-    +card("Projected skills",aiDraftBoard(b,d,aim))
+   return{title:par?"A successor":"A new model",html:card("Computing during training",aiPreview(b,d))+card("Project details",il(left<0?"Remove effort points":"Effort points available",String(Math.abs(left)))+il("One-time training cost",money(cost))+il("Company capital",money(b.capital))+il("Estimated computing after release",aiN(aiNeed(b)/(aiSum(p,aiW)||1)*AI.size[d.size][4]*(d.focus===1?.6:1)))+`<div class="muted">After-release estimate assumes today’s usage moves to this model. It is not added to your training demand.</div>`+(d.time>=3?`<div class="muted">This long project incorporates technology your lab learns during training. You can build other models alongside it.</div>`:"")+(p.tech<p.ceil?`<div class="muted">You haven't adopted the latest breakthrough (see Technology), so this model stops at ${p.tech}, not ${p.ceil}.</div>`:""))
+    +card("Projected skills",aiSkillBoard(b,aim,d))
     +sec("How")+set("data","Data",AI_DATA[d.data||0][0],AI_DATA[d.data||0][3])+set("size","Size",AI.size[d.size][0],"Bigger gets further and costs more to run")+wGo("traintime","Training Time: "+AI.time[d.time][0],aiEffort(d)+" effort points · "+(d.time>=3?"Long-term research":d.time?"Longer gets further":"Riskier and weaker, out today"),"clock","brain")+set("safe","Safety",AI.safe[d.safe][0],"Skipping it invites scandals")+set("focus","Built",d.focus?"Cheap to run":"For quality",d.focus?"Needs 40% less computing":"Needs its full share of computing")+wRow("train","Start Training",money(cost)+(left<0?" · remove "+(-left)+" effort":left?" · "+left+" effort unused":""),"spark","laptop_code")}}
   if(["traineffort","trainskill","traincompare","traintime"].includes(id)){const d=p.draft;if(!d)return null;
    if(id==="traineffort")return{title:"Training Effort",html:aiEffortScreen(b,d)};
-   if(id==="trainskill"){const i=+arg;if(!AI.skill[i])return null;return{title:AI.skill[i][0],html:aiDraftCompare(b,d,i)}}
-   if(id==="traincompare")return{title:"Compare Competitors",html:AI.skill.map((_,i)=>aiDraftCompare(b,d,i)).join("")};
+   if(id==="trainskill"){const i=+arg;if(!AI.skill[i])return null;return{title:AI.skill[i][0],html:aiSkillDetail(b,aiAim(b,d),p.models.find(m=>m.id===d.parent),i,true)}}
+   if(id==="traincompare")return{title:"Compare Competitors",html:AI.skill.map((_,i)=>aiSkillDetail(b,aiAim(b,d),p.models.find(m=>m.id===d.parent),i,true)).join("")};
    return{title:"Training Time",html:AI.time.map((t,i)=>wRow("duration|"+i,t[0]+(d.time===i?" · Selected":""),AI.effort[i]+" effort points · "+money(Math.round(aiCost(b,d.size,i,d.safe)*(1+AI_DATA[d.data||0][2])))+(i>=3?" · learns new technology":""),"clock","brain")).join("")}
   }
-  if(id==="dc"){const need=aiNeed(b),R_=aiRoom(b,need),t=aiBusy(p);return{title:"Computing Power",html:card("What's using it",aiLoad(b).rows.map(x=>il(x[0],x[1])).join("")+il("Users need",aiN(need))+(R_.training?il("Training, from spare room",aiN(R_.used)+(R_.used<R_.training*.995?" of "+aiN(R_.training)+" · slower":"")):"")+il("Total room",aiN(R_.all))+il(need>R_.all?"Over by":"Spare",aiN(Math.abs(R_.all-need-(need>R_.all?0:R_.used))))+traitBar(aiN(need)+" of "+aiN(R_.all),Math.min(100,Math.round(need/Math.max(1,R_.all)*100)),loadCol(need-aiFreeNeed(p,p.free)>R_.all?1:Math.min(.9,need/Math.max(1,R_.all))),need-aiFreeNeed(p,p.free)>R_.all*1.005)+`<div class="muted">${aiFull(b)}</div>`)+(L=>L.length>1?card("Which models use it",L.map(x=>il(x[0],aiN(x[1]))).join("")):"")(aiLoad(b).models)+card("What you have",il("Your data centers",aiN(aiOwn(p)))+(p.adopting?il("Retooling for the breakthrough","−"+aiN(aiOwn(p)*.25)+" this year"):"")+(aiComing(p)?il("Being built",aiSoon(p)+(aiComing(p)>Number.MIN_VALUE&&aiSites(p).filter(d=>d.left).some((d,i,L)=>d.left!==L[0].left)?" · "+aiN(aiComing(p))+" in all":"")):"")+il("Rented now",aiN(R_.rent))
-    +il("Rent, per user a year",money(Math.round(aiRent(b))))+il("Own, power per user a year",money(Math.round(aiPower(b))))+`<div class="muted">All counted in paying users. Too much and you pay for it anyway.</div>`)
+  if(id==="dc"){const q=aiCapacityQuote(b),{need,r:R_}=q;return{title:"Computing Power",html:card("What's using it",'<div class="muted">Computing units, not people. Users are served first.</div>'+aiLoad(b).rows.map(x=>il(x[0],x[1])).join("")+il("Current users need",aiN(need))+(R_.training?il("Training needs",aiN(R_.training))+il("Training receives",aiN(R_.used)):"")+'<div class="ai-cap-total">'+il("Total needed",aiN(q.total))+il("Total room",aiN(R_.all))+il(q.short?"Shortfall":"Spare",aiN(q.short||q.spare))+'</div>'+aiCapacityMeter(b,q)+aiCapacityNotice(q))+(L=>L.length>1?card("Which models use it",L.map(x=>il(x[0],aiN(x[1]))).join("")):"")(aiLoad(b).models)+card("What you have",il("Your data centers",aiN(aiOwn(p)))+(p.adopting?il("Retooling for the breakthrough","−"+aiN(aiOwn(p)*.25)+" this year"):"")+(aiComing(p)?il("Being built",aiSoon(p)+(aiComing(p)>Number.MIN_VALUE&&aiSites(p).filter(d=>d.left).some((d,i,L)=>d.left!==L[0].left)?" · "+aiN(aiComing(p))+" in all":"")):"")+il("Rented now",aiN(R_.rent))
+    +il("Rent, per user a year",money(Math.round(aiRent(b))))+il("Own, power per user a year",money(Math.round(aiPower(b))))+`<div class="muted">One computing unit is the workload of a standard paying user on a medium model. You pay for available computing even when it is unused.</div>`)
    +wRow("boss","Operations Manager",p.boss?"Rents what you're short of, for 12% extra":"Not hired: you set the rent","id","job_executive")+(p.boss?"":wRow("rent","Rented Computing",aiN(p.rent)+" users · "+money(Math.round(p.rent*aiRent(b)))+" a year","coin","coins_stack"))
    +sec("Data centers")+AI.dc.map(([name,cap],k)=>{
     const sites=aiSites(p).filter(d=>d.k===k),live=sites.filter(d=>!d.left);
@@ -12631,7 +12697,8 @@ WAY.ai={bar:"trust",matters:"better models, the price, enough computing",goods:"
     +AI_CLIENTS.map(([n,what,i,seats],k)=>{const d=(p.deals||[]).find(x=>x.k===k),m=aiTop(p);return wRow("deal|"+k,n,d?"Signed · "+money(d.seats*d.price*12)+" a year · "+d.yrs+" year"+(d.yrs>1?"s":"")+" left":cap(what)+" · "+aiN(seats)+" staff · "+(p.subs<seats?"wants a lab with "+aiN(seats)+" paying users":"wants "+wLow(AI.skill[i][0])+": you "+(m?m.sk[i]:0)+", rival "+aiBest(p,i)),"people","tl26_160",d?{bar:100}:{})}).join("")};
   if(id==="tech")return{title:"Technology",html:card(null,il("Today's ceiling",String(p.ceil))+il("Your lab's ceiling",String(p.tech))+il("Best rival, average",String(aiBest(p)))+il("Your best, average",String(aiTop(p)?aiAvg(aiTop(p).sk):0))+`<div class="muted">No skill can go past your lab's ceiling. Breakthroughs raise it every few years.</div>`)
     +(p.tech<p.ceil?wRow("adopt","Adopt the Breakthrough",money(aiAdoptCost(b))+" · ties up computing","spark","brain"):"")+wRow("lab","Research Lab: "+(p.lab?"open":"closed"),money(aiLabCost(b))+" a year · you might get there first","brain","laptop_code")}
-  if(id==="market")return{title:"The Competition",html:card(null,`<div class="muted">Paying and business accounts · ${p.limit||"Quality, price and service affect switching."}</div>`)+(aiTop(p)?card("Your skills",aiSkillView(p,aiTop(p).sk)):"")+[{co:b.name,fam:aiTop(p)?aiName(aiTop(p)):"Nothing out",price:p.price,sk:aiTop(p)?.sk,you:1},...p.riv].map(r=>{const mine=!r.you&&!aiRivals(b).includes(r),sk=r.sk||[0,0,0,0,0,0],best=sk.map((x,i)=>[x,i]).sort((x,y)=>y[0]-x[0]);
+  if(id==="regulation"){const q=aiMergerQuote(b);return{title:"Government Regulation",html:card("Competition rules",il("Estimated group market share",coPct(q.current))+il("Independent rivals",String(q.independent))+'<div class="muted">In this simulation, acquisitions reaching 30% market share require review. Deals reaching 50% or leaving fewer than four independent rivals are blocked. Owning shares without control is allowed.</div>')+card("Compliance",il("Oversight",p.regUntil>p.yr?(p.regUntil-p.yr)+" years left":"None")+(p.regUntil>p.yr?il("Annual compliance cost","0.5% of revenue"):"")+'<div class="muted">Large companies may face privacy, safety and competition investigations. Compliance costs money; challenging a decision can result in fines.</div>')}}
+  if(id==="market")return{title:"The Competition",html:card(null,il("Independent competitors",String(aiRivals(b).length))+il("Estimated group share",coPct(aiMergerQuote(b).current))+`<div class="muted">Paying and business accounts · ${p.limit||"Quality, price and service affect switching."}</div>`)+(aiTop(p)?card("Your skills",aiSkillBoard(b,aiTop(p).sk,null,aiTop(p))):"")+[{co:b.name,fam:aiTop(p)?aiName(aiTop(p)):"Nothing out",price:p.price,sk:aiTop(p)?.sk,you:1},...p.riv].map(r=>{const mine=!r.you&&!aiRivals(b).includes(r),sk=r.sk||[0,0,0,0,0,0],best=sk.map((x,i)=>[x,i]).sort((x,y)=>y[0]-x[0]);
     return card(r.you?"You":r.co,(!mine&&r.switched?il(r.switched>0?"Switched to you":"Switched to them",aiN(Math.abs(r.switched))):"")+il("Model",r.you?r.fam:r.fam+" "+r.ver)+il("Price a month",money(r.price))+il("Average skill",String(aiAvg(sk)))+il("Best at",r.sk?AI.skill[best[0][1]][0]+" "+Math.round(best[0][0]):"Nothing yet")+il("Subscribers",mine?"Yours now":aiN(r.you?p.subs+p.biz:aiRivalSubs(b,r))+(mine?"":" · "+signed((r.you?p:r).delta||0))))}).join("")};
   if(id==="old")return{title:"Retired Models",html:p.models.filter(m=>m.st==="off").reverse().map(m=>wGo("model:"+m.id,aiName(m),"Average "+aiAvg(m.sk)+(m.end!=null?m.end>=18?" · shut down at "+m.end:" · shut down before your time":" · never released"),"doc","clipboard")).join("")||card(null,"Nothing here yet. Models you shut down are kept here, and can be brought back.")}},
  act(b,op,a,v){const p=b.play,m=p.models.find(x=>x.id===a),d=p.draft,quiet=R("",false);
@@ -12698,8 +12765,8 @@ WAY.ai={bar:"trust",matters:"better models, the price, enough computing",goods:"
    return bizDone("Upgrades ordered",money(cost)+" paid. Room for "+aiN(total("gain"))+" more users next year.")
   }
   if(op==="own"||op==="ownDo"){const x=aiSites(p).find(d=>d.id===a);if(!x)return bizNo("You don't have that one.");const back=siteSale(x);if(op==="own")return bizAsk(x.n+" × "+AI.dc[x.k][0],"Sell it and you stop paying for its power.",[["Room for",aiN(siteCap(x))+" users"],["A buyer would pay",money(back)]],[["Sell","pl_ownDo|"+a],["Keep it","cancel"]]);p.dcs.splice(p.dcs.indexOf(x),1);b.capital+=back;return bizDone("Sold","It's somebody else's humming now. You got "+money(back)+".")}},
- first(b){const p=b.play;if(p.scandal){const m=p.models.find(x=>x.id===p.scandal);p.scandal=null;if(m&&m.st!=="off"){p.star=aiName(m);bizPrompt(bizPrompts().find(x=>x.id==="way_!ai_0"));p.star=null;return true}}
-  if(p.ask){const m=p.models.find(x=>x.id===p.ask),top=aiTop(p);p.ask=null;if(m&&m.st==="ready"){queueP({kind:"bizev",ctx:{id:"aiswap",m:m.id},cat:"Business",title:aiName(m)+" is ready",tone:m.flop?"no":"yes",text:(m.flop?"Training went badly. ":"Training is done. ")+"What happens to it?",rows:aiVs(b,m,top),choices:top?opts(aiLive(p).length>1?"Replace your best one":"Replace the old one",aiLive(p).length>1?"Run it with the others":"Run both","Keep it back"):opts("Release it","Keep it back")});return true}}return false},
+ first(b){const p=b.play,regulated=aiRegulatoryPrompt(b);if(p.scandal){const m=p.models.find(x=>x.id===p.scandal);p.scandal=null;if(m&&m.st!=="off"){p.star=aiName(m);bizPrompt(bizPrompts().find(x=>x.id==="way_!ai_0"));p.star=null;return true}}
+  if(p.ask){const m=p.models.find(x=>x.id===p.ask),top=aiTop(p);p.ask=null;if(m&&m.st==="ready"){queueP({kind:"bizev",ctx:{id:"aiswap",m:m.id},cat:"Business",title:aiName(m)+" is ready",tone:m.flop?"no":"yes",text:(m.flop?"Training went badly. ":"Training is done. ")+"What happens to it?",rows:aiVs(b,m,top),choices:top?opts(aiLive(p).length>1?"Replace your best one":"Replace the old one",aiLive(p).length>1?"Run it with the others":"Run both","Keep it back"):opts("Release it","Keep it back")});return true}}return regulated},
  words:b=>{const p=b.play;return{model:p?.star||(p&&aiTop(p)?aiName(aiTop(p)):"your model")}},
  fx(b,e){const p=b.play,all=(m,n)=>{if(m)m.sk=m.sk.map(x=>Math.max(5,Math.min(p.tech,x+n)))};if(e.viral)p.aware=Math.min(1,p.aware*1.6+.02);if(e.short)p.chip=1.45;if(e.cheap)p.chip=.75;if(e.flee){p.subs*=.88;p.biz*=.82;p.free*=.9}if(e.dumber)all(aiTop(p),-4);if(e.halt){const m=aiBusy(p);if(m)m.left++}},
  bars:b=>({"Public trust":b.play.trust}),nudge:(b,n)=>{b.play.trust=clamp(b.play.trust+n)},assets:b=>aiSites(b.play).reduce((t,d)=>t+siteSale(d),0),
@@ -15774,7 +15841,7 @@ document.addEventListener("touchend",ev=>{if(!ui.riot||!riotTouch)return;const t
 
 // A phone can keep an old copy of the game open for days. Coming back to it asks the website for the newest build and reloads if there is one.
 // BUILD is filled in by build.py. The life is saved first, and nothing happens in the middle of a game, an exam or setting up a new life.
-const BUILD="e8b0cca3be2d";
+const BUILD="2a6667737276";
 async function freshen(){if(!BUILD||!/^http/.test(location.protocol)||document.hidden||ui.freshing)return;ui.freshing=true;
  try{const r=await fetch("version.txt?"+Date.now(),{cache:"no-store"}),v=r.ok?(await r.text()).trim():"",busy=ui.setup||ui.blank||ui.casino||ui.race||ui.riot||ui.exam||ui.emi||ui.busy||/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName||"");
   // One try per version, so a half-finished deploy can never cause a loop.

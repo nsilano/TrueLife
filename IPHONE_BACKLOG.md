@@ -38,3 +38,5 @@ Swift is level with web `414c60b` (batches 1 to 6).
 - AI data center build sliders: exact total construction price beside quantity; preserve capacity-duration estimate.
 
 - Projected AI skills leaderboard, all-rival skill comparisons, explicit allocated effort controls; 0–5 year training with 12/12/16/20/25/30 points and adopted technology gains for 3–5-year projects.
+
+- AI capacity preview and computing status breakdown; shared skill leaderboard on all comparison/model pages. Eight competitors, saved-game migration, AI acquisition review/hard limits, government prompts and annual oversight costs.
