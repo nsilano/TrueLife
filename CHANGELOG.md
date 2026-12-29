@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- Companies, yours or bought, can be renamed (web only).
 - Staff numbers only change when the player changes them or places close (web only).
 - AI company: computing shown in paying users with a breakdown; releases say how many people they win (web only).
 - AI company: subscribers move gradually, rivals are slower, big growing markets never shrink (web only).
@@ -261,6 +262,21 @@ _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Added (rename your company) – 2026-12-29, Claude
+**What the owner asked for:** "Also let me rename my company."
+
+**What changed for the player:** Tap your company's name on the company page, then "Rename the company". Type a name or tap Random name. A company you bought has "Rename It" on its page. Free, any time, every business type. Up to 28 letters and numbers.
+
+**How it works (code):** Web: `work.js` `coNameAsk`, `bizAction` `rename`/`renameCo`, `coAct` `name`/`nameDo`; `ui.js` `randname`. Swift: none.
+
+**Web ↔ Swift parity:** web only (Swift TODO).
+
+**Tests:** new `web/test/rename.js` PASS; `ai_company`, `takeover`, `old_saves` PASS.
+
+**Files touched:** `web/src/work.js`, `web/src/ui.js`, `web/test/rename.js`, `web/dist/`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** AI quality options, ads, company deals.
 
 ### Fixed (staff numbers no longer change by themselves) – 2026-12-29, Claude
 **What the owner asked for:** "Hire staff is also buggy why does it go down? If I match a number of employees it shouldn't decrease unless I close data centers."
