@@ -1176,7 +1176,7 @@ const H={
  backgo:()=>{const age=C().age-ui.back,st=ui.undoStack||[],i=st.findIndex(e=>e.a===age);if(!ui.back||i<0)return;
   let s;try{s=undoUnpack(st[i])}catch(e){return}s.lid=s.lid||S.lid;S=s;resetStatDelta();normalize(s);S.rng=(Math.random()*4294967296)|0;S.c.why=factors();
   st.length=i;undoSave();Object.assign(ui,{back:null,modal:null,mq:[],out:null,why:null,buy:null,exam:null,trip:null,rel:null,emi:null,loan:null,race:null,casino:null,pro:null,upg:null,confirm:null,cf:null,ls:null,adopt:false,fin:false,heirPick:false,stack:[],lastLogLen:-1});NOTICES.length=0;save();renderMain()},
- randname:id=>{const e=$(id),f=ui.buy?.form?.find(q=>q.id===id);if(!e||!f)return;e.value=f.rand==="co"?bizName(C().biz.ind):aiRandName(C().biz.play);f.val=e.value},
+ randname:id=>{const e=$(id),f=ui.buy?.form?.find(q=>q.id===id);if(!e||!f)return;e.value=f.rand==="co"?bizName(f.ind||C().biz.ind):aiRandName(C().biz.play);f.val=e.value},
  cancelSetup:()=>{ui.setup=false;renderMain()},
  graveok:()=>{ui.graveFor=graveKey();renderMain();$("cover").scrollTop=0},
  heirs:()=>{ui.heirPick=true;renderMain();$("cover").scrollTop=0},heirback:()=>{ui.heirPick=false;renderMain()},

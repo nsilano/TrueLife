@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- A founded company is named by the player and starts with no staff; a new AI company starts from nothing (web only).
 - AI company: any number of models can run at once (web only).
 - Companies, yours or bought, can be renamed (web only).
 - **No yearly limit on vacations (web only, 2026-12-29):** later trips in a year count for less. `vacation` in `web/src/actions.js`.
@@ -264,6 +265,26 @@ _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Changed (a new company starts from scratch) – 2026-12-29, Claude
+**What the owner asked for:** "When I start a new company why does it automatically name it for me... I should start from literal scratch and other AI companies start at the same level as me."
+
+**What changed for the player:**
+- Starting any business asks for its name (type one or tap Random). Nothing is named for you.
+- A founded business starts with no staff. Bought companies and CEO jobs keep theirs.
+- A new AI company has no model, users or computing. The screen shows four steps: hire, get computing (Operations Manager or your own), train and name the first model, release it. Its staff need starts small (about 6–9) and grows with sales.
+- The rival labs are just as new (skills 65% of their strength, growing to full over 5 years; few users). Rivals' share prices and takeover costs are unchanged, so they are not cheap early.
+- Companies already in saved lives are unchanged.
+
+**How it works (code):** Web: `work.js` `bizAction` `found`/`foundDo` (name field), `aiFromZero`, `aiRamp`, `aiStep`, AI `crew`, `WAY.ai` train checks; `ui.js` `randname`. Save field `play.fresh`. Swift: none.
+
+**Web ↔ Swift parity:** web only (Swift TODO).
+
+**Tests:** new `web/test/fresh.js` PASS; older tests updated for unstaffed founding; simulated 30 AI lives each careful, every-other-year and one-model.
+
+**Files touched:** `web/src/work.js`, `web/src/ui.js`, `web/test/`, `web/dist/`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** other types still start with their basic assets (vehicles, menu, first car and so on). AI quality options, ads, company deals.
 
 ### Changed (AI company: no limit on running models) – 2026-12-29, Claude
 **What the owner asked for:** "I also should be able to have as many running AI models as I want... I can close them as I see fit."

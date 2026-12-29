@@ -8,7 +8,7 @@ const fits=async n=>{const m=await p.evaluate(()=>{const m=document.getElementBy
 const home=()=>ev(`ui.modal=null;ui.buy=null;ui.stack=[{id:"work"},{id:"biz"}];renderMain()`);
 const tap=async x=>{if(!await p.locator(`#pgbody [data-x="${x}"]`).count()&&await p.locator('#pgbody [data-x="bizrun"]').count())await p.click('#pgbody [data-x="bizrun"]');await p.click(`#pgbody [data-x="${x}"]`);await p.waitForTimeout(80)};
 const press=async x=>{await p.waitForTimeout(350);await p.click(`#mdl [data-x="${x}"]`);await p.waitForTimeout(120)};
-await ev(`window.mkco=(cash=5e8)=>{const c=C();c.country="United States";c.age=35;c.prison=null;c.fugitive=false;c.retired=false;c.alive=true;c.biz=null;c.bizPast=[];c.job=null;c.money=9e8;c.st.smarts=80;S.pending=null;S.pq=[];c.yr.uses={};bizAction("foundDo|ai",{});const b=C().biz;b.capital=cash;b.salary=0;return b};
+await ev(`window.mkco=(cash=5e8)=>{const c=C();c.country="United States";c.age=35;c.prison=null;c.fugitive=false;c.retired=false;c.alive=true;c.biz=null;c.bizPast=[];c.job=null;c.money=9e8;c.st.smarts=80;S.pending=null;S.pq=[];c.yr.uses={};devBizOpen("ai");const b=C().biz;b.capital=cash;b.salary=0;return b};
  window.year=()=>{C().age++;C().yr.uses={};C().st.health=90;bizYear();const q=[S.pending,...(S.pq||[])].filter(Boolean);S.pending=null;S.pq=[];return q};`);
 await ev("mkco()");await home();await shot("company");
 ok("it opens with one model, a few users and four rivals",await ev(`(()=>{const p=C().biz.play;return aiLive(p).length===1&&p.subs>0&&p.riv.length===4&&C().biz.locs===1&&C().biz.riv[0].name===p.riv[0].co})()`));
