@@ -40,4 +40,12 @@ const mkco=(cash=5e8)=>{const c=C();c.country="United States";c.age=35;c.prison=
  const drop=(v,shared)=>{const m={...aiTop(p),id:uid(),releasedBefore:false,sk:Array(6).fill(v),shared};p.models.push(m);aiRelease(b,m,true)};
  drop(40,true);assert.equal(t.sk[0],10);drop(40,false);drop(50,false);assert.equal(t.sk[0],13);aiAdvance(b);assert.equal(t.left,1)
 }
+{
+ const b=mkco(1e10),p=b.play;p.dcs=[{k:0,n:23,left:0}];assert.equal(aiOwn(p),5750000);assert.equal(p.dcs.length,23);
+ const d=p.dcs[0],price=siteSale(d);assert.equal(sitePower(b,d),250000*aiPower(b));
+ for(let i=0;i<3;i++){bizAction("pl_expandDo|all0");assert(p.dcs.every(x=>x.up));siteYear(p,[])}
+ assert.equal(siteLevel(d),4);assert.equal(siteSale(d),price);assert.equal(siteQuote(b,d),null);
+ for(let i=0;i<5;i++)siteYear(p,[]);assert.equal(siteLevel(d),3);
+ const cash=b.capital;bizAction("pl_ownDo|"+d.id);assert.equal(b.capital,cash+price);assert.equal(p.dcs.length,22)
+}
 `,ctx);

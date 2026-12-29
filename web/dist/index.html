@@ -12321,7 +12321,41 @@ function aiBase(b,price){const p=b.play,m=aiTop(p);if(!m)return{paid:0,biz:0,fre
  const run=Math.max(.3,bizRunWell(b))*(.87+bizUp(b)/400)*coLift(b)*(1+(b.brand||0)/300)*Math.max(.04,1-Math.max(0,aiLag(p)-20)/30),mk=aiMarket(p)*p.aware*run;
  const A=aiPull(aiMine(p,2),aiRef(p),price),B=aiExp(aiMine(p,3)-aiRef(p,3),10)*Math.pow(aiFair()/Math.max(1,Math.min(price,bizPx(80))),.7)*(.4+p.trust/100);
  const ad=AI_ADS[p.ads||0],base=mk*A/(aiRest(b)+A)*(p.freeOn?1.12:1),paid=base*(p.freeOn?ad[2]:1);return{paid,biz:p.bizOn?mk*.2*B/(2.5+aiRivals(b).length+B):0,free:p.freeOn?base*4*ad[1]:0}}
-const aiOwn=p=>p.dcs.reduce((t,d)=>t+(d.left?0:AI.dc[d.k][1]*d.n),0),aiComing=p=>p.dcs.reduce((t,d)=>t+(d.left?AI.dc[d.k][1]*d.n:0),0);
+// A legacy block is split only once. Stable IDs keep confirmations tied to the right site.
+function aiSites(p){
+ if(p.dcs.some(d=>!d.id||d.n>1))p.dcs=p.dcs.flatMap(d=>Array.from({length:d.n||1},()=>({...d,n:1,id:uid()})));
+ return p.dcs
+}
+const siteArt=["job_warehouse","laptop_code","city_trees","tower"],siteSteps=["Better cooling","Expansion","New chips"],
+ siteLevel=d=>1+(d.cool?1:0)+(d.ex?1:0)+(d.chip?1:0),
+ siteCap=d=>Math.round(AI.dc[d.k][1]*(1+(d.cool?.1:0)+(d.ex?.5:0)+(d.chip?.3:0))),
+ sitePower=(b,d)=>siteCap(d)*aiPower(b)*(d.cool?.78:1),
+ sitePrice=(p,k)=>Math.round(AI.dc[k][1]*bizPx(AI.dc[k][2])*p.chip),
+ siteSale=d=>Math.floor(.45*(d.spent??AI.dc[d.k][1]*bizPx(AI.dc[d.k][2]))),
+ aiOwn=p=>aiSites(p).reduce((t,d)=>t+(d.left?0:siteCap(d)),0),aiComing=p=>aiSites(p).reduce((t,d)=>t+(d.left?siteCap(d):0),0);
+function siteQuote(b,d){
+ if(d.left||d.up||d.chip)return null;
+ const t=siteLevel(d)-1,next={...d,...[{cool:true},{ex:true},{chip:5}][t]};
+ return{d,t,next,cost:Math.round(sitePrice(b.play,d.k)*[.08,.35,.16][t]),gain:siteCap(next)-siteCap(d),power:sitePower(b,next)-sitePower(b,d)}
+}
+function siteYear(p,rows){
+ for(const d of aiSites(p)){
+  const name=AI.dc[d.k][0];
+  if(d.left&&!--d.left)rows.push(["Built",name]);
+  if(d.chip&&!--d.chip)rows.push([name,"Chips aged out · level 3"]);
+  if(d.up&&!--d.up.left){const t=d.up.t;Object.assign(d,[{cool:true},{ex:true},{chip:5}][t]);delete d.up;rows.push([name,siteSteps[t]+" installed"])}
+ }
+}
+function siteList(b,k){
+ const p=b.play,sites=aiSites(p).filter(d=>d.k===k),[name,cap]=AI.dc[k],art=siteArt[k],eligible=sites.filter(d=>siteQuote(b,d));
+ const sum=f=>sites.reduce((t,d)=>t+(d.left?0:f(d)),0);
+ return{title:name,html:card(null,il("In service",String(sum(()=>1)))+il("Capacity",aiN(sum(siteCap)))+il("Annual power",money(Math.round(sum(d=>sitePower(b,d))))))
+ +wRow("dc|"+k,"Build a new one",aiN(cap)+" users · "+money(sitePrice(p,k)),"home",art)
+ +(eligible.length?wRow("expand|all"+k,"Upgrade all","Next level for "+eligible.length+" · "+money(eligible.reduce((a,d)=>a+siteQuote(b,d).cost,0)),"wrench","maintenance_wrench"):"")
+ +sites.map((d,i)=>sec(name+" "+(i+1)+" · Level "+siteLevel(d))
+ +wRow("own|"+d.id,"Sell · "+money(siteSale(d)),aiN(siteCap(d))+" users · "+money(Math.round(sitePower(b,d)))+"/yr · "+(d.left?"Building · "+d.left+"y":d.up?"Upgrading · 1y":d.chip?"Online · chips "+d.chip+"y":"Online"),"home",art)
+ +(siteQuote(b,d)?wRow("expand|"+d.id,siteSteps[siteLevel(d)-1],"+"+aiN(siteQuote(b,d).gain)+" users · "+money(siteQuote(b,d).cost),"wrench","maintenance_wrench"):"")).join("")}
+}
 const aiDemand=(b,y)=>{const p=b.play,w=aiSum(p,aiW)||1;return(y.paid*aiMix(b).use+y.free*.07+y.biz*1.6+aiSeats(p)*1.6)*w*(1+.12*Math.max(0,aiLive(p).length-1))};
 const aiNeed=b=>aiDemand(b,{paid:b.play.subs,biz:b.play.biz,free:b.play.free});
 // Computing you can actually use: your own, less what training and new technology take, plus what you rent.
@@ -12357,7 +12391,7 @@ function aiNext(b,luck){const p=b.play,T=aiTarget(b),j=luck?ri(97,103)/100:1,lag
 const aiRent=b=>bizPx(AI.rent)*b.play.chip,aiPower=b=>bizPx(AI.power)*b.play.chip*(b.play.gpu?.85:1);
 // The research team and its tools cost what they cost, whether or not anybody is still paying you. A research lab of your own is extra.
 const aiUpkeep=(b,rev)=>Math.round((b.play.peak||0)*.06+Math.max(0,(b.play.peak||0)-rev)*.1),aiLabCost=b=>Math.round(aiK(b)*.06+bizHeads(b)*bizPx(1500));
-function aiMoney(b,y){const p=b.play,ads=aiAdPay(p,y.free),deals=aiDealPay(p),rev=(y.paid*aiMix(b).rev+y.biz*2*aiBizPrice(p))*12+ads+deals,rent=y.room.rent*aiRent(b)*(p.boss?1.12:1),power=aiOwn(p)*aiPower(b);return{rev,cogs:rent+power+rev*.1+aiUpkeep(b,rev)+(p.lab?aiLabCost(b):0)+aiPayroll(b),rent,power,ads,deals}}
+function aiMoney(b,y){const p=b.play,ads=aiAdPay(p,y.free),deals=aiDealPay(p),rev=(y.paid*aiMix(b).rev+y.biz*2*aiBizPrice(p))*12+ads+deals,rent=y.room.rent*aiRent(b)*(p.boss?1.12:1),power=aiSites(p).reduce((n,d)=>n+(d.left?0:sitePower(b,d)),0);return{rev,cogs:rent+power+rev*.1+aiUpkeep(b,rev)+(p.lab?aiLabCost(b):0)+aiPayroll(b),rent,power,ads,deals}}
 // What the model would cost to train today.
 const aiCost=(b,size,time=1,safe=1)=>Math.round(aiK(b)*AI.size[size][2]*(1+.1*Math.min(25,b.play.yr))*AI.time[time][3]*AI.safe[safe][1]);
 function aiSkillView(p,sk,d,par){
@@ -12495,7 +12529,7 @@ WAY.ai={bar:"trust",matters:"better models, the price, enough computing",goods:"
   aiAudience(p);aiYearExtra(b,x,rows);
   const top=aiTop(p);p.aware=Math.min(1,p.aware*(1.24-((p.ads||0)===2?.05:0)+Math.max(-.5,Math.min(.4,top?(aiMine(p,2)-aiRef(p))/30:-.5))+Math.max(0,b.brand||0)/400+(p.freeOn?.1:0))+.003);
   for(const m of p.models)if(m.st==="live"&&m.bye!=null&&m.bye<C().age){aiRetire(b,m);rows.push(["Shut down",aiName(m)])}
-  for(const d of p.dcs)if(d.left){d.left--;if(!d.left)rows.push(["Built",d.n+" × "+AI.dc[d.k][0].toLowerCase()])}
+  siteYear(p,rows);
   aiAdvance(b);
   aiTech(b,rows);
   // Rivals train, reprice, grow and trip over their own cables by themselves.
@@ -12533,8 +12567,12 @@ WAY.ai={bar:"trust",matters:"better models, the price, enough computing",goods:"
   if(id==="dc"){const need=aiNeed(b),R_=aiRoom(b,need),t=aiBusy(p);return{title:"Computing Power",html:card("What's using it",aiLoad(b).rows.map(x=>il(x[0],x[1])).join("")+il("In use",aiN(need))+traitBar(aiN(need)+" of "+aiN(R_.all),Math.min(100,Math.round(need/Math.max(1,R_.all)*100)),loadCol(need/Math.max(1,R_.all)),need>R_.all*1.005)+`<div class="muted">${aiFull(b)}</div>`)+(L=>L.length>1?card("Which models use it",L.map(x=>il(x[0],aiN(x[1]))).join("")):"")(aiLoad(b).models)+card("What you have",il("Your data centers",aiN(R_.own)+(t?" · some is training":""))+(aiComing(p)?il("Being built",aiN(aiComing(p))):"")+il("Rented now",aiN(R_.rent))
     +il("Rent, per user a year",money(Math.round(aiRent(b))))+il("Own, power per user a year",money(Math.round(aiPower(b))))+`<div class="muted">All counted in paying users. Too much and you pay for it anyway.</div>`)
    +wRow("boss","Operations Manager",p.boss?"Rents what you're short of, for 12% extra":"Not hired: you set the rent","id","job_executive")+(p.boss?"":wRow("rent","Rented Computing",aiN(p.rent)+" users · "+money(Math.round(p.rent*aiRent(b)))+" a year","coin","coins_stack"))
-   +sec("Build your own")+AI.dc.map(([n,cap,each,yrs],k)=>wRow("dc|"+k,n,"+"+aiN(cap)+" paying users · "+money(Math.round(cap*bizPx(each)*p.chip))+" to build, "+money(Math.round(cap*aiPower(b)))+" a year · "+yrs+" year"+(yrs>1?"s":""),"home","laptop_code")).join("")
-   +(p.dcs.length?sec("Yours")+p.dcs.map((d,n)=>wRow("own|"+n,d.n+" × "+AI.dc[d.k][0],d.left?"Ready in "+d.left+" year"+(d.left>1?"s":""):"Power "+money(Math.round(AI.dc[d.k][1]*d.n*aiPower(b)))+" a year","wrench","maintenance_wrench")).join(""):"")}}
+   +sec("Data centers")+AI.dc.map(([name,cap],k)=>{
+    const sites=aiSites(p).filter(d=>d.k===k),live=sites.filter(d=>!d.left);
+    return wGo("building:"+k,name+" · "+live.length+" online",(live.length?aiN(live.reduce((n,d)=>n+siteCap(d),0))+" users · "+money(Math.round(live.reduce((n,d)=>n+sitePower(b,d),0)))+"/yr":aiN(cap)+" users each · "+money(Math.round(cap*aiPower(b)))+"/yr each")+" · "+(sites.length-live.length)+" building","home",siteArt[k])
+   }).join("")}}
+  if(id==="building"&&AI.dc[+arg])return siteList(b,+arg);
+
   if(id==="boost")return{title:"Better Models",html:card(null,`<div class="muted">The data is chosen when you train. These help every run, and no skill can pass your lab's ceiling of ${p.tech}.</div>`)
     +wRow("star","Star Researcher",(p.stars||0)+" of 3 · "+money(aiStarPay(b))+"/yr + 10% signing · +"+[5,6,7.5][aiGrade(p)]+"% training","people","job_executive",{bar:Math.max(3,(p.stars||0)*33)})+((p.stars||0)?wRow("unstar","Let One Go","Stop paying their salary","exit","clipboard"):"")
     +wRow("chips","Newest Chips",p.gpu?p.gpu+" year"+(p.gpu>1?"s":"")+" before they're old":money(aiChipCost(b))+" · 3 years of 10% further runs and cheaper power","spark","laptop_code",{off:!!p.gpu})
@@ -12605,13 +12643,22 @@ WAY.ai={bar:"trust",matters:"better models, the price, enough computing",goods:"
   if(op==="rent")return bizAsk("Rented computing","Rent room for more users. Paid every year, gone when you stop.",[["Per user a year",money(Math.round(aiRent(b)))],["You need",aiN(aiNeed(b))]],[["Set it","pl_rentDo"],["Back","cancel"]],{form:[{id:"airent",type:"range",label:"Users to rent room for",each:0,min:0,max:Math.max(1e6,Math.round(aiNeed(b)*3),p.rent),step:1000,val:p.rent}]});
   if(op==="rentDo"){p.rent=Math.max(0,Math.round(+v.airent||0));return bizDone("Rented","Room for "+aiN(p.rent)+" users, "+money(Math.round(p.rent*aiRent(b)))+" a year.")}
   if(op==="dc"){const x=AI.dc[+a];if(!x)return bizNo("That isn't available.");const each=Math.round(x[1]*bizPx(x[2])*p.chip);return bizAsk(x[0],"Cheaper to run than renting, once it's built. It costs power every year, full or empty.",[["Each one",money(each)],["Room for",aiN(x[1])+" users"],["Power each, a year",money(Math.round(x[1]*aiPower(b)))],["Ready in",x[3]+" year"+(x[3]>1?"s":"")],wCash(b),...(b.capital<each?[["Short of money","The bank covers the rest"]]:[])],[["Build","pl_dcDo|"+a],["Never mind","cancel"]],{form:[{id:"ain",type:"range",label:"How many",each,min:1,max:Math.max(5,Math.min(50,Math.floor(b.capital/each))),val:1}]})}
-  if(op==="dcDo"){const x=AI.dc[+a];if(!x)return bizNo("That isn't available.");const n=wNum(v.ain,1,1000,1),cost=Math.round(x[1]*bizPx(x[2])*p.chip)*n;b.capital-=cost;const y=p.dcs.find(q=>q.k===+a&&q.left===x[3]);if(y)y.n+=n;else p.dcs.push({k:+a,n,left:x[3]});return bizDone("Ground broken",n+" × "+x[0].toLowerCase()+" for "+money(cost)+"."+(b.capital<0?" The bank charges 12% a year on what you owe.":""))}
-  if(op==="own"||op==="ownDo"){const x=p.dcs[+a];if(!x)return bizNo("You don't have that one.");const back=Math.round(AI.dc[x.k][1]*bizPx(AI.dc[x.k][2])*x.n*.45);if(op==="own")return bizAsk(x.n+" × "+AI.dc[x.k][0],"Sell it and you stop paying for its power.",[["Room for",aiN(AI.dc[x.k][1]*x.n)+" users"],["A buyer would pay",money(back)]],[["Sell","pl_ownDo|"+a],["Keep it","cancel"]]);p.dcs.splice(+a,1);b.capital+=back;return bizDone("Sold","It's somebody else's humming now. You got "+money(back)+".")}},
+  if(op==="dcDo"){const x=AI.dc[+a];if(!x)return bizNo("That isn't available.");const n=wNum(v.ain,1,1000,1),cost=Math.round(x[1]*bizPx(x[2])*p.chip)*n;b.capital-=cost;for(let i=0;i<n;i++)p.dcs.push({id:uid(),k:+a,n:1,left:x[3],spent:cost/n});return bizDone("Ground broken",n+" × "+x[0].toLowerCase()+" for "+money(cost)+"."+(b.capital<0?" The bank charges 12% a year on what you owe.":""))}
+  if(op==="expand"||op==="expandDo"){
+   const quotes=aiSites(p).filter(d=>a===d.id||a==="all"+d.k).map(d=>siteQuote(b,d)).filter(Boolean);
+   if(!quotes.length)return bizNo("No buildings are ready for another upgrade.");
+   const total=k=>Math.round(quotes.reduce((n,q)=>n+q[k],0)),cost=total("cost"),power=total("power");
+   if(op==="expand")return bizAsk(quotes.length===1?siteSteps[quotes[0].t]:"Upgrade "+quotes.length+" buildings",quotes.some(q=>q.t===2)?"Local chips last five years. Your company discount still applies.":"Sites stay online during installation.",[["Added capacity",aiN(total("gain"))],["Annual power",(power>0?"+":"")+money(power)],["Installation","1 year"],["Total",money(cost)],wCash(b)],[["Upgrade","pl_expandDo|"+a],["Never mind","cancel"]]);
+   const no=wBuy(b,cost);if(no)return no;
+   for(const {d,t} of quotes)d.up={t,left:1};
+   return bizDone("Upgrades ordered",money(cost)+" paid. Room for "+aiN(total("gain"))+" more users next year.")
+  }
+  if(op==="own"||op==="ownDo"){const x=aiSites(p).find(d=>d.id===a);if(!x)return bizNo("You don't have that one.");const back=siteSale(x);if(op==="own")return bizAsk(x.n+" × "+AI.dc[x.k][0],"Sell it and you stop paying for its power.",[["Room for",aiN(siteCap(x))+" users"],["A buyer would pay",money(back)]],[["Sell","pl_ownDo|"+a],["Keep it","cancel"]]);p.dcs.splice(p.dcs.indexOf(x),1);b.capital+=back;return bizDone("Sold","It's somebody else's humming now. You got "+money(back)+".")}},
  first(b){const p=b.play;if(p.scandal){const m=p.models.find(x=>x.id===p.scandal);p.scandal=null;if(m&&m.st!=="off"){p.star=aiName(m);bizPrompt(bizPrompts().find(x=>x.id==="way_!ai_0"));p.star=null;return true}}
   if(p.ask){const m=p.models.find(x=>x.id===p.ask),top=aiTop(p);p.ask=null;if(m&&m.st==="ready"){queueP({kind:"bizev",ctx:{id:"aiswap",m:m.id},cat:"Business",title:aiName(m)+" is ready",tone:m.flop?"no":"yes",text:(m.flop?"Training went badly. ":"Training is done. ")+"What happens to it?",rows:aiVs(b,m,top),choices:top?opts(aiLive(p).length>1?"Replace your best one":"Replace the old one",aiLive(p).length>1?"Run it with the others":"Run both","Keep it back"):opts("Release it","Keep it back")});return true}}return false},
  words:b=>{const p=b.play;return{model:p?.star||(p&&aiTop(p)?aiName(aiTop(p)):"your model")}},
  fx(b,e){const p=b.play,all=(m,n)=>{if(m)m.sk=m.sk.map(x=>Math.max(5,Math.min(p.tech,x+n)))};if(e.viral)p.aware=Math.min(1,p.aware*1.6+.02);if(e.short)p.chip=1.45;if(e.cheap)p.chip=.75;if(e.flee){p.subs*=.88;p.biz*=.82;p.free*=.9}if(e.dumber)all(aiTop(p),-4);if(e.halt){const m=aiBusy(p);if(m)m.left++}},
- bars:b=>({"Public trust":b.play.trust}),nudge:(b,n)=>{b.play.trust=clamp(b.play.trust+n)},assets:b=>b.play.dcs.reduce((t,d)=>t+AI.dc[d.k][1]*bizPx(AI.dc[d.k][2])*d.n*.45,0),
+ bars:b=>({"Public trust":b.play.trust}),nudge:(b,n)=>{b.play.trust=clamp(b.play.trust+n)},assets:b=>aiSites(b.play).reduce((t,d)=>t+siteSale(d),0),
  tip(b){const p=b.play,need=aiNeed(b),lag=aiLag(p);return!aiTop(p)?"You have nothing out. Release a model.":aiRoom(b,need).all<need*.95?"People are waiting in line. Rent or build more computing.":p.tech<p.ceil?"There's been a breakthrough. Adopt it before you train again.":lag>6&&!aiBusy(p)?"Your model is falling behind. Train its successor.":aiOwn(p)<need*.4&&need>1e6?"You rent most of your computing. Owning it is far cheaper.":aiValue(p)>1.4?"Your plans cost more than the others' for the same usage. The model had better be worth it.":"Keep the next model coming."},
  dev:{ready:["A new model, ready now",b=>{const m=aiMake(b,{size:2,focus:0,time:0,safe:2,pts:[2,2,2,2,2,2],parent:aiTop(b.play)?.id});return aiName(m)+" is ready, average skill "+aiAvg(m.sk)+"."}],big:["10 million subscribers",b=>{const p=b.play;p.subs=1e7;p.free=p.freeOn?4e7:0;p.aware=1;return"10M pay every month."}],dc:["A data campus, built",b=>{b.play.dcs.push({k:2,n:1,left:0});return"Room for 15M users."}],leap:["A breakthrough next year",b=>{b.play.next=b.play.yr+1;return"Next year raises the ceiling."}],behind:["Rivals leap ahead",b=>{const p=b.play;p.ceil+=20;for(const r of p.riv){r.tech=p.ceil;r.sk=r.sk.map(x=>x+20)}return"Every rival is 20 points better."}],scandal:["Scandal next year",b=>{b.play.scandal=aiTop(b.play)?.id;return"Next year your model says something terrible."}]}};
 wayAdd("ai","ai",{matters:"better models, the price, enough computing",prod:["the model","the app"],things:"the model",gear:{},shop:"The lab"});
@@ -15683,7 +15730,7 @@ document.addEventListener("touchend",ev=>{if(!ui.riot||!riotTouch)return;const t
 
 // A phone can keep an old copy of the game open for days. Coming back to it asks the website for the newest build and reloads if there is one.
 // BUILD is filled in by build.py. The life is saved first, and nothing happens in the middle of a game, an exam or setting up a new life.
-const BUILD="598cd3ecdb0d";
+const BUILD="c95a5539766a";
 async function freshen(){if(!BUILD||!/^http/.test(location.protocol)||document.hidden||ui.freshing)return;ui.freshing=true;
  try{const r=await fetch("version.txt?"+Date.now(),{cache:"no-store"}),v=r.ok?(await r.text()).trim():"",busy=ui.setup||ui.blank||ui.casino||ui.race||ui.riot||ui.exam||ui.emi||ui.busy||/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName||"");
   // One try per version, so a half-finished deploy can never cause a loop.

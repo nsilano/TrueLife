@@ -30,3 +30,5 @@ Swift is level with web `414c60b` (batches 1 to 6).
 - Skill bars compare each skill to its strongest rival with a named marker, verdict and shared technology ceiling.
 
 - Parallel runs share researchers and capacity. Rush jobs use one slot for the year. Better releases can teach each unfinished model once, up to three points without relaying boosts.
+
+- Four facility pages split existing groups without changing capacity. Upgrade cooling, expand or install five-year chips. Sale value excludes upgrades and tracks original construction cost.

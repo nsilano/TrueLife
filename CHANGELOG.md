@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-29 by ChatGPT · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- Web: Four facility pages split existing groups without changing capacity. Upgrade cooling, expand or install five-year chips. Sale value excludes upgrades and tracks original construction cost.
 - Web: Parallel runs share researchers and capacity. Rush jobs use one slot for the year. Better releases can teach each unfinished model once, up to three points without relaying boosts.
 - Web: Skill bars compare each skill to its strongest rival with a named marker, verdict and shared technology ceiling.
 - Web: Older live models retain loyal users and migrate annually. Store loyalty, core, shareYear, releaseYear and users lazily. Keep blended billing unchanged and reconcile per-model computing.
@@ -37,7 +38,7 @@ The owner asked for all of these on 2026-12-29. Build in this order, one push ea
 5. Done on web: Persist distinct model audiences
 6. Done on web: Show AI skill gaps and rival markers
 7. Done on web: Train two models or three with a lab
-8. **Data center menus and upgrades.** Computing Power page: one row per type (Server hall, Data center, Data campus, Gigawatt campus) with how many owned, users covered, yearly cost, being built. Tapping a type opens its page: each building with capacity, yearly cost, upgrade level, status, a "Build a new one" row, and close/sell. A few upgrade levels per building (newer chips, better cooling, expansion), each saying users added, cost, power change and time; usually cheaper or faster than building, up to a limit; new chips age; don't charge twice with the company-wide newest chips. "Upgrade all" per type with total cost before confirming. Player may name buildings if cheap to do. Old buildings become level 1 with the same capacity and cost. Fitting icons per type. Test upgrade-then-sell exploits, old saves, 20+ buildings on a phone. Suggested shape: one record per building `{id,k,left,ex,cool,chip,up:{t,left},spent,name}` instead of `{k,n,left}`, split old `n>1` on load.
+8. Done on web: Manage individual data centers and bulk upgrades
 9. Run the full test set once at the end.
 
 Older open items: riot mini-game; replace placeholder car, plane and app names before release; `main` is only merged after ChatGPT's review and the owner's yes.
@@ -57,6 +58,16 @@ Older open items: riot mini-game; replace placeholder car, plane and app names b
 - One dismiss button per popup. Children appear only in Relationships. Other games' screenshots are layout references only; all text and art original.
 
 ## [Unreleased]
+
+### Changed (Manage individual data centers and bulk upgrades) – 2026-12-28, ChatGPT
+**What the owner asked for:** Manage individual data centers and bulk upgrades
+**What changed for the player:** Four facility pages split existing groups without changing capacity. Upgrade cooling, expand or install five-year chips. Sale value excludes upgrades and tracks original construction cost.
+**How it works (code):** web/src/work.js business simulation and menus. Four facility pages split existing groups without changing capacity. Upgrade cooling, expand or install five-year chips. Sale value excludes upgrades and tracks original construction cost.
+**Web ↔ Swift parity:** Web only, iPhone on hold.
+**Tests:** Simulated 23 old buildings, bulk upgrades, aging and sale. At 375×667 tested building and upgrading 23 sites.
+**Files touched:** CHANGELOG.md, IPHONE_BACKLOG.md, web/dist/index.html, web/dist/version.txt, web/src/work.js, web/test/ai_company.js, web/test/company_balance.js
+**Not done / follow-ups:** Swift deferred. See remaining priorities above.
+
 
 ### Changed (Train two models or three with a lab) – 2026-12-28, ChatGPT
 **What the owner asked for:** Train two models or three with a lab

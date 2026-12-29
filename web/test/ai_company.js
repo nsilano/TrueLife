@@ -62,8 +62,9 @@ await ev("const b=mkco(),p=b.play;p.subs=3e6;p.aware=1;for(let i=1;i<12;i++)p.pl
 await tap("pl_work");ok("business customers can be switched on",await ev("C().biz.play.bizOn&&aiTarget(C().biz).biz>0"));
 ok("a company saved with a price and a Pro plan keeps both",await ev(`(()=>{const b=mkco(),p=b.play;delete p.plans;p.price=25;p.pro=true;aiPlanFix(p);return p.plans.length===2&&p.plans[0].price===25&&p.plans[1].price===bizPx(200)&&p.plans[1].use===6&&!("pro"in p)&&p.price===25})()`));
 // Computing.
-await ev("mkco()");await home();await tap("bizway|dc");await shot("dc");await tap("pl_dc|1");await fits("build a data center");await press("pl_dcDo|1");ok("a data center takes money and a year",await ev("aiOwn(C().biz.play)===0&&aiComing(C().biz.play)===2e6"));
+await ev("mkco()");await home();await tap("bizway|dc");await shot("dc");await tap("bizway|building:1");await tap("pl_dc|1");await fits("build a data center");await press("pl_dcDo|1");ok("a data center takes money and a year",await ev("aiOwn(C().biz.play)===0&&aiComing(C().biz.play)===2e6"));
 await ev("year()");ok("then it works",await ev("aiOwn(C().biz.play)===2e6"));
+await ev("C().biz.play.dcs=[{n:23,k:0,left:0}];C().biz.capital=5e9");await home();await tap("bizway|dc");await tap("bizway|building:0");ok("23 buildings fit phone width",await p.evaluate(()=>document.getElementById("pgbody").scrollWidth<=375));await tap("pl_expand|all0");await fits("upgrade all");await press("pl_expandDo|all0");ok("23 upgrades pending",await ev("C().biz.play.dcs.filter(d=>d.up).length===23"));
 ok("too little computing loses people",await ev(`(()=>{const b=mkco(),p=b.play;p.boss=false;p.rent=0;p.subs=1e6;const y=aiNext(b);return y.lost>.5&&y.paid<1e6*.8})()`));
 ok("too much costs money anyway",await ev(`(()=>{const b=mkco(),p=b.play,a=aiMoney(b,aiNext(b)).cogs;p.dcs=[{k:2,n:1,left:0}];return aiMoney(b,aiNext(b)).cogs>a+1e8})()`));
 // Technology and the rivals.
