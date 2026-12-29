@@ -28,3 +28,5 @@ Swift is level with web `414c60b` (batches 1 to 6).
 - Older live models retain loyal users and migrate annually. Store loyalty, core, shareYear, releaseYear and users lazily. Keep blended billing unchanged and reconcile per-model computing.
 
 - Skill bars compare each skill to its strongest rival with a named marker, verdict and shared technology ceiling.
+
+- Parallel runs share researchers and capacity. Rush jobs use one slot for the year. Better releases can teach each unfinished model once, up to three points without relaying boosts.

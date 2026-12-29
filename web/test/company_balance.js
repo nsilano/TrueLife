@@ -25,4 +25,19 @@ const mkco=(cash=5e8)=>{const c=C();c.country="United States";c.age=35;c.prison=
  p.yr++;p.subs*=2;aiAudience(p);assert(p.models.slice(0,-1).every((m,i)=>m.users<old[i]));
  assert.equal(p.models.reduce((n,m)=>n+m.users,0),p.subs);const used=aiLoad(b);assert(Math.abs(used.models.reduce((n,m)=>n+m[1],0)-used.need)<.001);
 }
+{
+ for(const count of [1,2,3]){
+  const b=mkco(),p=b.play;p.lab=count===3;p.rent=1e9;
+  for(let yr=0;yr<10;yr++){
+   while(aiRuns(p).length<count)aiMake(b,{parent:aiTop(p).id,size:2,time:1,safe:1,pts:[2,2,2,2,2,2]});
+   assert.equal(aiMaxed(p),count>1);aiAdvance(b);
+   for(const m of p.models.filter(m=>m.st==="ready"))if(aiAvg(m.sk)>aiAvg(aiTop(p).sk))aiRelease(b,m,false);else m.st="off";
+   assert(aiAvg(aiTop(p).sk)<=p.tech)
+  }
+  console.log(count,"slots after ten years",aiAvg(aiTop(p).sk),p.models.length-1,"started")
+ }
+ const b=mkco(),p=b.play,t={...aiTop(p),id:"old",st:"training",left:2,sk:Array(6).fill(10)};p.models.push(t);
+ const drop=(v,shared)=>{const m={...aiTop(p),id:uid(),releasedBefore:false,sk:Array(6).fill(v),shared};p.models.push(m);aiRelease(b,m,true)};
+ drop(40,true);assert.equal(t.sk[0],10);drop(40,false);drop(50,false);assert.equal(t.sk[0],13);aiAdvance(b);assert.equal(t.left,1)
+}
 `,ctx);
