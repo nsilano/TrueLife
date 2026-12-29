@@ -6774,10 +6774,30 @@ const aiFair=()=>bizPx(20),aiRivals=b=>b.play.riv.filter((r,k)=>!b.riv?.[k]||!co
 const aiScore=(p,sk,w)=>aiSeg(sk,w)+sk.reduce((t,x,i)=>t+(p.riv.every(r=>x>r.sk[i]+2)?AI.skill[i][w]*6:0),0);
 // How much each rival pulls, against the average of them. Somebody who uses none of it counts too.
 const aiRef=(p,w=2)=>p.riv.reduce((t,r)=>t+aiSeg(r.sk,w),0)/p.riv.length,aiExp=(x,y)=>Math.exp(Math.max(-60,Math.min(40,x))/y),aiPull=(s,ref,price)=>aiExp(s-ref,12)*Math.pow(aiFair()/Math.max(1,price),1.7);
-const aiRest=b=>2.5+aiRivals(b).reduce((t,r)=>t+aiPull(aiSeg(r.sk,2),aiRef(b.play),r.price)*r.hype,0),aiMarket=p=>Math.min(1.2e9,9e7*Math.pow(1.18,p.yr));
+const aiRest=b=>2.5+aiRivals(b).reduce((t,r)=>t+aiPull(aiSeg(r.sk,2),aiRef(b.play),r.price)*r.hype,0),aiMarket=p=>Math.min(1.2e9,9e7*Math.pow(1.18,p.yr))+Math.max(0,p.yr-16)*6e6;
 // The best your live models manage for one kind of customer.
 const aiMine=(p,w)=>Math.max(0,...aiLive(p).map(m=>aiScore(p,m.sk,w)));
-const aiRivalSubs=(b,r)=>Math.round((b.play.fresh?Math.min(1,.002*Math.pow(1.7,b.play.yr)):1)*aiMarket(b.play)*aiPull(aiSeg(r.sk,2),aiRef(b.play),r.price)*r.hype/(aiRest(b)+(aiTop(b.play)?aiPull(aiMine(b.play,2),aiRef(b.play),b.play.price)*b.play.aware:0)));
+// Pay accounts share one market. Free traffic and separately contracted seats stay outside it.
+function aiPool(b){
+ const p=b.play,L=aiRivals(b),mine=Math.round(p.subs+p.biz),total=Math.max(mine,Math.round(aiMarket(p))),rest=total-mine;
+ const weights=L.map(r=>Math.max(.001,aiPull(aiSeg(r.sk,2),aiRef(p),r.price)*r.hype)),sum=weights.reduce((a,x)=>a+x,0),prev=L.reduce((a,r)=>a+(r.accounts||0),0);
+ let left=rest;return L.map((r,i)=>{const share=weights[i]/sum,n=i===L.length-1?left:Math.min(left,Math.round(rest*(prev?r.accounts/prev||0:share)));left-=n;return{r,n,share}})
+}
+const aiRivalSubs=(b,r)=>aiPool(b).find(x=>x.r===r)?.n||0;
+function aiSwitch(b,x){
+ const p=b.play,L=aiPool(b),old=Math.round(p.subs+p.biz),total=Math.max(old,Math.round(aiMarket({...p,yr:p.yr+1}))),growth=total-Math.max(old,Math.round(aiMarket(p)));
+ const next=Math.min(total,Math.round(x.paid+x.biz)),gain=next-old;
+ // New demand is allocated first. Existing customers account for the remaining movement.
+ const newcomers=Math.min(Math.max(0,gain),Math.round(growth*next/total)),swap=gain-newcomers;
+ let left=total-next,remaining=swap;
+ L.forEach(({r,n,share},i)=>{
+  const last=i===L.length-1,move=last?remaining:Math.trunc(swap*(swap>0?n/Math.max(1,aiMarket(p)-old):share));
+  const count=last?left:Math.min(left,Math.max(0,Math.round(n-move+(growth-newcomers)*share)));
+  remaining-=move;left-=count;r.accounts=count;r.delta=count-n;r.switched=move;
+  if(move>n*.04&&ch(.3)){if(ch(.5))r.price=Math.max(bizPx(4),Math.round(r.price*.9));else{r.ver++;r.sk=r.sk.map(v=>Math.min(p.ceil,v+2))}}
+ });
+ p.delta=gain;p.limit=x.lost>.02?"Computing is limiting growth":bizHeads(b)<bizNeed(b)?"Short of staff":"";
+}
 // How many points behind the best rival you are, with whichever crowd you're closest with.
 const aiLag=p=>Math.round(Math.min(...[2,3].map(w=>Math.max(...p.riv.map(r=>aiSeg(r.sk,w)))-aiMine(p,w))));
 // The player's own paid plans. use: how much of the basic plan's usage it allows, 0 for unlimited. p.price is the cheapest of them.
@@ -6817,8 +6837,10 @@ function aiRoom(b,need){const p=b.play,t=aiBusy(p),own=aiOwn(p)*(t?1-AI.size[t.s
 // Next year: people move part of the way to where they'd like to be. They leave faster than they come, and fastest when you're far behind.
 // A year only moves so many people: at most half as many again (double while the company is small or has just put out a new model), or about a fifth fewer.
 function aiNext(b,luck){const p=b.play,T=aiTarget(b),j=luck?ri(97,103)/100:1,lag=aiLag(p),late=Math.max(0,Math.min(.1,(lag-8)/100)),fresh=aiTop(p)&&C().age-aiTop(p).born<=1,
- most=p.subs<1e6?2:fresh?1.7:1.35,move=(was,to)=>{const x=was+(to*j-was)*(to>was?.45:.3+late);return was>0?Math.max(was*(.84-late),Math.min(was*most,x)):x};
- let paid=move(p.subs,T.paid),biz=move(p.biz,T.biz),free=T.free?move(p.free,T.free):0;const need=aiDemand(b,{paid,biz,free}),room=aiRoom(b,need),lost=need>1&&room.all<need*.97?1-room.all/need:0;
+ most=()=>p.subs<1e6?2:edge?1.95:fresh?1.7:1.35,move=(was,to)=>{const x=was+(to*j-was)*(to>was?.45:.3+late);return was>0?Math.max(was*(.84-late),Math.min(was*most(),x)):x};
+ const rivals=aiRivals(b),edge=aiTop(p)&&rivals.length&&aiLag(p)<-4&&p.price<Math.min(...rivals.map(r=>r.price)),service=Math.min(1,bizHeads(b)/Math.max(1,bizNeed(b)))*(.5+bizUp(b)/200)*(.5+p.trust/200);
+ const pull=edge&&p.subs>0?aiMarket(p)*.65*service*Math.min(1,.25+p.aware*3):0;
+ let paid=move(p.subs,Math.max(pull,T.paid)),biz=move(p.biz,T.biz),free=T.free?move(p.free,T.free):0;const scale=Math.min(1,aiMarket(p)/Math.max(1,paid+biz));paid*=scale;biz*=scale;const need=aiDemand(b,{paid,biz,free}),room=aiRoom(b,need),lost=need>1&&room.all<need*.97?1-room.all/need:0;
  paid*=1-lost*.45;biz*=1-lost*.6;free*=1-lost*.45;return{paid,biz,free,need,room,lost}}
 const aiRent=b=>bizPx(AI.rent)*b.play.chip,aiPower=b=>bizPx(AI.power)*b.play.chip*(b.play.gpu?.85:1);
 // The research team and its tools cost what they cost, whether or not anybody is still paying you. A research lab of your own is extra.
@@ -6937,7 +6959,7 @@ WAY.ai={bar:"trust",matters:"better models, the price, enough computing",goods:"
  stale:b=>!b.play.models,carry(b,old){const n=Math.pow((old.users||30)/100,1.7)*5e7*Math.pow(Math.max(1,b.locs),.9),p=b.play,q=Math.min(10,Object.values(old.feat||{}).reduce((t,x)=>t+x,0));b.locs=1;p.yr=Math.min(12,b.years||0);p.ceil=p.tech=60+p.yr*4;p.next=p.yr+ri(2,4);
   for(const r of p.riv){r.tech=p.tech;r.sk=r.k.map(x=>Math.round(p.tech*x*.9))}aiLevel(p,.94+q*.012);p.subs=n*.2;p.free=n*.8;p.aware=Math.min(1,.05+n/3e8);aiKeep(b)},
  sum(b,M,luck){const y=aiNext(b,luck),m=aiMoney(b,y),p=b.play;if(luck)p.y=y;return{rev:m.rev,cogs:m.cogs,rows:[["Subscribers",aiN(y.paid)+(y.biz+aiSeats(p)>=1?" + "+aiN(y.biz+aiSeats(p))+" at work":"")],...(m.ads?[["From ads",money(m.ads)]]:[]),...(m.deals?[["From company deals",money(m.deals)]]:[]),y.lost>.03?["Turned away",wPct(y.lost)+" of the demand"]:["Computing",money(Math.round(m.rent+m.power))]]}},
- turn(b,M,y,rows){const p=b.play,x=p.y||aiNext(b),was=p.subs;p.subs=x.paid;p.biz=x.biz;p.free=x.free;p.y=null;p.yr++;p.adopting=0;p.peak=Math.max(y.rev,(p.peak||0)*.97);
+ turn(b,M,y,rows){const p=b.play,x=p.y||aiNext(b),was=p.subs;aiSwitch(b,x);p.subs=x.paid;p.biz=x.biz;p.free=x.free;p.y=null;p.yr++;p.adopting=0;p.peak=Math.max(y.rev,(p.peak||0)*.97);
   if(x.lost>.02){const k=x.lost>.05?Math.round(x.lost*30):0,n=aiN(x.paid*x.lost/Math.max(.05,1-x.lost));if(k){bizBrand(b,-k);p.trust=clamp(p.trust-Math.round(x.lost*15));rows.push(["Slow and down","Not enough computing"])}
    tell("biz",b.name+" didn't have enough computing and turned away about "+n+" people.",{h:"Turned away",rep:1,p:62,tone:"no",rows:[["Turned away",n+" people"],...(k?[["Reputation","−"+k]]:[])]})}
   {const t=aiTop(p);if(t&&C().age-t.born<=1&&p.subs>was*1.03)rows.unshift([aiName(t),"Brought in "+aiN(p.subs-was)+" paying users"])}
@@ -7001,8 +7023,8 @@ WAY.ai={bar:"trust",matters:"better models, the price, enough computing",goods:"
     +AI_CLIENTS.map(([n,what,i,seats],k)=>{const d=(p.deals||[]).find(x=>x.k===k),m=aiTop(p);return wRow("deal|"+k,n,d?"Signed · "+money(d.seats*d.price*12)+" a year · "+d.yrs+" year"+(d.yrs>1?"s":"")+" left":cap(what)+" · "+aiN(seats)+" staff · "+(p.subs<seats?"wants a lab with "+aiN(seats)+" paying users":"wants "+wLow(AI.skill[i][0])+": you "+(m?m.sk[i]:0)+", rival "+aiBest(p,i)),"people","tl26_160",d?{bar:100}:{})}).join("")};
   if(id==="tech")return{title:"Technology",html:card(null,il("Today's ceiling",String(p.ceil))+il("Your lab's ceiling",String(p.tech))+il("Best rival, average",String(aiBest(p)))+il("Your best, average",String(aiTop(p)?aiAvg(aiTop(p).sk):0))+`<div class="muted">No skill can go past your lab's ceiling. Breakthroughs raise it every few years.</div>`)
     +(p.tech<p.ceil?wRow("adopt","Adopt the Breakthrough",money(aiAdoptCost(b))+" · ties up computing","spark","brain"):"")+wRow("lab","Research Lab: "+(p.lab?"open":"closed"),money(aiLabCost(b))+" a year · you might get there first","brain","laptop_code")}
-  if(id==="market")return{title:"The Competition",html:card(null,`<div class="muted">People weigh the price against the skills they care about.</div>`)+[{co:b.name,fam:aiTop(p)?aiName(aiTop(p)):"Nothing out",price:p.price,sk:aiTop(p)?.sk,you:1},...p.riv].map(r=>{const mine=!r.you&&!aiRivals(b).includes(r),sk=r.sk||[0,0,0,0,0,0],best=sk.map((x,i)=>[x,i]).sort((x,y)=>y[0]-x[0]);
-    return card(r.you?"You":r.co,il("Model",r.you?r.fam:r.fam+" "+r.ver)+il("Price a month",money(r.price))+il("Average skill",String(aiAvg(sk)))+il("Best at",r.sk?AI.skill[best[0][1]][0]+" "+Math.round(best[0][0]):"Nothing yet")+il("Subscribers",mine?"Yours now":aiN(r.you?p.subs:aiRivalSubs(b,r))))}).join("")};
+  if(id==="market")return{title:"The Competition",html:card(null,`<div class="muted">Paying and business accounts · ${p.limit||"Quality, price and service affect switching."}</div>`)+[{co:b.name,fam:aiTop(p)?aiName(aiTop(p)):"Nothing out",price:p.price,sk:aiTop(p)?.sk,you:1},...p.riv].map(r=>{const mine=!r.you&&!aiRivals(b).includes(r),sk=r.sk||[0,0,0,0,0,0],best=sk.map((x,i)=>[x,i]).sort((x,y)=>y[0]-x[0]);
+    return card(r.you?"You":r.co,(!mine&&r.switched?il(r.switched>0?"Switched to you":"Switched to them",aiN(Math.abs(r.switched))):"")+il("Model",r.you?r.fam:r.fam+" "+r.ver)+il("Price a month",money(r.price))+il("Average skill",String(aiAvg(sk)))+il("Best at",r.sk?AI.skill[best[0][1]][0]+" "+Math.round(best[0][0]):"Nothing yet")+il("Subscribers",mine?"Yours now":aiN(r.you?p.subs+p.biz:aiRivalSubs(b,r))+(mine?"":" · "+signed((r.you?p:r).delta||0))))}).join("")};
   if(id==="old")return{title:"Retired Models",html:p.models.filter(m=>m.st==="off").reverse().map(m=>wGo("model:"+m.id,aiName(m),"Average "+aiAvg(m.sk)+(m.end!=null?m.end>=18?" · shut down at "+m.end:" · shut down before your time":" · never released"),"doc","clipboard")).join("")||card(null,"Nothing here yet. Models you shut down are kept here, and can be brought back.")}},
  act(b,op,a,v){const p=b.play,m=p.models.find(x=>x.id===a),d=p.draft,quiet=R("",false);
   if(op==="pt"){if(!d)return quiet;const i=wNum(a,0,5,0),left=AI.points-d.pts.reduce((t,x)=>t+x,0);d.pts[i]=d.pts[i]<AI.most&&left>0?d.pts[i]+1:0;return quiet}

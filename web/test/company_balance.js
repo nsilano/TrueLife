@@ -12,4 +12,10 @@ const mkco=(cash=5e8)=>{const c=C();c.country="United States";c.age=35;c.prison=
  const ten=limit=>{b.up=100;let spent=0;for(let i=0;i<10;i++){b.up=Math.max(0,b.up-wearLoss(b.up));if(b.up<=limit||i===9)while(b.up<100){const q=upkeepQuote(b,g);spent+=q.cost;b.up+=q.gain}}return spent};
  console.log("10 years maintained / neglected",ten(99),ten(30));assert(ten(99)<ten(30));
 }
+{
+ const b=mkco(),p=b.play;Object.assign(p,{subs:1.3e6,biz:3.5e6,bizOn:true,aware:.5,trust:95,price:5,rent:5e9});b.up=95;b.brand=90;aiTop(p).sk.fill(60);p.plans=[{id:"test",name:"Plus",price:5,use:1}];
+ let lead=0;for(let i=1;i<=15;i++){let x=aiNext(b);aiSwitch(b,x);p.yr++;p.subs=x.paid;p.biz=x.biz;
+ const L=aiPool(b);assert.equal(Math.round(p.subs+p.biz)+L.reduce((n,t)=>n+t.n,0),Math.round(aiMarket(p)));if(!lead&&p.subs+p.biz>Math.max(...L.map(t=>t.n)))lead=i}
+ console.log("Years to lead",lead);assert(lead);
+}
 `,ctx);

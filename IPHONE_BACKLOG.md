@@ -22,3 +22,5 @@ Swift is level with web `414c60b` (batches 1 to 6).
 - Annual researcher bands $820k/$1.12M/$1.47M adjusted for demand and time, 10% signing bonus, legacy hires at middle grade. Chips, lab, adoption, training and feedback use resources instead of sales. Non-rushed successor failures lose 6 instead of 14 points to limit extreme lag.
 
 - Upkeep shows exact cost and gain up to 35. Wear accelerates from 4 to 22 points. Fleet repairs and ride safety prices follow wear. No charge at full condition.
+
+- AI companies share the growing paid and workplace market. Track changes and net switching, service and capacity limits, rival discounts and rushed releases.

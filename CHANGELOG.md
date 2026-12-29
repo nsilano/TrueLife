@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-29 by ChatGPT · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- Web: AI companies share the growing paid and workplace market. Track changes and net switching, service and capacity limits, rival discounts and rushed releases.
 - Web: Upkeep shows exact cost and gain up to 35. Wear accelerates from 4 to 22 points. Fleet repairs and ride safety prices follow wear. No charge at full condition.
 - Web: Annual researcher bands $820k/$1.12M/$1.47M adjusted for demand and time, 10% signing bonus, legacy hires at middle grade. Chips, lab, adoption, training and feedback use resources instead of sales. Non-rushed successor failures lose 6 instead of 14 points to limit extreme lag.
 - Over computing or warehouse room: red pulsing bar, a warning on the company page, a popup before the year, and news (web only).
@@ -29,7 +30,7 @@ The owner asked for all of these on 2026-12-29. Build in this order, one push ea
 1. ~~Computing warning~~ Done and live 2026-12-29 (`bizOver`, test `capacity.js`).
 2. Done on web: Price AI researchers and model work by skill and resources
 3. Done on web: Scale upkeep and repairs with wear
-4. **Customers move between companies.** The owner has better and cheaper models but rivals keep more subscribers. Each year compare quality, value for money, reputation and service; some of every company's customers switch to the better offer. Clearly better and cheaper overtakes a bigger rival within a few years; a slight edge moves people slowly; gradual moves, no wild jumps. It works against the player too, and neglect still loses. Player plus rivals add up to the market, which keeps growing for AI. Check for: rivals growing on their own track whatever the player does, size capped by computing or staff (say so), a fame or size advantage that is too strong. Rivals screen: each rival's subscribers and this year's change, quality and price beside the player's, and where people went ("1.2M switched to you from X"). Losing rivals sometimes cut prices or rush a model. Test on a company with about 1.3M paying plus 3.5M business accounts, best model, lower prices. Report how long overtaking takes.
+4. Done on web: Move paid customers between AI rivals
 5. **Users per model.** Older models all show the same count (6.7M each). Newest keeps the biggest share; each older one has its own share from age, quality, strengths and a random part picked once and saved (no reshuffle on reopening). After a release people move over across a few years; old models shrink toward a small loyal group and never grow for no reason. Users and computing per model add up exactly to the totals; totals and money don't change. Old saves get shares on load near today's figures.
 6. **Easier skill card.** "85 · rival 79 · top 98" is unclear. One bar per skill filled to the player's score with a mark for the best rival; short verdict on the right ("6 ahead" green, "Even" neutral, "4 behind" red); rival's name on tap or under the bar; today's limit as the bar's end or a faint mark with one line for the card ("Best possible today: 98. This goes up as technology improves."); one summary line on top ("Ahead of every rival in 6 of 6 skills. Closest: Coding, 1 ahead."). Same style on training, successor comparison, choosing what to train and the rivals screen. No number changes. Fit 375×667.
 7. **Train more than one model.** 2 at once for every AI company, a third slot with the research lab (or a clear size milestone), never more than 3. The train row shows "1 of 2 in training" and how to get the third. Replaces the one-in-training block and one-run-a-year rule. Each run takes a big share of computing next to what users need (show it on the same colored bar before starting; several are slower without capacity). Star researchers and training staff are split between runs. Gains depend on time, computing and people, not only cash; nothing passes today's best possible score. Shared technology: when a model is released, others still in training get a one-time boost toward its best skills and the next model starts from the best released one; a model gets the boost once, only from a better release, and a boost never passes on a boost it received. Test the strongest abuse with 3 slots (quick small models feeding a big one), that 3 runs with lots of cash don't beat focused play by much, small companies still compete, and old saves with a run in progress. Report 1, 2 and 3 runs over ten years.
@@ -53,6 +54,16 @@ Older open items: riot mini-game; replace placeholder car, plane and app names b
 - One dismiss button per popup. Children appear only in Relationships. Other games' screenshots are layout references only; all text and art original.
 
 ## [Unreleased]
+
+### Changed (Move paid customers between AI rivals) – 2026-12-28, ChatGPT
+**What the owner asked for:** Move paid customers between AI rivals
+**What changed for the player:** AI companies share the growing paid and workplace market. Track changes and net switching, service and capacity limits, rival discounts and rushed releases.
+**How it works (code):** web/src/work.js business simulation and menus. AI companies share the growing paid and workplace market. Track changes and net switching, service and capacity limits, rival discounts and rushed releases.
+**Web ↔ Swift parity:** Web only, iPhone on hold.
+**Tests:** company_balance.js passed market conservation and a 1.3M plus 3.5M scenario (lead in six years).
+**Files touched:** CHANGELOG.md, IPHONE_BACKLOG.md, web/dist/index.html, web/dist/version.txt, web/src/work.js, web/test/company_balance.js
+**Not done / follow-ups:** Swift deferred. See remaining priorities above.
+
 
 ### Changed (Scale upkeep and repairs with wear) – 2026-12-28, ChatGPT
 **What the owner asked for:** Scale upkeep and repairs with wear
