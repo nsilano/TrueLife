@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- AI company: computing shown in paying users with a breakdown; releases say how many people they win (web only).
 - AI company: subscribers move gradually, rivals are slower, big growing markets never shrink (web only).
 - AI company: price sliders work, carried-over companies keep their subscribers, models are named by the player (web only).
 - Old saves: every company is brought up to date as it loads, and one failing screen part no longer blanks the game (web only).
@@ -259,6 +260,23 @@ _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Changed (AI company: computing power made clear; a better model is seen to win people) – 2026-12-29, Claude
+**What the owner asked for:** "Can we make computer power needs make more sense"; "have higher quality models draw more subscribers and users".
+
+**What changed for the player:**
+- Computing is counted in paying users everywhere. The page shows what is using it (paying, free, business, model size, extra models), a used-of-total bar, what you have, and what to do when it's full. Each data center says what it adds, what it costs to build and to run a year. The training page shows what the new model will need.
+- Releasing a model says about how many paying users it should add, and the year's news says how many it brought in.
+
+**How it works (code):** Web: `work.js` `aiLoad`, `aiFull`, `WAY.ai` screen, `view("dc"|"train")`, `turn`, `act("swap")`. No numbers changed. Swift: none.
+
+**Web ↔ Swift parity:** web only (Swift TODO: same text and layout).
+
+**Tests:** `ai_company`, `old_saves`, `sliders`, `takeover` PASS; screenshot checked at 375×667.
+
+**Files touched:** `web/src/work.js`, `web/test/ai_company.js`, `web/dist/`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** quality options, ads, company deals.
 
 ### Changed (AI company: steadier subscribers, slower rivals, growing markets never shrink) – 2026-12-29, Claude
 **What the owner asked for:** "Subscribers jump up and down by millions"; "Other AI companies advance way too fast"; "If I train a new one every 2 years I shouldn't fall super behind"; "for big markets like AI don't let demand ever drop".
