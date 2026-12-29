@@ -2108,13 +2108,15 @@ const bizName=id=>BIZ_PLAY[id]?.names?.()||pick(BIZ_A)+" "+pick(BIZ_B);
 const bizTypical=(i,m)=>Math.round(bizPx(i.cost)*Math.max(.05,(.7*bizT(i,"dm")*(.3+m.d[i.id]/100*1.4)*(1.3-m.c[i.id]/100*.6)*BIZ_TYP-.12*bizT(i,"wg")-.06*bizT(i,"rn"))*.8));
 const BIZ_TYP=.72;
 // Demand and competition move each year and are shared by the industry list, listings and your company.
+// Big markets that have only ever grown: a company can lose its share of one, but the market itself never shrinks.
+const BIZ_RISING=new Set(["ai","chips","software","cyber","apps","robotics","batteries","solar"]);
 function bizMarket(){
  const c=C(),who=c.first+c.last;let m=S.bizM;const last=BIZ_IND.at(-1).id;
  if(m&&m.d[last]==null)for(const i of BIZ_IND)if(m.d[i.id]==null){m.d[i.id]=ri(8,98);m.c[i.id]=ri(10,92);(m.n||(m.n={}))[i.id]=ri(-20,20)}
  if(!m||m.age!==c.age||m.who!==who){const old=m&&m.who===who?m:null,edge=v=>Math.max(5,Math.min(98,Math.round(v))),next=v=>old?edge(v+(50-v)*.12):null;
   m=S.bizM={age:c.age,who,at:c.biz?.at||c.country,d:{},c:{},n:{},sale:[],mood:old?edge(old.mood+(50-old.mood)*.2+ri(-25,25)):ri(10,90)};
   // Demand drifts from last year's level instead of jumping. n holds next year's push, which a consultant can read.
-  for(const i of BIZ_IND){m.d[i.id]=old?edge(next(old.d[i.id])+(old.n?.[i.id]??ri(-20,20))):ri(8,98);m.c[i.id]=old?edge(next(old.c[i.id])+ri(-14,14)):ri(10,92);m.n[i.id]=Math.round(ri(-20,20)*bizT(i,"vol"))}
+  for(const i of BIZ_IND){const up=BIZ_RISING.has(i.id);m.d[i.id]=up?(old?Math.min(98,Math.max(55,old.d[i.id]+ri(0,3))):ri(55,75)):old?edge(next(old.d[i.id])+(old.n?.[i.id]??ri(-20,20))):ri(8,98);m.c[i.id]=old?edge(next(old.c[i.id])+ri(-14,14)):ri(10,92);m.n[i.id]=up?ri(1,8):Math.round(ri(-20,20)*bizT(i,"vol"))}
   const pool=BIZ_IND.slice();for(let n=0;n<14;n++){const i=pool.splice(ri(0,pool.length-1),1)[0],locs=pick([1,1,1,2,2,3,5]),net=Math.round(bizTypical(i,m)*locs*(ri(90,110)/100));
    m.sale.push({id:n,ind:i.id,name:bizName(i.id),locs,net,rev:Math.round(net*(ri(24,34)/10)),price:Math.round((net*5+bizPx(i.cost)*locs*.55)*ri(105,122)/100000)*1000,capital:Math.round(bizPx(i.cost)*.25*locs),sold:false})}}
  return m
@@ -6718,9 +6720,9 @@ const aiSplit=(p,m)=>{const L=aiLive(p),n=L.length;return m.st!=="live"?0:m===L[
 const aiSum=(p,f)=>aiLive(p).reduce((t,m)=>t+aiSplit(p,m)*f(m),0),aiW=m=>AI.size[m.size][4]*(m.focus===1?.6:1);
 const aiFair=()=>bizPx(20),aiRivals=b=>b.play.riv.filter((r,k)=>!b.riv?.[k]||!coSub(b.riv[k]));
 // What one kind of customer makes of a model: the skills they care about, plus a bit for anything nobody else does as well.
-const aiScore=(p,sk,w)=>aiSeg(sk,w)+sk.reduce((t,x,i)=>t+(p.riv.every(r=>x>r.sk[i]+2)?AI.skill[i][w]*12:0),0);
+const aiScore=(p,sk,w)=>aiSeg(sk,w)+sk.reduce((t,x,i)=>t+(p.riv.every(r=>x>r.sk[i]+2)?AI.skill[i][w]*6:0),0);
 // How much each rival pulls, against the average of them. Somebody who uses none of it counts too.
-const aiRef=(p,w=2)=>p.riv.reduce((t,r)=>t+aiSeg(r.sk,w),0)/p.riv.length,aiExp=(x,y)=>Math.exp(Math.max(-60,Math.min(40,x))/y),aiPull=(s,ref,price)=>aiExp(s-ref,8)*Math.pow(aiFair()/Math.max(1,price),1.7);
+const aiRef=(p,w=2)=>p.riv.reduce((t,r)=>t+aiSeg(r.sk,w),0)/p.riv.length,aiExp=(x,y)=>Math.exp(Math.max(-60,Math.min(40,x))/y),aiPull=(s,ref,price)=>aiExp(s-ref,12)*Math.pow(aiFair()/Math.max(1,price),1.7);
 const aiRest=b=>2.5+aiRivals(b).reduce((t,r)=>t+aiPull(aiSeg(r.sk,2),aiRef(b.play),r.price)*r.hype,0),aiMarket=p=>Math.min(1.2e9,9e7*Math.pow(1.18,p.yr));
 // The best your live models manage for one kind of customer.
 const aiMine=(p,w)=>Math.max(0,...aiLive(p).map(m=>aiScore(p,m.sk,w)));
@@ -6729,8 +6731,8 @@ const aiRivalSubs=(b,r)=>Math.round(aiMarket(b.play)*aiPull(aiSeg(r.sk,2),aiRef(
 const aiLag=p=>Math.round(Math.min(...[2,3].map(w=>Math.max(...p.riv.map(r=>aiSeg(r.sk,w)))-aiMine(p,w))));
 // How many would sign up at this price, if they'd all heard of you by now.
 function aiTarget(b,price=b.play.price){const p=b.play,m=aiTop(p);if(!m)return{paid:0,biz:0,free:0};
- const run=Math.max(.3,bizRunWell(b))*(.87+bizUp(b)/400)*coLift(b)*(1+(b.brand||0)/300),mk=aiMarket(p)*p.aware*run;
- const A=aiPull(aiMine(p,2),aiRef(p),price),B=aiExp(aiMine(p,3)-aiRef(p,3),6.5)*Math.pow(aiFair()/Math.max(1,price),.7)*(.4+p.trust/100);
+ const run=Math.max(.3,bizRunWell(b))*(.87+bizUp(b)/400)*coLift(b)*(1+(b.brand||0)/300)*Math.max(.04,1-Math.max(0,aiLag(p)-20)/30),mk=aiMarket(p)*p.aware*run;
+ const A=aiPull(aiMine(p,2),aiRef(p),price),B=aiExp(aiMine(p,3)-aiRef(p,3),10)*Math.pow(aiFair()/Math.max(1,price),.7)*(.4+p.trust/100);
  const paid=mk*A/(aiRest(b)+A)*(p.freeOn?1.12:1);return{paid,biz:p.bizOn?mk*.2*B/(2.5+aiRivals(b).length+B):0,free:p.freeOn?paid*4:0}}
 const aiOwn=p=>p.dcs.reduce((t,d)=>t+(d.left?0:AI.dc[d.k][1]*d.n),0),aiComing=p=>p.dcs.reduce((t,d)=>t+(d.left?AI.dc[d.k][1]*d.n:0),0);
 const aiDemand=(p,y)=>{const w=aiSum(p,aiW)||1;return(y.paid+y.free*.07+y.biz*1.6)*w*(1+.12*Math.max(0,aiLive(p).length-1))};
@@ -6738,7 +6740,9 @@ const aiNeed=p=>aiDemand(p,{paid:p.subs,biz:p.biz,free:p.free});
 // Computing you can actually use: your own, less what training and new technology take, plus what you rent.
 function aiRoom(b,need){const p=b.play,t=aiBusy(p),own=aiOwn(p)*(t?1-AI.size[t.size][5]:1)*(p.adopting?.75:1),rent=p.boss?Math.max(0,need*1.04-own):p.rent;return{own,rent,all:own+rent}}
 // Next year: people move part of the way to where they'd like to be. They leave faster than they come, and fastest when you're far behind.
-function aiNext(b,luck){const p=b.play,T=aiTarget(b),j=luck?ri(92,108)/100:1,late=Math.max(0,Math.min(.35,aiLag(p)/60)),move=(was,to)=>was+(to*j-was)*(to>was?.5:.55+late);
+// A year only moves so many people: at most half as many again (double while the company is small or has just put out a new model), or about a fifth fewer.
+function aiNext(b,luck){const p=b.play,T=aiTarget(b),j=luck?ri(97,103)/100:1,lag=aiLag(p),late=Math.max(0,Math.min(.1,(lag-8)/100)),fresh=aiTop(p)&&C().age-aiTop(p).born<=1,
+ most=p.subs<1e6?2:fresh?1.7:1.35,move=(was,to)=>{const x=was+(to*j-was)*(to>was?.45:.3+late);return was>0?Math.max(was*(.84-late),Math.min(was*most,x)):x};
  let paid=move(p.subs,T.paid),biz=move(p.biz,T.biz),free=T.free?move(p.free,T.free):0;const need=aiDemand(p,{paid,biz,free}),room=aiRoom(b,need),lost=need>1&&room.all<need*.97?1-room.all/need:0;
  paid*=1-lost*.45;biz*=1-lost*.6;free*=1-lost*.45;return{paid,biz,free,need,room,lost}}
 const aiRent=b=>bizPx(AI.rent)*b.play.chip,aiPower=b=>bizPx(AI.power)*b.play.chip;
@@ -6751,7 +6755,7 @@ const aiBest=(p,i)=>Math.round(Math.max(...p.riv.map(r=>i==null?aiAvg(r.sk):r.sk
 const aiAdoptCost=b=>Math.round(Math.max(aiK(b)*.25,(b.rev||0)*.08));
 // Where each skill should end up: from the old model (or from nothing) part of the way to the newest technology your lab knows.
 function aiAim(b,o){const p=b.play,par=p.models.find(m=>m.id===o.parent),q=Math.max(.65,Math.min(1.15,.95+(cineCrew(b,"Researcher")-55)/200+(bizBrain(b)-24)/400+(p.lab?.05:0)));
- return o.pts.map((n,i)=>{const from=par?Math.min(p.tech,par.sk[i]*.95):p.tech*.4;return from+(p.tech-from)*Math.min(1,(1-Math.exp(-n*AI.size[o.size][1]*AI.time[o.time][2]/3))*q)})}
+ return o.pts.map((n,i)=>{const from=par?Math.min(p.tech,par.sk[i]):p.tech*.4;return from+(p.tech-from)*Math.min(1,(1-Math.exp(-n*AI.size[o.size][1]*AI.time[o.time][2]/2.7))*q)})}
 function aiMake(b,o){const p=b.play,par=p.models.find(m=>m.id===o.parent),T=AI.time[o.time],flop=ch(T[4]);
  const sk=aiAim(b,o).map(x=>Math.round(Math.max(5,Math.min(p.tech,x+ri(-3,3)-(flop?14:0))))),name=aiClean(o.name),fam=par?par.fam:name||"Model",ver=par?Math.max(...p.models.filter(m=>m.fam===fam).map(m=>m.ver))+1:1;
  const m={id:uid(),fam,ver,name:name||undefined,sk,size:o.size,focus:o.focus,safe:o.safe,st:"training",left:T[1],born:C().age,flop,par:par?.id};p.models.push(m);if(!m.left)aiDone(b,m);return m}
@@ -6786,10 +6790,10 @@ function aiWhy(b){const p=b.play,lag=aiLag(p),need=aiNeed(p),avg=p.riv.reduce((t
  next=aiNext(b).paid,dir=next>p.subs*1.03?1:next<p.subs*.97?-1:0;
  return aiUsers(p)+aiAtWork(p)+". "+(p.freeOn?"About 1 in 5 users pays, so better models and fairer prices bring in both. ":"")+"Next year: about "+aiN(next)+" paying."+(dir<0?" Losing them because "+(why.join(", and ")||"fewer people have heard of you than pay you now")+".":why.length?" Holding you back: "+why.join(", and ")+".":dir>0?" Word is spreading.":"")}
 // A year of technology: a little every year, and now and then a leap that leaves everybody's best model looking old.
-function aiTech(b,rows){const p=b.play;p.ceil+=2;p.tech+=2;if(p.yr>=p.next){const n=ri(10,16),own=p.lab&&ch(.4);p.ceil+=n;p.next=p.yr+ri(2,5);if(own)p.tech=p.ceil;
+function aiTech(b,rows){const p=b.play;p.ceil+=1;p.tech+=1;if(p.yr>=p.next){const n=ri(6,9),own=p.lab&&ch(.4);p.ceil+=n;p.next=p.yr+ri(4,6);if(own)p.tech=p.ceil;
   for(const r of p.riv)r.lag=own?2:ri(0,1);
   tell("biz",own?"Your research lab found the next big thing before anybody else. Every skill can now reach "+n+" points higher, and only you know how.":"A breakthrough. Every skill can now reach "+n+" points higher. Adopt it, or your models stop at yesterday's best.",{h:own?"Your lab did it":"A breakthrough",rep:1,p:66,tone:own?"yes":"no",rows:[["New ceiling",String(p.ceil)],["Your lab's ceiling",String(p.tech)]]})}
- else if(p.lab&&ch(.08)){p.ceil+=6;p.tech+=6;rows.push(["Your lab","A small discovery, +6"])}}
+ else if(p.lab&&ch(.08)){p.ceil+=4;p.tech+=4;rows.push(["Your lab","A small discovery, +4"])}}
 WAY.ai={bar:"trust",matters:"better models, the price, enough computing",goods:"Computing",costs:"Computing and support",boss:["Operations Manager","Rents just enough computing","They rent exactly what you're short of, so nothing goes slow.","12% on top of what you rent"],
  start:(b,p)=>aiStart(b,p),
  // Companies from before models existed keep their users, as one model and enough computing for them.
@@ -6804,8 +6808,8 @@ WAY.ai={bar:"trust",matters:"better models, the price, enough computing",goods:"
   for(const m of p.models.slice())if(m.st==="training"){m.left--;if(m.left<=0)aiDone(b,m)}
   aiTech(b,rows);
   // Rivals train, reprice, grow and trip over their own cables by themselves.
-  for(const r of p.riv){r.hype+=(1-r.hype)*.3;if(r.lag>0)r.lag--;else r.tech=p.ceil;r.sk=r.sk.map((s,i)=>Math.round(Math.max(s,Math.min(p.ceil,s+(r.tech*r.k[i]-s)*.75+ri(-2,3)))));if(ch(.45))r.ver++;
-   if(ch(.08)){r.hype=.6;rows.push([r.co,pick(["had a scandal","had a week of outages","lost its best people"])])}else if(ch(.07)){const i=ri(0,5);r.sk[i]=Math.min(p.ceil,r.sk[i]+12);rows.push([r.co,"leapt ahead at "+wLow(AI.skill[i][0])])}else if(ch(.1)){r.price=Math.max(bizPx(4),Math.min(bizPx(40),Math.round(r.price*(ch(.6)?.8:1.2))));rows.push([r.co,"now charges "+money(r.price)])}}
+  for(const r of p.riv){r.hype+=(1-r.hype)*.3;if(r.lag>0)r.lag--;else r.tech=p.ceil;if(ch(.55)){r.sk=r.sk.map((s,i)=>Math.round(Math.max(s,Math.min(p.ceil,s+(r.tech*r.k[i]-s)*.8+ri(-2,3)))));r.ver++}
+   if(ch(.08)){r.hype=.6;rows.push([r.co,pick(["had a scandal","had a week of outages","lost its best people"])])}else if(ch(.06)){const i=ri(0,5);r.sk[i]=Math.min(p.ceil,r.sk[i]+8);rows.push([r.co,"leapt ahead at "+wLow(AI.skill[i][0])])}else if(ch(.1)){r.price=Math.max(bizPx(4),Math.min(bizPx(40),Math.round(r.price*(ch(.6)?.8:1.2))));rows.push([r.co,"now charges "+money(r.price)])}}
   p.models=[...p.models.filter(m=>m.st!=="off"),...p.models.filter(m=>m.st==="off").slice(-8)];p.chip+=(1-p.chip)*.4;
   // Say so while there's still time to do something about it.
   const lag=aiLag(p);if(lag>8)tell("biz",(p.tech<p.ceil?"There's a breakthrough you haven't adopted, and no model of yours can catch up without it. ":"")+(lag>18?"Your models are far behind. Customers are leaving, and the bills aren't. Train something bold, cut the price, sell data centers, specialize, or sell while it's still worth something.":"Your best model is falling behind the others. Train its successor before customers notice for good."),{h:lag>18?"Serious trouble":"Falling behind",rep:1,p:lag>18?70:57,tone:"no",rows:[["Behind the best rival by",lag+" points"]]});

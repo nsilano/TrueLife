@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- AI company: subscribers move gradually, rivals are slower, big growing markets never shrink (web only).
 - AI company: price sliders work, carried-over companies keep their subscribers, models are named by the player (web only).
 - Old saves: every company is brought up to date as it loads, and one failing screen part no longer blanks the game (web only).
 - **Shops, farming, mines and oil on iPhone (web + Swift, 2026-12-28):** level with the web. Every one of the 90 businesses now passes the web match check.
@@ -258,6 +259,25 @@ _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Changed (AI company: steadier subscribers, slower rivals, growing markets never shrink) – 2026-12-29, Claude
+**What the owner asked for:** "Subscribers jump up and down by millions"; "Other AI companies advance way too fast"; "If I train a new one every 2 years I shouldn't fall super behind"; "for big markets like AI don't let demand ever drop".
+
+**What changed for the player:**
+- A year moves subscribers gradually: at most ×1.35 (×1.7 the year of a new model, ×2 under 1M) and about −16% (up to −26% when far behind), before capacity, flop releases and events. Skill gaps count for less (pull exp/12 and /10, was /8 and /6.5; uniqueness bonus 6, was 12).
+- Technology +1 a year (was +2); breakthroughs +6–9 every 4–6 years (was +10–16 every 2–5). Rivals release in 55% of years (was every year); rare leaps +8. A training run gets further (rate /2.7, was /3) from all of the old model (was 95%).
+- Training every 2 years keeps you near or ahead of rivals. Never training: far behind (20+ points past 20 costs customers) and the company can fail.
+- Demand never falls for AI, semiconductors, business software, cybersecurity, apps, robotics, batteries and solar.
+
+**How it works (code):** Web: `work.js` `aiNext` (yearly limits), `aiTarget`, `aiPull`, `aiTech`, rivals in `WAY.ai.turn`, `aiAim`, `BIZ_RISING` in `bizMarket`. Swift: none.
+
+**Web ↔ Swift parity:** web only (Swift TODO: all of the above).
+
+**Tests:** `ai_company` extended (demand never falls, no wild swings, training every other year keeps up), `old_saves` PASS. Simulated 30 lives each: careful, every-other-year and never.
+
+**Files touched:** `web/src/work.js`, `web/test/ai_company.js`, `web/dist/`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** better models' pull shown in yearly results, clearer computing power, quality options, ads, company deals.
 
 ### Fixed (AI company: price slider, carried-over companies, user counts) and Added (name your models) – 2026-12-29, Claude
 **What the owner asked for:** "I can't change subscription price, the slider moves but the number doesn't change"; "are subscribers different from users"; "every single year I [lose] subs and money"; "let me name the model whatever I want".
