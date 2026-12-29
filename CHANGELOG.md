@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-29 by ChatGPT · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- Web: Skill bars compare each skill to its strongest rival with a named marker, verdict and shared technology ceiling.
 - Web: Older live models retain loyal users and migrate annually. Store loyalty, core, shareYear, releaseYear and users lazily. Keep blended billing unchanged and reconcile per-model computing.
 - Web: AI companies share the growing paid and workplace market. Track changes and net switching, service and capacity limits, rival discounts and rushed releases.
 - Web: Upkeep shows exact cost and gain up to 35. Wear accelerates from 4 to 22 points. Fleet repairs and ride safety prices follow wear. No charge at full condition.
@@ -33,7 +34,7 @@ The owner asked for all of these on 2026-12-29. Build in this order, one push ea
 3. Done on web: Scale upkeep and repairs with wear
 4. Done on web: Move paid customers between AI rivals
 5. Done on web: Persist distinct model audiences
-6. **Easier skill card.** "85 · rival 79 · top 98" is unclear. One bar per skill filled to the player's score with a mark for the best rival; short verdict on the right ("6 ahead" green, "Even" neutral, "4 behind" red); rival's name on tap or under the bar; today's limit as the bar's end or a faint mark with one line for the card ("Best possible today: 98. This goes up as technology improves."); one summary line on top ("Ahead of every rival in 6 of 6 skills. Closest: Coding, 1 ahead."). Same style on training, successor comparison, choosing what to train and the rivals screen. No number changes. Fit 375×667.
+6. Done on web: Show AI skill gaps and rival markers
 7. **Train more than one model.** 2 at once for every AI company, a third slot with the research lab (or a clear size milestone), never more than 3. The train row shows "1 of 2 in training" and how to get the third. Replaces the one-in-training block and one-run-a-year rule. Each run takes a big share of computing next to what users need (show it on the same colored bar before starting; several are slower without capacity). Star researchers and training staff are split between runs. Gains depend on time, computing and people, not only cash; nothing passes today's best possible score. Shared technology: when a model is released, others still in training get a one-time boost toward its best skills and the next model starts from the best released one; a model gets the boost once, only from a better release, and a boost never passes on a boost it received. Test the strongest abuse with 3 slots (quick small models feeding a big one), that 3 runs with lots of cash don't beat focused play by much, small companies still compete, and old saves with a run in progress. Report 1, 2 and 3 runs over ten years.
 8. **Data center menus and upgrades.** Computing Power page: one row per type (Server hall, Data center, Data campus, Gigawatt campus) with how many owned, users covered, yearly cost, being built. Tapping a type opens its page: each building with capacity, yearly cost, upgrade level, status, a "Build a new one" row, and close/sell. A few upgrade levels per building (newer chips, better cooling, expansion), each saying users added, cost, power change and time; usually cheaper or faster than building, up to a limit; new chips age; don't charge twice with the company-wide newest chips. "Upgrade all" per type with total cost before confirming. Player may name buildings if cheap to do. Old buildings become level 1 with the same capacity and cost. Fitting icons per type. Test upgrade-then-sell exploits, old saves, 20+ buildings on a phone. Suggested shape: one record per building `{id,k,left,ex,cool,chip,up:{t,left},spent,name}` instead of `{k,n,left}`, split old `n>1` on load.
 9. Run the full test set once at the end.
@@ -55,6 +56,16 @@ Older open items: riot mini-game; replace placeholder car, plane and app names b
 - One dismiss button per popup. Children appear only in Relationships. Other games' screenshots are layout references only; all text and art original.
 
 ## [Unreleased]
+
+### Changed (Show AI skill gaps and rival markers) – 2026-12-28, ChatGPT
+**What the owner asked for:** Show AI skill gaps and rival markers
+**What changed for the player:** Skill bars compare each skill to its strongest rival with a named marker, verdict and shared technology ceiling.
+**How it works (code):** web/src/work.js business simulation and menus. Skill bars compare each skill to its strongest rival with a named marker, verdict and shared technology ceiling.
+**Web ↔ Swift parity:** Web only, iPhone on hold.
+**Tests:** Company balance and targeted 375×667 model workflow.
+**Files touched:** CHANGELOG.md, IPHONE_BACKLOG.md, web/dist/index.html, web/dist/version.txt, web/src/work.js, web/test/ai_company.js
+**Not done / follow-ups:** Swift deferred. See remaining priorities above.
+
 
 ### Changed (Persist distinct model audiences) – 2026-12-28, ChatGPT
 **What the owner asked for:** Persist distinct model audiences
