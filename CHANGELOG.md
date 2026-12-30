@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-30 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- AI computing buildings are listed one row per kind, with details, upgrade and Sell in a popup (web only).
 - Web: Assets → Luxury Lifestyle provides customizable private estates/islands, private vehicle brokers, collectible auctions, wellness, clubs and VIP events, donations and foundations. Estate/collection value, sale, inheritance, annual upkeep and giving are included in personal finances.
 - Web: Capital Allocation offers named headquarters, six regional hubs, relevant business divisions, executive hires and venture funds across industries; AI can additionally build power generation and chip foundries. Actual construction, asset value, income, upkeep and project/venture results flow into annual reports.
 - Web: Trillion-dollar compact money formatting, more challenging mature AI market and large-scale operational expenses, industry-specific sustainable earnings valuations and a breakdown in the Valuation prompt. Existing cash/assets unchanged; old AI market sizes transition gradually.
@@ -116,8 +117,8 @@ Older open items: riot mini-game; replace placeholder car, plane and app names b
 
 ## [Unreleased]
 
-### Changed (tidier computing building menu, on a branch for review) – 2026-12-30, Claude
-**What the owner asked for:** "I feel this menu, can me more organized it looks messy".
+### Changed (tidier computing building menu, approved and live) – 2026-12-30, Claude
+**What the owner asked for:** "I feel this menu, can me more organized it looks messy", then "Fix all issues and push it please".
 
 **What changed for the player:**
 - One row per building; alike ones share a row ("21 campuses · Level 3"). Building, upgrading, chips ending and ready-to-upgrade come first with a short tag.
@@ -128,12 +129,11 @@ Older open items: riot mini-game; replace placeholder car, plane and app names b
 
 **Web ↔ Swift parity:** web only (Swift TODO).
 
-**Tests:** capacity PASS (rows, popup, upgrade, sell), art_filled PASS. ai_company has one failure, "the model page shows mine, the rival's and the ceiling", which also fails on the development branch without this change.
+**Tests:** capacity (rows, popup, upgrade, sell), ai_company, art_filled, ai_research_ui PASS after merging the development branch.
 
 **Files touched:** `web/src/work.js`, `web/test/capacity.js`, `web/dist/`, `CHANGELOG.md`, `IPHONE_BACKLOG.md`.
 
-**Not done / follow-ups:** Not on the development branch until the owner approves the look.
-
+**Not done / follow-ups:** iPhone (see `IPHONE_BACKLOG.md`).
 
 ### Added (Corporate capital allocation) – 2026-12-29, ChatGPT
 **What the owner asked for:** Make spending company billions meaningful, with HQ, energy, chip manufacturing, new divisions, executives, ventures and global operations.
