@@ -3,7 +3,7 @@
 Everything that has changed in TrueLife, newest first. **Rule:** every push to GitHub adds an entry here covering everything changed in the whole conversation since the previous entry (see `CLAUDE.md`).
 
 ## Handoff (keep this block current; rewrite it on every push)
-_Last updated: 2026-12-29 by ChatGPT · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
+_Last updated: 2026-12-30 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
 - Web: Assets → Luxury Lifestyle provides customizable private estates/islands, private vehicle brokers, collectible auctions, wellness, clubs and VIP events, donations and foundations. Estate/collection value, sale, inheritance, annual upkeep and giving are included in personal finances.
@@ -31,14 +31,12 @@ _Last updated: 2026-12-29 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 - **iPhone is ON HOLD** (owner, 2026-12-28). Do not port until the owner asks. The waiting list is in `IPHONE_BACKLOG.md`; keep adding to it.
 
 ### In progress / half-done
-- Owner approved corporate capital spending, personal high-net-worth activities/assets, and more nuanced valuation. Valuation and corporate capital allocation complete on web; personal luxury stage remains. Extend R&D concepts into other appropriate industries with sector-specific effects in separate approved work.
+- Owner approved corporate capital spending, personal high-net-worth activities/assets, and more nuanced valuation. Valuation, corporate capital allocation and the personal luxury stage are all complete on web. Extend R&D concepts into other appropriate industries with sector-specific effects in separate approved work.
 - Continue with the unchecked items below. Swift on hold.
 
 ### Known bugs and failing tests
-- `web/test/ai_research_ui.js` cannot start because Playwright Chromium is not installed in this execution environment. Research engine and generated-screen tests pass.
-- Pages deployment run 52574662627 built successfully but failed at GitHub artifact discovery; the retry found duplicate artifacts. Deployment now uses unique per-attempt names and a short registration delay.
-- Browser test environment lacks the Playwright Chromium executable; annual reports engine/rendered-HTML tests pass for all 90 industries, but phone-size visual/tap testing could not run here.
-- `web/test/payroll.js`: "closing a popup stays in the lab menu" fails (it looks for a drones `pl_bots` row that no longer exists). Old test, not a game bug.
+- Businesses listed for sale are valued at about 67% of their asking price since the new valuation rules (`web/test/playtest25k_fixes.js` fails). A balance choice, waiting on the owner.
+- Fail since before 2026-12-29: `franchise_credit_ui`, `icon_audit_render`, `open_slider`, `payroll` ("closing a popup stays in the lab menu"), `streaming`.
 - `web/test/business_ways.js` takes over 10 minutes for all 90; run it with a few ids (`node test/business_ways.js ai cinema`). Its "careless play" checks can fail by chance.
 - `web/test/meet.js` fails now and then when the test character dies.
 - Swift `testDevConsole` and `testFameAndFameEvents` fail now and then by chance.
@@ -72,6 +70,44 @@ Older open items: riot mini-game; replace placeholder car, plane and app names b
 - Sliders for amounts, never jumping to huge numbers; no cap on opening locations. Player names their own companies, models and plans. The company page shows products and one "new" row.
 - Pay, prices and money should be based on real life; look them up.
 - One dismiss button per popup. Children appear only in Relationships. Other games' screenshots are layout references only; all text and art original.
+
+### Fixed (talent scout test) – 2026-12-30, Claude
+**What the owner asked for:** fix known bugs without asking.
+
+**What changed for the player:**
+- Nothing.
+
+**How it works (code):**
+- Web: none. The test now hires scouts before comparing them, since companies open with no staff.
+- Swift: none.
+
+**Web ↔ Swift parity:** Not affected.
+
+**Tests:** web/test/talent.js passes.
+
+**Files touched:** web/test/talent.js, CHANGELOG.md.
+
+**Not done / follow-ups:** None.
+
+### Fixed (missing pictures and out-of-date tests) – 2026-12-30, Claude
+**What the owner asked for:** "If you're just fixing a known bug, you could just fix it and push it."
+
+**What changed for the player:**
+- The six skill rows on AI model, training and competition pages each have a picture (brain, books, laptop, book, camera, badge).
+- The Data campus row on Computing Power has a picture again (the old one did not exist).
+
+**How it works (code):**
+- Web: work.js → new `aiSkillIcon` used by `aiSkillBoard`; `siteArt` uses `job_data_analyst`; `bizYear` only takes the AI user snapshot when `b.play` exists (only tests strip it). shell.html → `.ai-skill-name` style.
+- Swift: none.
+- No new data or save fields.
+
+**Web ↔ Swift parity:** Web only; nothing to port beyond the backlog.
+
+**Tests:** ai_company, ai_research_ui and takeover updated to today's wording and controls. business, ceo_paths, takeover, ai_company, ai_research_ui pass.
+
+**Files touched:** web/src/work.js, web/src/shell.html, web/test/ai_company.js, web/test/ai_research_ui.js, web/test/takeover.js, web/dist/index.html, web/dist/version.txt, CHANGELOG.md.
+
+**Not done / follow-ups:** Value of businesses listed for sale.
 
 ## 2026-12-29 — Personal luxury lifestyle
 - Added private estates/islands with renaming, seven amenities, estate teams, visits and resale; expensive collectibles with variable annual value, insurance and auction resale; private aircraft/yachts/rare cars integrated with existing vehicle and licensing systems.
