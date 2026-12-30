@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-29 by ChatGPT · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- Web: Assets → Luxury Lifestyle provides customizable private estates/islands, private vehicle brokers, collectible auctions, wellness, clubs and VIP events, donations and foundations. Estate/collection value, sale, inheritance, annual upkeep and giving are included in personal finances.
 - Web: Capital Allocation offers named headquarters, six regional hubs, relevant business divisions, executive hires and venture funds across industries; AI can additionally build power generation and chip foundries. Actual construction, asset value, income, upkeep and project/venture results flow into annual reports.
 - Web: Trillion-dollar compact money formatting, more challenging mature AI market and large-scale operational expenses, industry-specific sustainable earnings valuations and a breakdown in the Valuation prompt. Existing cash/assets unchanged; old AI market sizes transition gradually.
 - Web: AI technology now has eight R&D disciplines, independent 1–5 year projects, adjustable budgets/teams, research successes and failures, three discovery levels per discipline, specialist recruiting, patent filing, three-year competitive licenses, autonomous rival R&D, real skill/efficiency/safety/power effects and annual reporting.
@@ -71,6 +72,11 @@ Older open items: riot mini-game; replace placeholder car, plane and app names b
 - Sliders for amounts, never jumping to huge numbers; no cap on opening locations. Player names their own companies, models and plans. The company page shows products and one "new" row.
 - Pay, prices and money should be based on real life; look them up.
 - One dismiss button per popup. Children appear only in Relationships. Other games' screenshots are layout references only; all text and art original.
+
+## 2026-12-29 — Personal luxury lifestyle
+- Added private estates/islands with renaming, seven amenities, estate teams, visits and resale; expensive collectibles with variable annual value, insurance and auction resale; private aircraft/yachts/rare cars integrated with existing vehicle and licensing systems.
+- Added wellness experiences, club entry fees/dues, invitation-only events, charitable giving slider and annual foundation pledges. Diminishing karma benefits and recurring costs; cash only, no company capital.
+- Luxury asset values appear in net worth and finances, are liquidated in bankruptcy and included in estate planning/inheritance. Engine tests cover ownership, accounting and UI markup. Browser visual testing unavailable locally.
 
 ## [Unreleased]
 

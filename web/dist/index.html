@@ -2392,7 +2392,7 @@ const garageValue=()=>(C().garage||[]).reduce((s,g)=>s+g.value,0);
 const upkeepOf=p=>Math.round(p.value*(.0008+(100-clamp(p.cond??60))*.000012));
 const propertyTax=p=>Math.round(p.value*CI().ptax);
 const rentOf=p=>p.tn?p.tn.rent*12:(p.rented===false?0:Math.round(p.value*.10*Math.sqrt(Math.max(25,p.cond??60)/100)));
-const netWorth=()=>{const c=C();return Math.round(c.money+invAll()+bizStake(c.biz||null)+homeEquity()+propsEquity()+garageValue()+allCars().reduce((s,k)=>s+(k.stolen?fenceValue(k):k.value-(k.loan||0)),0)+c.items.reduce((s,i)=>s+itemValue(i),0)-c.loan-(c.loans||[]).reduce((s,l)=>s+l.bal,0))};
+const netWorth=()=>{const c=C();return Math.round(c.money+invAll()+bizStake(c.biz||null)+homeEquity()+propsEquity()+garageValue()+luxWorth(c)+allCars().reduce((s,k)=>s+(k.stolen?fenceValue(k):k.value-(k.loan||0)),0)+c.items.reduce((s,i)=>s+itemValue(i),0)-c.loan-(c.loans||[]).reduce((s,l)=>s+l.bal,0))};
 const highestDegree=()=>C().ed.degrees.reduce((b,d)=>!b||d.level>=b.level?d:b,null);
 const degLabel=d=>["associate","bachelor","master"].includes(d.id)?`${d.name} in ${d.field}`:d.name;
 const eduLevel=()=>{const c=C(),t=highestDegree();return t?t.level:c.ed.diploma?1:0};
@@ -3010,7 +3010,7 @@ function finSummary(){const c=C(),sp=ppl("spouse")[0],f=c.finance;
  const credit=c.age>=18?creditScore()+" ("+creditWord(creditScore())+")":null;
  return{owned,debts,credit,spouse:sp||null,cash:c.money,invest:invAll(),mine,hers,combined:mine+hers,tax:mine>0?Math.round(taxOn(mine)/mine*1000)/10:0,
   outflow:f?Math.round(f.spent/12):Math.round(((homeInfo().kind==="rent"?homeInfo().rent:homeInfo().kind==="own"?(c.home.pay||0):0)+taxOn(mine))/12),assets:nw+liab,liab,net:nw}}
-function yMoney(){const c=C(),a=c.age,inc=[],exp=[];employeeActions=[];staffRenew(exp);staffSocial();
+function yMoney(){const c=C(),a=c.age,inc=[],exp=[];employeeActions=[];staffRenew(exp);staffSocial();luxYear(c,exp);
  const iv=invYear();
  if(c.job)inc.push([jobTitle(c.job),c.job.vol?Math.round(c.job.salary*(.35+rnd()*1.5)):c.job.salary]);
  const acting=actingUntaxed();if(acting)inc.push(["Acting income (after commission)",acting]);
@@ -3101,7 +3101,7 @@ function bankrupt(){const c=C();if(c.age<18||c.money>=0)return;
    else{b.loan=(b.loan||0)+n;b.salary=Math.min(b.salary,bizPayMax(b));tell("home","You were "+money(n)+" in debt, so "+b.name+" took out a loan to cover it. If the company can't carry the next one, it will be sold.",{h:"Your company paid your debts",p:80,tone:"no",ic:"wallet"})}
    return}}
  if(c.money<0&&c.biz&&!c.biz.hired){const b=c.biz,n=bizStake(b)-bizGainTax(bizStake(b),bizBasis(b));c.money+=n;bizGone("sold to pay your debts");tell("home","Your share of "+b.name+" was sold for "+money(n)+" to pay your debts.",{h:"You lost the company",p:85,tone:"no",ic:"wallet"})}for(const k of allCars())c.money+=k.stolen?0:k.value-(k.loan||0);c.car=null;c.cars=[]
- c.money+=propsEquity()+garageValue();c.props=[];c.garage=[];
+ c.money+=propsEquity()+garageValue()+luxLiquidate(c);c.props=[];c.garage=[];
  if(homeInfo().kind==="own"){c.money+=homeEquity();c.home={type:canGoHome()?"parents":"studio",value:0,mortgage:0,pay:0}}
  if(c.money<0){c.money=0;c.bankrupt=(c.bankrupt||0)+1;c.loans=[];c.brAge=c.age;add("mood",-10);c.stress=clamp(c.stress+15);tell("home",c.loan>0?"Buried in debt, you declared bankruptcy. Everything except your student loan was wiped out, along with your credit.":"Buried in debt, you declared bankruptcy. Your debts were wiped out, along with your credit.",{d:MINUS+"10 Mood · Assets sold",h:"Bankruptcy",p:86,tone:"no",ic:"wallet"})}}
 
@@ -5159,7 +5159,7 @@ const estRule=()=>CI().est||[0,0];
 function estatePlan(){const c=C(),E=estRule(),gross=netWorth(),tax=Math.max(0,Math.round((gross-E[0])*E[1]));
  let cash=c.money+invAll()-c.loan-(c.loans||[]).reduce((s,l)=>s+l.bal,0);
  const home=homeInfo().kind==="own"?[{k:"home",o:c.home,v:Math.round(c.home.value-c.home.mortgage),n:homeName()}]:[];
- const sell=[...allCars().map(o=>({k:"car",o,v:Math.round(o.value-(o.loan||0)),n:carInfo(o).name})),...(c.garage||[]).map(o=>({k:"garage",o,v:o.value,n:o.name})),...c.items.map(o=>({k:"item",o,v:itemValue(o),n:o.name})),
+ const sell=[...allCars().map(o=>({k:"car",o,v:Math.round(o.value-(o.loan||0)),n:carInfo(o).name})),...(c.garage||[]).map(o=>({k:"garage",o,v:o.value,n:o.name})),...c.items.map(o=>({k:"item",o,v:itemValue(o),n:o.name})),...(c.lux?.estates||[]).map(o=>({k:"luxestate",o,v:o.value,n:o.name})),...(c.lux?.lots||[]).map(o=>({k:"luxlot",o,v:o.value,n:o.name})),
   ...(c.props||[]).map(o=>({k:"prop",o,v:Math.round(o.value-o.mortgage),n:o.addr||o.name})).sort((a,b)=>a.v-b.v),...(c.biz&&!c.biz.hired?[{k:"biz",o:c.biz,v:bizStake(c.biz),n:"your shares in "+c.biz.name}]:[]),...home];
  const sold=[];while(cash<tax&&sell.length){const a=sell.shift();cash+=a.v;sold.push(a)}
  const taxPaid=Math.max(0,Math.min(tax,cash));cash=Math.max(0,cash-tax);
@@ -5241,7 +5241,7 @@ function continueAs(id){const old=C();if(old.alive)return R("You're still alive.
  const got=[];if(sh.assets){
   n.props=(old.props||[]).filter(p=>!sold.has(p));
   if(homeInfo().kind==="own"&&!sold.has(old.home)){if(a>=18){n.home={...old.home}}else n.props.push({type:old.home.type,name:homeName(),addr:old.home.addr||addrOf(),beds:old.home.beds||3,baths:old.home.baths||2,value:old.home.value,mortgage:old.home.mortgage,pay:old.home.pay,cond:old.home.cond??70,rented:false});got.push(`the family home`)}
-  const cars=allCars().filter(x=>!sold.has(x));const daily=a>=16?cars.findIndex(k=>!k.stored):-1;n.car=daily>=0?cars[daily]:null;n.cars=a>=16?cars.filter((_,i)=>i!==daily):[];n.held=a>=16?[]:cars;n.garage=(old.garage||[]).filter(x=>!sold.has(x));n.items=old.items.filter(x=>!sold.has(x)).map(x=>({...x,bought:n.age}));
+  const cars=allCars().filter(x=>!sold.has(x));const daily=a>=16?cars.findIndex(k=>!k.stored):-1;n.car=daily>=0?cars[daily]:null;n.cars=a>=16?cars.filter((_,i)=>i!==daily):[];n.held=a>=16?[]:cars;n.garage=(old.garage||[]).filter(x=>!sold.has(x));n.items=old.items.filter(x=>!sold.has(x)).map(x=>({...x,bought:n.age}));if(old.lux){n.lux={estates:old.lux.estates.filter(x=>!sold.has(x)),lots:old.lux.lots.filter(x=>!sold.has(x)),clubs:[],pledge:0,donated:0,donationAge:-1,yearDonated:0,visits:{}};if(n.lux.estates.length+n.lux.lots.length)got.push("private estates and collectibles")}
   if(n.props.length)got.push(`${n.props.length} propert${n.props.length===1?"y":"ies"}`);if(cars.length)got.push(`${cars.length} car${cars.length===1?"":"s"}`);if(n.garage.length)got.push(`${n.garage.length} vehicle${n.garage.length===1?"":"s"} in the garage`)}
  // The company passes to an adult heir; a child's shares are sold and held for them.
  let extra=0,firm=null,groomed=false;if(sh.assets&&old.biz&&!old.biz.hired&&!sold.has(old.biz)){if(a>=18){firm=n.biz=old.biz;{const h=firm.heir,own=h?.id===k.id;firm.perf=own?40+Math.round(h.ready*.4):40;groomed=own&&h.ready>=50;firm.heir=null;firm.run=null;firm.road=null;firm.qr=null;firm.pull=null;firm.bad=0;firm.out=null;firm.actAt=null;firm.based=firm.invest-bizStake(firm);if(firm.pub){firm.pub.tip=null;firm.pub.ban=null;firm.pub.lock=null}}firm.care=null;firm.wed=null;firm.salary=0;firm.heat=0;firm.fudge=0;firm.at=firm.at||old.country;{const d=n.age-old.age;if(firm.pub)firm.pub.year+=d;for(const p of [...(firm.pat||[]),...(firm.rx?[firm.rx]:[])])if(p.hid)p.old=1;for(const p of firm.pat||[])p.until+=d;if(firm.rx)firm.rx.age+=d;if(firm.openAge!=null)firm.openAge+=d;if(firm.seat)firm.seat+=d;for(const k in firm.seen||{})firm.seen[k]+=d;const P=firm.play;if(P){for(const m of P.models||[])for(const k of["born","end","bye"])if(m[k]!=null)m[k]+=d;if(P.chef)for(const k of["mad","critic"])if(P[k]!=null)P[k]+=d;if(P.acts&&P.mine!=null)P.mine+=d}}if(!groomed)for(const s of firm.staff)s.morale=clamp(s.morale-10);got.push("control of "+firm.name)}else{extra=Math.round(bizStake(old.biz)*.9);got.push(money(extra)+" from the sale of "+old.biz.name)}}
@@ -5479,6 +5479,57 @@ function achPart(a,f){const g=achGoal(a),v=a.test(f),b=a.from||0;return g?Math.m
 function achCheck(past){achWatch();const f=achFacts(past),c=C(),won=[];
  for(const a of ach())if(!ACHV.got[a.id]&&achPart(a,f)>=1){ACHV.got[a.id]={w:c.first+" "+c.last,a:c.age,l:S.lid};won.push(a)}
  return won}
+
+// Personal luxury: owned assets, recurring commitments and experiences, separate from company capital.
+const LUX_ESTATES=[["Cove retreat",8500000],["Mountain compound",26000000],["Secluded tropical island",95000000],["Private island archipelago",1200000000]];
+const LUX_FEATURES=[["Guest villas",4500000],["Marina",12000000],["Private runway",32000000],["Wellness pavilion",6500000],["Botanical gardens",1800000],["Solar microgrid",9000000],["Art gallery",18000000]];
+const LUX_LOTS=[["Rare blue diamond",18000000],["Museum-grade sculpture",65000000],["Masterpiece painting",180000000],["One-of-a-kind watch",3500000],["Historic racing trophy",850000],["Rare manuscript",12000000]];
+const LUX_VEHICLES=[["Boeing 747 VIP",400000000,"plane","Jet"],["Airbus A340 VIP",260000000,"plane","Jet"],["Gulfstream G800",75000000,"plane","Jet"],["Ocean expedition superyacht",340000000,"boat","Yacht"],["Custom 120m superyacht",650000000,"boat","Yacht"],["Pagani Zonda HP Barchetta",17500000,"car","Coupe"],["Bugatti La Voiture Noire",18500000,"car","Coupe"],["One-off coachbuilt hypercar",12000000,"car","Coupe"]];
+const LUX_WELLNESS=[["Private spa day",1800,5],["Restorative massage",650,3],["Facial and body treatment",2400,5],["Secluded wellness retreat",85000,10]];
+const LUX_CLUBS=[["Patrons’ circle",500000,100000],["International founders’ club",2500000,350000],["Private island society",10000000,1250000]];
+const LUX_EVENTS=[["Private gallery opening",25000],["Invitation-only charity ball",150000],["Exclusive motor show",85000],["International cultural gala",750000]];
+const luxState=(c=C())=>c.lux||(c.lux={estates:[],lots:[],clubs:[],pledge:0,donated:0,donationAge:-1,yearDonated:0,visits:{}});
+const luxWorth=(c=C())=>[...(c.lux?.estates||[]),...(c.lux?.lots||[])].reduce((s,x)=>s+x.value,0);
+const luxUp=e=>Math.round(e.value*(e.staff?.009:.012)+(e.staff?Math.max(150000,e.value*.002):0));
+const luxAsk=(title,desc,rows,buttons,opts={})=>R("",false,null,{ask:{a:"lux",cat:"Luxury",icon:"star",title,desc,rows,buttons:[...buttons,["Never mind","cancel"]],...opts}});
+function luxDonation(c,n){const l=luxState(c);if(l.donationAge!==c.age){l.donationAge=c.age;l.yearDonated=0}const before=l.yearDonated;l.donated+=n;l.yearDonated+=n;const score=x=>Math.min(10,Math.floor(Math.log10(1+x/1000)*2));add("karma",score(l.yearDonated)-score(before))}
+function luxYear(c,exp){if(!c.lux)return;const l=luxState(c);let estate=0,insurance=0;for(const e of l.estates){estate+=luxUp(e);e.value=Math.max(1,Math.round(e.value*(.975+rnd()*.07)))}for(const o of l.lots){insurance+=Math.round(o.value*.006);o.value=Math.max(1,Math.round(o.value*(.88+rnd()*.25)))}if(estate)exp.push(["Private estates and staff",estate]);if(insurance)exp.push(["Collection insurance and storage",insurance]);if(l.clubs.length)exp.push(["Private club dues",l.clubs.reduce((s,i)=>s+LUX_CLUBS[i][2],0)]);if(l.pledge){const n=Math.min(l.pledge,Math.max(0,c.money-exp.reduce((s,x)=>s+x[1],0)));if(n){exp.push(["Charitable foundation",n]);luxDonation(c,n);write("Your charitable foundation distributed "+money(n)+".")}else write("Your foundation paused donations because cash was unavailable.")}}
+function luxLiquidate(c){const n=Math.round(luxWorth(c)*.8);if(c.lux){c.lux.estates=[];c.lux.lots=[];c.lux.clubs=[];c.lux.pledge=0}return n}
+function luxAction(x,v={}){const c=C();if(c.age<18||c.prison||!c.alive)return R("Luxury services are unavailable.",false);
+ const l=luxState(c),[op,a,b]=x.split("|"),i=Number(a),j=Number(b),e=l.estates[i],o=l.lots[i],pay=(n,fn)=>c.money<n?R("You need "+money(n)+" in personal cash.",false):act(0,()=>{c.money-=n;return fn()});
+ const confirm=(title,desc,n,code,rows=[])=>luxAsk(title,desc,[["Price",money(n)],["Your cash",money(c.money)],...rows],[["Confirm",code]]);
+ const sale=(name,n,code)=>luxAsk("Sell "+name,"The buyer's offer includes brokerage and closing costs.",[["Net proceeds",money(n)]],[["Sell",code]]);
+ const experience=(key,n,m,name)=>{if(l.visits[key]===c.age)return R("You have already enjoyed this experience this year.",false);return pay(n,()=>{l.visits[key]=c.age;add("mood",m);return R("You enjoyed "+name+".")})};
+ if(op==="estate"&&LUX_ESTATES[i]){const [name,n]=LUX_ESTATES[i];return confirm(name,"Purchase a private estate that you can develop and visit.",n,"estatebuy|"+i,[["Estimated annual upkeep",money(n*.012)]])}
+ if(op==="estatebuy"&&LUX_ESTATES[i]){const [name,n]=LUX_ESTATES[i];return pay(n,()=>{l.estates.push({name,value:n,features:[],staff:false});return R("You acquired "+name+".")})}
+ if(op==="feature"&&e&&LUX_FEATURES[j]&&!e.features.includes(j)){const [name,n]=LUX_FEATURES[j];return confirm(name,"Add this amenity to "+e.name+".",n,"featurebuy|"+i+"|"+j)}
+ if(op==="featurebuy"&&e&&LUX_FEATURES[j]&&!e.features.includes(j)){const [name,n]=LUX_FEATURES[j];return pay(n,()=>{e.features.push(j);e.value+=n*.8;return R(name+" has been built at "+e.name+".")})}
+ if(op==="estatevisit"&&e)return experience("estate:"+i,Math.max(5000,Math.round(e.value*.0001)),Math.min(12,4+e.features.length),e.name)
+ if(op==="staff"&&e)return luxAsk(e.staff?"Dismiss estate team":"Hire estate team","A permanent team maintains the estate and coordinates visits.",[["Annual property costs with team",money(luxUp({...e,staff:true}))]],[["Confirm","staffset|"+i]])
+ if(op==="staffset"&&e)return act(0,()=>{e.staff=!e.staff;return R(e.staff?"Your estate team is in place.":"Your estate team was dismissed.")})
+ if(op==="estatesell"&&e)return sale(e.name,Math.round(e.value*.88),"estatesold|"+i)
+ if(op==="estatesold"&&e)return act(0,()=>{c.money+=Math.round(e.value*.88);l.estates.splice(i,1);return R("Estate sold.")})
+ if(op==="lot"&&LUX_LOTS[i]){const [name,n]=LUX_LOTS[i];return confirm(name,"Acquire a collectible at auction. Its future value may rise or fall.",n,"lotbuy|"+i,[["Annual insurance",money(n*.006)]])}
+ if(op==="lotbuy"&&LUX_LOTS[i]){const [name,n]=LUX_LOTS[i];return pay(n,()=>{l.lots.push({name,value:n});return R("Your winning bid secured the "+name.toLowerCase()+".")})}
+ if(op==="lotsell"&&o)return sale(o.name,Math.round(o.value*.85),"lotsold|"+i)
+ if(op==="lotsold"&&o)return act(0,()=>{c.money+=Math.round(o.value*.85);l.lots.splice(i,1);return R("The auction house sold your collectible.")})
+ if(op==="broker"&&LUX_VEHICLES[i]){const [name,n,k]=LUX_VEHICLES[i];return confirm(name,"Private broker listing. Stored in your normal vehicle collection; regular licensing and upkeep rules apply.",n,"brokerbuy|"+i,[["Type",k==="car"?"Car":k==="plane"?"Aircraft":"Yacht"]])}
+ if(op==="brokerbuy"&&LUX_VEHICLES[i]){const [name,n,k,cls]=LUX_VEHICLES[i];if(k==="plane"&&!c.lic.pilot&&!employee("pilot"))return R("Hire a private pilot or earn a pilot license first.",false);if(k==="boat"&&!c.lic.boat&&!employee("captain"))return R("Hire a captain or earn a boating license first.",false);return pay(n,()=>{if(k==="car"){if(c.car)c.cars.push(c.car);c.car={id:"x",name,mood:8,value:n,cond:100,tier:"sport",body:cls,yrs0:0,bought:c.age,loan:0,pay:0,miles:0}}else c.garage.push({kind:k,name,cls,cost:n,value:n,cond:100,bought:c.age,up:k==="boat"?.05:.035,fix:k==="boat"?900:6000,dep:k==="boat"?.06:.04});return R("You acquired "+name+". Check your vehicle collection."+(k==="plane"&&employee("pilot")&&!pilotCertified(name)?" Your pilot must be certified on this aircraft.":""))})}
+ if(op==="wellness"&&LUX_WELLNESS[i]){const [name,n,m]=LUX_WELLNESS[i];return confirm(name,"Take time off and improve your mood.",n,"wellnessbuy|"+i)}
+ if(op==="wellnessbuy"&&LUX_WELLNESS[i]){const [name,n,m]=LUX_WELLNESS[i];return experience("wellness:"+i,n,m,name)}
+ if(op==="club"&&LUX_CLUBS[i]&&!l.clubs.includes(i)){const [name,n,dues]=LUX_CLUBS[i];return confirm(name,"Join this private network.",n,"clubbuy|"+i,[["Annual dues",money(dues)]])}
+ if(op==="clubbuy"&&LUX_CLUBS[i]&&!l.clubs.includes(i)){const [name,n]=LUX_CLUBS[i];return pay(n,()=>{l.clubs.push(i);return R("You joined "+name+".")})}
+ if(op==="clubleave"&&l.clubs.includes(i))return luxAsk("Leave club","You will no longer pay annual dues.",[],[["Leave","clubleft|"+i]])
+ if(op==="clubleft"&&l.clubs.includes(i))return act(0,()=>{l.clubs=l.clubs.filter(x=>x!==i);return R("Membership ended.")})
+ if(op==="event"&&LUX_EVENTS[i]){const [name,n]=LUX_EVENTS[i];return confirm(name,"Attend an invitation-only gathering. Members or established public figures can attend.",n,"eventbuy|"+i)}
+ if(op==="eventbuy"&&LUX_EVENTS[i]){if(!l.clubs.length&&fame()<30)return R("Join a private club or build public recognition to receive invitations.",false);const [name,n]=LUX_EVENTS[i];return experience("event:"+i,n,7,name)}
+ if(op==="rename"&&e)return luxAsk("Rename estate","Give this property a name.",[],[["Save name","renamed|"+i]],{form:[{id:"luxname",type:"text",label:"Estate name",val:e.name,max:32}]})
+ if(op==="renamed"&&e)return act(0,()=>{e.name=String(v.luxname||e.name).trim().slice(0,32)||e.name;return R("Estate renamed to "+e.name+".")});
+ if(op==="donate"||op==="pledge"){const max=Math.min(1e11,Math.max(0,Math.floor(c.money)));if(max<1000)return op==="pledge"?luxAsk("Foundation giving","Not enough cash to set a pledge.",[],[["Pause giving","pledgeset|0"]]):R("You need at least $1,000 in cash.",false);return luxAsk(op==="donate"?"Make a donation":"Set foundation annual giving","Choose an amount from your personal cash. Giving has diminishing karma benefits.",[["Available",money(c.money)]],[["Confirm",op+"amount"],...(op==="pledge"?[["Pause giving","pledgeset|0"]]:[])],{form:[{id:"luxamount",type:"range",label:"Amount",min:1000,max,val:1000,log:1}]})}
+ if(op==="donateamount"||op==="pledgeamount")return luxAction((op==="donateamount"?"donateset":"pledgeset")+"|"+Math.round(+v.luxamount));
+ if(op==="donateset"&&Number.isSafeInteger(i)&&i>=1000&&i<=1e11)return pay(i,()=>{luxDonation(c,i);return R("You donated "+money(i)+" to charitable causes.")});
+ if(op==="pledgeset"&&Number.isSafeInteger(i)&&i>=0&&i<=1e11&&(i===0||i<=Math.max(0,c.money)))return act(0,()=>{l.pledge=i;return R(i?"Your foundation will donate up to "+money(i)+" each year, as cash allows.":"Foundation giving is paused.")});
+ return R("That option is not available.",false)}
 
 // ----- Workplace: coworkers, supervisor, hours, HR · vehicle menu -----
 const WORK_ACTS={
@@ -14849,7 +14900,7 @@ function assetsScreen(){const c=C(),hi=homeInfo();let h=sec("Finances")
  return{title:"Assets",html:h}}
 function financesScreen(){const c=C(),f=c.finance;
  let h=card(null,il("Cash",money(c.money),c.money<0?"var(--coral)":"var(--green)")+(invAll()?il("Investments",money(invAll())):"")+(homeInfo().kind==="own"?il("Home equity",money(homeEquity())):"")+(allCars().length?il(allCars().length>1?"Vehicles":"Vehicle",money(allCars().reduce((s,k)=>s+k.value,0))):"")
-  +(c.loan?il("Student loans",MINUS+money(c.loan),"var(--coral)"):"")+`<hr>`+il("Net worth",money(netWorth()),netWorth()<0?"var(--coral)":"var(--green)")+il("Wealth",wealthTier()));
+  +(luxWorth(c)?il("Luxury assets",money(luxWorth(c))):"")+(c.loan?il("Student loans",MINUS+money(c.loan),"var(--coral)"):"")+`<hr>`+il("Net worth",money(netWorth()),netWorth()<0?"var(--coral)":"var(--green)")+il("Wealth",wealthTier()));
  if(f&&(f.inc.length||f.exp.length))h+=card("Last year",f.inc.map(([l,v])=>il(l,"+"+money(v),"var(--green)")).join("")+f.exp.map(([l,v])=>il(l,MINUS+money(v),"var(--coral)")).join("")+(f.ret?il("Investment returns",signedMoney(f.ret)):"")+`<hr>`+il("Net",signedMoney(f.gross-f.spent)));
  if(c.loan>0)h+=card("Pay off student loans",`<div class="chips">${[["1000","$1K"],["5000","$5K"],["all","As much as I can"]].map(([v,l])=>`<button class="chip" data-a="payloan" data-x="${v}">${l}</button>`).join("")}</div>`);
  if(homeInfo().kind==="own"&&c.home.mortgage)h+=card("Mortgage",il("Owed",money(c.home.mortgage))+il("Payment",money(c.home.pay)+"/yr"));
@@ -15335,6 +15386,7 @@ const H={
   if(r.ok||r.ask)save();out(r)},
  inv:x=>{const v={};for(const q of ui.buy?.form||[]){const e=document.getElementById(q.id);if(e)v[q.id]=sliderVal(e)}ui.buy=null;if(x==="cancel"){renderMain();return}
   const r=x==="news"?(mkt(),R("",false,null,{ask:{a:"inv",title:"Headlines",cat:"Investing",icon:"doc",art:"job_reporter",desc:"The top money stories this year.",rows:[],buttons:[["Put it down","cancel"]],paper:true}})):invAction(x,v);if(r.ok||r.ask)save();out(r)},
+ lux:x=>{const v={};for(const q of ui.buy?.form||[]){const e=document.getElementById(q.id);if(e)v[q.id]=sliderVal(e)}ui.buy=null;if(x==="cancel"){renderMain();return}out(luxAction(x,v))},
  biz:x=>{const f=ui.buy?.form||[],v={};for(const q of f){const e=document.getElementById(q.id);if(e)v[q.id]=sliderVal(e)}ui.buy=null;if(x==="cancel"){renderMain();return}if(x==="ovage"){C().biz.overOk=1;return H.age()}if(x.startsWith("ovgo|")){const v2=x.slice(5);ui.stack=[{id:"work"},{id:"biz"},...(v2?[{id:"bizway",arg:v2}]:[])];renderMain();return}const had=!!C().biz,r=bizAction(x,v);if(had!==!!C().biz){ui.stack=C().biz?[{id:"work"},{id:"biz"}]:[{id:"work"}];$("pgbody").scrollTop=0}if(r.ok||r.ask)save();out(r)},
  casting:x=>{ui.buy=null;if(x==="cancel"){renderMain();return}const was=activeProduction(),r=actorAction(x);const top=ui.stack[ui.stack.length-1];if(top?.id==="project"&&!(top.arg==="tv"?C().actor?.show:C().actor?.film))ui.stack.pop();if(r.ok&&!was&&activeProduction()){ui.stack=[{id:"work"},{id:"actor"}];$("pgbody").scrollTop=0}if(r.ask)save();out(r)},
  erchoice:x=>{ui.buy=null;if(x==="cancel")renderMain();else out(runAct("er",x))},
@@ -15555,6 +15607,7 @@ function assetsScreen(){const c=C(),hi=homeInfo();
  +sec("Real Estate")+(c.prison?li({a:"noop",icon:"home",title:"Properties",sub:"Inmate · you live in prison"+(c.props.length||hi.kind==="own"?` · ${c.props.length+(hi.kind==="own"?1:0)} owned`:""),off:true,end:"🔒"}):li({a:"go",x:"properties",nav:true,icon:"home",title:"Properties",sub:homeName()+(hi.kind==="own"?` · ${moneyShort(c.home.value)}`:hi.kind==="rent"?` · ${moneyShort(hi.rent)}/yr`:"")+(c.props.length?` · +${c.props.length} owned`:"")}))
  +vehiclesBlock()
  +(c.age>=18&&!c.prison?sec("Employees")+li({a:"go",x:"employees",nav:true,icon:"people",title:"Employees",sub:staffCount()?staffCount()+" employed":"Hire and manage staff"}):"")
+ +(c.age>=18&&!c.prison?sec("Lifestyle")+li({a:"go",x:"luxury",nav:true,icon:"star",title:"Luxury Lifestyle",sub:"Private estates, collections and exclusive experiences"}):"")
  +sec("Collectibles")+li({a:"go",x:"belongings",nav:true,icon:"bag",title:"Belongings",sub:c.items.length?`${c.items.length} item${c.items.length>1?"s":""}`:"View your possessions"})
  +sec("Misc.")
  +(c.age<13&&!parentSocial()?li({a:"noop",key:"s:social",icon:"chat",title:"Social Media",sub:"Unlocks at age 13",off:true,end:"🔒"}):li({a:"go",x:"social",key:"s:social",nav:true,icon:"chat",title:"Social Media",sub:socTotal()?`${fmtK(socTotal())} followers`:"Your accounts and followers"}))
@@ -15996,6 +16049,17 @@ function achShow(){const e=$("achpop");if(achT||!achQ.length||!$("modal").hidden
  achT=setTimeout(()=>{const done=()=>{e.hidden=true;achT=0;achShow()};if(calmMotion())return done();e.animate([{transform:"none",opacity:1},{transform:"translateY(-130%)",opacity:0}],{duration:MOTION.close,easing:EASE.in}).finished.then(done,done)},ACH_SHOW)}
 H.achopen=()=>{if(dev.open){dev.open=false;renderDev()}clearTimeout(achT);achT=0;$("achpop").hidden=true;achQ=[];if(!$("modal").hidden)return;if(top()?.id!=="achievements")push("achievements")};
 
+function luxScreen(){const l=luxState(),row=(x,title,sub,icon="star",go=false)=>li({a:go?"go":"lux",x,title,sub,icon,nav:true});return{title:"Luxury Lifestyle",html:card(null,il("Personal cash",money(C().money))+il("Luxury portfolio",money(luxWorth())))+sec("Ownership")+row("luxestates","Private estates & islands",l.estates.length+" owned","home",true)+row("luxbroker","Private vehicle brokers","Rare cars, aircraft and superyachts","plane",true)+row("luxlots","Fine collections & auctions",l.lots.length+" owned","bag",true)+sec("Experiences")+row("luxwellness","Wellness retreats","Rest and recharge","heart",true)+row("luxclubs","Private clubs & events",l.clubs.length+" memberships","people",true)+sec("Giving")+row("luxgiving","Philanthropy",moneyShort(l.donated)+" donated","gift",true)}}
+function luxSection(kind,arg){const l=luxState(),row=(x,title,sub,icon="star",go=false)=>li({a:go?"go":"lux",x,title,sub,icon,nav:true}),list=(arr,op,icon)=>arr.map(([n,p],i)=>row(op+"|"+i,n,money(p),icon)).join("");
+ if(kind==="estate"){const i=+arg,e=l.estates[i];if(!e)return{title:"Estate",html:card(null,"Estate no longer owned.")};return{title:e.name,html:card(null,il("Estimated value",money(e.value))+il("Annual upkeep",money(luxUp(e)))+il("Estate staff",e.staff?"Employed":"None"))+row("rename|"+i,"Rename estate","Personalize your property","home")+row("estatevisit|"+i,"Visit estate","Enjoy your retreat","home")+row("staff|"+i,e.staff?"Dismiss estate team":"Hire estate team","Manage upkeep","people")+sec("Amenities")+LUX_FEATURES.map(([n,p],j)=>e.features.includes(j)?li({a:"noop",title:n,sub:"Built",icon:"home",off:true}):row("feature|"+i+"|"+j,n,money(p),"home")).join("")+sec("Ownership")+row("estatesell|"+i,"Sell estate","Estimated proceeds "+moneyShort(e.value*.88),"wallet")}}
+ if(kind==="estates")return{title:"Private Estates",html:(l.estates.length?sec("Your estates")+l.estates.map((e,i)=>row("luxestate|"+i,e.name,moneyShort(e.value)+" · "+e.features.length+" amenities","home",true)).join(""):"")+sec("Available properties")+list(LUX_ESTATES,"estate","home")};
+ if(kind==="broker")return{title:"Private Brokers",html:sec("Exclusive listings")+LUX_VEHICLES.map(([n,p,k],i)=>row("broker|"+i,n,money(p),k==="plane"?"plane":k==="car"?"car":"vehicle")).join("")};
+ if(kind==="lots")return{title:"Fine Collections",html:(l.lots.length?sec("Your collection")+l.lots.map((o,i)=>row("lotsell|"+i,o.name,moneyShort(o.value)+" · Sell","bag")).join(""):"")+sec("Auction catalog")+list(LUX_LOTS,"lot","bag")};
+ if(kind==="wellness")return{title:"Wellness",html:list(LUX_WELLNESS,"wellness","heart")};
+ if(kind==="clubs")return{title:"Private Clubs & Events",html:sec("Memberships")+LUX_CLUBS.map(([n,p,d],i)=>row((l.clubs.includes(i)?"clubleave":"club")+"|"+i,n,l.clubs.includes(i)?"Member · "+money(d)+"/yr · Leave":money(p)+" entry · "+money(d)+"/yr","people")).join("")+sec("Events")+list(LUX_EVENTS,"event","star")};
+ return{title:"Philanthropy",html:card(null,il("Lifetime donations",money(l.donated))+il("Annual foundation pledge",money(l.pledge)))+row("donate","Make a donation","One-time charitable giving","gift")+row("pledge","Foundation giving","Set or pause annual donations","gift")}}
+Object.assign(SCREENS,{luxury:luxScreen,luxestates:()=>luxSection("estates"),luxestate:a=>luxSection("estate",a),luxbroker:()=>luxSection("broker"),luxlots:()=>luxSection("lots"),luxwellness:()=>luxSection("wellness"),luxclubs:()=>luxSection("clubs"),luxgiving:()=>luxSection("giving")});
+
 try{
  S=load();applySettings();undoLoad();
  if(!S){newLife();ui.blank=true;openSetup()}else unreadCards();
@@ -16012,7 +16076,7 @@ document.addEventListener("touchend",ev=>{if(!ui.riot||!riotTouch)return;const t
 
 // A phone can keep an old copy of the game open for days. Coming back to it asks the website for the newest build and reloads if there is one.
 // BUILD is filled in by build.py. The life is saved first, and nothing happens in the middle of a game, an exam or setting up a new life.
-const BUILD="e46d62a1c70b";
+const BUILD="6dafb3e927bf";
 async function freshen(){if(!BUILD||!/^http/.test(location.protocol)||document.hidden||ui.freshing)return;ui.freshing=true;
  try{const r=await fetch("version.txt?"+Date.now(),{cache:"no-store"}),v=r.ok?(await r.text()).trim():"",busy=ui.setup||ui.blank||ui.casino||ui.race||ui.riot||ui.exam||ui.emi||ui.busy||/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName||"");
   // One try per version, so a half-finished deploy can never cause a loop.

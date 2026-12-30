@@ -1,0 +1,22 @@
+const fs=require("node:fs"),vm=require("node:vm"),assert=require("node:assert/strict"),h=fs.readFileSync(__dirname+"/../dist/index.html","utf8");
+const end=h.indexOf("try{\n S=load();");
+const stub={addEventListener(){},querySelectorAll(){return []},getElementById(){return null},body:{}};
+const ctx={console,assert,document:stub,window:{addEventListener(){}},localStorage:{getItem(){return null},setItem(){}},setTimeout(){},clearTimeout(){}};
+vm.runInNewContext(h.slice(h.indexOf("const CONTENT = "),end)+`
+newLife("Alex","Moss","male",{country:"United States"});
+const c=C();c.age=35;c.money=3e9;c.alive=true;c.prison=null;S.pending=null;c.yr.uses={};
+const base=netWorth(),capital=c.money;
+assert(luxAction("estatebuy|3").ok);assert.equal(c.money,capital-1200000000);assert.equal(luxWorth(),1200000000);assert.equal(netWorth(),base);
+assert(luxAction("featurebuy|0|2").ok);assert(!luxAction("featurebuy|0|2").ok);
+assert(luxAction("renamed|0",{luxname:"Coral Keys"}).ok);assert.equal(c.lux.estates[0].name,"Coral Keys");
+assert(luxAction("staffset|0").ok);assert(luxAction("estatevisit|0").ok);assert(!luxAction("estatevisit|0").ok);
+assert(luxAction("lotbuy|0").ok);assert(luxAction("clubbuy|0").ok);assert(luxAction("eventbuy|0").ok);
+assert(luxAction("wellnessbuy|1").ok);
+const cash=c.money;assert(luxAction("donateamount",{luxamount:100000000}).ok);assert.equal(c.money,cash-1e8);assert.equal(c.lux.donated,1e8);
+assert(luxAction("pledgeset|1000000").ok);const expenses=[];luxYear(c,expenses);assert(expenses.some(x=>x[0]==="Private estates and staff"));assert(expenses.some(x=>x[0]==="Charitable foundation"&&x[1]===1e6));assert.equal(c.lux.donated,101e6);
+assert(luxAction("brokerbuy|5").ok);assert.equal(c.car.name,LUX_VEHICLES[5][0]);assert(collectorCar(c.car));
+c.lic.pilot=true;assert(luxAction("brokerbuy|2").ok);assert.equal(c.garage.at(-1).name,LUX_VEHICLES[2][0]);
+const plan=estatePlan();assert([...plan.kept,...plan.sold].some(x=>x.k==="luxestate"));assert(luxScreen().html.includes("Private estates"));assert(luxSection("estate",0).html.includes("Private runway"));assert(assetsScreen().html.includes("Luxury Lifestyle"));
+assert(luxAction("lotsold|0").ok);assert(luxAction("estatesold|0").ok);assert.equal(luxWorth(),0);
+console.log("Luxury ownership, value, customization, expenses, donations, inheritance plan, clubs, broker, menu and resale passed");
+`,ctx);

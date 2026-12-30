@@ -86,7 +86,7 @@ const garageValue=()=>(C().garage||[]).reduce((s,g)=>s+g.value,0);
 const upkeepOf=p=>Math.round(p.value*(.0008+(100-clamp(p.cond??60))*.000012));
 const propertyTax=p=>Math.round(p.value*CI().ptax);
 const rentOf=p=>p.tn?p.tn.rent*12:(p.rented===false?0:Math.round(p.value*.10*Math.sqrt(Math.max(25,p.cond??60)/100)));
-const netWorth=()=>{const c=C();return Math.round(c.money+invAll()+bizStake(c.biz||null)+homeEquity()+propsEquity()+garageValue()+allCars().reduce((s,k)=>s+(k.stolen?fenceValue(k):k.value-(k.loan||0)),0)+c.items.reduce((s,i)=>s+itemValue(i),0)-c.loan-(c.loans||[]).reduce((s,l)=>s+l.bal,0))};
+const netWorth=()=>{const c=C();return Math.round(c.money+invAll()+bizStake(c.biz||null)+homeEquity()+propsEquity()+garageValue()+luxWorth(c)+allCars().reduce((s,k)=>s+(k.stolen?fenceValue(k):k.value-(k.loan||0)),0)+c.items.reduce((s,i)=>s+itemValue(i),0)-c.loan-(c.loans||[]).reduce((s,l)=>s+l.bal,0))};
 const highestDegree=()=>C().ed.degrees.reduce((b,d)=>!b||d.level>=b.level?d:b,null);
 const degLabel=d=>["associate","bachelor","master"].includes(d.id)?`${d.name} in ${d.field}`:d.name;
 const eduLevel=()=>{const c=C(),t=highestDegree();return t?t.level:c.ed.diploma?1:0};
@@ -704,7 +704,7 @@ function finSummary(){const c=C(),sp=ppl("spouse")[0],f=c.finance;
  const credit=c.age>=18?creditScore()+" ("+creditWord(creditScore())+")":null;
  return{owned,debts,credit,spouse:sp||null,cash:c.money,invest:invAll(),mine,hers,combined:mine+hers,tax:mine>0?Math.round(taxOn(mine)/mine*1000)/10:0,
   outflow:f?Math.round(f.spent/12):Math.round(((homeInfo().kind==="rent"?homeInfo().rent:homeInfo().kind==="own"?(c.home.pay||0):0)+taxOn(mine))/12),assets:nw+liab,liab,net:nw}}
-function yMoney(){const c=C(),a=c.age,inc=[],exp=[];employeeActions=[];staffRenew(exp);staffSocial();
+function yMoney(){const c=C(),a=c.age,inc=[],exp=[];employeeActions=[];staffRenew(exp);staffSocial();luxYear(c,exp);
  const iv=invYear();
  if(c.job)inc.push([jobTitle(c.job),c.job.vol?Math.round(c.job.salary*(.35+rnd()*1.5)):c.job.salary]);
  const acting=actingUntaxed();if(acting)inc.push(["Acting income (after commission)",acting]);
@@ -795,7 +795,7 @@ function bankrupt(){const c=C();if(c.age<18||c.money>=0)return;
    else{b.loan=(b.loan||0)+n;b.salary=Math.min(b.salary,bizPayMax(b));tell("home","You were "+money(n)+" in debt, so "+b.name+" took out a loan to cover it. If the company can't carry the next one, it will be sold.",{h:"Your company paid your debts",p:80,tone:"no",ic:"wallet"})}
    return}}
  if(c.money<0&&c.biz&&!c.biz.hired){const b=c.biz,n=bizStake(b)-bizGainTax(bizStake(b),bizBasis(b));c.money+=n;bizGone("sold to pay your debts");tell("home","Your share of "+b.name+" was sold for "+money(n)+" to pay your debts.",{h:"You lost the company",p:85,tone:"no",ic:"wallet"})}for(const k of allCars())c.money+=k.stolen?0:k.value-(k.loan||0);c.car=null;c.cars=[]
- c.money+=propsEquity()+garageValue();c.props=[];c.garage=[];
+ c.money+=propsEquity()+garageValue()+luxLiquidate(c);c.props=[];c.garage=[];
  if(homeInfo().kind==="own"){c.money+=homeEquity();c.home={type:canGoHome()?"parents":"studio",value:0,mortgage:0,pay:0}}
  if(c.money<0){c.money=0;c.bankrupt=(c.bankrupt||0)+1;c.loans=[];c.brAge=c.age;add("mood",-10);c.stress=clamp(c.stress+15);tell("home",c.loan>0?"Buried in debt, you declared bankruptcy. Everything except your student loan was wiped out, along with your credit.":"Buried in debt, you declared bankruptcy. Your debts were wiped out, along with your credit.",{d:MINUS+"10 Mood · Assets sold",h:"Bankruptcy",p:86,tone:"no",ic:"wallet"})}}
 
