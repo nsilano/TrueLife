@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-29 by ChatGPT · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- Web: Capital Allocation offers named headquarters, six regional hubs, relevant business divisions, executive hires and venture funds across industries; AI can additionally build power generation and chip foundries. Actual construction, asset value, income, upkeep and project/venture results flow into annual reports.
 - Web: Trillion-dollar compact money formatting, more challenging mature AI market and large-scale operational expenses, industry-specific sustainable earnings valuations and a breakdown in the Valuation prompt. Existing cash/assets unchanged; old AI market sizes transition gradually.
 - Web: AI technology now has eight R&D disciplines, independent 1–5 year projects, adjustable budgets/teams, research successes and failures, three discovery levels per discipline, specialist recruiting, patent filing, three-year competitive licenses, autonomous rival R&D, real skill/efficiency/safety/power effects and annual reporting.
 - Web: Every company keeps all annual reports. The yearly popup shows only headline results, and AI shows all users (including free, business accounts and contracted seats) with a green gain/red loss arrow. Full year-end financial and industry-specific operating snapshots are selectable in Annual Reports.
@@ -29,7 +30,7 @@ _Last updated: 2026-12-29 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 - **iPhone is ON HOLD** (owner, 2026-12-28). Do not port until the owner asks. The waiting list is in `IPHONE_BACKLOG.md`; keep adding to it.
 
 ### In progress / half-done
-- Owner approved corporate capital spending, personal high-net-worth activities/assets, and more nuanced valuation. Valuation first, followed by corporate spending and personal luxury in separate stages. Extend R&D concepts into other appropriate industries with sector-specific effects in separate approved work.
+- Owner approved corporate capital spending, personal high-net-worth activities/assets, and more nuanced valuation. Valuation and corporate capital allocation complete on web; personal luxury stage remains. Extend R&D concepts into other appropriate industries with sector-specific effects in separate approved work.
 - Continue with the unchecked items below. Swift on hold.
 
 ### Known bugs and failing tests
@@ -72,6 +73,22 @@ Older open items: riot mini-game; replace placeholder car, plane and app names b
 - One dismiss button per popup. Children appear only in Relationships. Other games' screenshots are layout references only; all text and art original.
 
 ## [Unreleased]
+
+### Added (Corporate capital allocation) – 2026-12-29, ChatGPT
+**What the owner asked for:** Make spending company billions meaningful, with HQ, energy, chip manufacturing, new divisions, executives, ventures and global operations.
+
+**What changed for the player:** Capital Allocation on the company menu includes three headquarters tiers ($2M/$120M/$1.5B, 1/2/3 years, 3.5% annual upkeep, 2.5/6.5/10% maximum operational boost), six regional hubs ($45–100M, 2 years, 8% annual upkeep, +2.5% each capped 15%), named projects, construction countdown, sale, and asset valuation. AI can build power campuses ($2B, 2 years, 2.5% upkeep, power for 30M units) and power stations ($8B, 4 years, 4% upkeep, 120M units) with actual electricity savings capped at owned center expenses; chip plants ($12B, 3 yrs, 4.5% upkeep, 10% new center construction discount) and foundries ($40B, 5 yrs, 4% upkeep, 20% discount). Cloud/robotics/enterprise divisions ($6B/$12B/$2B) and sector-appropriate distribution, manufacturing, research, logistics, hospitality and licensing divisions have variable annual demand, income and expenses. Four executive positions improve operations, facility upkeep, morale, and model training; compensation scales with company revenue. Three venture risk levels with 3–5-year terms, $100k–$20B investment, variable valuation, loss and early exit discount of 20%. Construction and investment use cash, while retained asset values flow to equity valuation. All related accounting is captured in annual reports. No personal spending expansion yet.
+
+**How it works (code):** work.js CORP_FAC/CORP_EXEC, corpData/Allowed/Boost/Flow/Value/Tick/Act/Screen, bizRunWell/bizCash/bizForecast/bizYear/bizAction/bizScreen, aiMoney/aiLearning/data center construction and annual report details. Optional b.corp state. screens2.js adds bizcorporate screen. Nominal prices are game balance proposals, local currency adjusted; no real-world guarantee.
+
+**Web ↔ Swift parity:** Web only; backlog updated. Swift on hold.
+
+**Tests:** company_balance.js construction, asset value, savings, foundry discount, revenue, hires, exit and reports; sector gating and full 90 industry regression passed. capital_allocation_ui.js added, browser unavailable. Swift not compiled.
+
+**Files touched:** web/src/work.js, web/src/screens2.js, web/test/company_balance.js, web/test/capital_allocation_ui.js, web/dist/index.html, web/dist/version.txt, CHANGELOG.md, IPHONE_BACKLOG.md.
+
+**Not done / follow-ups:** Personal luxury expansion, more granular division simulation with product-specific choices and sector-specific R&D as later stages; mobile visual testing. Initial corporate divisions use financial market demand rather than fully playable subsidiary engines.
+
 
 ### Changed (Trillions and sustainable company valuations) – 2026-12-29, ChatGPT
 **What the owner asked for:** Show $1.63T instead of $1633.09B, make it harder to reach such wealth, then continue the approved corporate spending and luxury ideas.

@@ -9,6 +9,7 @@ Swift is level with web `414c60b` (batches 1 to 6).
 - After an Investments change: the same with `node web/tools/invest_fixture.js` and `testInvestmentsMatchTheWeb`.
 
 ## Waiting
+- Capital Allocation industry-specific projects, regional hubs, energy/foundry facilities, divisions, executive roster, venture investments, annual accounting and valuation.
 - Trillion compact formatting, sector-specific sustainable valuation and disclosure, mature AI market transition and global operating costs.
 - AI targeted R&D: eight three-level tracks, project duration/intensity, specialist teams, odds and history, patent/licensing royalties, autonomous rival research, real skill ceiling, training, user computing, safety and power effects, financial reports, optional save fields.
 - Annual report archives for all industries: preserve every year, immutable financial/operating snapshots and navigable details, AI total users and signed year-over-year gains/losses, cohort/revenue/cost/computing/competition breakdowns, compact yearly popup, graceful old-save fallback.

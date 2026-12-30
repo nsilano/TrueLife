@@ -162,4 +162,24 @@ const mkco=(cash=5e8)=>{const c=C();c.country="United States";c.age=35;c.prison=
  assert(bizStake(b)>0);assert(bizAction("valuation").ask);
  console.log("Trillion formatting, mature market, legacy transition and sustainable valuation PASS");
 }
+{
+ const b=mkco(1e12),p=b.play;const oldCash=b.capital;
+ const base=corpBoost(b);assert(bizAction("cap_buildDo|tower",{capname:"Hammer Campus"}).ok);assert.equal(b.capital,oldCash-bizPx(CORP_FAC.tower[1]));assert.equal(corpBoost(b),base);
+ assert(bizAction("cap_buildDo|solar",{capname:"Power campus"}).ok);assert(bizAction("cap_buildDo|chips",{capname:"Chip works"}).ok);assert(bizAction("cap_buildDo|enterprise",{capname:"Software unit"}).ok);
+ for(let n=0;n<3;n++)corpTick(b,[]);assert(corpBoost(b)>base);assert.equal(corpChipFactor(b),.9);assert(corpFlow(b).divisionRevenue>0);assert(corpPowerSavings(b,1e9)>0);
+ assert(bizAction("cap_hireDo|1").ok);assert(corpHas(b,1));const f=corpFlow(b);assert(f.payroll>0);assert(f.cost>0);
+ assert(bizAction("cap_ventureDo|0",{capamount:1e8,capname:"Pine Lab"}).ok);assert.equal(corpData(b).ventures.length,1);
+ const x=corpData(b).ventures[0],cash=b.capital;assert(bizAction("cap_exitDo|"+x.id).ok);assert.equal(b.capital,cash+8e7);assert(corpData(b).history.length);
+ assert(corpValue(b)>0);assert(bizValue(b)>0);assert.equal(corpScreen().title,"Capital Allocation");for(const a of ["hq","regions","energy","hardware","divisions","executives","ventures","assets"])assert(!/undefined|NaN/.test(corpScreen(a).html),a);
+ const m=aiMoney(b,aiNext(b));assert.equal(m.corporateRevenue,f.rev);assert.equal(m.corporateCosts,f.cost);
+ const raw=AI.dc[0],before=b.capital;assert(bizAction("pl_dcDo|0",{ain:1}).ok);assert.equal(before-b.capital,Math.round(raw[1]*bizPx(raw[2])*p.chip*.9));
+ NEWS=[];C().age++;bizYear();const r=b.reports[0];assert(r.corporate);assert.equal(r.ai.finance.corporateRevenue,f.rev);assert(bizReportsScreen("0").html.includes("Capital allocation"));NEWS=null;
+ console.log("Capital allocation: construction, asset value, energy, hardware, division revenue, hiring, venture exit and report PASS");
+}
+{
+ mkco();C().biz=null;devBizOpen("cinema");const b=C().biz;b.capital=1e12;
+ assert(!bizAction("cap_buildDo|chips").ok);assert(bizAction("cap_buildDo|europe").ok);assert(bizAction("cap_buildDo|hospitality").ok);
+ for(let i=0;i<2;i++)corpTick(b,[]);assert(corpFlow(b).rev>0);assert(corpBoost(b)>1);C().age++;bizYear();assert(b.reports[0].corporate);assert(!b.reports[0].ai);
+ console.log("Industry-specific corporate investment availability PASS");
+}
 `,ctx);
