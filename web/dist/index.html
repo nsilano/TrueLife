@@ -12593,15 +12593,23 @@ function siteYear(p,rows){
   if(d.up&&!--d.up.left){const t=d.up.t;Object.assign(d,[{cool:true},{ex:true},{chip:5}][t]);delete d.up;rows.push([name,siteSteps[t]+" installed"])}
  }
 }
+// Long sums are shortened on the list only; every confirmation still shows them in full.
+const siteShort=v=>Math.abs(v)>=1e12?bigMoney(v):Math.abs(v)>=1e9?"$"+(+(v/1e9).toFixed(2))+"B":Math.abs(v)>=1e6?"$"+(+(v/1e6).toFixed(1))+"M":money(v);
+const siteNoun=["Hall","Center","Campus","Campus"],siteNouns=["halls","centers","campuses","campuses"];
+// What a building needs, most pressing first: its place in the list and the short label on its row.
+function siteNeeds(b,d){if(d.left)return[0,"Building "+d.left+"y"];if(d.up)return[1,"Upgrading"];if(d.chip===1)return[2,"Chips ending"];const q=siteQuote(b,d);return q?[3,["Cooling","Expand","New chips"][q.t]]:[4,""]}
+// Buildings that are alike share a row. The row opens one of them.
+function siteGroups(b,k){const g=new Map();aiSites(b.play).filter(d=>d.k===k).forEach((d,i)=>{const key=[d.left||0,d.up?d.up.t:"",d.chip||0,d.cool?1:0,d.ex?1:0].join();if(!g.has(key))g.set(key,{d,nos:[]});g.get(key).nos.push(i+1)});
+ return[...g.values()].sort((x,y)=>siteNeeds(b,x.d)[0]-siteNeeds(b,y.d)[0]||siteLevel(y.d)-siteLevel(x.d)||x.nos[0]-y.nos[0])}
 function siteList(b,k){
  const p=b.play,sites=aiSites(p).filter(d=>d.k===k),[name,cap]=AI.dc[k],art=siteArt[k],eligible=sites.filter(d=>siteQuote(b,d));
- const sum=f=>sites.reduce((t,d)=>t+(d.left?0:f(d)),0);
- return{title:name,html:card(null,il("In service",String(sum(()=>1)))+il("Capacity",aiN(sum(siteCap)))+il("Annual power",money(Math.round(sum(d=>sitePower(b,d))))))
- +wRow("dc|"+k,"Build a new one",aiN(cap)+" users · "+money(sitePrice(p,k)),"home",art)
- +(eligible.length?wRow("expand|all"+k,"Upgrade all","Next level for "+eligible.length+" · "+money(eligible.reduce((a,d)=>a+siteQuote(b,d).cost,0)),"wrench","maintenance_wrench"):"")
- +sites.map((d,i)=>sec(name+" "+(i+1)+" · Level "+siteLevel(d))
- +wRow("own|"+d.id,"Sell · "+money(siteSale(d)),aiN(siteCap(d))+" users · "+money(Math.round(sitePower(b,d)))+"/yr · "+(d.left?"Building · "+d.left+"y":d.up?"Upgrading · 1y":d.chip?"Online · chips "+d.chip+"y":"Online"),"home",art)
- +(siteQuote(b,d)?wRow("expand|"+d.id,siteSteps[siteLevel(d)-1],"+"+aiN(siteQuote(b,d).gain)+" users · "+money(siteQuote(b,d).cost),"wrench","maintenance_wrench"):"")).join("")}
+ const sum=f=>sites.reduce((t,d)=>t+(d.left?0:f(d)),0),groups=siteGroups(b,k);
+ return{title:name,html:card(null,il("In service",String(sum(()=>1)))+il("Capacity",aiN(sum(siteCap)))+il("Annual power",siteShort(sum(d=>sitePower(b,d)))))
+ +wRow("dc|"+k,"Build a new one",aiN(cap)+" users · "+siteShort(sitePrice(p,k)),"home",art)
+ +(eligible.length?wRow("expand|all"+k,"Upgrade all","Next level for "+eligible.length+" · "+siteShort(eligible.reduce((a,d)=>a+siteQuote(b,d).cost,0)),"wrench","maintenance_wrench"):"")
+ +(sites.length?sec("Your "+siteNouns[k]):"")
+ +groups.map(({d,nos})=>{const n=nos.length,each=n>1?" each":"",tag=siteNeeds(b,d)[1];
+  return wRow("dcview|"+d.id,(n>1?n+" "+siteNouns[k]:siteNoun[k]+" "+nos[0])+" · Level "+siteLevel(d),aiN(siteCap(d))+" users"+(d.left?" when built":" · "+siteShort(sitePower(b,d))+"/yr"+each)+(d.chip?" · chips "+d.chip+"y":""),"home",art,tag?{tag}:{})}).join("")}
 }
 // Heavy use costs less than its sticker says (answers get reused), and a limited free plan costs half as much.
 const aiComp=u=>u<=1?u:1+(u-1)*.5,aiFreeW=p=>p.freeLim?.035:.07,aiFreeNeed=(p,free)=>free*aiFreeW(p)*(aiSum(p,aiW)||1)*(1+.12*Math.max(0,aiLive(p).length-1))*aiRdCompute(p);
@@ -12986,6 +12994,9 @@ WAY.ai={bar:"trust",matters:"better models, the price, enough computing",goods:"
    for(const {d,t} of quotes)d.up={t,left:1};
    return bizDone("Upgrades ordered",money(cost)+" paid. Room for "+aiN(total("gain"))+" more users next year.")
   }
+  if(op==="dcview"){const x=aiSites(p).find(d=>d.id===a);if(!x)return bizNo("You don't have that one.");const all=aiSites(p).filter(d=>d.k===x.k),no=all.indexOf(x)+1,q=siteQuote(b,x),n=siteGroups(b,x.k).find(g=>g.nos.includes(no)).nos.length;
+   return bizAsk(AI.dc[x.k][0]+" "+no+" · Level "+siteLevel(x),n>1?"One of "+n+" alike. What you do here changes only this one.":"",[["Room for",aiN(siteCap(x))+" users"],["Power a year",money(Math.round(sitePower(b,x)))],["Status",x.left?"Building · "+x.left+" year"+(x.left>1?"s":""):x.up?siteSteps[x.up.t]+" · 1 year":"Online"],...(x.chip?[["Chips",x.chip+" year"+(x.chip>1?"s":"")+" left"]]:[]),...(q?[[siteSteps[q.t],"+"+aiN(q.gain)+" users · "+money(q.cost)]]:[])],
+    [...(q?[[siteSteps[q.t],"pl_expand|"+x.id]]:[]),["Sell · "+siteShort(siteSale(x)),"pl_own|"+x.id],["Back","cancel"]])}
   if(op==="own"||op==="ownDo"){const x=aiSites(p).find(d=>d.id===a);if(!x)return bizNo("You don't have that one.");const back=siteSale(x);if(op==="own")return bizAsk(x.n+" × "+AI.dc[x.k][0],"Sell it and you stop paying for its power.",[["Room for",aiN(siteCap(x))+" users"],["A buyer would pay",money(back)]],[["Sell","pl_ownDo|"+a],["Keep it","cancel"]]);p.dcs.splice(p.dcs.indexOf(x),1);b.capital+=back;return bizDone("Sold","It's somebody else's humming now. You got "+money(back)+".")}},
  first(b){const p=b.play,regulated=aiRegulatoryPrompt(b);if(p.scandal){const m=p.models.find(x=>x.id===p.scandal);p.scandal=null;if(m&&m.st!=="off"){p.star=aiName(m);bizPrompt(bizPrompts().find(x=>x.id==="way_!ai_0"));p.star=null;return true}}
   if(p.ask){const m=p.models.find(x=>x.id===p.ask),top=aiTop(p);p.ask=null;if(m&&m.st==="ready"){queueP({kind:"bizev",ctx:{id:"aiswap",m:m.id},cat:"Business",title:aiName(m)+" is ready",tone:m.flop?"no":"yes",text:(m.flop?"Training went badly. ":"Training is done. ")+"What happens to it?",rows:aiVs(b,m,top),choices:top?opts(aiLive(p).length>1?"Replace your best one":"Replace the old one",aiLive(p).length>1?"Run it with the others":"Run both","Keep it back"):opts("Release it","Keep it back")});return true}}return regulated},
@@ -16076,7 +16087,7 @@ document.addEventListener("touchend",ev=>{if(!ui.riot||!riotTouch)return;const t
 
 // A phone can keep an old copy of the game open for days. Coming back to it asks the website for the newest build and reloads if there is one.
 // BUILD is filled in by build.py. The life is saved first, and nothing happens in the middle of a game, an exam or setting up a new life.
-const BUILD="6dafb3e927bf";
+const BUILD="232b918d8cbe";
 async function freshen(){if(!BUILD||!/^http/.test(location.protocol)||document.hidden||ui.freshing)return;ui.freshing=true;
  try{const r=await fetch("version.txt?"+Date.now(),{cache:"no-store"}),v=r.ok?(await r.text()).trim():"",busy=ui.setup||ui.blank||ui.casino||ui.race||ui.riot||ui.exam||ui.emi||ui.busy||/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName||"");
   // One try per version, so a half-finished deploy can never cause a loop.

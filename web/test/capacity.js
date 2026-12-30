@@ -41,4 +41,12 @@ await p.click('#mdl [data-x="pl_dcDo|3"]');ok("the displayed construction total 
 ok("a full company queues new users and loses none",await ev(`(()=>{const b=C().biz,p=b.play;p.dcs=[{k:3,n:1,left:0}];p.subs=aiNeed(b)>0?p.subs*(98e6/aiNeed(b)):p.subs;p.free=0;p.subs*=98e6/aiNeed(b);const x=aiNext(b);return x.need<=104e6&&x.lost===0})()`));
 await ev(`(()=>{ui.buy=null;ui.modal=null;const p=C().biz.play;p.freeOn=true;p.freeLim=false;p.free=40e6;ui.stack=[{id:"work"},{id:"biz"},{id:"bizway",arg:"plans"}];renderMain()})()`);
 const f0=await ev("aiNeed(C().biz)");await p.click('#pgbody [data-x="pl_freeplan"]');await p.click('#mdl [data-x="pl_freelim"]');ok("a limited free plan takes less computing",await ev("C().biz.play.freeLim")&&await ev("aiNeed(C().biz)")<f0);
+// Alike buildings share a row; the row opens one, with its upgrade and Sell.
+await ev(`(()=>{const b=C().biz,p=b.play;ui.modal=null;ui.buy=null;ui.mq=[];S.pending=null;S.pq=[];b.capital=1e12;p.dcs=[...Array.from({length:28},()=>({id:uid(),n:1,k:3,left:0,cool:true,ex:true})),{id:uid(),n:1,k:3,left:2}];ui.stack=[{id:"work"},{id:"biz"},{id:"bizway",arg:"building:3"}];renderMain()})()`);
+const rows=p.locator('#pgbody [data-x^="pl_dcview|"]');ok("29 campuses make two rows, the unfinished one first",await rows.count()===2&&/Building/.test(await rows.first().textContent()));
+ok("the list fits the width",await p.evaluate(()=>document.getElementById("pgbody").scrollWidth<=375));
+await rows.nth(1).click();ok("a row opens its building",/One of 28 alike/.test(await p.textContent("#mdl")));
+ok("the popup fits",await p.evaluate(()=>{const r=document.querySelector("#mdl > *").getBoundingClientRect();return r.top>=0&&r.bottom<=667}));
+await p.click('#mdl [data-x^="pl_expand|"]');ok("upgrade still asks first",/Installation/.test(await p.textContent("#mdl")));await ev("ui.buy=null;ui.modal=null;ui.out=null;renderMain()");
+await rows.nth(1).click();await p.click('#mdl [data-x^="pl_own|"]');await p.click('#mdl [data-x^="pl_ownDo|"]');ok("and one can be sold from there",await ev("C().biz.play.dcs.length===28"));
 ok("no errors",!errs.length,errs.slice(0,3));await b.close()})();

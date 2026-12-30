@@ -80,6 +80,25 @@ Older open items: riot mini-game; replace placeholder car, plane and app names b
 
 ## [Unreleased]
 
+### Changed (tidier computing building menu, on a branch for review) – 2026-12-30, Claude
+**What the owner asked for:** "I feel this menu, can me more organized it looks messy".
+
+**What changed for the player:**
+- One row per building; alike ones share a row ("21 campuses · Level 3"). Building, upgrading, chips ending and ready-to-upgrade come first with a short tag.
+- Tapping a row opens one building: details, its upgrade, then Sell (both still confirm).
+- Long sums are shortened on the list ($66.52B) and shown in full when confirming. No price or rule changes.
+
+**How it works (code):** Web: `work.js` `siteShort`, `siteNeeds`, `siteGroups`, `siteList`, AI op `dcview`.
+
+**Web ↔ Swift parity:** web only (Swift TODO).
+
+**Tests:** capacity PASS (rows, popup, upgrade, sell), art_filled PASS. ai_company has one failure, "the model page shows mine, the rival's and the ceiling", which also fails on the development branch without this change.
+
+**Files touched:** `web/src/work.js`, `web/test/capacity.js`, `web/dist/`, `CHANGELOG.md`, `IPHONE_BACKLOG.md`.
+
+**Not done / follow-ups:** Not on the development branch until the owner approves the look.
+
+
 ### Added (Corporate capital allocation) – 2026-12-29, ChatGPT
 **What the owner asked for:** Make spending company billions meaningful, with HQ, energy, chip manufacturing, new divisions, executives, ventures and global operations.
 
