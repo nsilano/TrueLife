@@ -2643,7 +2643,7 @@ function bizYear(){if(C().biz)C().biz.crew??=bizCrew(C().biz);
  b.at=b.at||c.country;
  b.crew??=bizCrew(b);{const n=b.staff.length;b.staff=b.staff.filter(s=>!s.kin||person(s.kin)?.alive);b.crew+=n-b.staff.length}
  coYear(b);if(b.run)bizRunYear(b);b.up=clamp(bizUp(b)-wearLoss(bizUp(b)));
- const aiOpening=b.ind==="ai"?aiReportUsers(b.play):null;
+ const aiOpening=b.ind==="ai"&&b.play?aiReportUsers(b.play):null;
  const capFlow=corpFlow(b),capRows=[...capFlow.rows],Y=play?play.year(b,M):null;let rev=(Y?Y.rev:0)+(b.ind==="ai"?0:capFlow.rev),cogs=(Y?Y.cogs:0)+(b.ind==="ai"?0:capFlow.cost);const paid=Y?Y.paid:0,vol=bizT(bizInd(b.ind),"vol")*(bizSeat(b)?.7:1);
  for(const p of b.products){const want=Math.round(bizDemandUnits(b,p,M)*Math.max(.3,1+ri(-15,15)*vol/100)),sold=Math.min(p.units,want);p.sales=Math.round(sold*p.price);rev+=p.sales;cogs+=p.units*p.sup.cost;
   p.rating=clamp(Math.round(p.sup.q*.7+(bizBase(p.type)/p.price-1)*40+ri(0,30)));p.short=want>p.units;p.left=Math.max(0,p.units-sold)}
@@ -7040,7 +7040,7 @@ function aiSites(p){
  if(p.dcs.some(d=>!d.id||d.n>1))p.dcs=p.dcs.flatMap(d=>Array.from({length:d.n||1},()=>({...d,n:1,id:uid()})));
  return p.dcs
 }
-const siteArt=["job_warehouse","laptop_code","city_trees","tower"],siteSteps=["Better cooling","Expansion","New chips"],
+const siteArt=["job_warehouse","laptop_code","job_data_analyst","tower"],siteSteps=["Better cooling","Expansion","New chips"],
  siteLevel=d=>1+(d.cool?1:0)+(d.ex?1:0)+(d.chip?1:0),
  siteCap=d=>Math.round(AI.dc[d.k][1]*(1+(d.cool?.1:0)+(d.ex?.5:0)+(d.chip?.3:0))),
  sitePower=(b,d)=>siteCap(d)*aiPower(b)*(d.cool?.78:1),
@@ -7157,13 +7157,14 @@ function aiRegResolve(b,i,q){
 function aiMoney(b,y){const p=b.play,ads=aiAdPay(p,y.free),deals=aiDealPay(p),individual=y.paid*aiMix(b).rev*12,business=y.biz*2*aiBizPrice(p)*12,royalties=aiRdLicensePay(p),corp=corpFlow(b),rev=individual+business+ads+deals+royalties+corp.rev,rent=y.room.rent*aiRent(b)*(p.boss?1.12:1),power=aiSites(p).reduce((n,d)=>n+(d.left?0:sitePower(b,d)),0);const powerSaved=corpPowerSavings(b,power),reg=p.regUntil>p.yr?Math.round(rev*.005):0,support=rev*.1,upkeep=aiUpkeep(b,rev),lab=p.lab?aiLabCost(b):0,researchPayroll=aiPayroll(b),rdProjects=aiRdProjectCost(p),rdPayroll=aiRdPayroll(p),globalOps=Math.round((individual+business)*Math.min(.14,.14*Math.max(0,y.paid+y.biz-10e6)/190e6));return{rev,cogs:rent+power-powerSaved+support+upkeep+lab+researchPayroll+reg+rdProjects+rdPayroll+globalOps+corp.cost,rent,power:power-powerSaved,powerSaved,ads,deals,reg,support,upkeep,lab,researchPayroll,individual,business,royalties,rdProjects,rdPayroll,globalOps,corporateRevenue:corp.rev,corporateCosts:corp.cost}}
 // What the model would cost to train today.
 const aiCost=(b,size,time=1,safe=1)=>Math.round(aiK(b)*AI.size[size][2]*(1+.1*Math.min(25,b.play.yr))*AI.time[time][3]*AI.safe[safe][1]*aiRdTrain(b.play));
+const aiSkillIcon=i=>{const o=icoHtml({icon:"chart",art:["brain","books","laptop_code","memoir_book","camera","police_shield"][i]});return'<span class="ic'+o.cls+'">'+o.html+'</span>'};
 // One leaderboard for draft, live, ready and retired models, and the competition page.
 function aiSkillBoard(b,sk,d=null,m=null){
  const p=b.play,rows=AI.skill.map(([name],i)=>{const rival=Math.round(Math.max(0,...aiRivals(b).map(r=>r.sk[i]))),score=Math.round(sk[i]);return{name,i,rival,score,diff:score-rival}});
  const lead=rows.filter(x=>x.diff>0).length,route=d?"trainskill:":"modelskill:"+m.id+":",all=d?"traincompare":"modelcompare:"+m.id;
  return '<div class="ai-summary"><div><small>Public technology ceiling</small><strong>'+p.ceil+'</strong>'+((p.tech!==p.ceil||p.rd?.levels?.some(Boolean))?'<small>Your skill ceilings: '+Math.min(...aiCaps(p))+'–'+Math.max(...aiCaps(p))+'</small>':'')+'</div><div><small>Leading skills</small><strong style="color:var(--green)">'+lead+'/6</strong></div></div>'
  +'<div class="ai-skill-head ai-skill-grid"><span>Skill</span><span>Yours</span><span>Rival</span><span>Lead</span></div>'
- +rows.map(({name,i,rival,score,diff})=>'<button class="ai-skill-row ai-skill-grid" data-a="go" data-x="bizway|'+route+i+'" aria-label="Compare '+esc(name)+'"><span>'+esc(name)+'</span><b>'+score+'</b><span>'+rival+'</span><b style="color:'+(diff>0?'var(--green)':diff<0?'var(--coral)':'var(--mut)')+'">'+signed(diff)+'</b></button>').join("")
+ +rows.map(({name,i,rival,score,diff})=>'<button class="ai-skill-row ai-skill-grid" data-a="go" data-x="bizway|'+route+i+'" aria-label="Compare '+esc(name)+'"><span class="ai-skill-name">'+aiSkillIcon(i)+esc(name)+'</span><b>'+score+'</b><span>'+rival+'</span><b style="color:'+(diff>0?'var(--green)':diff<0?'var(--coral)':'var(--mut)')+'">'+signed(diff)+'</b></button>').join("")
  +(d?wGo("traineffort","Allocate Training Effort",aiEffortUsed(d)+"/"+aiEffort(d)+" points allocated · "+(aiEffortLeft(d)<0?(-aiEffortLeft(d))+" to remove":aiEffortLeft(d)+" available"),"wrench","brain"):"")
  +wGo(all,"Compare All Competitors",d?"Projected and previous model by skill":"Model and previous version by skill","chart","chart_arrow")
 }
