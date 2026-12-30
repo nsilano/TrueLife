@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-29 by ChatGPT · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- Web: Trillion-dollar compact money formatting, more challenging mature AI market and large-scale operational expenses, industry-specific sustainable earnings valuations and a breakdown in the Valuation prompt. Existing cash/assets unchanged; old AI market sizes transition gradually.
 - Web: AI technology now has eight R&D disciplines, independent 1–5 year projects, adjustable budgets/teams, research successes and failures, three discovery levels per discipline, specialist recruiting, patent filing, three-year competitive licenses, autonomous rival R&D, real skill/efficiency/safety/power effects and annual reporting.
 - Web: Every company keeps all annual reports. The yearly popup shows only headline results, and AI shows all users (including free, business accounts and contracted seats) with a green gain/red loss arrow. Full year-end financial and industry-specific operating snapshots are selectable in Annual Reports.
 - Web: Eight independent AI competitors at launch (four new rivals also migrated into existing saves). AI acquisitions face market-share review, a hard monopoly block and a minimum of four independent rivals. Government privacy/safety/competition events carry fines and ongoing compliance costs.
@@ -28,7 +29,7 @@ _Last updated: 2026-12-29 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 - **iPhone is ON HOLD** (owner, 2026-12-28). Do not port until the owner asks. The waiting list is in `IPHONE_BACKLOG.md`; keep adding to it.
 
 ### In progress / half-done
-- Owner wants ideas for deeper corporate capital spending, personal high-net-worth activities/assets, and more nuanced valuation. Brainstorm only; do not implement those until approved. Extend R&D concepts into other appropriate industries with sector-specific effects in separate approved work.
+- Owner approved corporate capital spending, personal high-net-worth activities/assets, and more nuanced valuation. Valuation first, followed by corporate spending and personal luxury in separate stages. Extend R&D concepts into other appropriate industries with sector-specific effects in separate approved work.
 - Continue with the unchecked items below. Swift on hold.
 
 ### Known bugs and failing tests
@@ -71,6 +72,25 @@ Older open items: riot mini-game; replace placeholder car, plane and app names b
 - One dismiss button per popup. Children appear only in Relationships. Other games' screenshots are layout references only; all text and art original.
 
 ## [Unreleased]
+
+### Changed (Trillions and sustainable company valuations) – 2026-12-29, ChatGPT
+**What the owner asked for:** Show $1.63T instead of $1633.09B, make it harder to reach such wealth, then continue the approved corporate spending and luxury ideas.
+
+**What changed for the player:**
+- Compact money shows T at $1 trillion, preserving exact amounts in other displays.
+- All company valuations use industry-specific starting multiples (2.5–4.4), weighted recent profit (50/30/20% across the latest three archived years), revenue growth, profit margin, quality, track record, regulatory risk, and AI R&D; maturity factor max(.52, 1/(1+profit/$65B)). Net assets remain included without haircut, with no wealth confiscation. The valuation prompt shows net assets, sustainable annual profit, earnings multiple, revenue growth, and market cap if public.
+- AI paid/workplace addressable market starts at 90M, grows 12%/year to 500M plus 2M/year after year 24 (previously 18% to 1.2B plus 6M after year 16). Existing saves transition from their old market size at 6% per year until converging; no direct user or cash reset. Large AI companies incur graduated global operations costs reaching 14% of subscription/workplace revenue at 200M paid/workplace accounts, shown in annual reports. Trillion-dollar companies remain possible.
+
+**How it works (code):** engine.js moneyShort; work.js bizValuation/bizPart and valuation action, aiMarket/aiStart/aiHeal, aiMoney and report costs. Optional marketV/marketLegacy fields. Other industries get valuation improvements but no blanket new operating cost.
+
+**Web ↔ Swift parity:** Web only, iPhone on hold.
+
+**Tests:** company_balance.js includes trillion formatting, market scale, legacy migration, valuation, spending and all existing industry and R&D report tests. Swift not compiled; browser unavailable.
+
+**Files touched:** web/src/engine.js, web/src/work.js, web/dist/index.html, web/dist/version.txt, web/test/company_balance.js, CHANGELOG.md, IPHONE_BACKLOG.md.
+
+**Not done / follow-ups:** Approved corporate spending/luxury stages; playtest revised late-game economy. Existing cash remains intact and public share prices adjust through annual market simulation.
+
 
 ### Added (Strategic AI research and development) – 2026-12-29, ChatGPT
 **What the owner asked for:** Implement the four approved ideas to expand AI Technology: specialize research, earn exclusive advantages, manage research budgets/teams and patent or license inventions, and make projects uncertain while competitors conduct their own R&D. Brainstorm corporate spending, personal wealth/luxury, and valuation separately without changing them yet.

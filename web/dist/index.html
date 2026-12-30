@@ -2320,7 +2320,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const grp=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,",");
 const money=v=>(v<0?MINUS:"")+"$"+grp(Math.abs(Math.round(v)));
 function moneyShort(v){const a=Math.abs(v),s=v<0?MINUS:"";const t=(x,p)=>String(+x.toFixed(p));
- if(a>=1e9)return s+"$"+t(a/1e9,2)+"B";if(a>=1e6)return s+"$"+t(a/1e6,2)+"M";if(a>=1e5)return s+"$"+t(a/1e3,0)+"K";if(a>=1e4)return s+"$"+t(a/1e3,1)+"K";return s+"$"+grp(Math.round(a))}
+ if(a>=1e12)return s+"$"+t(a/1e12,2)+"T";if(a>=1e9)return s+"$"+t(a/1e9,2)+"B";if(a>=1e6)return s+"$"+t(a/1e6,2)+"M";if(a>=1e5)return s+"$"+t(a/1e3,0)+"K";if(a>=1e4)return s+"$"+t(a/1e3,1)+"K";return s+"$"+grp(Math.round(a))}
 const signed=v=>v>=0?"+"+v:MINUS+Math.abs(v);
 const signedMoney=v=>v>=0?"+"+money(v):money(v);
 const list=a=>a.length<2?(a[0]||""):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
@@ -7813,7 +7813,13 @@ function bizDemandUnits(b,p,m=bizMarket()){
 function bizForecast(b){let rev=0,cogs=0;const P=bizPlayOn(b);if(P)({rev,cogs}=P.plan(b));for(const p of b.products){const sold=Math.min(p.units,bizDemandUnits(b,p));rev+=sold*p.price;cogs+=p.units*p.sup.cost}
  return{rev:Math.round(rev),cogs:Math.round(cogs),payroll:bizPayroll(b),rent:bizRent(b),out:bizOut(b,rev),salary:b.salary}}
 // Buyers pay more for a longer track record, so flipping a new company doesn't pay. "track" is the history a bought company came with.
-const bizCash=b=>b.capital-(b.loan||0)+coWorth(b)+bizAssets(b),bizPart=b=>(Math.max(0,b.net)+(b.fudge||0))*(bizSunk(b)?1:Math.min(5,(b.years+(b.track||0))*1.5))+bizPx(bizInd(b.ind).cost)*(b.locs+(b.wh||0))*.3;
+const bizCash=b=>b.capital-(b.loan||0)+coWorth(b)+bizAssets(b);
+function bizValuation(b){const i=bizInd(b.ind),r=b.reports||[],weights=[.5,.3,.2],available=r.slice(0,3),profit=available.length?available.reduce((n,x,k)=>n+(x.net||0)*weights[k],0)/weights.slice(0,available.length).reduce((n,x)=>n+x,0):b.net||0,rev=r[0]?.rev??b.rev??0,previous=r[1]?.rev,growth=previous>0?(rev-previous)/previous:0,margin=rev>0?profit/rev:0,
+ base=({digital:4.4,tech:3.8,pharma:4.2,service:3.2,food:2.8,shop:2.8,style:3.1,license:2.8,factory:3.2,site:3,farm:2.5,move:3,fun:3.2})[i.sect]||3,
+ rd=b.ind==="ai"?(b.play?.rd?.levels||[]).reduce((n,x)=>n+x,0):0,quality=Math.max(-.4,Math.min(.4,(b.perf-50)/100+(b.brand||0)/250)),risk=(b.ind==="ai"&&(b.play?.regUntil||0)>(b.play?.yr||0)) ? .25 : 0,
+ maturity=Math.max(.52,1/(1+Math.max(0,profit)/bizPx(65e9))),multiple=bizSunk(b)?1:Math.max(.5,Math.min(6,base+Math.max(-1,Math.min(.8,growth*2))+Math.max(-.4,Math.min(.4,margin))+.025*rd+quality-risk)*Math.min(1,Math.max(.15,(b.years+(b.track||0))/3))*maturity),
+ operations=Math.max(0,profit+(b.fudge||0))*multiple+bizPx(i.cost)*(b.locs+(b.wh||0))*.3;return{profit,growth,margin,multiple,operations}}
+const bizPart=b=>bizValuation(b).operations;
 function bizValue(b=C().biz){return b?Math.max(0,Math.round(bizCash(b)+bizPart(b))):0}
 // ---- Ownership: outside investors, the stock market and your stake ----
 const bizOwn=b=>b.own??100;
@@ -8385,7 +8391,7 @@ function bizAction(cmd,v){v=v||{};return act(0,()=>{
   if(op==="privateDo"){if(c.money<buyout)return bizNo("You need "+money(buyout)+".");c.money-=buyout;b.invest+=buyout;b.own=100;b.holders=[];b.pub=null;b.seat=null;b.qr=null;b.bad=0;b.good=0;return bizDone("Private again",b.name+" is all yours.")}
   if(op==="resign")return locked?bizNo("You can't leave during the first year after the IPO."):bizAsk("Step down","Leave as CEO and sell your shares on the way out, at 10% under the market.",(n=>[["Your shares",money(n)],bizTaxRow(b,n),...(shut?[["Your trading window","Closed, so you're paid once the news is out"]]:[])])(Math.round(bizStake(b)*(shut?bizNews(b):1)*.9)),[["Step down","resignDo"],["Stay","cancel"]]);
   if(op==="resignDo"){if(locked)return bizNo("Not yet.");const n=bizExit(Math.round(cap_*bizNews(b)*.9),"You stepped down from "+b.name+".");return bizDone("Stepped down","You walked away with "+money(n)+".")}}
- if(op==="valuation")return bizAsk("How are we doing?","A fair market value for your company.",[["Valuation",money(bizValue(b))],["Company",b.name+" ("+i.name+")"],["Total investment",money(b.invest)]],[["Back","cancel"]]);
+ if(op==="valuation"){const q=bizValuation(b);return bizAsk("Company valuation","Estimated business value, based on recent earnings, growth, risk and assets.",[["Estimated equity value",money(bizValue(b))],["Net assets / capital",money(bizCash(b))],["Sustainable annual profit",money(q.profit)],["Earnings multiple",q.multiple.toFixed(2)+"×"],["Revenue growth",signed(Math.round(q.growth*100))+"%"],...(b.pub?[["Market capitalization",money(bizCap(b))]]:[])],[["Back","cancel"]])}
  if(op==="sell"){if(b.pub)return bizNo("A public company is sold through its shares.");if(b.years<1)return bizNo("Buyers want to see a full year under your ownership first.");if(yrCount("bizsell"))return bizNo("No buyers will bid again this year.");const offer=Math.round(bizValue(b)*ri(80,115)/100*bizOwn(b)/100);yrBump("bizsell");ui.bizOffer=offer;return bizAsk("A buyer's offer","Sell "+b.name+"? This ends your time as CEO."+coGoes(b),[["Offer",money(offer)],["You invested",money(b.invest)],bizTaxRow(b,offer),["You'd keep",money(offer-bizGainTax(offer,bizBasis(b)))]],[["Sell the company","sellDo"],["Keep it","cancel"]])}
  if(op==="sellDo"){const n=ui.bizOffer;if(n==null)return bizNo("That offer has expired.");ui.bizOffer=null;const tax=bizGainTax(n,bizBasis(b));c.money+=n-tax;const name=b.name;add("mood",n>b.invest?8:-4);add("stress",-6);bizGone("sold");return bizDone("Sold","You sold "+name+" for "+money(n)+(tax?", and paid "+money(tax)+" in tax on the gain":"")+".")}
  // ---- Looking after the place, drug trials and succession ----
@@ -8654,7 +8660,7 @@ function bizReportsScreen(arg){const b=C().biz;if(!b)return bizHomeScreen();cons
  if(f)html+=card("Revenue sources",rows([cash("Individual subscriptions",f.individual),cash("Business accounts",f.business),cash("Company contracts",f.deals),cash("Advertising",f.ads),...(f.royalties?[cash("Technology royalties",f.royalties)]:[]),cash("Total revenue",r.rev)]));
  }
  html+=card("Income statement",rows([cash("Revenue",r.rev),cash(r.goods||"Direct costs",r.cogs),cash("Staff payroll",r.payroll),cash("Rent",r.rent),cash("CEO salary",r.salary),cash("Interest",r.interest),cash("Profit before tax",r.pre??r.net+r.tax),cash("Tax",r.tax),[r.net>=0?"Net profit":"Net loss",money(Math.abs(r.net)),reportColor(r.net)]]));
- if(f)html+=card("Direct cost breakdown",rows([cash("Rented computing",f.rent),cash("Data center power",f.power),cash("Support",f.support),cash("Model research staff",f.researchPayroll),...(f.rdProjects?[cash("Targeted R&D projects",f.rdProjects)]:[]),...(f.rdPayroll?[cash("R&D specialists",f.rdPayroll)]:[]),cash("Upkeep",f.upkeep),cash("Research lab",f.lab),cash("Regulatory compliance",f.reg),cash("Project spending (already paid)",f.projectSpending),...(r.extra?[cash("Other operating costs",r.extra)]:[])]));
+ if(f)html+=card("Direct cost breakdown",rows([cash("Rented computing",f.rent),cash("Data center power",f.power),cash("Support",f.support),...(f.globalOps?[cash("Global operations & compliance",f.globalOps)]:[]),cash("Model research staff",f.researchPayroll),...(f.rdProjects?[cash("Targeted R&D projects",f.rdProjects)]:[]),...(f.rdPayroll?[cash("R&D specialists",f.rdPayroll)]:[]),cash("Upkeep",f.upkeep),cash("Research lab",f.lab),cash("Regulatory compliance",f.reg),cash("Project spending (already paid)",f.projectSpending),...(r.extra?[cash("Other operating costs",r.extra)]:[])]));
  if(r.capital!=null)html+=card("Company at year end",rows([cash("Company capital",r.capital),cash("Outstanding loans",r.loan),["Employees",reportCount(r.employees)],["Locations",reportCount(r.locations)],["Performance",r.performance+"/100"],["Reputation",r.reputation+"/100"],...(r.value!=null?[cash("Estimated company value",r.value),["Your ownership",Math.round(r.ownerShare)+"%"],["Staff morale",Math.round(r.morale)+"/100"],["Facility condition",Math.round(r.condition)+"/100"]]:[]),...(r.sharePrice!=null?[["Share price",bizSharePrice(r.sharePrice)],["Share price change",signed(r.shareChange||0)+"%"]]:[])]));
  if(r.metrics&&Object.keys(r.metrics).length&&!a)html+=card("Industry performance",rows(Object.entries(r.metrics).filter(x=>Number.isFinite(x[1])).map(([k,v])=>[k,Math.round(v)+"/100"])));
  if(a){html+=card("Computing & research",rows([["User computing required",aiN(a.computing.users)],["Total capacity",aiN(a.computing.capacity)],["Owned capacity",aiN(a.computing.own)],["Rented capacity",aiN(a.computing.rented)],["Training required",aiN(a.computing.training)],["Training allocated",aiN(a.computing.allocated)],["Data centers online",reportCount(a.sites)],["Under construction",reportCount(a.building)],["Trust",a.trust+"/100"],["Technology ceiling",String(a.ceiling)],["Adopted technology",String(a.technology)],...a.training.map(m=>[m.name,m.left+" years remaining"])]));
@@ -12354,7 +12360,7 @@ function aiRdAct(b,op,a,v){const p=b.play,r=aiRd(p),k=+a,field=AI_RD[k],q=r.proj
  if(op==="rdPatent"||op==="rdPatentDo"){const d=aiRdPatent(p,a);if(!d||d.filed)return bizNo("No unfiled discovery.");const cost=aiRdPatentFee(d);if(op==="rdPatent")return bizAsk("File patent","File the invention to unlock royalty agreements. Rivals can independently invent similar technology.",[["Filing fee",money(cost)],wCash(b)],[["File","pl_rdPatentDo|"+a],wNo]);const no=wBuy(b,cost);if(no)return no;d.filed=true;return bizDone("Patent filed","You can now offer licenses to independent rivals.")}
  if(op==="rdLicense"||op==="rdLicenseDo"){const [k,l,i]=a.split(":"),d=aiRdPatent(p,k+":"+l),rival=aiRdRival(b,i);if(!aiRdCanLicense(b,d,rival))return bizNo("This rival already has the technology or is not eligible.");const fee=aiRdLicenseFee(d);if(op==="rdLicense")return bizAsk("License to "+rival.co,"They gain the technology permanently. You receive royalties for three years.",[["Annual royalties",money(fee)],["Total contracted value",money(fee*3)]],[["Sign agreement","pl_rdLicenseDo|"+a],wNo]);rival.rdLevels??=Array(8).fill(0);rival.rdLevels[d.k]=d.level;r.licenses.push({k:d.k,level:d.level,rival:rival.co,fee,until:p.yr+3});return bizDone("License signed","They will pay "+money(fee)+" a year for three years.")}
  return null}
-const aiK=b=>bizPx(bizInd(b.ind).cost),aiN=n=>n>=1e9?(n/1e9).toFixed(1)+"B":n>=1e6?(n/1e6).toFixed(n>=1e7?0:1)+"M":n>=1e3?Math.round(n/1e3)+"K":String(Math.round(n));
+const aiK=b=>bizPx(bizInd(b.ind).cost),aiN=n=>n>=1e12?(n/1e12).toFixed(2)+"T":n>=1e9?(n/1e9).toFixed(1)+"B":n>=1e6?(n/1e6).toFixed(n>=1e7?0:1)+"M":n>=1e3?Math.round(n/1e3)+"K":String(Math.round(n));
 // The list reads from what is being made, to what waits, to what is out, newest first.
 const aiRank=m=>m.st==="training"?0:m.st==="ready"?1:2;
 const aiName=m=>m.name||m.fam+" "+m.ver,aiAvg=sk=>Math.round(sk.reduce((t,x)=>t+x,0)/6),aiSeg=(sk,w)=>sk.reduce((t,x,i)=>t+x*AI.skill[i][w],0);
@@ -12393,7 +12399,7 @@ const aiFair=()=>bizPx(20),aiRivals=b=>b.play.riv.filter((r,k)=>!b.riv?.[k]||!co
 const aiScore=(p,sk,w)=>aiSeg(sk,w)+sk.reduce((t,x,i)=>t+(p.riv.every(r=>x>r.sk[i]+2)?AI.skill[i][w]*6:0),0);
 // How much each rival pulls, against the average of them. Somebody who uses none of it counts too.
 const aiRef=(p,w=2)=>p.riv.reduce((t,r)=>t+aiSeg(r.sk,w),0)/p.riv.length,aiExp=(x,y)=>Math.exp(Math.max(-60,Math.min(40,x))/y),aiPull=(s,ref,price)=>aiExp(s-ref,12)*Math.pow(aiFair()/Math.max(1,price),1.7);
-const aiRest=b=>2.5+aiRivals(b).reduce((t,r)=>t+aiPull(aiSeg(r.sk,2),aiRef(b.play),r.price*(1-.04*((r.rdLevels?.[2]||0)+(r.rdLevels?.[6]||0))))*r.hype,0),aiMarket=p=>Math.min(1.2e9,9e7*Math.pow(1.18,p.yr))+Math.max(0,p.yr-16)*6e6;
+const aiRest=b=>2.5+aiRivals(b).reduce((t,r)=>t+aiPull(aiSeg(r.sk,2),aiRef(b.play),r.price*(1-.04*((r.rdLevels?.[2]||0)+(r.rdLevels?.[6]||0))))*r.hype,0),aiMarket=p=>Math.max(Math.min(500e6,9e7*Math.pow(1.12,p.yr))+Math.max(0,p.yr-24)*2e6,p.marketLegacy?p.marketLegacy.size*Math.pow(.94,Math.max(0,p.yr-p.marketLegacy.year)):0);
 // The best your live models manage for one kind of customer.
 const aiMine=(p,w)=>Math.max(0,...aiLive(p).map(m=>aiScore(p,m.sk,w)));
 // Pay accounts share one market. Free traffic and separately contracted seats stay outside it.
@@ -12567,7 +12573,7 @@ function aiRegResolve(b,i,q){
  b.capital-=q.legal;if(ch(q.odds)){write(b.name+" successfully challenged the decision. Legal fees cost "+money(q.legal)+".");return true}
  b.capital-=q.fine;oversight();p.trust=clamp(p.trust-8);bizBrand(b,-6);write(b.name+" lost its regulatory challenge and was fined "+money(q.fine)+", plus "+q.years+" years of oversight.");return false
 }
-function aiMoney(b,y){const p=b.play,ads=aiAdPay(p,y.free),deals=aiDealPay(p),individual=y.paid*aiMix(b).rev*12,business=y.biz*2*aiBizPrice(p)*12,royalties=aiRdLicensePay(p),rev=individual+business+ads+deals+royalties,rent=y.room.rent*aiRent(b)*(p.boss?1.12:1),power=aiSites(p).reduce((n,d)=>n+(d.left?0:sitePower(b,d)),0);const reg=p.regUntil>p.yr?Math.round(rev*.005):0,support=rev*.1,upkeep=aiUpkeep(b,rev),lab=p.lab?aiLabCost(b):0,researchPayroll=aiPayroll(b),rdProjects=aiRdProjectCost(p),rdPayroll=aiRdPayroll(p);return{rev,cogs:rent+power+support+upkeep+lab+researchPayroll+reg+rdProjects+rdPayroll,rent,power,ads,deals,reg,support,upkeep,lab,researchPayroll,individual,business,royalties,rdProjects,rdPayroll}}
+function aiMoney(b,y){const p=b.play,ads=aiAdPay(p,y.free),deals=aiDealPay(p),individual=y.paid*aiMix(b).rev*12,business=y.biz*2*aiBizPrice(p)*12,royalties=aiRdLicensePay(p),rev=individual+business+ads+deals+royalties,rent=y.room.rent*aiRent(b)*(p.boss?1.12:1),power=aiSites(p).reduce((n,d)=>n+(d.left?0:sitePower(b,d)),0);const reg=p.regUntil>p.yr?Math.round(rev*.005):0,support=rev*.1,upkeep=aiUpkeep(b,rev),lab=p.lab?aiLabCost(b):0,researchPayroll=aiPayroll(b),rdProjects=aiRdProjectCost(p),rdPayroll=aiRdPayroll(p),globalOps=Math.round((individual+business)*Math.min(.14,.14*Math.max(0,y.paid+y.biz-10e6)/190e6));return{rev,cogs:rent+power+support+upkeep+lab+researchPayroll+reg+rdProjects+rdPayroll+globalOps,rent,power,ads,deals,reg,support,upkeep,lab,researchPayroll,individual,business,royalties,rdProjects,rdPayroll,globalOps}}
 // What the model would cost to train today.
 const aiCost=(b,size,time=1,safe=1)=>Math.round(aiK(b)*AI.size[size][2]*(1+.1*Math.min(25,b.play.yr))*AI.time[time][3]*AI.safe[safe][1]*aiRdTrain(b.play));
 // One leaderboard for draft, live, ready and retired models, and the competition page.
@@ -12627,7 +12633,7 @@ function aiExpandRivals(b){
   if(!L[k])L.push({id:"co"+k,name:r.co,n:Math.max(2,Math.round(T*[.025,.035,.015,.04][(k-4+4)%4]*10)/10),h:ri(45,75),own:0,paid:0});
  }
 }
-function aiStart(b,p){const big=b.locs>1?b.locs:1;b.locs=1;Object.assign(p,{yr:0,ceil:60,tech:60,next:ri(2,4),price:aiFair(),freeOn:true,bizOn:false,subs:0,biz:0,free:0,aware:.02*big*big,trust:60,chip:1,peak:0,lab:false,rent:250000,dcs:[],models:[],ask:null,scandal:null,boss:true,draft:null,adopting:0,v:1,plans:[{id:uid(),name:"Standard",price:aiFair(),use:1}]});
+function aiStart(b,p){const big=b.locs>1?b.locs:1;b.locs=1;Object.assign(p,{yr:0,ceil:60,tech:60,next:ri(2,4),price:aiFair(),freeOn:true,bizOn:false,subs:0,biz:0,free:0,aware:.02*big*big,trust:60,chip:1,peak:0,lab:false,rent:250000,dcs:[],models:[],ask:null,scandal:null,boss:true,draft:null,adopting:0,v:1,marketV:1,plans:[{id:uid(),name:"Standard",price:aiFair(),use:1}]});
  p.riv=AI.riv.map(([co,fam,price,k])=>({co,fam,ver:ri(2,4),price:bizPx(price),k,sk:k.map(x=>Math.round(60*x*.9)+ri(-3,3)),tech:60,hype:1}));
  p.models=[{id:uid(),fam:"Model",ver:1,sk:[30,32,28,33,24,30].map(x=>x+ri(-3,3)),size:1,focus:0,safe:1,st:"live",born:C().age}];
  coList(b).forEach((x,k)=>{if(AI.riv[k])x.name=AI.riv[k][0]});aiExpandRivals(b);const T=aiTarget(b);p.subs=T.paid;p.free=T.free}
@@ -12642,7 +12648,7 @@ const aiStep=b=>{const p=b.play;if(p.models.some(m=>m.st==="live"||m.st==="off")
 const aiLevel=(p,x)=>{const m=aiTop(p);if(m)m.sk=m.sk.map((s,i)=>Math.max(s,Math.round(Math.min(p.tech,p.riv.reduce((t,r)=>t+r.sk[i],0)/p.riv.length*x))))};
 function aiKeep(b){const p=b.play,T=aiTarget(b).paid;if(T>0&&p.subs>T)p.aware=Math.min(1,p.aware*p.subs/T)}
 // Companies carried over before this was so are put right once. One that never trained anything gets the level model too.
-function aiHeal(b){const p=b.play;aiPlanFix(p);aiExpandRivals(b);if(p.v)return;p.v=1;if(p.models.length===1&&!p.models[0].par&&p.aware>=.05)aiLevel(p,.97);aiKeep(b)}
+function aiHeal(b){const p=b.play;aiPlanFix(p);aiExpandRivals(b);if(!p.marketV){p.marketV=1;const old=Math.min(1.2e9,9e7*Math.pow(1.18,p.yr))+Math.max(0,p.yr-16)*6e6;if(old>aiMarket(p))p.marketLegacy={size:Math.max(old,p.subs+p.biz),year:p.yr}}if(p.v)return;p.v=1;if(p.models.length===1&&!p.models[0].par&&p.aware>=.05)aiLevel(p,.97);aiKeep(b)}
 // The two numbers together, so they add up wherever they show.
 const aiUsers=p=>aiN(p.subs+p.free)+" users: "+aiN(p.subs)+" paying, "+aiN(p.free)+" free",aiAtWork=p=>p.biz+aiSeats(p)>=1?", plus "+aiN(p.biz+aiSeats(p))+" at work":"";
 // Computing is counted in paying users: a free user takes a fraction of one, a business account more, and bigger or extra models raise all of it.
@@ -15943,7 +15949,7 @@ document.addEventListener("touchend",ev=>{if(!ui.riot||!riotTouch)return;const t
 
 // A phone can keep an old copy of the game open for days. Coming back to it asks the website for the newest build and reloads if there is one.
 // BUILD is filled in by build.py. The life is saved first, and nothing happens in the middle of a game, an exam or setting up a new life.
-const BUILD="7c1885a30e77";
+const BUILD="c15f69b17547";
 async function freshen(){if(!BUILD||!/^http/.test(location.protocol)||document.hidden||ui.freshing)return;ui.freshing=true;
  try{const r=await fetch("version.txt?"+Date.now(),{cache:"no-store"}),v=r.ok?(await r.text()).trim():"",busy=ui.setup||ui.blank||ui.casino||ui.race||ui.riot||ui.exam||ui.emi||ui.busy||/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName||"");
   // One try per version, so a half-finished deploy can never cause a loop.

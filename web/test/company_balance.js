@@ -152,4 +152,14 @@ const mkco=(cash=5e8)=>{const c=C();c.country="United States";c.age=35;c.prison=
 {
  const b=mkco(1e12),p=b.play;p.lab=true;aiRdNew(b,0,3,1,0);const cost=aiRdProjectCost(p);NEWS=[];C().age++;bizYear();const r=b.reports[0];assert.equal(r.ai.finance.rdProjects,cost);assert.equal(r.ai.rd.projects[0].left,2);assert(bizReportsScreen("0").html.includes("Research &amp; development"));assert.equal(r.ai.finance.royalties,0);NEWS=null;console.log("R&D annual accounts and saved report PASS")
 }
+{
+ assert.equal(moneyShort(1633090000000),"$1.63T");assert.equal(moneyShort(1e12),"$1T");assert.equal(moneyShort(1e9),"$1B");
+ const b=mkco(1e12),p=b.play;p.yr=30;assert(aiMarket(p)<600e6);assert(aiMarket(p)<1.2e9);
+ const initial=b.capital;delete p.marketV;aiHeal(b);assert(aiMarket(p)>1.2e9);assert.equal(b.capital,initial);const market=aiMarket(p);p.yr++;assert(aiMarket(p)<market);assert(aiMarket(p)>market*.93);
+ const f=aiMoney(b,{paid:250e6,biz:20e6,free:500e6,room:{rent:0}});assert(f.globalOps>0);
+ b.reports=[{net:100e9,rev:300e9},{net:80e9,rev:280e9},{net:60e9,rev:250e9}];b.years=30;b.net=100e9;
+ const q=bizValuation(b);assert(q.multiple<4);assert(q.profit<100e9);assert(bizValue(b)>1e12);
+ assert(bizStake(b)>0);assert(bizAction("valuation").ask);
+ console.log("Trillion formatting, mature market, legacy transition and sustainable valuation PASS");
+}
 `,ctx);

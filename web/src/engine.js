@@ -14,7 +14,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const grp=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,",");
 const money=v=>(v<0?MINUS:"")+"$"+grp(Math.abs(Math.round(v)));
 function moneyShort(v){const a=Math.abs(v),s=v<0?MINUS:"";const t=(x,p)=>String(+x.toFixed(p));
- if(a>=1e9)return s+"$"+t(a/1e9,2)+"B";if(a>=1e6)return s+"$"+t(a/1e6,2)+"M";if(a>=1e5)return s+"$"+t(a/1e3,0)+"K";if(a>=1e4)return s+"$"+t(a/1e3,1)+"K";return s+"$"+grp(Math.round(a))}
+ if(a>=1e12)return s+"$"+t(a/1e12,2)+"T";if(a>=1e9)return s+"$"+t(a/1e9,2)+"B";if(a>=1e6)return s+"$"+t(a/1e6,2)+"M";if(a>=1e5)return s+"$"+t(a/1e3,0)+"K";if(a>=1e4)return s+"$"+t(a/1e3,1)+"K";return s+"$"+grp(Math.round(a))}
 const signed=v=>v>=0?"+"+v:MINUS+Math.abs(v);
 const signedMoney=v=>v>=0?"+"+money(v):money(v);
 const list=a=>a.length<2?(a[0]||""):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
