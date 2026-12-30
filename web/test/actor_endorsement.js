@@ -1,0 +1,4 @@
+const vm=require("node:vm"),fs=require("node:fs"),assert=require("node:assert/strict");const h=fs.readFileSync(__dirname+"/../dist/index.html","utf8");
+vm.runInNewContext(h.slice(h.indexOf("const CONTENT = "),h.indexOf("// ---------- Save ----------"))+`
+newLife("T","B","male",{country:"United States"});const c=C();c.age=30;S.pending=null;c.actor={skill:70,renown:70,rep:80,credits:[]};const a=c.actor;assert(actorAction("endorseView|0").ask);assert(actorAction("endorseSign|0").ok);assert(!actorAction("endorseSign|1").ok);assert(actorAction("endorseSign|2").ok);let cash=c.money,pay=a.endorsements.reduce((n,x)=>n+x.pay,0);endorsementYear(a);assert.equal(c.money,cash+pay);assert.equal(a.endorsements.length,1);for(let i=0;i<100&&a.endorsements.length;i++)endorsementScandal(a,-16);assert.equal(a.endorsements.length,0);console.log("PASS endorsement signing, category conflict, annual payout, expiration, morals cancellation");
+`,{assert,console});

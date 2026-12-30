@@ -1,0 +1,17 @@
+// A bar always moves the way its +/- says: gains go up in green, losses go down in red, also after several changes in a row and when a new change interrupts an old one.
+const {chromium}=require("playwright"),assert=require("node:assert/strict"),fs=require("fs");
+(async()=>{const b=await chromium.launch();try{const dir=process.env.SHOT_DIR||"/tmp",path=dir+"/bar_direction.html",h=fs.readFileSync(__dirname+"/../dist/index.html","utf8"),i=h.lastIndexOf("}");
+ fs.writeFileSync(path,h.slice(0,i)+";window.T={C,ui,H,R,act,out,add,renderMain,resetStatDelta,S:()=>S};"+h.slice(i));const p=await b.newPage({viewport:{width:375,height:667}}),errs=[];p.on("pageerror",e=>errs.push(e.message));
+ await p.goto("file://"+path);await p.click('[data-a="born"]');
+ const start=async()=>{await p.evaluate(()=>{const c=T.C();c.age=30;T.S().pending=null;T.S().pq=[];Object.assign(T.ui,{mq:[],modal:null,stack:[]});Object.assign(c.st,{health:60,mood:60});c.stress=60;T.resetStatDelta();T.renderMain()});await p.waitForTimeout(1500)};
+ const look=(root,n)=>p.evaluate(([root,n])=>{const r=document.querySelectorAll(root+" .sr")[n],a=r.querySelector(".bar i").getAnimations()[0],k=a&&a.effect.getKeyframes(),t=r.querySelector(".trail");return{from:k&&Math.round(parseFloat(k[0].width)),to:k&&Math.round(parseFloat(k[k.length-1].width)),chip:(r.querySelector(":scope>.delta")?.textContent||"").replace("\u2212","-"),strip:t?t.className.replace("trail ",""):""}},[root,n]);
+ const act=n=>p.evaluate(n=>T.out(T.act(0,()=>{T.add("mood",n);return T.R("You did something.")})),n),ok=()=>p.click('#mdl [data-a="okmodal"]');
+ // A big loss then a small gain in one menu: down and red with a minus. The other way round: up and green with a plus
+ for(const[x,y]of[[-20,5],[20,-5]]){await start();await p.click('nav [data-x="activities"]');await act(x);await ok();await act(y);await ok();await p.click("#pgb");assert.deepEqual(await look("#stats",1),{from:60,to:60+x+y,chip:x<0?"-15":"+15",strip:x<0?"dn":"up"})}console.log("PASS total and bar agree after a menu");
+ // A year that lifts the mood, then a choice that drops it further, both behind prompts
+ await start();await p.evaluate(()=>{T.C().st.mood=70;T.ui.modal={title:"A good year",body:"x"};T.renderMain();T.C().st.mood=50;T.ui.modal={title:"A bad choice",body:"y"};T.renderMain()});await ok();assert.deepEqual(await look("#stats",1),{from:60,to:50,chip:"-10",strip:"dn"});console.log("PASS total and bar agree after prompts");
+ // A gain that arrives while the last loss is still running goes up from the true value, and the other way round
+ for(const s of[-1,1]){await start();await p.evaluate(s=>{T.C().st.mood=60+30*s;T.renderMain()},s);await p.waitForTimeout(120);await p.evaluate(s=>{T.C().st.mood-=4*s;T.renderMain()},s);assert.deepEqual(await look("#stats",1),{from:60+30*s,to:60+26*s,chip:s<0?"+4":"-4",strip:s<0?"up":"dn"})}console.log("PASS a new change never runs backwards");
+ // Stress falling is good news: green, not red
+ await start();await p.click("#hdr");await p.waitForTimeout(400);const n=await p.evaluate(()=>[...document.querySelectorAll("#pgbody .sr")].findIndex(r=>r.classList.contains("inv")));assert(n>=0);await p.evaluate(()=>{T.C().stress=40;T.renderMain()});let q=await look("#pgbody",n);assert.deepEqual([q.from,q.to,q.strip],[60,40,"up"]);console.log("PASS less stress shows green");
+ assert.deepEqual(errs,[])}finally{await b.close()}})().catch(e=>{console.error("FAIL",e.message);process.exit(1)});

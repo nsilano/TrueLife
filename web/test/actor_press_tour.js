@@ -1,0 +1,5 @@
+const vm=require("node:vm"),fs=require("node:fs"),assert=require("node:assert/strict");const h=fs.readFileSync(__dirname+"/../dist/index.html","utf8");
+vm.runInNewContext(h.slice(h.indexOf("const CONTENT = "),h.indexOf("// ---------- Save ----------"))+`
+newLife("T","B","male",{country:"United States"});const c=C();c.age=30;S.pending=null;S.pq=[];c.actor={skill:80,renown:60,rep:60,credits:[{title:"The Silent Shore",role:"Lead",age:30,pop:60,critical:70,net:10000}]};pressTourPrompt({title:"The Silent Shore"},false);assert.equal(S.pending.step,0);choose(0);assert.equal(S.pending.step,1);choose(0);assert.equal(S.pending.step,2);choose(0);assert.equal(S.pending,null);assert.equal(c.actor.credits[0].pop,66);assert.equal(c.actor.rep,63);assert.equal(S.verdict.title,"Good publicity");pressTourPrompt({title:"The Silent Shore"},false);choose(3);assert.equal(c.actor.credits[0].pop,66);
+console.log("PASS three press questions, one pending flow, project-specific result and skip");
+`,{assert,console});

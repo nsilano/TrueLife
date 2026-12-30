@@ -1,0 +1,47 @@
+# iPhone backlog (web features Swift doesn't have yet)
+
+**On hold since 2026-12-28 (owner).** Don't start porting until the owner asks. Add one line per web change.
+
+Swift is level with web `414c60b` (batches 1 to 6).
+
+## How to keep the two the same
+- After a business change: `python3 web/build.py`, `node web/tools/export_world.js TrueLife/Resources/Content/world.json`, `node web/tools/biz_fixture.js`, then fix Swift until `testBusinessesMatchTheWeb` passes. New web `const` tables must be named in `export_world.js`.
+- After an Investments change: the same with `node web/tools/invest_fixture.js` and `testInvestmentsMatchTheWeb`.
+
+## Waiting
+- Personal Luxury Lifestyle: private islands/estates, amenities, teams, ownership/resale/inheritance, private vehicle brokers, collectible auctions, wellness, clubs/events, donations and foundations with annual accounting.
+- Capital Allocation industry-specific projects, regional hubs, energy/foundry facilities, divisions, executive roster, venture investments, annual accounting and valuation.
+- Trillion compact formatting, sector-specific sustainable valuation and disclosure, mature AI market transition and global operating costs.
+- AI targeted R&D: eight three-level tracks, project duration/intensity, specialist teams, odds and history, patent/licensing royalties, autonomous rival research, real skill ceiling, training, user computing, safety and power effects, financial reports, optional save fields.
+- Annual report archives for all industries: preserve every year, immutable financial/operating snapshots and navigable details, AI total users and signed year-over-year gains/losses, cohort/revenue/cost/computing/competition breakdowns, compact yearly popup, graceful old-save fallback.
+- Old saves (web `49f5b1a`): every old company is brought up to date at load before net worth is read; partly covered by `wayFix`, the rest not reviewed.
+- No vacation limit (web `c07d0e0`): remove `yrLimit("trip", 2, …)` in `Actions.swift`, keep counting, scale gains by 0.5^(n-1) from the third trip.
+- No boat or plane outing limit (web `c068edf`): drop the `g.used` check in `useGarage`; outings share the vacation trip count and fade.
+- AI company up to web `d42de00`: price slider label, old companies brought up to date, player-named models and companies, rename, users and paying counts, steady subscribers, slower rivals, big-tech demand never falls, computing page, staff count no longer drops, unlimited models, founded businesses start with no staff and AI from nothing, data choice, star researchers, chips, tuning, ads, Pro plan, company deals.
+- Custom plans with price and usage (web `e33abd8` onward).
+- Repay any loan amount with a slider; salary capped only by a board, with board vote and claw-back; new salons, studios and trade firms start empty (web `531e065`).
+- Model list order: training, ready, then newest (web `316793a`).
+- Reputation earned by good work, the Reputation page, plan value by usage (web `7a71fed`).
+- Over-limit warning: red pulsing bars, company page row, popup before the year, news (`bizOver`).
+
+- Annual researcher bands $820k/$1.12M/$1.47M adjusted for demand and time, 10% signing bonus, legacy hires at middle grade. Chips, lab, adoption, training and feedback use resources instead of sales. Non-rushed successor failures lose 6 instead of 14 points to limit extreme lag.
+
+- Upkeep shows exact cost and gain up to 35. Wear accelerates from 4 to 22 points. Fleet repairs and ride safety prices follow wear. No charge at full condition.
+
+- AI companies share the growing paid and workplace market. Track changes and net switching, service and capacity limits, rival discounts and rushed releases.
+
+- Older live models retain loyal users and migrate annually. Store loyalty, core, shareYear, releaseYear and users lazily. Keep blended billing unchanged and reconcile per-model computing.
+
+- Skill bars compare each skill to its strongest rival with a named marker, verdict and shared technology ceiling.
+
+- Parallel runs share researchers and capacity. Rush jobs use one slot for the year. Better releases can teach each unfinished model once, up to three points without relaying boosts.
+
+- Four facility pages split existing groups without changing capacity. Upgrade cooling, expand or install five-year chips. Sale value excludes upgrades and tracks original construction cost.
+- Computing: users served first, training takes spare room only, coming-soon text (`aiRoom`, `aiSoon`).
+- Demand pacing: waitlist, free users first, limited free plan, lower heavy-use computing, build popup 'Enough for'.
+
+- AI data center build sliders: exact total construction price beside quantity; preserve capacity-duration estimate.
+
+- Projected AI skills leaderboard, all-rival skill comparisons, explicit allocated effort controls; 0–5 year training with 12/12/16/20/25/30 points and adopted technology gains for 3–5-year projects.
+
+- AI capacity preview and computing status breakdown; shared skill leaderboard on all comparison/model pages. Eight competitors, saved-game migration, AI acquisition review/hard limits, government prompts and annual oversight costs.

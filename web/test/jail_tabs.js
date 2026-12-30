@@ -1,0 +1,22 @@
+// In prison: Occupation, Assets and Relationships tabs lock and read "Inmate"; Activities reads "Prison" and opens the prison menu.
+const {chromium}=require("playwright");const fs=require("fs"),os=require("os"),path=require("path");
+(async()=>{let h=fs.readFileSync(__dirname+"/../dist/index.html","utf8");const i=h.lastIndexOf("}");
+h=h.slice(0,i)+";window.__T={C,S:()=>S,ui,H,renderMain,sendToPrison};}"+h.slice(i+1);const P=process.env.SHOT_DIR||os.tmpdir();const F=path.join(P,"jt.html");fs.writeFileSync(F,h);
+const b=await chromium.launch(),pg=await b.newPage({viewport:{width:375,height:667}}),errs=[];pg.on("pageerror",e=>errs.push(e.message));
+let bad=0;const ok=(n,c,x)=>{console.log((c?"PASS ":"FAIL ")+n+(c?"":" "+JSON.stringify(x)));if(!c)bad++};
+await pg.goto("file://"+F);await pg.evaluate(()=>localStorage.clear());await pg.reload();await pg.waitForTimeout(250);await pg.click('[data-a="born"]');await pg.waitForTimeout(150);
+const labels=()=>pg.evaluate(()=>[...document.querySelectorAll("nav .tab")].map(b=>b.querySelector(".tl").textContent+(b.classList.contains("jail")?"*":"")));
+ok("free: normal tabs",JSON.stringify(await labels())===JSON.stringify(["Occupation","Assets","Relationships","Activities"]),await labels());
+await pg.evaluate(()=>{const c=__T.C();c.age=30;__T.S().pending=null;__T.ui.stack=[{id:"assets"}];__T.sendToPrison(5,"burglary");__T.renderMain()});await pg.waitForTimeout(150);
+ok("prison: three tabs locked as Inmate, Activities is Prison",JSON.stringify(await labels())===JSON.stringify(["Inmate*","Inmate*","Inmate*","Prison"]),await labels());
+ok("an open Assets page closes when you go to prison",await pg.evaluate(()=>__T.ui.stack.length===0));
+await pg.screenshot({path:path.join(P,"jail_tabs.png")});
+await pg.click('nav .tab[data-x="people"]');await pg.waitForTimeout(200);
+const m=await pg.evaluate(()=>({stack:__T.ui.stack.length,txt:(document.getElementById("modal")||{}).innerText||""}));
+ok("tapping a locked tab explains instead of opening it",m.stack===0&&/in prison/i.test(m.txt),m);
+await pg.screenshot({path:path.join(P,"jail_tab_tap.png")});
+await pg.evaluate(()=>{__T.ui.modal=null;__T.renderMain()});await pg.click('nav .tab[data-x="activities"]');await pg.waitForTimeout(200);
+ok("Prison tab opens the prison menu",await pg.evaluate(()=>/Sentence/.test(document.getElementById("pgbody").innerText)));
+await pg.evaluate(()=>{__T.ui.stack=[];__T.C().prison=null;__T.renderMain()});await pg.waitForTimeout(100);
+ok("released: tabs come back",JSON.stringify(await labels())===JSON.stringify(["Occupation","Assets","Relationships","Activities"]),await labels());
+console.log("errors",errs);await b.close();process.exit(bad||errs.length?1:0)})();

@@ -1,0 +1,5 @@
+const vm=require("node:vm"),fs=require("node:fs"),assert=require("node:assert/strict");const h=fs.readFileSync(__dirname+"/../dist/index.html","utf8");
+vm.runInNewContext(h.slice(h.indexOf("const CONTENT = "),h.indexOf("// ---------- Save ----------"))+`
+newLife("T","B","male",{country:"United States"});const c=C();c.age=65;S.pending=null;c.actor={skill:85,renown:70,rep:80,credits:Array.from({length:25},(_,i)=>({title:"The Shore "+i,role:"Lead",age:30,perf:80,net:1000})),awards:[],legacy:[]};const a=c.actor,b=c.money;assert(actorAction("legacyTeach").ask);assert(actorAction("legacyTeachDo").ok);assert(c.money>b);assert(!actorAction("legacyTeachDo").ok);assert(actorAction("legacyFarewell").ask);assert(actorAction("legacyFarewellDo").ok);assert(!actorAction("legacyFarewellDo").ok);assert(!c.retired);fameMood(90);assert(actorCareerFacts().find(x=>x[0]==="Peak fame")[1].startsWith("90"));assert.equal(actorCareerFacts().length,5);
+console.log("PASS legacy teaching, farewell, one-time limits and career summary");
+`,{assert,console});

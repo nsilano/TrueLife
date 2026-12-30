@@ -1,0 +1,7 @@
+// Singapore has a single city: tapping Relocate explains that instead of breaking the screen.
+const {chromium}=require("playwright"),fs=require("fs"),assert=require("node:assert/strict");
+const dir=process.env.SHOT_DIR||"/tmp",h=fs.readFileSync(__dirname+"/../dist/index.html","utf8"),i=h.lastIndexOf("}"),pa=dir+"/onecity.html";fs.writeFileSync(pa,h.slice(0,i)+";window.T={ev:x=>eval(x)};"+h.slice(i));
+(async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:375,height:667}}),errs=[];p.on("pageerror",e=>errs.push(e.message));await p.goto("file://"+pa);const ev=x=>p.evaluate(x=>T.ev(x),x);
+const go=async(country)=>{await ev(`newLife("Ann","Test","female",{country:"${country}"});ui.setup=null;ui.modal=null;ui.rel=null;C().age=30;C().money=1e6;S.pending=null;S.pq=[];ui.stack=[];renderMain();const el=document.createElement("button");el.id="zz";el.dataset.a="reloopen";el.style="position:fixed;top:0;left:0;z-index:99999;width:60px;height:40px";document.body.append(el);0`);await p.locator("#zz").click();await ev(`document.getElementById("zz").remove();0`);await p.waitForTimeout(200);return p.locator("#mdl").innerText()};
+let t=await go("Singapore");assert(/is one city/.test(t),t);assert.equal(await ev("!!ui.rel"),false);await p.locator("#mdl button").last().click();await ev("renderMain();0");
+t=await go("France");assert(/Pick your city|Moving costs/.test(t),t);assert.deepEqual(errs,[]);console.log("PASS one-city country");await b.close()})().catch(e=>{console.log("FAIL",e.message);process.exit(1)});

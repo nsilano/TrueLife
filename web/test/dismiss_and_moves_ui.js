@@ -1,0 +1,21 @@
+const {chromium}=require("playwright"),fs=require("node:fs"),assert=require("node:assert/strict");
+(async()=>{const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH});try{
+ const p=await b.newPage({viewport:{width:375,height:667}});p.setDefaultTimeout(3500);
+ const url="http://localhost/dismiss-and-moves",h=fs.readFileSync(__dirname+"/../dist/index.html","utf8"),i=h.lastIndexOf("}");
+ await p.route(url,r=>r.fulfill({contentType:"text/html",body:h.slice(0,i)+";window.T={C,ui,renderMain,startFight,S:()=>S};"+h.slice(i)}));
+ await p.goto(url);await p.click('[data-a="born"]');
+ await p.evaluate(()=>{const c=T.C();c.age=25;c.money=1e7;c.actor={skill:100,renown:60,credits:[],agent:null,show:{title:"Test Series",genre:"Comedy",studio:"Test",part:"Actor",role:"Regular",season:2,episodes:10,rate:1000,cut:8,pop:80,perf:80,script:80,cast:[]}};T.S().pending=null;T.S().pq=[];T.ui.stack=[{id:"work"},{id:"actor"},{id:"project",arg:"tv"}];T.renderMain()});
+ await p.click('[data-a="casting"][data-x="details"]');
+ assert.deepEqual(await p.locator('#mdl .opts button').allTextContents(),["Back"]);
+ await p.locator('#mdl .opts button').click();assert.equal(await p.locator('#modal:visible').count(),0);
+ await p.click('[data-a="casting"][data-x="press"]');
+ assert.deepEqual(await p.locator('#mdl .opts button').allTextContents(),["Do it","Never mind"]);
+ await p.getByRole("button",{name:"Never mind",exact:true}).click();assert.equal(await p.locator('#modal:visible').count(),0);
+ await p.evaluate(()=>{T.C().mart={jiujitsu:330,boxing:330};T.startFight("thug");T.renderMain()});
+ await p.click('[data-a="ddt"][data-x="fmv"]');
+ assert.equal(await p.locator('[data-a="ddp"][data-x="fmv|jiujitsu|Armbar"]').textContent(),"Armbar (Jiu-Jitsu)");
+ assert.equal(await p.locator('[data-a="ddp"][data-x="fmv|boxing|Jab"]').textContent(),"Jab (Boxing)");
+ await p.click('[data-a="ddp"][data-x="fmv|jiujitsu|Armbar"]');
+ assert.equal(await p.locator("#fmv").inputValue(),"jiujitsu|Armbar");
+ console.log("PASS actual Back/Never mind taps and trained-move dropdown");
+ }finally{await b.close()}})().catch(e=>{console.error(e);process.exit(1)});

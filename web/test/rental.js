@@ -1,0 +1,23 @@
+const {chromium}=require("playwright");const fs=require("fs");
+(async()=>{let h=fs.readFileSync(__dirname+"/../dist/index.html","utf8");const i=h.lastIndexOf("}");
+h=h.slice(0,i)+";window.__T={C,S:()=>S,ui,renderMain,top,ageUp,propOf,marketRent,rentOf,tickRental,rentChoose,listingState,postListing,tenantInteract,interact,leaseInfo,maintain,inspectProp,ensureTenant,vacate,listingChance};}"+h.slice(i+1);const P="/tmp/claude-0/s/982147823756/scratchpad/";fs.writeFileSync(P+"rt.html",h);
+const b=await chromium.launch(),pg=await b.newPage({viewport:{width:420,height:900}}),errs=[];pg.on("pageerror",e=>errs.push(e.message));
+await pg.goto("file://"+P+"rt.html");await pg.evaluate(()=>localStorage.clear());await pg.reload();await pg.waitForTimeout(250);await pg.click('[data-a="born"]');await pg.waitForTimeout(150);
+const r=await pg.evaluate(()=>{const c=__T.C(),S=__T.S(),o={};c.age=35;c.money=5e6;S.pending=null;c.st.energy=100;
+ c.home={type:"colonial",name:"Colonial",addr:"1 Home St",beds:3,baths:2,value:400000,mortgage:0,pay:0,cond:80};
+ c.props=[{type:"villa",name:"Villa",addr:"4646 E Castle Rd",beds:5,baths:7,value:12979000,mortgage:0,pay:0,cond:70,rented:false},{type:"condo",name:"Condo",addr:"9 Lake Ave",beds:2,baths:1,value:250000,mortgage:0,pay:0,cond:60,rented:false},{type:"ranch",name:"Ranch",addr:"7 Old Rd",beds:3,baths:2,value:300000,mortgage:0,pay:0,cond:60}];
+ o.market=[0,1,2].map(i=>__T.marketRent(c.props[i]));
+ o.legacyTenant=!!(__T.ensureTenant(c.props[2]),c.props[2].tn);o.legacyRent=__T.rentOf(c.props[2]);
+ const L=__T.listingState("0");o.listchance=__T.listingChance(c.props[0],L);
+ let got=false;for(let k=0;k<12&&!got;k++){S.pending=null;c.st.energy=100;c.props[0].listN=0;__T.postListing(L);if(S.rent){o.cand=Object.keys(S.rent.c).filter(z=>['cr','ev','crim','inc','nw','job','kids','adults','imp'].includes(z)).length;__T.rentChoose('check');o.checked=S.rent.checked;__T.rentChoose('next');o.n2=S.rent.n;__T.rentChoose('approve')}got=!!c.props[0].tn}
+ o.tenant=got;o.rent0=__T.rentOf(c.props[0]);o.dep=c.props[0].tn&&c.props[0].tn.depHeld;
+ o.lease=__T.leaseInfo("0").modal.title;S.pending=null;c.st.energy=100;o.maint=__T.maintain("0").ok;
+ const tid=c.props[0].tn.id;const acts=[];for(const a of["befriend","compliment","convo","gift"]){S.pending=null;c.st.energy=100;const q=__T.interact(a,tid);acts.push(a+":"+(a==="gift"?q.ask?.a==="pact":q.ok!==false))}o.acts=acts.join(" ");
+ let yrs=0;for(let y=0;y<12&&c.alive;y++){S.pending=null;c.st.energy=100;c.money=Math.max(c.money,1e6);__T.ageUp();yrs++}o.alive=c.alive;o.prop0=!!c.props[0]&&!!c.props[0].tn;return o});
+console.log(r);
+await pg.evaluate(()=>{const c=__T.C();c.alive=true;c.age=35;__T.S().pending=null;if(c.props[0].tn)__T.vacate(c.props[0],"left");__T.ui.stack=[{id:"properties"},{id:"property",arg:"0"}];__T.renderMain()});
+await pg.evaluate(()=>{const c=__T.C();for(let k=0;k<30&&!__T.S().rent;k++){c.props[0].listN=0;c.st.energy=100;__T.S().pending=null;__T.postListing({...__T.listingState("0"),rent:1000})}__T.renderMain()});await pg.waitForTimeout(300);
+await pg.screenshot({path:P+"rt_app.png"});await pg.click('[data-x="check"]');await pg.waitForTimeout(300);await pg.screenshot({path:P+"rt_bg.png"});
+await pg.click('[data-x="approve"]');await pg.waitForTimeout(400);await pg.screenshot({path:P+"rt_post.png"});
+console.log("tenant",await pg.evaluate(()=>!!__T.C().props[0].tn));
+console.log(errs);await b.close()})();
