@@ -36,7 +36,7 @@ _Last updated: 2026-12-30 by Claude · branch `claude/youthful-edison-smj6nu` ·
 
 ### Known bugs and failing tests
 - Businesses listed for sale are valued at about 67% of their asking price since the new valuation rules (`web/test/playtest25k_fixes.js` fails). A balance choice, waiting on the owner.
-- Fail since before 2026-12-29: `franchise_credit_ui`, `icon_audit_render`, `open_slider`, `payroll` ("closing a popup stays in the lab menu"), `streaming`, `talent` ("a better ear guesses better").
+- Fail since before 2026-12-29: `franchise_credit_ui`, `icon_audit_render`, `open_slider`, `payroll` ("closing a popup stays in the lab menu"), `streaming`.
 - `web/test/business_ways.js` takes over 10 minutes for all 90; run it with a few ids (`node test/business_ways.js ai cinema`). Its "careless play" checks can fail by chance.
 - `web/test/meet.js` fails now and then when the test character dies.
 - Swift `testDevConsole` and `testFameAndFameEvents` fail now and then by chance.
@@ -70,6 +70,24 @@ Older open items: riot mini-game; replace placeholder car, plane and app names b
 - Sliders for amounts, never jumping to huge numbers; no cap on opening locations. Player names their own companies, models and plans. The company page shows products and one "new" row.
 - Pay, prices and money should be based on real life; look them up.
 - One dismiss button per popup. Children appear only in Relationships. Other games' screenshots are layout references only; all text and art original.
+
+### Fixed (talent scout test) – 2026-12-30, Claude
+**What the owner asked for:** fix known bugs without asking.
+
+**What changed for the player:**
+- Nothing.
+
+**How it works (code):**
+- Web: none. The test now hires scouts before comparing them, since companies open with no staff.
+- Swift: none.
+
+**Web ↔ Swift parity:** Not affected.
+
+**Tests:** web/test/talent.js passes.
+
+**Files touched:** web/test/talent.js, CHANGELOG.md.
+
+**Not done / follow-ups:** None.
 
 ### Fixed (missing pictures and out-of-date tests) – 2026-12-30, Claude
 **What the owner asked for:** "If you're just fixing a known bug, you could just fix it and push it."
