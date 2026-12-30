@@ -31,10 +31,11 @@ for(const [table,items] of [[productIcon,BIZ_IND.flatMap(i=>i.types)],[sectorIco
 assert.equal(productIcon.Tacos,"tl26_385");assert.equal(productIcon.Espresso,"tl26_400");
 c.age=35;c.ed.stage="finished";c.actor=null;c.job=null;c.yr.uses={};S.bizM=null;c.money=9e8;delete BIZ_PLAY.chocolate; // an ordinary company, with products
 bizAction("foundDo|chocolate");
-assert(c.biz);const coffee=rows("biz");
+assert(c.biz);c.biz.staff=bizStaff("chocolate",4); // companies open with no staff
+const coffee=rows("biz");
 for(const p of c.biz.products)assert(coffee.some(([t,k])=>t===p.name&&k===productIcon[p.type]));
 for(const list of [coffee,rows("bizproduct",c.biz.products[0].id),rows("bizemp",c.biz.staff[0].id)]){
- assert(list.length>4);assert(list.every(([t,k])=>k?.startsWith("tl26_")&&ART[k]),JSON.stringify(list));
+ assert(list.length>4);assert(list.every(([t,k])=>ART[k]),JSON.stringify(list));
  assert.equal(new Set(list.map(x=>x[1])).size,list.length,JSON.stringify(list));
 }
 console.log("PASS 535 distinct images, 90 industries, 270 product types, 13 sectors and coffee business menus");

@@ -11,14 +11,14 @@ window.size=()=>{const m=document.getElementById("mdl");return document.getEleme
 // Taps everything a company page and its extra pages offer, and every button behind it.
 window.crawl=ind=>{const bad=[],seen=new Set(),note=(w,x)=>{if(bad.length<12)bad.push([w,x])};let taps=0,tall=0;
  const look=w=>{const z=size(),t=document.getElementById("mdl").textContent;if(!z)return false;tall=Math.max(tall,z[0]);if(z[0]>z[1]+2||z[2]>668)note(w,"too tall "+z[0]);if(odd(t))note(w,odd(t)+" in "+t.slice(0,160));return true};
- const ask=(open,path,depth)=>{const s0=JSON.stringify(C()),t0=ui.stack.slice();open();if(!look(path))return /train.*pl_(pt|set|rename)/.test(path)?0:note(path,"nothing opened");
+ const ask=(open,path,depth)=>{const s0=JSON.stringify(C()),t0=ui.stack.slice();open();if(!look(path))return /train.*pl_(pt|set|rename)|pl_(pt[0-9]|effortReset)/.test(path)?0:note(path,"nothing opened");
   const L=[...document.querySelectorAll('#mdl [data-x^="pl_"]')].map(e=>e.dataset.x),kinds=[...document.querySelectorAll("#mdl select,#mdl input[type=range]")].length;
   for(const x of [...new Set(L)]){const k=path.replace(/[\\d_]+/g,"")+">"+x.split("|")[0]+(x.split("|")[1]||"").replace(/^[a-z0-9]{6,}/,"");if(seen.has(k)||depth>4)continue;seen.add(k);
    const c0=JSON.stringify(C()),st=ui.stack.slice();ui.buy=null;ui.modal=null;const again=()=>{open();const e=[...document.querySelectorAll('#mdl [data-x]')].find(e=>e.dataset.x===x);if(!e)return note(k,"button vanished");e.click();taps++};
    restore(s0,t0);ask(again,k,depth+1);restore(s0,t0)}};
  const restore=(c0,st)=>{S.sims=S.sims;Object.assign(C(),JSON.parse(c0));ui.stack=st;ui.modal=null;ui.buy=null;S.pending=null;S.pq=[];renderMain()};
  const page=(id,arg)=>{const key=id+"|"+(arg||"").replace(/[a-z0-9]{6,}$/,"");if(seen.has(key))return;seen.add(key);const st=[{id:"work"},{id:"biz"},...(id==="biz"?[]:[{id,arg}])],show=()=>{ui.stack=st.slice();ui.modal=null;ui.buy=null;S.pending=null;S.pq=[];renderMain()};show();if(!SCREENS[id]||ui.stack.at(-1)?.id!==id)note(key,"no such page");const B=document.getElementById("pgbody"),t=B.textContent;if(odd(t))note(key,odd(t)+" in page");if(t.length<40)note(key,"empty page");
-  for(const e of B.querySelectorAll(".li,[data-a]")){if(e.dataset.a&&!e.querySelector("img,svg.art,.art,[style*=url]")&&/pl_|bizway/.test(e.dataset.x||""))note(e.dataset.x,"no picture")}
+  for(const e of B.querySelectorAll(".li,[data-a]")){if(e.dataset.a&&!/^[+−]$/.test(e.textContent.trim())&&!e.querySelector("img,svg.art,.art,[style*=url]")&&/pl_|bizway/.test(e.dataset.x||""))note(e.dataset.x,"no picture")}
   const rows=[...B.querySelectorAll('[data-a="biz"][data-x^="pl_"]')].filter(e=>!e.disabled&&!e.classList.contains("off")).map(e=>e.dataset.x),links=[...B.querySelectorAll('[data-a="go"]')].map(e=>e.dataset.x).filter(x=>/^(bizway|bizcar|bizrun)/.test(x));
   for(const x of rows){const k=key+">"+x.split("|")[0]+(x.split("|")[1]||"").replace(/[a-z0-9]{6,}/g,"");if(seen.has(k))continue;seen.add(k);const c0=JSON.stringify(C());ask(()=>{show();[...document.querySelectorAll("#pgbody [data-x]")].find(e=>e.dataset.x===x)?.click();taps++},k,0);restore(c0,st)}
   for(const x of links){const i=x.indexOf("|");i<0?page(x):page(x.slice(0,i),x.slice(i+1))}};

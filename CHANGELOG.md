@@ -36,8 +36,6 @@ _Last updated: 2026-12-30 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - Continue with the unchecked items below. Swift on hold.
 
 ### Known bugs and failing tests
-- Businesses listed for sale are valued at about 67% of their asking price since the new valuation rules (`web/test/playtest25k_fixes.js` fails). A balance choice, waiting on the owner.
-- Fail since before 2026-12-29: `franchise_credit_ui`, `icon_audit_render`, `open_slider`, `payroll` ("closing a popup stays in the lab menu"), `streaming`.
 - `web/test/business_ways.js` takes over 10 minutes for all 90; run it with a few ids (`node test/business_ways.js ai cinema`). Its "careless play" checks can fail by chance.
 - `web/test/meet.js` fails now and then when the test character dies.
 - Swift `testDevConsole` and `testFameAndFameEvents` fail now and then by chance.
@@ -71,6 +69,25 @@ Older open items: riot mini-game; replace placeholder car, plane and app names b
 - Sliders for amounts, never jumping to huge numbers; no cap on opening locations. Player names their own companies, models and plans. The company page shows products and one "new" row.
 - Pay, prices and money should be based on real life; look them up.
 - One dismiss button per popup. Children appear only in Relationships. Other games' screenshots are layout references only; all text and art original.
+
+### Fixed (value of bought businesses, leftover test failures) – 2026-12-30, Claude
+**What the owner asked for:** "Fix all issues and push it please"
+
+**What changed for the player:**
+- A business you just bought is worth 85 to 100% of the asking price again (it had dropped to about 67%). Its earnings multiple starts at 5 and moves to the normal valuation rules over the first 3 years you own it. Founded and hired-to-run companies are unchanged. It still can't be sold until you've had it a full year.
+
+**How it works (code):**
+- Web: work.js → `bizValuation` adds `deal` (only when `b.track>0`, which only a purchase sets).
+- Swift: none (the new valuation rules aren't ported either).
+- No new save fields; companies already bought get the same rule.
+
+**Web ↔ Swift parity:** Web only; backlog updated.
+
+**Tests:** playtest25k_fixes passes. Checked 120 purchases: value is 0.89 of the price at purchase, and selling after one year averages 2% over the price paid (26% before the new valuation rules). Brought up to date with the game: business_ways, franchise_credit_ui, icon_audit_render, open_slider, payroll, streaming (they assumed starting staff, auto-filled company names and old button wording).
+
+**Files touched:** web/src/work.js, web/test/{business_ways,franchise_credit_ui,icon_audit_render,open_slider,payroll,streaming}.js, web/dist/index.html, web/dist/version.txt, CHANGELOG.md, IPHONE_BACKLOG.md.
+
+**Not done / follow-ups:** None.
 
 ### Fixed (talent scout test) – 2026-12-30, Claude
 **What the owner asked for:** fix known bugs without asking.
