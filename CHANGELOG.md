@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-30 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- AI company clients compare rivals with your best live model at their skill (web only).
 - AI computing buildings are listed one row per kind, with details, upgrade and Sell in a popup (web only).
 - Web: Assets → Luxury Lifestyle provides customizable private estates/islands, private vehicle brokers, collectible auctions, wellness, clubs and VIP events, donations and foundations. Estate/collection value, sale, inheritance, annual upkeep and giving are included in personal finances.
 - Web: Capital Allocation offers named headquarters, six regional hubs, relevant business divisions, executive hires and venture funds across industries; AI can additionally build power generation and chip foundries. Actual construction, asset value, income, upkeep and project/venture results flow into annual reports.
@@ -133,6 +134,21 @@ Older open items: riot mini-game; replace placeholder car, plane and app names b
 - Luxury asset values appear in net worth and finances, are liquidated in bankruptcy and included in estate planning/inheritance. Engine tests cover ownership, accounting and UI markup. Browser visual testing unavailable locally.
 
 ## [Unreleased]
+
+### Fixed (company clients count your best live model for their skill) – 2026-12-31, Claude
+**What the owner asked for:** find out why five customers left in the year of a lab breakthrough; fix bugs.
+
+**What changed for the player:** A company client now compares the rivals with your best live model at the skill they care about, not only your best-on-average model. The rule is unchanged: at the end of a contract they leave if you trail by more than 6 (any year if more than 15).
+
+**How it works (code):** `work.js` `aiYearExtra`.
+
+**Web ↔ Swift parity:** web only (Swift TODO).
+
+**Tests:** ai_company PASS with a new specialist check.
+
+**Files touched:** `web/src/work.js`, `web/test/ai_company.js`, `web/dist/`, `CHANGELOG.md`, `IPHONE_BACKLOG.md`.
+
+**Not done / follow-ups:** None.
 
 ### Changed (tidier computing building menu, approved and live) – 2026-12-30, Claude
 **What the owner asked for:** "I feel this menu, can me more organized it looks messy", then "Fix all issues and push it please".

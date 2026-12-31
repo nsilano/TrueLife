@@ -130,4 +130,6 @@ await ev("mkco()");await home();await p.click(`#pgbody [data-x="rep"]`);await fi
 // Plans are judged on what they give: a dear sticker with lots of usage is good value.
 ok("a plan is priced against rivals at the same usage",await ev(`aiGoing(1)<aiGoing(5)&&aiGoing(5)<aiGoing(20)&&/fair|great/.test(aiVerdict(120/aiGoing(10)))&&!/fair|great/.test(aiVerdict(200/aiGoing(1)))`));
 ok("fair 10x and 20x plans win a real share",await ev(`(()=>{const b=mkco(),p=b.play;p.subs=1e6;p.free=4e6;p.aware=1;p.trust=70;const M=aiMix(b,[{id:"a",name:"a",price:20,use:1},{id:"b",name:"b",price:100,use:5},{id:"c",name:"c",price:150,use:20}]);return M.by.c.f>.04&&M.by.b.f>.1})()`));
+// A company client counts whichever of your live models is best at what they care about.
+ok("a live specialist keeps the client whose skill it covers",await ev(`(()=>{const b=mkco(5e9),p=b.play,m=aiTop(p),s={...m,id:"spec",sk:m.sk.slice(),st:"live"};for(const r of p.riv)r.sk=[80,80,80,80,80,80];m.sk=[95,95,40,95,95,95];s.sk=[10,10,90,10,10,10];p.models.push(s);p.deals=[{k:0,price:30,seats:1000,term:1,yrs:1}];aiYearExtra(b,{lost:0},[]);return p.deals.length===1})()`));
 await b.close();process.exit(f?1:0)})();
