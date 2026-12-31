@@ -24,6 +24,8 @@ const POL={
  // Policies: [name, meter it helps, gain, meter it hurts, loss, what people say]
  policy:[["Cut taxes on small shops","econ",12,"services",7],["Hire more teachers","services",12,"econ",5],["Put more officers on the streets","safety",12,"green",3],["Build a light-rail line","green",10,"econ",6],["Tax the biggest companies","services",9,"econ",9],["Fund job training","econ",9,"services",2],["Open new clinics","services",11,"econ",4],["Ban single-use plastic","green",9,"econ",4],["Streamline building permits","econ",10,"green",8],["Youth programs after school","safety",9,"services",1],["Longer sentences for violent crime","safety",10,"services",4],["Plant a million trees","green",11,"safety",1]],
  campaign:[["doors","Knock on Doors","Slow and sure",0,3,"charm"],["hall","Hold Town Halls","Answer anything",.04,4,"smarts"],["ads","Buy Ads","Your face everywhere",.2,6,"looks"],["rally","Throw a Rally","Loud and hopeful",.12,5,"charm"],["attack","Run Attack Ads","It works, and it stinks",.15,8,"smarts"],["debate","Debate Your Opponent","One night, live",0,7,"smarts"]],
+ // The week before a national vote belongs to nobody.
+ shock:[["A recession landed the month of the vote.",-12],["An old story about you surfaced that week.",-9],["A war overseas changed what people cared about.",-7],["A third candidate split your voters.",-8],["Nothing strange happened.",0],["Nothing strange happened.",0],["Your opponent had a very bad week.",5]],
  oppA:["Dana","Morgan","Ellis","Casey","Rowan","Hollis","Priya","Marcus","Elena","Victor","June","Silas","Nadia","Grant","Lena","Omar"],oppB:["Whitfield","Barrera","Stroud","Okafor","Lindqvist","Carver","Delacroix","Hahn","Petrov","Sinclair","Ng","Valdez"],
  oppStyle:[["the incumbent's favorite",4],["a well-funded businessperson",5],["a beloved retired teacher",3],["a loud first-timer",-3],["a career politician",2],["a local TV face",4],["a quiet policy expert",0]]
 };
@@ -62,8 +64,8 @@ const polParty=k=>POL.party.find(x=>x[0]===k)||POL.party[3];
 function polBase(i,run){const c=C(),p=polD(),party=polParty(p.party);let v=44+(c.st.charm-50)*.12+(c.st.smarts-50)*.07+(c.st.looks-50)*.05+(c.karma-50)*.08+Math.min(12,fame()*.14)+(p.office===i?(p.appr-50)*.35+(p.kept.length*2)-(p.promise.length-p.kept.length)*1.5:p.best>=0?(p.appr-50)*.18+p.best*1.2:0)-p.dirty*1.3-c.record*7-i*1.4+((c.st.charm+c.st.smarts)/2-72)*i*.13-Math.min(16,(p.losses?.[i]||0)*4)-(party[0]==="independent"?i*1.1:0)-run.opp.str;
  // Money only helps up to the price of a proper campaign.
  v+=Math.min(10,run.chest/polCost(i)*10)-6;return v}
-const polOdds=(i,run)=>Math.round(Math.max(1,Math.min([96,93,90,88,80,80,60][i],50+(run.poll-50)*3)));
-const polOpp=i=>{const s=pick(POL.oppStyle);return{name:pick(POL.oppA)+" "+pick(POL.oppB),style:s[0],str:s[1]+ri(-6,8)+[0,1,3,4,9,11,22][i]}};
+const polOdds=(i,run)=>Math.round(Math.max(1,Math.min([96,93,90,88,80,80,22][i],50+(run.poll-50)*3)));
+const polOpp=i=>{const s=pick(POL.oppStyle);return{name:pick(POL.oppA)+" "+pick(POL.oppB),style:s[0],str:s[1]+ri(-6,8)+[0,1,3,4,9,11,38][i]}};
 function polRun(i){const c=C(),p=polNew(),run={i,chest:0,acts:{},opp:polOpp(i),poll:0,age:c.age,boost:0,strings:0};p.run=run;p.ran=c.age;polPoll();return run}
 function polPoll(){const p=polD(),r=p.run;r.poll=Math.max(5,Math.min(88,Math.round(polBase(r.i,r)+r.boost)))}
 function polEarn(n){n=Math.round(n);if(!n)return;const c=C();c.money+=n;c.polPay=(c.polPay||0)+n;if(c.pol)c.pol.earned+=n}
@@ -107,9 +109,10 @@ function polAction(cmd,v){v=v||{};return act(0,()=>{
  return polNo("Nothing to do.")})}
 const polPass=()=>{const c=C(),p=polD();return Math.round(Math.max(20,Math.min(92,p.appr*.7+(c.st.charm-50)*.25+(c.st.smarts-50)*.25+20)))};
 // ---- The year ----
-function polElection(){const c=C(),p=polD(),r=p.run;p.run=null;if(r.age!==c.age-1)return;const i=r.i;r.poll=Math.max(1,Math.min(99,Math.round(polElectBase(i,r))));const won=ch(polOdds(i,r)/100),vote=Math.max(20,Math.min(79,Math.round(50+(r.poll-50)*.6+(won?1:-1)*ri(1,6))));
+function polElection(){const c=C(),p=polD(),r=p.run;p.run=null;if(r.age!==c.age-1)return;const i=r.i;r.poll=Math.max(1,Math.min(99,Math.round(polElectBase(i,r))));const shock=i===6?pick(POL.shock):null;if(shock)r.poll=Math.max(1,Math.min(99,r.poll+shock[1]));
+ const won=ch(polOdds(i,r)/100),vote=Math.max(20,Math.min(79,Math.round(50+(r.poll-50)*.6+(won?1:-1)*ri(1,6))));
  if(won){polTake(i);p.appr=Math.round(clamp(55+(vote-50)*.8));publicFameChange([1,2,5,3,9,8,30][i]);add("mood",14);queueP({kind:"polp",ctx:{id:"won",i,vote},cat:"Election night",title:polAppointed(i)?"You got the job":"You won!",tone:"friend",text:"With "+vote+"% of the vote, you're the new "+polName(i)+". The other side, "+r.opp.name+", called to concede.",choices:opts("Thank your volunteers","Give a victory speech","Go straight to work")})}
- else{p.lost++;(p.losses=p.losses||{})[i]=(p.losses[i]||0)+1;add("mood",-12);const old=p.office===i;if(old)polLeave();queueP({kind:"polp",ctx:{id:"lost",i,vote,opp:r.opp.name},cat:"Election night",title:"You lost",tone:"no",text:r.opp.name+" beat you with "+(100-vote)+"% of the vote."+(old?" You're out of office.":""),choices:opts("Concede with grace","Demand a recount","Blame the media")})}}
+ else{p.lost++;(p.losses=p.losses||{})[i]=(p.losses[i]||0)+1;add("mood",-12);const old=p.office===i;if(old)polLeave();queueP({kind:"polp",ctx:{id:"lost",i,vote,opp:r.opp.name},cat:"Election night",title:"You lost",tone:"no",text:(shock&&shock[1]<0?shock[0]+" ":"")+r.opp.name+" beat you with "+(100-vote)+"% of the vote."+(old?" You're out of office.":""),choices:opts("Concede with grace","Demand a recount","Blame the media")})}}
 const polElectBase=(i,r)=>polBase(i,r)+r.boost+ri(-5,5);
 function polYear(){const c=C(),p=c.pol;if(!p)return;const said=(h,t,tone="",x)=>tell("work",t,{k:"Politics",ic:"star",h,p:65,tone,...x});p.year=0;
  if(c.prison||c.fugitive){if(p.office!=null){said("Removed from office","You were removed as "+polName(p.office)+".","no");polLeave()}p.run=null;return}

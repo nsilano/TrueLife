@@ -108,7 +108,7 @@ Older open items: riot mini-game; replace placeholder car, plane and app names b
 - In office: approval, four measures of the place (jobs, safety, schools, parks), up to two policies a year, a town hall, 12 kinds of events with choices (flood, strike, envelope, affair, budget, protest, investigation and more), re-election prompt, removal by voters or conviction.
 - After office: speaking tour, memoir, lobbying, or a comeback. Two presidential defeats end that road.
 - A full-time office ends the day job and blocks new ones. Two new achievements, a gravestone card, and a Politician group in the developer console.
-- Simulated 150 lives each: weak and lazy never gets past school board; average rarely passes state level and never becomes president; strong and hard-working becomes president in about 3 of 4 lives that keep trying.
+- Simulated 150 lives each: weak and lazy never gets past school board; average rarely passes state level and never becomes president; strong and hard-working becomes president in only about 1 of 7 lives. Per run, strong: school board 78%, council 77%, mayor 75%, state house 76%, governor 67%, senator 64%, president 3% to 7%; average: 27, 20, 11, 7, 2, 1, 1. A surprise in the last week (recession, old story, war, third candidate) can swing a presidential vote.
 
 **How it works (code):**
 - Web: new `web/src/politics.js` (`POL`, `POL_EV`, `polAction`, `polYear`, `polResolve`, `politicsScreen`), added to `build.py` and the test and tool lists. Hooks in `engine.js`, `activities.js`, `work.js`, `ui.js`, `screens2.js`, `dev.js`, `extras.js`.

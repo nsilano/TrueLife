@@ -28,13 +28,13 @@ ok("an office job ends your day job and blocks new ones",await ev(`(()=>{fresh()
 ok("prison removes you",await ev(`(()=>{fresh();polNew();polTake(1);polArrest(true);return C().pol.office===null})()`));
 ok("term limits hold",await ev(`(()=>{fresh();const p=polNew();p.terms[4]=2;p.best=4;return polWhyNot(4)==="Term limit reached"})()`));
 // ---- Simulated careers: a nobody who barely tries, a capable climber and a star. ----
-const run=(stat,effort,n)=>ev(`(()=>{const out=[];for(let k=0;k<${n};k++){const c=fresh({age:21,money:${stat>=80?"2e6":"2e4"},karma:${stat}});c.st={health:85,mood:70,smarts:${stat},looks:${stat},charm:${stat}};const p=polNew();let top=-1;
+const run=(stat,effort,n)=>ev(`(()=>{window.tries={};const out=[];for(let k=0;k<${n};k++){const c=fresh({age:21,money:${stat>=80?"2e6":"2e4"},karma:${stat}});c.st={health:85,mood:70,smarts:${stat},looks:${stat},charm:${stat}};const p=polNew();let top=-1;
  while(c.age<75){c.yr=newYear();S.pending=null;S.pq=[];c.st={health:85,mood:70,smarts:${stat},looks:${stat},charm:${stat}};
   if(!p.run){const next=p.office==null?Math.max(0,p.best):p.office+1;for(let i=Math.min(6,${effort}>1?next+1:0);i>=0;i--)if(i!==p.office&&!polWhyNot(i)&&(p.office==null||i>p.office)){polAction("launch|"+i,{pp:${effort}>2?2:3,p1:0,p2:2});break}}
   if(p.run){for(let j=0;j<${effort};j++)polAction("raiseDo|small");if(${effort}>2)polAction("raiseDo|big");for(const a of ["ads","debate","rally","hall","doors"].slice(0,${effort}+1))polAction("campDo|"+a)}
   if(p.office!=null){for(let j=0;j<${effort}-1;j++){polAction("policy");if(p.menu){const x=POL.policy.findIndex(q=>p.menu.includes(q[0])&&!p.done.includes(q[0])&&p.promise.includes(q[1]));polAction("policyDo|"+(x>=0?x:POL.policy.findIndex(q=>p.menu.includes(q[0]))))}}if(${effort}>1)polAction("townhall")}
-  c.age++;c.yr=newYear();S.pending=null;S.pq=[];polYear();while(S.pending){const q=S.pending;S.pending=(S.pq||[]).shift()||null;polResolve(q,q.ctx.id==="ev"&&q.ctx.ev==="envelope"?1:0)}top=Math.max(top,p.best)}
+  const tried=p.run?.i,w0=p.won;c.age++;c.yr=newYear();S.pending=null;S.pq=[];polYear();if(tried!=null){const T=window.tries[tried]||(window.tries[tried]=[0,0]);T[0]++;if(p.won>w0)T[1]++}while(S.pending){const q=S.pending;S.pending=(S.pq||[]).shift()||null;polResolve(q,q.ctx.id==="ev"&&q.ctx.ev==="envelope"?1:0)}top=Math.max(top,p.best)}
  out.push({top,won:p.won,lost:p.lost,earned:p.earned,appr:p.appr})}
- const med=k=>out.map(o=>o[k]).sort((a,b)=>a-b)[Math.floor(out.length/2)];return{topOffice:[-1,0,1,2,3,4,5,6].map(i=>out.filter(o=>o.top===i).length),medWon:med("won"),medLost:med("lost"),medEarned:med("earned"),n:out.length}})()`);
+ const med=k=>out.map(o=>o[k]).sort((a,b)=>a-b)[Math.floor(out.length/2)];return{winPct:Object.fromEntries(Object.entries(window.tries).map(([i,t])=>[polShort(+i),Math.round(t[1]/t[0]*100)+"% of "+t[0]])),topOffice:[-1,0,1,2,3,4,5,6].map(i=>out.filter(o=>o.top===i).length),medWon:med("won"),medLost:med("lost"),medEarned:med("earned"),n:out.length}})()`);
 for(const[n,s,e]of[["weak, little effort",30,1],["average",55,2],["strong, works hard",85,3]])console.log("SIM",n,JSON.stringify(await run(s,e,150)));
 ok("no page errors",errs.length===0,errs);console.log(f?f+" FAILED":"ALL PASS");await b.close()})().catch(e=>{console.log("FAIL crashed",e.message.slice(0,600));process.exit(1)});
