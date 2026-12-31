@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-30 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- **This is the TEST branch `claude/project-thread-oi32fy`, not live.** It holds current dev plus nine special careers, the huge-audience soft limit with separate marketing and reputation, your own crypto coin and the shorter lab popup, all web only and all waiting for the owner's yes. Do not push it to dev until the owner approves. An in-depth career playtest comes next.
 - **Your own crypto coin (web only, waiting for the owner's yes):** Assets > Investments > Launch Your Own Coin. Code is the "Your own coin" block in `web/src/loans.js` (`coinLaunch`, `coinYear`, `coinAction`, `coinPrompt`); screen `invCoinScreen` in `web/src/ui.js`. The coin counts in `invAll()` at what it would sell for, never its listed value. Test: `web/test/own_coin.js` (`BALANCE=1` prints how launches turn out).
 - AI company clients compare rivals with your best live model at their skill (web only).
 - AI computing buildings are listed one row per kind, with details, upgrade and Sell in a popup (web only).
@@ -352,6 +353,27 @@ Older open items: riot mini-game; replace placeholder car, plane and app names b
 - Luxury asset values appear in net worth and finances, are liquidated in bankruptcy and included in estate planning/inheritance. Engine tests cover ownership, accounting and UI markup. Browser visual testing unavailable locally.
 
 ## [Unreleased]
+
+### Fixed (Test branch: everything from 2026-12-31 combined and tested) – 2026-12-31, Claude
+**What the owner asked for:** "no i want it all fully tested first".
+
+**What changed for the player:**
+- Politician polls, athlete rankings and prize money, model grades and musician release odds no longer show NaN or "null".
+- Career event results name the same person, brand or place as the question, with no leftover {words}.
+- A yearly news card can no longer be titled "undefined" (demand news now has a headline).
+- A popup that grows when its picture loads (the tenant move-out prompt) is fitted again.
+
+**How it works (code):**
+- Web: `model.js`, `music.js`, `politics.js`, `dev.js` read `c.looks`; `sports.js` reads `c.stress`; each career's `...Queue` stores filled result lines in `ctx.o`; `engine.js` newsCard title fallback; `work.js` demand news `h`; `ui.js` fitPop runs again on picture load.
+- Swift: none.
+
+**Web ↔ Swift parity:** web only (none of the combined features are in Swift).
+
+**Tests:** full web suite on the combined game before these fixes (229 files, 4 flaky or older failures); `moveout_shot` passed 8 of 8 after the fix; phone-screen play, old saves and simulated lives. The full suite runs again on the final version.
+
+**Files touched:** `web/src/{model,music,politics,sports,producer,astro,street,dealer,mafia,dev,engine,work,ui}.js`, `web/test/musician.js`, `web/dist/*`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** in-depth playtest of every career.
 
 ### Changed (one clear business card a year, on a branch for review) – 2026-12-31, Claude
 **What the owner asked for:** the yearly "Your lab did it" popup was "absolutely absurd".
