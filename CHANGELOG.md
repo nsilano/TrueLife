@@ -307,6 +307,26 @@ Older open items: riot mini-game; replace placeholder car, plane and app names b
 
 ## [Unreleased]
 
+### Changed (one clear business card a year, on a branch for review) – 2026-12-31, Claude
+**What the owner asked for:** the yearly "Your lab did it" popup was "absolutely absurd".
+
+**What changed for the player:**
+- Each thing is said once. The paragraphs that repeated the rows are gone (the life log keeps the full sentences).
+- Lost clients are one "Lost" row and one "Why" row. Each research project is one row with its result and cost.
+- A year with good and bad news says both in the title ("Your lab did it, but 5 clients left") and isn't green.
+- Same for turned-away customers or orders and a star leaving.
+
+**How it works (code):** `engine.js` `newsCard` (mixed title); `work.js` the `tell("biz",…)` calls set `b`, `s`, `minor` and compact rows.
+
+**Web ↔ Swift parity:** web only (Swift TODO).
+
+**Tests:** ai_company, news_cards, capacity PASS.
+
+**Files touched:** `web/src/engine.js`, `web/src/work.js`, `web/dist/`, `CHANGELOG.md`, `IPHONE_BACKLOG.md`.
+
+**Not done / follow-ups:** Not on the development branch until the owner approves.
+
+
 ### Fixed (company clients count your best live model for their skill) – 2026-12-31, Claude
 **What the owner asked for:** find out why five customers left in the year of a lab breakthrough; fix bugs.
 
