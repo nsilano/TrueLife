@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-30 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- **Your own crypto coin (web only, waiting for the owner's yes):** Assets > Investments > Launch Your Own Coin. Code is the "Your own coin" block in `web/src/loans.js` (`coinLaunch`, `coinYear`, `coinAction`, `coinPrompt`); screen `invCoinScreen` in `web/src/ui.js`. The coin counts in `invAll()` at what it would sell for, never its listed value. Test: `web/test/own_coin.js` (`BALANCE=1` prints how launches turn out).
 - AI company clients compare rivals with your best live model at their skill (web only).
 - AI computing buildings are listed one row per kind, with details, upgrade and Sell in a popup (web only).
 - Web: Assets → Luxury Lifestyle provides customizable private estates/islands, private vehicle brokers, collectible auctions, wellness, clubs and VIP events, donations and foundations. Estate/collection value, sale, inheritance, annual upkeep and giving are included in personal finances.
@@ -326,6 +327,28 @@ Older open items: riot mini-game; replace placeholder car, plane and app names b
 
 **Not done / follow-ups:** Not on the development branch until the owner approves.
 
+### Added (Launch your own cryptocurrency) – 2026-12-31, Claude
+**What the owner asked for:** "I'd also like to be able to launch my own crypto via the investments menu", with screenshots of another life sim as reference.
+
+**What changed for the player:**
+- Investments > Your Own > Launch Your Own Coin, from age 18, one coin at a time and one launch a year. Three short prompts: name and kind (meme, community, utility), coins that exist (1M, 21M, 1B) and share kept (20 to 90%), optional company backing, then build and marketing money plus a $100 fee.
+- Coin page: price, chart over 1, 3, 5, 10 years or all, coins held, listed value, what selling everything now would really fetch, exchange, trust, buzz, technology.
+- Actions: promote (post or ads, yearly), pay developers (yearly), apply to exchanges (Minnow Market $60K, Harbor Exchange $350K, Titan Exchange $2M, each with a market value and trust needed), sell (shows the offer first), buy back, lock coins for 1, 2 or 4 years, pull the plug.
+- Selling moves the price. Dumping costs trust, fame and followers and can bring a lawsuit or fraud charges years later. Pulling the plug is the worst case.
+- Events with choices (about 45% of years): trending, a star mentions it, hack, copycat, private buyer, regulators, angry holders. News cards for take-offs, crashes, delisting and death.
+- Dead or abandoned coins are listed under Past Coins. Dev console: sample coin, coin ×100, coin event, coin dies.
+
+**How it works (code):**
+- Web: `loans.js` (tables `COIN_KIND`, `COIN_EX`; functions above), `engine.js` (`coinev` prompt, `coinPrompt` in `ageUp`), `ui.js` (screen, `coin` and `coinrange` handlers, tiny prices in `locText`), `screens2.js`, `dev.js`, `shell.html`.
+- Save: `c.inv.coin`, `c.inv.past`, `c.inv.heat`, `c.inv.draft`; all optional.
+
+**Web ↔ Swift parity:** web only (Swift TODO, iPhone on hold).
+
+**Tests:** new `web/test/own_coin.js` passes, as do investments, achievements, art_filled, dev, news_cards, portraits, pay, ai_company, meet, employees, dev_business, stats_life, career_life and prompt_consistency. Swift not compiled.
+
+**Files touched:** web/src/loans.js, engine.js, ui.js, screens2.js, dev.js, shell.html, web/dist, web/test/own_coin.js, CHANGELOG.md.
+
+**Not done / follow-ups:** wallets, leveraged trading and a crypto creator path are not built.
 
 ### Fixed (company clients count your best live model for their skill) – 2026-12-31, Claude
 **What the owner asked for:** find out why five customers left in the year of a lab breakthrough; fix bugs.

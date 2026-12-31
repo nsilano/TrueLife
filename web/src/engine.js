@@ -534,7 +534,7 @@ function ageUp(){const c=C();if(!c.alive||S.pending)return;if(zeroHealth())retur
  if(!c.prison||ch(.5))rollEvents();
  rollTenantEvent();rollKidEvent();
  if(c.alive&&!S.pending&&!c.prison)yearMeet(c.age<5?null:c.age<18?"school":hasWork()?"work":"town");
- if(c.alive){const own=takePrompts();lifeLink(held.length);held.push(...takePrompts(),...own);let p=held.shift();while(p&&stalePrompt(p))p=held.shift();S.pending=p||null;S.pq=held}
+ if(c.alive){coinPrompt();const own=takePrompts();lifeLink(held.length);held.push(...takePrompts(),...own);let p=held.shift();while(p&&stalePrompt(p))p=held.shift();S.pending=p||null;S.pq=held}
  checkDeath();newsCards([S.pending,...(S.pq||[])].filter(Boolean));fameMood(oldFame);
  S.peak=Math.max(S.peak,c.money);S.peakNet=Math.max(S.peakNet,netWorth());
  if(c.alive&&c.statDev)for(const k in c.statDev)devPut(k,c.statDev[k]);// held by the developer console, after everything else in the year
@@ -953,6 +953,7 @@ function choose(i){const oldFame=fame();choose0(i);fameMood(oldFame);if(zeroHeal
 function stalePrompt(p){const c=C(),x=p.ctx||{};
  if(Object.values(p.ids||{}).some(id=>{const q=person(id);return!q||!q.alive}))return true;
  if(p.kind==="event"){const e=EVENTS.find(q=>q.id===p.id),r=e?.requires||{};return!e||!!e.prison!==!!c.prison||!!r.hasJob&&!c.job||!!r.hasPartner&&!partner()||!!r.hasCar&&!c.car}
+ if(p.kind==="coinev")return!!c.prison||c.inv?.coin?.n!==x.n;
  if(p.kind==="depl")return p.step!=="medal"&&(!!c.prison||!isMil(c.job));
  if(p.kind==="judp")return!!c.prison||!onBench();
  if(p.kind==="astp")return!c.astro||!!c.prison||(x.id==="mission"&&!c.astro.seat)||(x.id==="seat"&&!astActive());
@@ -976,7 +977,7 @@ function choose0(i){const p=S.pending;if(!p)return;S.pending=null;
  if(p.kind==="grad"){if(p.id==="gradc"){write(["You decided to keep studying.","You started looking for a job in your field.","You decided to take some time off and enjoy it."][i]||"You took a breath.");if(i===2)add("mood",3);return}write(["You decided to go to college.","You decided to join the workforce and start earning.","You decided to join the military.","You decided to take some time off and figure things out."][i]||"You took a breath.");if(i===3)add("mood",3);return}
  if(p.kind==="babyname")return resolveBabyName(p);if(p.kind==="house")return resolveHouse(p,i);if(p.kind==="tuition")return resolveTuition(p,i);if(p.kind==="party")return resolveParty(p,i);if(p.kind==="tenant")return resolveTenant(p,i);if(p.kind==="moveout")return resolveMoveOut(p,i);if(p.kind==="inspdmg")return resolveInspDmg(p,i);if(p.kind==="cargift")return resolveCarGift(p,i);if(p.kind==="kid")return resolveKid(p,i);
  if(p.kind==="trial")return resolveTrial(p,i);if(p.kind==="arrest")return resolveArrest(p,i);if(p.kind==="riot")return resolveRiot(p,i);if(p.kind==="nolicense")return resolveNoLicense(p,i);if(p.kind==="lawyer")return resolveLawyer(p,i);if(p.kind==="plea")return resolvePlea(p,i);
- if(p.kind==="visa")return resolveVisa(p,i);if(p.kind==="bizev")return bizResolve(p,i);if(p.kind==="dirp")return dirResolve(p,i);if(p.kind==="judp")return judResolve(p,i);if(p.kind==="musp")return musResolve(p,i);if(p.kind==="polp")return polResolve(p,i);if(p.kind==="athp")return athResolve(p,i);if(p.kind==="prdp")return prdResolve(p,i);if(p.kind==="modlp")return modlResolve(p,i);if(p.kind==="astp")return astResolve(p,i);if(p.kind==="husp")return husResolve(p,i);if(p.kind==="depl")return milResolve(p,i);if(p.kind==="link")return resolveLink(p,i);if(["carpet","award","scandal","fan","legacy","reboot","universe","tvraise","industry","pressTour"].includes(p.kind))return resolveActing(p,i);
+ if(p.kind==="visa")return resolveVisa(p,i);if(p.kind==="coinev")return coinResolve(p,i);if(p.kind==="bizev")return bizResolve(p,i);if(p.kind==="dirp")return dirResolve(p,i);if(p.kind==="judp")return judResolve(p,i);if(p.kind==="musp")return musResolve(p,i);if(p.kind==="polp")return polResolve(p,i);if(p.kind==="athp")return athResolve(p,i);if(p.kind==="prdp")return prdResolve(p,i);if(p.kind==="modlp")return modlResolve(p,i);if(p.kind==="astp")return astResolve(p,i);if(p.kind==="husp")return husResolve(p,i);if(p.kind==="depl")return milResolve(p,i);if(p.kind==="link")return resolveLink(p,i);if(["carpet","award","scandal","fan","legacy","reboot","universe","tvraise","industry","pressTour"].includes(p.kind))return resolveActing(p,i);
  if(p.kind==="meet")return resolveMeet(p,i);
  const e=EVENTS.find(x=>x.id===p.id);
  if(!e||!e.choices[i]||!p.choices.find(q=>q.i===i)?.ok)return;
