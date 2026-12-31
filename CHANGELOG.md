@@ -33,6 +33,7 @@ _Last updated: 2026-12-30 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - **iPhone is ON HOLD** (owner, 2026-12-28). Do not port until the owner asks. The waiting list is in `IPHONE_BACKLOG.md`; keep adding to it.
 
 ### In progress / half-done
+- Musician special career: built and tested on branch `claude/project-thread-66dc38`, not merged here until the owner approves it (entry below, 2026-12-31).
 - Owner approved corporate capital spending, personal high-net-worth activities/assets, and more nuanced valuation. Valuation, corporate capital allocation and the personal luxury stage are all complete on web. Extend R&D concepts into other appropriate industries with sector-specific effects in separate approved work.
 - Continue with the unchecked items below. Swift on hold.
 
@@ -134,6 +135,31 @@ Older open items: riot mini-game; replace placeholder car, plane and app names b
 - Luxury asset values appear in net worth and finances, are liquidated in bankruptcy and included in estate planning/inheritance. Engine tests cover ownership, accounting and UI markup. Browser visual testing unavailable locally.
 
 ## [Unreleased]
+
+### Added (Musician special career, on branch claude/project-thread-66dc38, waiting for Nic's OK) – 2026-12-31, Claude
+**What the owner asked for:** "implement all the rest of the special careers that BitLife has ... in depth", one at a time, musician first.
+
+**What changed for the player:**
+- Occupation → Special Careers → Musician (age 10+). Pick a genre (11) and role (singer, rapper, guitar, bass, drums, keys).
+- A hidden-until-practiced natural gift caps how far lessons take you. Practice 4 a year, songs 4 a year (7 themes, better when they match your life), small gigs 3 a year (14+).
+- Singles (2 a year) and albums (1 a year, 8+ songs) with producer and promotion; chart result Flop to Phenomenon, Gold/Platinum/Diamond, critics score.
+- Record deals (indie, mid, major) with advance paid back from royalties, royalty rate, years, albums owed; push for better terms; buyout or walk out. A player who owns a record label can sign themself.
+- Bands: start one or audition for one; chemistry, members, firing, leaving. Concerts and tours (bars to stadiums, ticket price choice, stress and health toll).
+- 23 events, Golden Needle Awards, a rival, catalog sale, residency, Hall of Fame, comeback, stage name, genre change, discography, obituary card, 3 achievements, dev console group.
+- The old "Music Career" ladder job (sp_singer) now opens this career; someone already in it keeps their audience.
+
+**How it works (code):**
+- Web: new file `web/src/music.js` (added to `ENGINE` in `web/build.py` and to the file lists in tests and tools). Hooks in `engine.js` (musYear, "musp" prompts, occupation, hasWork, tax line "Music"), `extras.js` (fame, achievements), `work.js` (arrest), `ui.js`, `screens2.js`, `dev.js`.
+- Swift: None.
+- New save field `c.mus` (absent in old saves).
+
+**Web ↔ Swift parity:** web only (Swift TODO: the whole career).
+
+**Tests:** new `web/test/musician.js` (taps every row, 375×667 fit, rules, 600 simulated careers): pass. achievements, art_filled, dev, menus, popup_fit, fame, old_saves, news_cards, generations, director, judge, work, careers, fuzz: pass. Swift not touched.
+
+**Files touched:** web/src/music.js, engine.js, extras.js, work.js, ui.js, screens2.js, dev.js, web/build.py, web/test/*, web/tools/*, web/dist, CLAUDE.md, IPHONE_BACKLOG.md, CHANGELOG.md.
+
+**Not done / follow-ups:** Politician and the other careers; Music Producer; iPhone port.
 
 ### Fixed (company clients count your best live model for their skill) – 2026-12-31, Claude
 **What the owner asked for:** find out why five customers left in the year of a lab breakthrough; fix bugs.

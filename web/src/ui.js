@@ -560,6 +560,7 @@ function workScreen(){const c=C();let h="";
  for(const[k,p]of[["tv",c.actor?.show],["film",c.actor?.film]])if(p)h+=li({a:"go",x:"project|"+k,nav:true,icon:k==="tv"?"tv":"film",art:k==="tv"?"tl26_168":"film_reel",title:p.title,sub:p.part+" · Performance",bar:p.perf});
  if(!childActorActive()&&c.actor&&(c.actor.show||c.actor.film||(!c.job&&!c.retired&&c.actor.credits.some(x=>x.age>=c.age-2))))h+=li({a:"go",x:"actor",nav:true,icon:"mask",art:"actor_career",title:"Actor",sub:"Your acting career"});
  if(c.dir&&!c.retired&&(c.dir.proj||!c.job&&c.dir.credits.some(x=>x.age>=c.age-2)))h+=li({a:"go",x:"director",nav:true,icon:"film",art:null,title:c.dir.proj?c.dir.proj.title:"Movie Director",sub:c.dir.proj?(c.dir.proj.stage==="prep"?"Directing · Getting ready":"Directing · Filming"):"Your directing career"});
+ if(c.mus&&!c.retired&&(musWorking()||!c.job&&!c.mus.quit))h+=li({a:"go",x:"musician",nav:true,icon:"star",art:"microphone",title:musName(),sub:musTitle()+" · Popularity",bar:c.mus.pop});
  if(c.biz)h+=li({a:"go",x:"biz",nav:true,icon:"briefcase",title:(c.biz.run?"Owner of ":"CEO of ")+c.biz.name,sub:"Performance",bar:c.biz.perf});
  if(c.job&&(c.job.bench||c.job.id==="judge"))h+=li({a:"go",x:"judge",nav:true,icon:"scale",art:"gavel",title:jobTitle(c.job),sub:`${c.job.emp||"The court"} · ${money(c.job.salary)}/yr`,bar:c.job.bench?judD().rep:c.job.perf});
  else if(c.job){const j=c.job;teamOf();
@@ -569,7 +570,7 @@ function workScreen(){const c=C();let h="";
  h+=workMenu();
  return{title:"Occupation",html:h}}
 function reqList(L){return`<div class="reqs">${L.map(r=>`<div class="rq ${r.ok?"ok":r.soft?"soft":"no"}"><i>${r.ok?"✓":r.soft?"~":"✗"}</i><span>${esc(r.t)}</span></div>`).join("")}</div>`}
-function jobRow(j){if(j.id==="judge")return li({a:"go",x:"judge",nav:true,art:"gavel",icon:"scale",title:JUD.rank[0],t2:"(Special career)",sub:money(judPay(0))});return li({a:"apply",x:j.id,art:JOB_ART[j.id],icon:j.partTime?"clock":SECTORS[j.sector].icon,title:j.titles[0],t2:`(${EMP_LABEL[j.emp]||"Company"})`,sub:money(j.salary)})}
+function jobRow(j){if(j.id==="sp_singer")return li({a:"go",x:"musician",nav:true,art:"microphone",icon:"star",title:"Musician",t2:"(Special career)",sub:"Bands, record deals and world tours"});if(j.id==="judge")return li({a:"go",x:"judge",nav:true,art:"gavel",icon:"scale",title:JUD.rank[0],t2:"(Special career)",sub:money(judPay(0))});return li({a:"apply",x:j.id,art:JOB_ART[j.id],icon:j.partTime?"clock":SECTORS[j.sector].icon,title:j.titles[0],t2:`(${EMP_LABEL[j.emp]||"Company"})`,sub:money(j.salary)})}
 const bySalary=L=>L.slice().sort((a,b)=>b.salary-a.salary);
 function jobsScreen(){const js=listings();
  return{title:"Jobs",html:sec("Open positions")+(js.length?js.map(jobRow).join(""):card(null,`<div class="muted">No openings right now. Check back next year.</div>`))
@@ -884,7 +885,7 @@ function tombHtml(){const c=C(),b=graveBadge(),ob=obituary();
   ${portrait(c,54)}<h1 class="tname">${esc(c.first)} ${esc(c.last)}</h1><div class="tage">Aged ${c.age} year${c.age===1?"":"s"}</div>
   <div class="tfacts">${graveFacts().map(([k,v])=>`<div><b>${esc(k)}:</b> ${esc(v)}</div>`).join("")}</div>
   ${ob.map(t=>`<p class="tobit">${esc(t)}</p>`).join("")}${tombGrass()}</div>
-  ${actorCareerFacts().length?card("Acting career",actorCareerFacts().map(([k,v])=>il(k,v)).join("")):""}${dirFacts().length?card("Directing career",dirFacts().map(([k,v])=>il(k,v)).join("")):""}${judFacts().length?card("On the bench",judFacts().map(([k,v])=>il(k,v)).join("")):""}<div class="tfoot"><button class="tgo" data-a="graveok">Continue</button>${ui.undo?`<button class="tundo" data-a="undo">Turn back the clock</button>`:""}</div></div>`}
+  ${actorCareerFacts().length?card("Acting career",actorCareerFacts().map(([k,v])=>il(k,v)).join("")):""}${dirFacts().length?card("Directing career",dirFacts().map(([k,v])=>il(k,v)).join("")):""}${judFacts().length?card("On the bench",judFacts().map(([k,v])=>il(k,v)).join("")):""}${musFacts().length?card("Music career",musFacts().map(([k,v])=>il(k,v)).join("")):""}<div class="tfoot"><button class="tgo" data-a="graveok">Continue</button>${ui.undo?`<button class="tundo" data-a="undo">Turn back the clock</button>`:""}</div></div>`}
 
 // ----- Handlers -----
 // In-game dropdown (replaces the native <select>): a hidden input keeps the value, the list opens inline.
@@ -1094,6 +1095,7 @@ const H={
  go:x=>{const[id,arg]=split(x);push(id,arg||undefined);if(!ui.blank&&!ui.setup)save()},
  wr:x=>{ui.buy=null;if(x==="cancel"){renderMain();return}const r=writeAct(x);if(r.ok||r.ask)save();out(r)},
  fameact:x=>{ui.buy=null;if(x==="cancel"){renderMain();return}out(fameAction(x))},
+ mus:x=>{const v={};for(const q of ui.buy?.form||[]){const e=document.getElementById(q.id);if(e)v[q.id]=sliderVal(e)}ui.buy=null;if(x==="cancel"){renderMain();return}const r=musAction(x,v);if(r.ok||r.ask)save();out(r)},
  jud:x=>{const f=ui.buy?.form||[],v={};for(const q of f){const e=document.getElementById(q.id);if(e)v[q.id]=e.value}ui.buy=null;if(x==="cancel"){renderMain();return}const r=judAction(x,v),t=top();
   if(t?.id==="judcase"&&!judItem(t.arg)||["judstaff","judseat","judcases","judhears"].includes(t?.id)&&!onBench()){ui.stack.pop();$("pgbody").scrollTop=0}else if(t?.id==="judcase"&&/^(trial|verdo)/.test(x))$("pgbody").scrollTop=0;out(r)},
  dir:x=>{const f=ui.buy?.form||[],v={};for(const q of f)for(let j=0;j<(q.type==="split"?q.items.length:1);j++){const k=q.type==="split"?q.id+j:q.id,e=document.getElementById(k);if(e)v[k]=sliderVal(e)}ui.buy=null;if(x==="cancel"){renderMain();return}const r=dirAction(x,v),t=top();

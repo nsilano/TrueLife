@@ -324,7 +324,7 @@ function continueAs(id){const old=C();if(old.alive)return R("You're still alive.
 // ===== Fame: how well-known you are (0-100), from any source. Famous people get fame events (fans, paparazzi, tabloids). =====
 const FAME_WORDS=[[90,"Superstar"],[70,"Very famous"],[50,"Famous"],[30,"Locally known"],[0,"Unknown"]];
 function fameParts(){const c=C(),out=[];const lg=x=>Math.log10(Math.max(1,x));
- if(c.actor?.renown)out.push(["Acting",c.actor.renown]);if(c.dir?.renown)out.push(["Directing",c.dir.renown]);
+ if(c.actor?.renown)out.push(["Acting",c.actor.renown]);if(c.dir?.renown)out.push(["Directing",c.dir.renown]);if(c.mus?.renown)out.push(["Music",c.mus.renown]);
  const f=c.social&&c.social.acc?socReal():0;if(f>=1e4)out.push(["Social media",Math.round(12+17*(lg(f)-4))]);
  const j=c.job;if(j&&(j.sector==="special"||/^sp_/.test(j.id||""))&&j.titles.length>1){const lv=Math.min(j.level,j.titles.length-1)/(j.titles.length-1);if(lv>=.4)out.push([jobTitle(j),Math.round(10+lv*80)])}
  if(c.biz){const v=Math.round(12*(lg(bizCap(c.biz)/px(10000)*10000)-7)+(c.biz.pub?6:0));if(v>=1)out.push(["Business",v])}
@@ -513,6 +513,9 @@ const ACH=[
 
  // These wait for features that are not in every build yet and show up by themselves once those are in.
  // Another new career or business only needs a line here. `need` keeps it out of builds without the feature.
+ ["record","fame","b","Liner Notes","Release your first song or album.","microphone",f=>!!f.c.mus?.releases.length,0,{need:()=>typeof MUS!=="undefined"}],
+ ["platinum","fame","s","Shiny Disc","Release a record that goes platinum.","award_trophy",f=>!!f.c.mus?.releases.some(r=>r.units>=1e6),0,{need:()=>typeof MUS!=="undefined"}],
+ ["musichall","fame","g","Encore Forever","Be inducted into the Music Hall of Fame.","star",f=>!!f.c.mus?.hall,0,{need:()=>typeof MUS!=="undefined"}],
  ["robe","work","s","All Rise","Become a judge.","job_judge",f=>!!f.c.job?.bench,0,{need:()=>typeof JUD!=="undefined"}],
  ["docket","work","b","Next Case, Please","Decide 25 cases or hearings as a judge.","clipboard",f=>{const n=f.c.jud?.n;return n?n.G+n.L+n.N+n.P+n.X+n.h:0},25,{need:()=>typeof JUD!=="undefined"}],
  ["sound","work","g","Fair and Square","Have 90% sound rulings after at least 100 of them.","scales",f=>{const n=f.c.jud?.n;return !!n&&n.all>=100&&n.sound/n.all>=.9},0,{need:()=>typeof JUD!=="undefined"}],

@@ -52,6 +52,13 @@ function devJudge(x){const[k,v]=String(x||"").split("|"),c=C(),d=judD(),news=f=>
  if(k==="board"){d.cc=Math.max(3,d.cc||0);d.ccAge=null;for(let i=0;i<40&&d.ccAge==null;i++)news(judCommission);dev.open=false;return R("The conduct board has ruled.")}
  return R("Pick a shortcut.",false)}
 function devMaxDir(){const d=dirD();d.skill=100;d.rep=100;d.renown=Math.max(d.renown,90);d.cold=0;while(dirFeatures(d)<3)d.credits.push({title:["First Light","Second Wind","Third Rail"][dirFeatures(d)],genre:"Drama",tv:false,season:0,tier:1,age:C().age-1,q:80,pop:70,box:px(4000000),budget:px(1500000),take:px(500000),fee:0,share:0,sharePay:0,pay:0,hit:true,cast:[{role:"Lead",n:"Avery Hale",perf:80}]});if(d.proj){d.proj.mor=100;for(const m of d.proj.cast)if(m.a)m.a.perf=100}return R("Director bars maxed out. Three past films were added so every script is open.")}
+function devMus(k){const c=C();if(c.age<10||c.prison)return R("Music shortcuts need age 10 and freedom.",false);const m=c.mus||musNew("pop","singer");
+ if(k==="max"){m.craft=m.write=m.perf=100;c.skills.music=100;return R("Music skills are at 100.")}
+ if(k==="star"){m.craft=m.write=m.perf=90;m.pop=85;m.resp=80;musSync(m);return R("You're a star.")}
+ if(k==="songs"){while(m.songs.length<14)m.songs.unshift({id:++m.sid,t:musTitleFor(m,"love"),theme:"love",q:musSongQ(m,"love")});return R("Your songbook is full of songs.")}
+ if(S.pending)return R("Answer the event that's waiting first.",false);
+ if(k==="event"){const L=MUS_EV.filter(e=>e.need(m));if(!L.length)return R("No music event fits yet. Make me a star first.",false);musQueue(m,pick(L));return R("A music event is waiting.")}
+ queueP({kind:"musp",ctx:{id:"award",cat:"Album of the Year",t:"Dev Songs",crit:88,tier:3},cat:"Golden Needle Awards",title:"You're nominated",tone:"friend",text:"\"Dev Songs\" put you up for Album of the Year.",choices:opts("Go to the ceremony","Stay home")});return R("A nomination is waiting.")}
 function devActorSkill(){const c=C();const a=c.actor??={skill:0,renown:0,credits:[],agent:null};a.skill=100;return R("Acting skill set to 100/100.")}
 function devFameEvent(){const c=C();if(S.pending)return R("Answer the event that's waiting first.",false);if(fame()<30)return R("You need to be at least locally known (30). Set fame first.",false);
  const pool=EVENTS.filter(e=>e.requires&&e.requires.minFame!=null&&e.choices&&C().age>=e.minAge&&C().age<=e.maxAge&&meets(e.requires)&&[...tokensOf(e)].every(canBind));if(!pool.length)return R("No fame events fit right now.",false);present(pick(pool));return R("A fame event is waiting.")}

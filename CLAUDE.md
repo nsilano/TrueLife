@@ -42,6 +42,7 @@ Web files are in `web/src/`, Swift files in `TrueLife/Core/`.
 | Acting | `work.js` (`CASTING`) | `Acting*`, `Actor*` |
 | Movie director | `work.js` (`DIR`) | `Directing`, `DirectorScripts` |
 | Judge | `work.js` (`JUD`, `jud...`) | `Judge`, `JudgeCourt` |
+| Musician | `music.js` (`MUS`, `mus...`) | not ported |
 | Business and CEO, shared parts | `work.js` (`biz...`) | `Business`, `BusinessDepth`, `BizSites`, `CareerLife` |
 | Businesses with their own way to play | `work.js` (`BIZ_PLAY`, `WAY`, `MAKE`, `CINE`, `MOTOR`, `KITCH`, `TAL`, `STREAM`) | `BizPlay`, `BizWay`, `Way*`, `Cinema`, `CarMaker`, `Kitchen`, `Talent`, `Streaming*` |
 | Loans, investments | `loans.js` | `Loans`, `Invest`, `InvestMenu` |
