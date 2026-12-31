@@ -2799,7 +2799,9 @@ const NEWS_CAT={family:"Family",health:"Health",work:"Work",school:"School",home
 const NEWS_ICON={family:"heart",health:"cross",work:"briefcase",school:"school",home:"home",law:"lock",act:"film",biz:"briefcase",inv:"chart"};
 function tell(g,t,o={}){write(t,o.d);if(NEWS)NEWS.push({g,t,p:50,...o})}
 function newsCard(L){const top=L[0],works=L.filter(n=>n.film),many=works.length>1,words=L.map(n=>n.b??n.t).filter(Boolean);
- return{kicker:top.k||NEWS_CAT[top.g],icon:top.ic||NEWS_ICON[top.g],title:top.h,tone:top.tone||"",body:[...words,...new Set(L.map(n=>n.foot).filter(Boolean))].join("\n\n"),
+ // A business year with good and bad in it says both in the title; good news never hides the bad.
+ const good=L.find(n=>n.tone==="yes"),bad=L.find(n=>n.tone==="no"&&!n.minor),mix=top.g==="biz"&&good&&bad;
+ return{kicker:top.k||NEWS_CAT[top.g],icon:top.ic||NEWS_ICON[top.g],title:mix?good.h+", but "+(bad.s||bad.h.charAt(0).toLowerCase()+bad.h.slice(1)):top.h,tone:mix?"":top.tone||"",body:[...words,...new Set(L.map(n=>n.foot).filter(Boolean))].join("\n\n"),
   rows:L.flatMap(n=>n.film&&many?[[n.film,n.sum]]:n.row?[n.row]:n.rows||[]),meters:many?null:L.find(n=>n.meters)?.meters,folks:L.flatMap(n=>n.who||[]).filter(p=>p.rel!=="pet").slice(0,4)}}
 /** One card per topic. Two at most, one if there are already two prompts this year; if several topics are left over they share a card. */
 function newsCards(prompts){const all=NEWS||[],c=C();NEWS=null;if(!all.length||!c.alive)return;
@@ -7793,7 +7795,7 @@ function bizWebYear(b,rows){siteFix(b);const w=b.web;if(w){const lift=(b.brand||
   else{const s=bizWebNow(b),top=b.locs*s/(1-s);w.n+=(top-w.n)*(top>w.n?Math.min(.25,Math.max(.05,.1+lift/2)):.15)}
   rows.push(["Online sales",w.only?"All of them":pctOf(bizWebShare(b))+" of sales"]);
   if(!w.only&&!w.told&&bizCanDrop(b)&&bizWebShare(b)>=.5){w.told=1;tell("biz","More than half of what "+b.name+" sells is ordered online. You could sell the "+bizPlaces(bizInd(b.ind))+" and go online only.",{h:"The internet likes you",rep:1,p:60})}}
- const lost=siteLost(b);if(lost>.005)rows.push([b.over?"Others shipped":"Turned away",pctOf(lost)+" of orders, no room in your "+siteNames(b,b.wh||2)]);if(lost>.05&&!b.over)tell("biz",b.name+" had no room for "+pctOf(lost)+" of its orders and turned them away.",{h:"Turned away",rep:1,p:62,tone:"no",rows:[["Orders lost",pctOf(lost)]]})}
+ const lost=siteLost(b);if(lost>.005)rows.push([b.over?"Others shipped":"Turned away",pctOf(lost)+" of orders, no room in your "+siteNames(b,b.wh||2)]);if(lost>.05&&!b.over)tell("biz",b.name+" had no room for "+pctOf(lost)+" of its orders and turned them away.",{h:"Turned away",s:"orders were turned away",rep:1,p:62,tone:"no",b:"",rows:[["Orders lost for lack of room",pctOf(lost)]]})}
 // Close every store and keep one of them as the office. Some store customers follow you online.
 function bizGoWeb(b){const n=b.locs,back=bizSpotPay(b)*(n-1),old=bizHeads(b);b.web.n+=n*.3;bizReplan(b,()=>{b.locs=1;b.web.only=1});b.crew=Math.max(0,Math.min(old,bizNeed(b))-b.staff.length);b.capital+=back;return back}
 // The rows on the company page.
@@ -12444,7 +12446,7 @@ function aiRdYear(b,rows){const p=b.play,r=aiRd(p);for(const q of r.projects.sli
  q.spent+=aiRdBudget(q);q.score+=aiRdOdds(q);q.left--;if(q.left>0){rows.push([AI_RD[q.k][0],q.left+" year"+(q.left===1?"":"s")+" left"]);continue}
  const win=ch(q.score/q.years);if(win){r.levels[q.k]=Math.max(r.levels[q.k],q.level);r.patents.push({k:q.k,level:q.level,year:p.yr,cost:q.spent,filed:false});if(q.k===5)p.trust=clamp(p.trust+5)}
  r.history.unshift({...q,year:p.yr,status:win?"Discovered":"Failed"});r.projects=r.projects.filter(x=>x.id!==q.id);rows.push([AI_RD[q.k][0],win?aiRdEffect(q.k,q.level):"No usable result"]);
- tell("biz",b.name+" completed its "+AI_RD[q.k][0].toLowerCase()+" project. "+(win?"The discovery is ready to use.":"The team found no usable result."),{h:win?"Research discovery":"Research unsuccessful",rep:1,p:64,tone:win?"yes":"no",rows:[[AI_RD[q.k][0],win?aiRdEffect(q.k,q.level):"Failed"],["Total project spending",money(q.spent)]]});
+ tell("biz",b.name+" completed its "+AI_RD[q.k][0].toLowerCase()+" project. "+(win?"The discovery is ready to use.":"The team found no usable result."),{h:win?"Research discovery":"Research unsuccessful",rep:1,p:64,tone:win?"yes":"no",minor:!win,b:"",rows:[[AI_RD[q.k][0],(win?aiRdEffect(q.k,q.level):"Failed")+" · "+siteShort(q.spent)+" spent"]]});
  }r.licenses=r.licenses.filter(l=>l.until>p.yr);for(const rival of aiRivals(b))aiRdRivalYear(p,rival,rows)}
 function aiRdRivalYear(p,r,rows){r.rdLevels??=Array(8).fill(0);if(!r.rdProject){const choices=AI_RD.map((_,k)=>k).filter(k=>r.rdLevels[k]<3);if(!choices.length)return;const preferred=r.k[0]>.9?3:r.k[4]>.9?4:r.k[5]>.9?5:r.price<bizPx(12)?2:0,k=choices.includes(preferred)&&ch(.35)?preferred:pick(choices);r.rdProject={k,left:ri(2,5)};return}
  const q=r.rdProject;if(--q.left>0)return;if(ch(.61)&&r.rdLevels[q.k]<3){r.rdLevels[q.k]++;rows.push([r.co,"Discovered "+AI_RD[q.k][0].toLowerCase()]);}r.rdProject=null}
@@ -12829,17 +12831,19 @@ function aiWhy(b){const step=aiStep(b);if(step)return step;const p=b.play,lag=ai
  return aiUsers(p)+aiAtWork(p)+". "+(p.freeOn?"About 1 in 5 users pays, so better models and fairer prices bring in both. ":"")+"Next year: about "+aiN(next)+" paying."+(dir<0?" Losing them because "+(why.join(", and ")||"fewer people have heard of you than pay you now")+".":why.length?" Holding you back: "+why.join(", and ")+".":dir>0?" Word is spreading.":"")}
 // What the extras do in a year: ads wear on people, chips age, stars get poached, and companies decide whether to stay.
 function aiYearExtra(b,x,rows){const p=b.play;if((p.ads||0)===2)p.trust=clamp(p.trust-2);if(p.gpu)p.gpu--;
- if(p.stars&&ch(.08*p.stars)){p.stars--;aiGrades(p);tell("biz","A rival offered one of your star researchers a silly amount of money, and they took it.",{h:"A star leaves",rep:1,p:55,tone:"no",rows:[["Stars left",String(p.stars)]]})}
+ if(p.stars&&ch(.08*p.stars)){p.stars--;aiGrades(p);tell("biz","A rival offered one of your star researchers a silly amount of money, and they took it.",{h:"A star leaves",s:"a star researcher left",rep:1,p:55,tone:"no",b:"",rows:[["Poached by a rival","A star researcher · "+p.stars+" left"]]})}
  if(!p.deals?.length)return;const m=aiTop(p),left=[];
  if(x.lost>.05){const back=Math.round(aiDealPay(p)*.2);b.capital-=back;rows.push(["Slow service","Company clients got "+money(back)+" back"])}
  p.deals=p.deals.filter(d=>{const C_=AI_CLIENTS[d.k],behind=m?aiBest(p,C_[2])-Math.max(...aiLive(p).map(x=>x.sk[C_[2]])):99;d.yrs--;
   const why=!m?"you have no model out":behind>15?"a rival is far better at "+wLow(AI.skill[C_[2]][0]):x.lost>.12?"the service kept going slow":d.yrs<=0&&behind>6?"a rival is better at "+wLow(AI.skill[C_[2]][0]):"";
   if(why){left.push([C_[0],why]);return false}if(d.yrs<=0){d.yrs=d.term;rows.push([C_[0],"Renewed for "+d.term+" year"+(d.term>1?"s":"")])}return true});
- if(left.length)tell("biz",left.map(([n,w])=>n+" dropped you: "+w+".").join(" "),{h:left.length>1?"Clients gone":"A client gone",rep:1,p:64,tone:"no",rows:left.map(([n])=>["Lost",n])})}
+ if(left.length){const n=left.length,at=[],other=[];for(const[,w]of left){const m_=/a rival is (?:far )?better at (.+)/.exec(w);if(m_){if(!at.includes(m_[1]))at.push(m_[1])}else if(!other.includes(w))other.push(w)}
+  const why=[...(at.length?["rivals are ahead in "+at.join(", ")]:[]),...other].join("; ");
+  tell("biz",left.map(([n,w])=>n+" dropped you: "+w+".").join(" "),{h:n>1?n+" clients left":"A client left",rep:1,p:64,tone:"no",b:"",rows:[[n>1?"Lost":"Lost client",left.map(x=>x[0]).join(", ")],["Why",cap(why)]]})}}
 // A year of technology: a little every year, and now and then a leap that leaves everybody's best model looking old.
 function aiTech(b,rows){const p=b.play;p.ceil+=1;p.tech+=1;if(p.yr>=p.next){const n=ri(6,9),own=p.lab&&ch(.4);p.ceil+=n;p.next=p.yr+ri(4,6);if(own)p.tech=p.ceil;
   for(const r of p.riv)r.lag=own?2:ri(0,1);
-  tell("biz",own?"Your research lab found the next big thing before anybody else. Every skill can now reach "+n+" points higher, and only you know how.":"A breakthrough. Every skill can now reach "+n+" points higher. Adopt it, or your models stop at yesterday's best.",{h:own?"Your lab did it":"A breakthrough",rep:1,p:66,tone:own?"yes":"no",rows:[["New ceiling",String(p.ceil)],["Your lab's ceiling",String(p.tech)]]})}
+  tell("biz",own?"Your research lab found the next big thing before anybody else. Every skill can now reach "+n+" points higher, and only you know how.":"A breakthrough. Every skill can now reach "+n+" points higher. Adopt it, or your models stop at yesterday's best.",{h:own?"Your lab did it":"A breakthrough",rep:1,p:66,tone:own?"yes":"no",minor:!own,b:own?"Your lab got there first. Train a new model to use the higher ceiling.":"There's been a breakthrough. Adopt it, then train a new model to use it.",rows:[["Skill ceiling",p.ceil+" (+"+n+")"],...(own?[]:[["Yours until you adopt it",String(p.tech)]])]})}
  else if(p.lab&&ch(.08)){p.ceil+=4;p.tech+=4;rows.push(["Your lab","A small discovery, +4"])}}
 WAY.ai={bar:"trust",matters:"better models, the price, enough computing",goods:"Computing",costs:"Computing and support",boss:["Operations Manager","Rents just enough computing","They rent exactly what you're short of, so nothing goes slow.","12% on top of what you rent"],
  start:(b,p)=>aiStart(b,p),
@@ -12850,7 +12854,7 @@ WAY.ai={bar:"trust",matters:"better models, the price, enough computing",goods:"
  turn(b,M,y,rows){const p=b.play,x=p.y||aiNext(b),was=p.subs;aiSwitch(b,x);p.subs=x.paid;p.biz=x.biz;p.free=x.free;p.y=null;p.yr++;p.adopting=0;p.peak=Math.max(y.rev,(p.peak||0)*.97);
   p.over=x.lost>0?(p.over||0)+1:0;if(x.wait>Math.max(1000,p.subs*.02))rows.push(["Waitlist",aiN(x.wait)+" waiting for room"]);if(x.slow>.2){bizBrand(b,-1);rows.push(["Free users","Slowed down to make room"])}
   if(x.lost>.02){const k=x.lost>.05?Math.round(x.lost*30):0,n=aiN(x.paid*x.lost/Math.max(.05,1-x.lost));if(k){bizBrand(b,-k);p.trust=clamp(p.trust-Math.round(x.lost*15));rows.push(["Slow and down","Not enough computing"])}
-   tell("biz",b.name+" didn't have enough computing and turned away about "+n+" people.",{h:"Turned away",rep:1,p:62,tone:"no",rows:[["Turned away",n+" people"],...(k?[["Reputation","−"+k]]:[])]})}
+   tell("biz",b.name+" didn't have enough computing and turned away about "+n+" people.",{h:"Turned away",s:"people were turned away",rep:1,p:62,tone:"no",b:"",rows:[["Turned away for lack of computing",n+" people"],...(k?[["Reputation","−"+k]]:[])]})}
   {const t=aiTop(p);if(t&&C().age-t.born<=1&&p.subs>was*1.03)rows.unshift([aiName(t),"Brought in "+aiN(p.subs-was)+" paying users"])}
   aiAudience(p);aiYearExtra(b,x,rows);
   const top=aiTop(p);p.aware=Math.min(1,p.aware*(1.24-((p.ads||0)===2?.05:0)+Math.max(-.5,Math.min(.4,top?(aiMine(p,2)-aiRef(p))/30:-.5))+Math.max(0,b.brand||0)/400+(p.freeOn?.1:0))+.003);
@@ -16090,7 +16094,7 @@ document.addEventListener("touchend",ev=>{if(!ui.riot||!riotTouch)return;const t
 
 // A phone can keep an old copy of the game open for days. Coming back to it asks the website for the newest build and reloads if there is one.
 // BUILD is filled in by build.py. The life is saved first, and nothing happens in the middle of a game, an exam or setting up a new life.
-const BUILD="ea4bc01f233a";
+const BUILD="85561ab11b20";
 async function freshen(){if(!BUILD||!/^http/.test(location.protocol)||document.hidden||ui.freshing)return;ui.freshing=true;
  try{const r=await fetch("version.txt?"+Date.now(),{cache:"no-store"}),v=r.ok?(await r.text()).trim():"",busy=ui.setup||ui.blank||ui.casino||ui.race||ui.riot||ui.exam||ui.emi||ui.busy||/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName||"");
   // One try per version, so a half-finished deploy can never cause a loop.

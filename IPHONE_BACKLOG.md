@@ -48,3 +48,4 @@ Swift is level with web `414c60b` (batches 1 to 6).
 - Computing building menu (live 2026-12-30): per size, summary card, Build a new one, Upgrade all, then one row per set of identical buildings (same build time left, upgrade, chip years, cooling, expansion). Order: building, upgrading, chips ending (1y), ready to upgrade, rest, each with a tag. A row opens one building: room, yearly power, status, chips, next upgrade; buttons upgrade, Sell, Never mind. Short sums ($66.52B) on the list, full on confirm. Web `siteNeeds`, `siteGroups`, `siteList`, op `dcview`.
 - Bought businesses keep a 5x earnings multiple that fades into the normal valuation over 3 years (`bizValuation`, `deal`).
 - Company clients count the best live model at their skill (`aiYearExtra`).
+- Business news card: rows instead of repeated paragraphs, mixed good/bad title (branch `design/lab-popup`, waiting for the owner).
