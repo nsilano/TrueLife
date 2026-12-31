@@ -49,6 +49,7 @@ _Last updated: 2026-12-30 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - Continue with the unchecked items below. Swift on hold.
 
 ### Known bugs and failing tests
+- `web/test/payroll.js` "a cleaning company earns more with its crew" fails now and then from random staff pay (also on dev), and `web/test/play.js` can time out under load. Both pass on rerun.
 - `web/test/business_ways.js` takes over 10 minutes for all 90; run it with a few ids (`node test/business_ways.js ai cinema`). Its "careless play" checks can fail by chance.
 - `web/test/meet.js` fails now and then when the test character dies.
 - Swift `testDevConsole` and `testFameAndFameEvents` fail now and then by chance.
@@ -374,7 +375,7 @@ Older open items: riot mini-game; replace placeholder car, plane and app names b
 
 **Web ↔ Swift parity:** web only.
 
-**Tests:** new `web/test/career_fixes.js` (pass); career tests updated to press the new confirms (pass). Swift not compiled.
+**Tests:** full web suite 229 of 231, the other two flaky and pass on rerun; new `web/test/career_fixes.js` (pass); career tests updated to press the new confirms (pass). Swift not compiled.
 
 **Files touched:** `web/src/{work,music,politics,sports,producer,model,street,dealer,mafia,ui}.js`, `web/test/{career_fixes,athlete,producer,model,street,dealer,mafia}.js`, `web/dist/*`, `CHANGELOG.md`.
 
