@@ -562,6 +562,7 @@ function workScreen(){const c=C();let h="";
  if(c.dir&&!c.retired&&(c.dir.proj||!c.job&&c.dir.credits.some(x=>x.age>=c.age-2)))h+=li({a:"go",x:"director",nav:true,icon:"film",art:null,title:c.dir.proj?c.dir.proj.title:"Movie Director",sub:c.dir.proj?(c.dir.proj.stage==="prep"?"Directing · Getting ready":"Directing · Filming"):"Your directing career"});
  if(c.mus&&!c.retired&&(musWorking()||!c.job&&!c.mus.quit))h+=li({a:"go",x:"musician",nav:true,icon:"star",art:"microphone",title:musName(),sub:musTitle()+" · Popularity",bar:c.mus.pop});
  if(polIn()||c.pol?.run)h+=li({a:"go",x:"politician",nav:true,icon:"star",art:"club_council",title:polIn()?polName(c.pol.office):"Your campaign",sub:polIn()?"Approval":"Polls",bar:polIn()?c.pol.appr:c.pol.run.poll});
+ if(prdActive())h+=li({a:"go",x:"producer",nav:true,icon:"star",art:"headset",title:"Music Producer",sub:"Reputation",bar:c.prod.rep});
  if(c.ath)h+=li({a:"go",x:"athlete",nav:true,icon:"star",art:"amen_gym",title:athActive()?athTitle():"Your playing days",sub:athActive()?"Fans":"Life after sports",...(athActive()?{bar:c.ath.fans}:{})});
  if(c.biz)h+=li({a:"go",x:"biz",nav:true,icon:"briefcase",title:(c.biz.run?"Owner of ":"CEO of ")+c.biz.name,sub:"Performance",bar:c.biz.perf});
  if(c.job&&(c.job.bench||c.job.id==="judge"))h+=li({a:"go",x:"judge",nav:true,icon:"scale",art:"gavel",title:jobTitle(c.job),sub:`${c.job.emp||"The court"} · ${money(c.job.salary)}/yr`,bar:c.job.bench?judD().rep:c.job.perf});
@@ -887,7 +888,7 @@ function tombHtml(){const c=C(),b=graveBadge(),ob=obituary();
   ${portrait(c,54)}<h1 class="tname">${esc(c.first)} ${esc(c.last)}</h1><div class="tage">Aged ${c.age} year${c.age===1?"":"s"}</div>
   <div class="tfacts">${graveFacts().map(([k,v])=>`<div><b>${esc(k)}:</b> ${esc(v)}</div>`).join("")}</div>
   ${ob.map(t=>`<p class="tobit">${esc(t)}</p>`).join("")}${tombGrass()}</div>
-  ${actorCareerFacts().length?card("Acting career",actorCareerFacts().map(([k,v])=>il(k,v)).join("")):""}${dirFacts().length?card("Directing career",dirFacts().map(([k,v])=>il(k,v)).join("")):""}${judFacts().length?card("On the bench",judFacts().map(([k,v])=>il(k,v)).join("")):""}${musFacts().length?card("Music career",musFacts().map(([k,v])=>il(k,v)).join("")):""}${athFacts().length?card("Playing career",athFacts().map(([k,v])=>il(k,v)).join("")):""}${polFacts().length?card("Public life",polFacts().map(([k,v])=>il(k,v)).join("")):""}<div class="tfoot"><button class="tgo" data-a="graveok">Continue</button>${ui.undo?`<button class="tundo" data-a="undo">Turn back the clock</button>`:""}</div></div>`}
+  ${actorCareerFacts().length?card("Acting career",actorCareerFacts().map(([k,v])=>il(k,v)).join("")):""}${dirFacts().length?card("Directing career",dirFacts().map(([k,v])=>il(k,v)).join("")):""}${judFacts().length?card("On the bench",judFacts().map(([k,v])=>il(k,v)).join("")):""}${musFacts().length?card("Music career",musFacts().map(([k,v])=>il(k,v)).join("")):""}${prdFacts().length?card("Producing",prdFacts().map(([k,v])=>il(k,v)).join("")):""}${athFacts().length?card("Playing career",athFacts().map(([k,v])=>il(k,v)).join("")):""}${polFacts().length?card("Public life",polFacts().map(([k,v])=>il(k,v)).join("")):""}<div class="tfoot"><button class="tgo" data-a="graveok">Continue</button>${ui.undo?`<button class="tundo" data-a="undo">Turn back the clock</button>`:""}</div></div>`}
 
 // ----- Handlers -----
 // In-game dropdown (replaces the native <select>): a hidden input keeps the value, the list opens inline.
@@ -1098,6 +1099,7 @@ const H={
  wr:x=>{ui.buy=null;if(x==="cancel"){renderMain();return}const r=writeAct(x);if(r.ok||r.ask)save();out(r)},
  fameact:x=>{ui.buy=null;if(x==="cancel"){renderMain();return}out(fameAction(x))},
  mus:x=>{const v={};for(const q of ui.buy?.form||[]){const e=document.getElementById(q.id);if(e)v[q.id]=sliderVal(e)}ui.buy=null;if(x==="cancel"){renderMain();return}const r=musAction(x,v);if(r.ok||r.ask)save();out(r)},
+ prd:x=>{const v={};for(const q of ui.buy?.form||[]){const e=document.getElementById(q.id);if(e)v[q.id]=sliderVal(e)}ui.buy=null;if(x==="cancel"){renderMain();return}const r=prdAction(x,v);if(r.ok||r.ask)save();out(r)},
  ath:x=>{const v={};for(const q of ui.buy?.form||[]){const e=document.getElementById(q.id);if(e)v[q.id]=sliderVal(e)}ui.buy=null;if(x==="cancel"){renderMain();return}const r=athAction(x,v);if(r.ok||r.ask)save();out(r)},
  pol:x=>{const v={};for(const q of ui.buy?.form||[]){const e=document.getElementById(q.id);if(e)v[q.id]=sliderVal(e)}ui.buy=null;if(x==="cancel"){renderMain();return}const r=polAction(x,v);if(r.ok||r.ask)save();out(r)},
  jud:x=>{const f=ui.buy?.form||[],v={};for(const q of f){const e=document.getElementById(q.id);if(e)v[q.id]=e.value}ui.buy=null;if(x==="cancel"){renderMain();return}const r=judAction(x,v),t=top();

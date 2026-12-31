@@ -45,6 +45,7 @@ Web files are in `web/src/`, Swift files in `TrueLife/Core/`.
 | Musician | `music.js` (`MUS`, `mus...`) | not ported |
 | Politician | `politics.js` (`POL`, `pol...`) | not ported |
 | Pro athlete | `sports.js` (`ATH`, `ath...`) | not ported |
+| Music producer | `producer.js` (`PRD`, `prd...`) | not ported |
 | Business and CEO, shared parts | `work.js` (`biz...`) | `Business`, `BusinessDepth`, `BizSites`, `CareerLife` |
 | Businesses with their own way to play | `work.js` (`BIZ_PLAY`, `WAY`, `MAKE`, `CINE`, `MOTOR`, `KITCH`, `TAL`, `STREAM`) | `BizPlay`, `BizWay`, `Way*`, `Cinema`, `CarMaker`, `Kitchen`, `Talent`, `Streaming*` |
 | Loans, investments | `loans.js` | `Loans`, `Invest`, `InvestMenu` |

@@ -516,6 +516,8 @@ const ACH=[
  ["record","fame","b","Liner Notes","Release your first song or album.","microphone",f=>!!f.c.mus?.releases.length,0,{need:()=>typeof MUS!=="undefined"}],
  ["platinum","fame","s","Shiny Disc","Release a record that goes platinum.","award_trophy",f=>!!f.c.mus?.releases.some(r=>r.units>=1e6),0,{need:()=>typeof MUS!=="undefined"}],
  ["musichall","fame","g","Encore Forever","Be inducted into the Music Hall of Fame.","star",f=>!!f.c.mus?.hall,0,{need:()=>typeof MUS!=="undefined"}],
+ ["producer","work","b","Behind the Glass","Produce a hit record.","headset",f=>f.c.prod?.hits>0,0,{need:()=>typeof PRD!=="undefined"}],
+ ["needle","work","g","Golden Ears","Win Producer of the Year.","award_trophy",f=>f.c.prod?.awards>0,0,{need:()=>typeof PRD!=="undefined"}],
  ["drafted","work","b","Going Pro","Turn pro in a sport.","hobby_sports",f=>!!f.c.ath,0,{need:()=>typeof ATH!=="undefined"}],
  ["champion","work","g","Champion","Win a title or a major.","fame_star",f=>(f.c.ath?.titles||0)+(f.c.ath?.majors||0)>0,0,{need:()=>typeof ATH!=="undefined"}],
  ["elected","work","b","On the Ballot","Win an election.","club_council",f=>f.c.pol?.won>0,0,{need:()=>typeof POL!=="undefined"}],

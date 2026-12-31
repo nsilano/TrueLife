@@ -59,6 +59,11 @@ function devMus(k){const c=C();if(c.age<10||c.prison)return R("Music shortcuts n
  if(S.pending)return R("Answer the event that's waiting first.",false);
  if(k==="event"){const L=MUS_EV.filter(e=>e.need(m));if(!L.length)return R("No music event fits yet. Make me a star first.",false);musQueue(m,pick(L));return R("A music event is waiting.")}
  queueP({kind:"musp",ctx:{id:"award",cat:"Album of the Year",t:"Dev Songs",crit:88,tier:3},cat:"Golden Needle Awards",title:"You're nominated",tone:"friend",text:"\"Dev Songs\" put you up for Album of the Year.",choices:opts("Go to the ceremony","Stay home")});return R("A nomination is waiting.")}
+function devPrd(k){const c=C();if(c.age<16||c.prison)return R("Producing shortcuts need someone 16 or older who is free.",false);
+ if(k==="money"){c.money+=px(1e6);return R("The studio fund is full.")}
+ if(!c.prod)prdNew("pop");c.prod.quit=false;
+ if(k==="event"){if(S.pending)return R("Answer the event that's waiting first.",false);prdQueue(pick(PRD_EV));return R("Something needs your decision.")}
+ Object.assign(c.prod,{ear:90,rep:85,net:85,room:3});prdOffers();return R("Everyone wants you now.")}
 function devAth(k){const c=C();if(c.age<18||c.prison)return R("Sports shortcuts need an adult who is free.",false);
  if(k==="event"){if(!athActive())return R("Turn pro first.",false);if(S.pending)return R("Answer the event that's waiting first.",false);athQueue(pick(ATH_EV.filter(e=>!e.need||e.need())));return R("Something needs your decision.")}
  if(k==="season"){if(!athActive())return R("Turn pro first.",false);athSeason();return R(c.ath.log[0].line)}

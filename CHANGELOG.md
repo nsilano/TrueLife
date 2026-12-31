@@ -33,6 +33,7 @@ _Last updated: 2026-12-30 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - **iPhone is ON HOLD** (owner, 2026-12-28). Do not port until the owner asks. The waiting list is in `IPHONE_BACKLOG.md`; keep adding to it.
 
 ### In progress / half-done
+- Music Producer special career: built and tested on branch `claude/project-thread-66dc38`, stacked on the musician, politician and athlete commits, waiting for the owner's OK.
 - Pro Athlete special career: built and tested on branch `claude/project-thread-66dc38`, stacked on the musician and politician commits, waiting for the owner's OK.
 - Politician special career: built and tested on branch `claude/project-thread-66dc38`, stacked on the musician commits, not merged here until the owner approves it (entry below, 2026-12-31).
 - Musician special career: built and tested on branch `claude/project-thread-66dc38`, not merged here until the owner approves it (entry below, 2026-12-31).
@@ -73,6 +74,29 @@ Older open items: riot mini-game; replace placeholder car, plane and app names b
 - Sliders for amounts, never jumping to huge numbers; no cap on opening locations. Player names their own companies, models and plans. The company page shows products and one "new" row.
 - Pay, prices and money should be based on real life; look them up.
 - One dismiss button per popup. Children appear only in Relationships. Other games' screenshots are layout references only; all text and art original.
+
+### Added (Music Producer special career, on branch claude/project-thread-66dc38, waiting for Nic's OK) – 2026-12-31, Claude
+**What the owner asked for:** "implement all the rest of the special careers that BitLife has... please make it in depth". Fourth one.
+
+**What changed for the player:**
+- Occupation → Special Careers → Music Producer (age 16+). It can run beside a day job, which costs two sessions a year.
+- Pick a sound, make beats, work the room, upgrade the studio four steps, and take sessions: flat fee, half fee and 4 points, or no fee and 8 points, then choose how to run the session.
+- Records pay fees and royalties that fade over years. Scout, sign and develop up to three artists of your own (they release on your record label if you run one), and decide what to do when a major wants one.
+- 7 kinds of events, Golden Needle Producer of the Year, two achievements, a gravestone card, a developer console group.
+- Simulated 150 careers each: weak rarely makes anything that travels (about $200K lifetime); average becomes a working producer with some hits (median about $500K, top tenth $5M); gifted and hard-working reaches the top (median about $30M).
+
+**How it works (code):**
+- Web: new `web/src/producer.js` (`PRD`, `PRD_EV`, `prdAction`, `prdYear`, `prdResolve`, `producerScreen`), in `build.py` and the test lists. Hooks in `engine.js`, `work.js`, `ui.js`, `screens2.js`, `dev.js`, `extras.js`.
+- Swift: none.
+- New save fields `c.prod`, `c.prodPay`; old saves need no migration.
+
+**Web ↔ Swift parity:** web only (Swift TODO in IPHONE_BACKLOG.md).
+
+**Tests:** new `web/test/producer.js`: pass. athlete, politician, musician, achievements, art_filled, dev, menus, popup_fit, fame, old_saves, news_cards, generations, director, judge, work, careers, fuzz: pass. Swift not compiled.
+
+**Files touched:** web/src/producer.js, engine.js, work.js, ui.js, screens2.js, dev.js, extras.js; web/build.py; web/test/*; web/dist; CLAUDE.md; IPHONE_BACKLOG.md; CHANGELOG.md.
+
+**Not done / follow-ups:** waiting for Nic's OK before it goes live.
 
 ### Added (Pro Athlete special career, on branch claude/project-thread-66dc38, waiting for Nic's OK) – 2026-12-31, Claude
 **What the owner asked for:** "implement all the rest of the special careers that BitLife has... please make it in depth". Third one, after Musician and Politician.
