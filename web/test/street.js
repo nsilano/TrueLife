@@ -11,7 +11,7 @@ await ev(`window.fresh=(o={})=>{const c=C();Object.assign(c,{husPay:0,first:"Jor
 window.show=(s=[{id:"work"},{id:"street"}])=>{ui.modal=null;ui.mq=[];ui.buy=null;S.pending=null;S.pq=[];S.case=null;ui.stack=s;renderMain()};0`);
 await ev(`fresh();show([{id:"work"}])`);await tap("special");await tap("street");await shot("00_start");await tap("start");await fits("start");await okay();await shot("01_corner");
 await tap("work|cans");await fits("gig");await shot("02_gig");await ev(`window.o=ch;ch=()=>false`);await press("go|cans");await fits("earned");await shot("03_earned");await okay();await ev(`ch=window.o`);
-await tap("low");await fits("low");await okay();await tap("buy|amp");await fits("kit");await okay();await ev(`C().hust.cred=70;C().money=20000;show()`);await shot("04_board");await tap("spot|2");await fits("spot");await okay();await tap("book");await fits("book");await okay();
+await tap("low");await fits("low");await okay();await tap("buy|amp");await fits("kit");await press("buyDo|amp");await okay();await ev(`C().hust.cred=70;C().money=20000;show()`);await shot("04_board");await tap("spot|2");await fits("spot");await press("spotDo|2");await okay();await tap("book");await fits("book");await okay();
 await ev(`show()`);await tap("work|cards");await fits("cards");await ev(`ch=n=>true`);await press("go|cards");await p.waitForTimeout(200);await fits("caught");await shot("05_busted");await ev(`ch=window.o`);
 ok("getting caught opens a real case",await ev(`C().hust.busts===1&&(!!S.case||C().record>0)`));
 await ev(`fresh();C().hust=husNew();C().hust.cred=50;show()`);await tap("quit");await fits("quit");await press("cancel");
@@ -20,7 +20,7 @@ ok("every answer works both ways",await ev(`(()=>{for(const e of HUS_EV)for(let 
 ok("children only get honest work and no grown-up events",await ev(`(()=>{fresh({age:13});const h=husNew();h.cred=99;if(husAction("go|cards").ok||husAction("go|knock").ok)return false;for(let i=0;i<300;i++){S.pending=null;S.pq=[];h.days=1;h.lastEv="";husYear();if([S.pending,...(S.pq||[])].filter(Boolean).some(q=>HUS_EV.find(e=>e.id===q.ctx?.ev)?.adult))return false}return true})()`));
 const run=(crooked,effort,n)=>ev(`(()=>{const L=[];for(let k=0;k<${n};k++){const c=fresh({age:18,money:200});husAction("start");const h=c.hust;
  while(c.age<50){c.yr=newYear();c.st={health:85,mood:70,smarts:60,looks:55,charm:65};c.prison=null;S.case=null;if(!husActive())husAction("start");
-  if(${effort}>1){if(h.heat>55)husAction("low");for(let i=3;i>h.spot;i--){if(h.cred>=HUS.spot[i][3]&&c.money>px(HUS.spot[i][1])*3){husAction("spot|"+i);break}}for(const k of ["amp","cart","look"])if(c.money>px(HUS.kit[k][1])*4&&!h.kit[k])husAction("buy|"+k)}
+  if(${effort}>1){if(h.heat>55)husAction("low");for(let i=3;i>h.spot;i--){if(h.cred>=HUS.spot[i][3]&&c.money>px(HUS.spot[i][1])*3){husAction("spotDo|"+i);break}}for(const k of ["amp","cart","look"])if(c.money>px(HUS.kit[k][1])*4&&!h.kit[k])husAction("buyDo|"+k)}
   for(let j=0;j<${effort}*2;j++){const G=HUS.gig.filter(g=>(${crooked}||g[3])&&h.cred>=g[9]&&(!g[10]||h.kit[g[10]]));const g=G[G.length-1];husAction("go|"+g[0]);if(!husActive())break;S.case=null;c.prison=null}
   c.money=Math.max(0,c.money-px(9000));c.age++;c.yr=newYear();S.pending=null;S.pq=[];S.case=null;husYear();while(S.pending){const q=S.pending;S.pending=(S.pq||[]).shift()||null;husResolve(q,0)}}
  L.push({cred:h.cred,busts:h.busts,e:h.earned})}

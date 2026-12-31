@@ -11,7 +11,7 @@ await ev(`window.fresh=(o={})=>{const c=C();Object.assign(c,{mobPay:0,first:"Jor
 window.show=(s=[{id:"work"},{id:"mafia"}])=>{ui.modal=null;ui.mq=[];ui.buy=null;S.pending=null;S.pq=[];S.case=null;ui.stack=s;renderMain()};0`);
 await ev(`fresh();show([{id:"work"}])`);await tap("special");await tap("mafia");await shot("00_families");await tap("meet|0");await fits("meet");await shot("01_meet");await ev(`window.o=ch;ch=()=>true`);await press("join|0");await fits("joined");await okay();await shot("02_associate");
 await tap("job|collect");await fits("job");await shot("03_job");await press("doit|collect");await fits("came off");await shot("04_score");await okay();await ev(`ch=window.o`);
-await tap("tribute");await fits("gift");await okay();await tap("low");await fits("low");await okay();await tap("ask");await fits("ask");await press("askDo");await fits("asked");await okay();await tap("leave");await fits("leave");await press("cancel");
+await tap("tribute");await fits("gift");await press("tributeDo");await okay();await tap("low");await fits("low");await okay();await tap("ask");await fits("ask");await press("askDo");await fits("asked");await okay();await tap("leave");await fits("leave");await press("cancel");
 await tap("job|goods");await ev(`ch=()=>false`);await press("doit|goods");await fits("gone wrong");await okay();await ev(`ch=window.o`);
 await ev(`fresh();mobNew(1);C().mob.rank=2;C().mob.respect=60;show()`);await shot("05_capo");
 for(const e of await ev(`MOB_EV.map(e=>e.id)`)){await ev(`(()=>{const c=C();if(!partner())c.people.push(mkPerson("partner",null,24,null,70));show();mobQueue(MOB_EV.find(x=>x.id==="${e}"));renderMain()})()`);await fits("event "+e);if(e==="order")await shot("06_order")}
@@ -21,7 +21,7 @@ ok("every answer works both ways",await ev(`(()=>{for(const e of MOB_EV)for(let 
 ok("nobody under 18, and nobody rejoins",await ev(`(()=>{fresh({age:17});if(mobAction("join|0").ok||C().mob)return "young";fresh();mobNew(0);mobWitness();return !mobAction("join|1").ok&&C().mob.stage==="witness"})()`));
 const run=(style,n)=>ev(`(()=>{const L=[];for(let k=0;k<${n};k++){const c=fresh({age:20,money:5000});c.st.charm=65;let g=0;while(!c.mob&&g++<10){c.yr=newYear();mobAction("join|"+(k%4))}if(!c.mob){L.push({r:-1,dead:0,busts:0,e:0,wit:0});continue}const m=c.mob;let busts=0;
  while(c.alive&&c.age<65&&m.stage==="in"){c.yr=newYear();c.st={health:85,mood:70,smarts:65,looks:55,charm:65};c.fit=70;S.case=null;c.prison=null;
-  if(${style}===3&&m.heat>35)mobAction("low");if(${style}>=2){mobAction("tribute");mobAction("askDo")}
+  if(${style}===3&&m.heat>35)mobAction("low");if(${style}>=2){mobAction("tributeDo");mobAction("askDo")}
   const J=MOB.job.filter(j=>m.rank>=j[2]).sort((a,b)=>(${style}===1?b[4]-a[4]:mobOdds(b)-mobOdds(a)));for(let t=0;t<(${style}===1?3:2)&&m.stage==="in";t++){mobAction("doit|"+J[t%J.length][0]);if(S.case){busts++;S.case=null;S.pending=null;c.prison=null;break}}
   if(!c.alive)break;c.age++;c.yr=newYear();S.pending=null;S.pq=[];mobYear();if(S.case){busts++;S.case=null;S.pending=null}while(S.pending){const q=S.pending;S.pending=(S.pq||[]).shift()||null;if(q.kind==="mobp"){mobResolve(q,q.ctx.ev==="order"&&${style}===3?1:q.ctx.ev==="agent"?0:q.ctx.ev==="envelope"?0:q.ctx.id==="made"?2:0);if(S.case){busts++;S.case=null;S.pending=null}}}}
  L.push({r:m.rank,dead:c.alive?0:1,busts,e:m.earned,wit:m.stage==="witness"?1:0})}
