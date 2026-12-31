@@ -130,7 +130,7 @@ function polYear(){const c=C(),p=c.pol;if(!p)return;const said=(h,t,tone="",x)=>
  else if(p.dirty>=5&&ch(.25)){const e=POL_EV.find(e=>e.id==="scandal");polQueue(e)}
  if(p.dirty>0&&ch(.25))p.dirty--}
 function polQueue(e){const p=polD(),i=p.office??p.best,workers=pick(["Teachers","Bus drivers","Nurses","Sanitation workers"]),fill=s=>s.replace(/\{place\}/g,polArea(Math.max(0,i))).replace(/\{workers\}/g,workers).replace(/\{donor\}/g,p.donor||"A donor").replace(/\{promise\}/g,(POL.issue[p.promise[0]]||"the economy").toLowerCase());
- queueP({kind:"polp",ctx:{id:"ev",ev:e.id},cat:"In office",title:e.t,tone:"friend",text:fill(e.x),choices:opts(...e.c.map(x=>x[0]))})}
+ queueP({kind:"polp",ctx:{id:"ev",ev:e.id,o:e.c.map(x=>[x[4],x[6]].map(t=>typeof t==="string"?fill(t):null))},cat:"In office",title:e.t,tone:"friend",text:fill(e.x),choices:opts(...e.c.map(x=>x[0]))})}
 const polEvOdds=o=>o[2]>=100?100:Math.round(Math.max(5,Math.min(95,o[2]+(({charm:C().st.charm,smarts:C().st.smarts,health:C().st.health,karma:C().karma})[o[1]]-50)*.6)));
 function polApply(p,fx){const c=C(),rows=[],sign=v=>(v<0?"−":"+")+Math.abs(v);for(const[k,v]of Object.entries(fx)){
  if(k==="appr"){p.appr=Math.round(clamp(p.appr+v));rows.push(["Approval",sign(v)])}
@@ -145,7 +145,7 @@ function polApply(p,fx){const c=C(),rows=[],sign=v=>(v<0?"−":"+")+Math.abs(v);
  else add(k,v)}
  return rows}
 function polResolve(q,i){const c=C(),p=c.pol,x=q.ctx;if(!p)return;const done=(title,body,tone,rows,meters)=>{write(body);S.verdict={kicker:"Politics",title,tone:tone||"",rows,meters:meters||[["Approval",p.appr]]}};
- if(x.id==="ev"){const e=POL_EV.find(k=>k.id===x.ev),o=e?.c[i];if(!o)return;const ok=ch(polEvOdds(o)/100),fx=ok?o[3]:o[5],line=ok?o[4]:o[6],rows=polApply(p,fx);return done(ok?"It worked":"It went wrong",line,ok?"yes":"no",rows)}
+ if(x.id==="ev"){const e=POL_EV.find(k=>k.id===x.ev),o=e?.c[i];if(!o)return;const ok=ch(polEvOdds(o)/100),fx=ok?o[3]:o[5],line=x.o?.[i]?.[ok?0:1]||(ok?o[4]:o[6]),rows=polApply(p,fx);return done(ok?"It worked":"It went wrong",line,ok?"yes":"no",rows)}
  if(x.id==="won"){if(i===0){add("karma",2);p.strings=Math.max(0,p.strings);return done("Thank you","You shook every volunteer's hand.","yes")}if(i===1){publicFameChange(2);p.appr=clamp(p.appr+3);return done("A speech","They quoted you in the morning paper.","yes")}add("stress",5);p.appr=clamp(p.appr+5);return done("Day one","You were at your desk before the janitor.","yes")}
  if(x.id==="lost"){if(i===0){add("karma",4);p.appr=clamp(p.appr+4);return done("Gracious","You congratulated "+x.opp+". People noticed.","")}if(i===1){const n=Math.min(c.money,px(20000));c.money-=n;if(x.vote>=47&&ch(.12)){polTake(x.i);p.lost--;return done("The recount","The recount flipped it. You're "+polName(x.i)+".","yes",[["Cost",money(n)]])}p.appr=clamp(p.appr-6);return done("Recount","They counted again. You lost again.","no",[["Cost",money(n)]])}p.appr=clamp(p.appr-8);return done("Blame","The story became about your speech, not the race.","no")}
  if(x.id==="reelect"){const k=x.i;if(i===1||p.office!==k){polLeave();add("mood",4);return done("Retired","You left on your own terms.","yes")}p.run={i:k,chest:0,acts:{},opp:polOpp(k),poll:0,age:c.age,boost:0,strings:0};p.ran=c.age;polPoll();return done("You're running","Back on the trail. Raise money and campaign before your next birthday.","yes",null,[["Polls",p.run.poll]])}}

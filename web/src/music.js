@@ -199,7 +199,7 @@ const musComebackOdds=m=>Math.round(Math.max(10,Math.min(90,m.resp*.6+m.peak*.3)
 // ---- The year ----
 function musCatalog(m){const c=C();if(m.soldCat)return 0;let t=0;for(const r of m.releases){const y=c.age-r.age;if(y<1||m.owns===0)continue;const g=r.gross*.09*Math.pow(.83,y-1);if(g<50)continue;t+=musRoyalty(m,g,r.lab)}return Math.round(t)}
 function musQueue(m,ev){const mate=m.band?pick(m.band.mem).n:"",hit=m.releases.find(r=>r.tier>=2)?.t||"",fill=s=>s.replace(/\{rival\}/g,musRival(m).name).replace(/\{mate\}/g,mate).replace(/\{lab\}/g,m.label?.name||"").replace(/\{hit\}/g,hit).replace(/\{genre\}/g,musG(m)[0].toLowerCase()).replace(/\{partner\}/g,partner()?.first||"");
- queueP({kind:"musp",ctx:{id:"ev",ev:ev.id,mate},cat:"Music",title:fill(ev.t),tone:"friend",text:fill(ev.x),choices:opts(...ev.c.map(x=>x[0]))})}
+ queueP({kind:"musp",ctx:{id:"ev",ev:ev.id,mate,o:ev.c.map(x=>[x[4],x[6]].map(t=>typeof t==="string"?fill(t):null))},cat:"Music",title:fill(ev.t),tone:"friend",text:fill(ev.x),choices:opts(...ev.c.map(x=>x[0]))})}
 const MUS_STAT={charm:c=>c.st.charm,smarts:c=>c.st.smarts,health:c=>c.st.health,karma:c=>c.karma,craft:c=>c.mus.craft,write:c=>c.mus.write,perf:c=>c.mus.perf};
 const musEvOdds=o=>o[2]>=100?100:Math.round(Math.max(5,Math.min(95,o[2]+(MUS_STAT[o[1]](C())-50)*.6)));
 function musApply(m,fx){const c=C(),rows=[];for(const[k,v]of Object.entries(fx)){
@@ -235,7 +235,7 @@ function musYear(){const c=C(),m=c.mus;if(!m)return;const said=(h,t,tone="",x)=>
  if(lastYear>0&&cat>=px(5000))said("Royalties","Your old songs earned you "+money(cat)+" this year.","yes",{p:20,soft:1})}
 const musAwardOdds=(m,r)=>Math.round(Math.max(5,Math.min(55,(r.crit-76)*1.6+m.resp*.14+(r.tier-2)*7-(m.rival&&m.rival.pop>m.pop?8:0))));
 function musResolve(p,i){const c=C(),m=c.mus,x=p.ctx;if(!m)return;const done=(title,body,tone,rows,meters)=>{write(body);S.verdict={kicker:"Music",title,tone:tone||"",rows,meters:meters||[["Popularity",m.pop],["Respect",m.resp]]}};
- if(x.id==="ev"){const e=MUS_EV.find(k=>k.id===x.ev),o=e?.c[i];if(!o)return;const ok=ch(musEvOdds(o)/100),fx=ok?o[3]:o[5],line=ok?o[4]:o[6],rows=musApply(m,fx);return done(ok?"Nicely done":"That hurt",line,ok?"yes":"no",rows)}
+ if(x.id==="ev"){const e=MUS_EV.find(k=>k.id===x.ev),o=e?.c[i];if(!o)return;const ok=ch(musEvOdds(o)/100),fx=ok?o[3]:o[5],line=x.o?.[i]?.[ok?0:1]||(ok?o[4]:o[6]),rows=musApply(m,fx);return done(ok?"Nicely done":"That hurt",line,ok?"yes":"no",rows)}
  if(x.id==="renew"){const o=m.pending;if(!o||m.label)return;if(i===2){m.pending=null;return done("Independent","You walked into the sunset with your own name.","")}if(i===1){if(ch(.4+(c.st.smarts-50)/200+m.pop/400)){o.adv=Math.round(o.adv*1.35)}else if(ch(.4)){m.pending=null;return done("They walked","You asked for too much and they moved on.","no")}}m.pending=null;musSign(m,o);return done("Signed","You signed with "+o.name+" for "+money(o.adv)+".","yes")}
  if(x.id==="catalog"){if(i===0){m.soldCat=true;musPay(m,x.price);return done("Sold","You sold your songs for "+money(x.price)+". Someone else gets the royalties now.","yes",[["Paid",money(x.price)]])}m.resp+=2;musSync(m);return done("Yours","You kept your songs.","")}
  if(x.id==="residency"){if(i===0){musPay(m,x.fee);add("stress",-6);m.pop-=3;m.resp-=2;musSync(m);return done("Showtime","A year of sold-out nights in the desert. You made "+money(x.fee)+".","yes")}return done("Not for you","You'd rather keep moving.","")}

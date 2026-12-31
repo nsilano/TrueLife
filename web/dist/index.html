@@ -13979,7 +13979,7 @@ const musComebackOdds=m=>Math.round(Math.max(10,Math.min(90,m.resp*.6+m.peak*.3)
 // ---- The year ----
 function musCatalog(m){const c=C();if(m.soldCat)return 0;let t=0;for(const r of m.releases){const y=c.age-r.age;if(y<1||m.owns===0)continue;const g=r.gross*.09*Math.pow(.83,y-1);if(g<50)continue;t+=musRoyalty(m,g,r.lab)}return Math.round(t)}
 function musQueue(m,ev){const mate=m.band?pick(m.band.mem).n:"",hit=m.releases.find(r=>r.tier>=2)?.t||"",fill=s=>s.replace(/\{rival\}/g,musRival(m).name).replace(/\{mate\}/g,mate).replace(/\{lab\}/g,m.label?.name||"").replace(/\{hit\}/g,hit).replace(/\{genre\}/g,musG(m)[0].toLowerCase()).replace(/\{partner\}/g,partner()?.first||"");
- queueP({kind:"musp",ctx:{id:"ev",ev:ev.id,mate},cat:"Music",title:fill(ev.t),tone:"friend",text:fill(ev.x),choices:opts(...ev.c.map(x=>x[0]))})}
+ queueP({kind:"musp",ctx:{id:"ev",ev:ev.id,mate,o:ev.c.map(x=>[x[4],x[6]].map(t=>typeof t==="string"?fill(t):null))},cat:"Music",title:fill(ev.t),tone:"friend",text:fill(ev.x),choices:opts(...ev.c.map(x=>x[0]))})}
 const MUS_STAT={charm:c=>c.st.charm,smarts:c=>c.st.smarts,health:c=>c.st.health,karma:c=>c.karma,craft:c=>c.mus.craft,write:c=>c.mus.write,perf:c=>c.mus.perf};
 const musEvOdds=o=>o[2]>=100?100:Math.round(Math.max(5,Math.min(95,o[2]+(MUS_STAT[o[1]](C())-50)*.6)));
 function musApply(m,fx){const c=C(),rows=[];for(const[k,v]of Object.entries(fx)){
@@ -14015,7 +14015,7 @@ function musYear(){const c=C(),m=c.mus;if(!m)return;const said=(h,t,tone="",x)=>
  if(lastYear>0&&cat>=px(5000))said("Royalties","Your old songs earned you "+money(cat)+" this year.","yes",{p:20,soft:1})}
 const musAwardOdds=(m,r)=>Math.round(Math.max(5,Math.min(55,(r.crit-76)*1.6+m.resp*.14+(r.tier-2)*7-(m.rival&&m.rival.pop>m.pop?8:0))));
 function musResolve(p,i){const c=C(),m=c.mus,x=p.ctx;if(!m)return;const done=(title,body,tone,rows,meters)=>{write(body);S.verdict={kicker:"Music",title,tone:tone||"",rows,meters:meters||[["Popularity",m.pop],["Respect",m.resp]]}};
- if(x.id==="ev"){const e=MUS_EV.find(k=>k.id===x.ev),o=e?.c[i];if(!o)return;const ok=ch(musEvOdds(o)/100),fx=ok?o[3]:o[5],line=ok?o[4]:o[6],rows=musApply(m,fx);return done(ok?"Nicely done":"That hurt",line,ok?"yes":"no",rows)}
+ if(x.id==="ev"){const e=MUS_EV.find(k=>k.id===x.ev),o=e?.c[i];if(!o)return;const ok=ch(musEvOdds(o)/100),fx=ok?o[3]:o[5],line=x.o?.[i]?.[ok?0:1]||(ok?o[4]:o[6]),rows=musApply(m,fx);return done(ok?"Nicely done":"That hurt",line,ok?"yes":"no",rows)}
  if(x.id==="renew"){const o=m.pending;if(!o||m.label)return;if(i===2){m.pending=null;return done("Independent","You walked into the sunset with your own name.","")}if(i===1){if(ch(.4+(c.st.smarts-50)/200+m.pop/400)){o.adv=Math.round(o.adv*1.35)}else if(ch(.4)){m.pending=null;return done("They walked","You asked for too much and they moved on.","no")}}m.pending=null;musSign(m,o);return done("Signed","You signed with "+o.name+" for "+money(o.adv)+".","yes")}
  if(x.id==="catalog"){if(i===0){m.soldCat=true;musPay(m,x.price);return done("Sold","You sold your songs for "+money(x.price)+". Someone else gets the royalties now.","yes",[["Paid",money(x.price)]])}m.resp+=2;musSync(m);return done("Yours","You kept your songs.","")}
  if(x.id==="residency"){if(i===0){musPay(m,x.fee);add("stress",-6);m.pop-=3;m.resp-=2;musSync(m);return done("Showtime","A year of sold-out nights in the desert. You made "+money(x.fee)+".","yes")}return done("Not for you","You'd rather keep moving.","")}
@@ -14180,7 +14180,7 @@ function polYear(){const c=C(),p=c.pol;if(!p)return;const said=(h,t,tone="",x)=>
  else if(p.dirty>=5&&ch(.25)){const e=POL_EV.find(e=>e.id==="scandal");polQueue(e)}
  if(p.dirty>0&&ch(.25))p.dirty--}
 function polQueue(e){const p=polD(),i=p.office??p.best,workers=pick(["Teachers","Bus drivers","Nurses","Sanitation workers"]),fill=s=>s.replace(/\{place\}/g,polArea(Math.max(0,i))).replace(/\{workers\}/g,workers).replace(/\{donor\}/g,p.donor||"A donor").replace(/\{promise\}/g,(POL.issue[p.promise[0]]||"the economy").toLowerCase());
- queueP({kind:"polp",ctx:{id:"ev",ev:e.id},cat:"In office",title:e.t,tone:"friend",text:fill(e.x),choices:opts(...e.c.map(x=>x[0]))})}
+ queueP({kind:"polp",ctx:{id:"ev",ev:e.id,o:e.c.map(x=>[x[4],x[6]].map(t=>typeof t==="string"?fill(t):null))},cat:"In office",title:e.t,tone:"friend",text:fill(e.x),choices:opts(...e.c.map(x=>x[0]))})}
 const polEvOdds=o=>o[2]>=100?100:Math.round(Math.max(5,Math.min(95,o[2]+(({charm:C().st.charm,smarts:C().st.smarts,health:C().st.health,karma:C().karma})[o[1]]-50)*.6)));
 function polApply(p,fx){const c=C(),rows=[],sign=v=>(v<0?"−":"+")+Math.abs(v);for(const[k,v]of Object.entries(fx)){
  if(k==="appr"){p.appr=Math.round(clamp(p.appr+v));rows.push(["Approval",sign(v)])}
@@ -14195,7 +14195,7 @@ function polApply(p,fx){const c=C(),rows=[],sign=v=>(v<0?"−":"+")+Math.abs(v);
  else add(k,v)}
  return rows}
 function polResolve(q,i){const c=C(),p=c.pol,x=q.ctx;if(!p)return;const done=(title,body,tone,rows,meters)=>{write(body);S.verdict={kicker:"Politics",title,tone:tone||"",rows,meters:meters||[["Approval",p.appr]]}};
- if(x.id==="ev"){const e=POL_EV.find(k=>k.id===x.ev),o=e?.c[i];if(!o)return;const ok=ch(polEvOdds(o)/100),fx=ok?o[3]:o[5],line=ok?o[4]:o[6],rows=polApply(p,fx);return done(ok?"It worked":"It went wrong",line,ok?"yes":"no",rows)}
+ if(x.id==="ev"){const e=POL_EV.find(k=>k.id===x.ev),o=e?.c[i];if(!o)return;const ok=ch(polEvOdds(o)/100),fx=ok?o[3]:o[5],line=x.o?.[i]?.[ok?0:1]||(ok?o[4]:o[6]),rows=polApply(p,fx);return done(ok?"It worked":"It went wrong",line,ok?"yes":"no",rows)}
  if(x.id==="won"){if(i===0){add("karma",2);p.strings=Math.max(0,p.strings);return done("Thank you","You shook every volunteer's hand.","yes")}if(i===1){publicFameChange(2);p.appr=clamp(p.appr+3);return done("A speech","They quoted you in the morning paper.","yes")}add("stress",5);p.appr=clamp(p.appr+5);return done("Day one","You were at your desk before the janitor.","yes")}
  if(x.id==="lost"){if(i===0){add("karma",4);p.appr=clamp(p.appr+4);return done("Gracious","You congratulated "+x.opp+". People noticed.","")}if(i===1){const n=Math.min(c.money,px(20000));c.money-=n;if(x.vote>=47&&ch(.12)){polTake(x.i);p.lost--;return done("The recount","The recount flipped it. You're "+polName(x.i)+".","yes",[["Cost",money(n)]])}p.appr=clamp(p.appr-6);return done("Recount","They counted again. You lost again.","no",[["Cost",money(n)]])}p.appr=clamp(p.appr-8);return done("Blame","The story became about your speech, not the race.","no")}
  if(x.id==="reelect"){const k=x.i;if(i===1||p.office!==k){polLeave();add("mood",4);return done("Retired","You left on your own terms.","yes")}p.run={i:k,chest:0,acts:{},opp:polOpp(k),poll:0,age:c.age,boost:0,strings:0};p.ran=c.age;polPoll();return done("You're running","Back on the trail. Raise money and campaign before your next birthday.","yes",null,[["Polls",p.run.poll]])}}
@@ -14341,7 +14341,7 @@ function athYear(){const c=C(),a=c.ath;
  // Sponsors come to people others watch.
  if(a.fans>=25&&a.deals.length<3&&ch(.35+(a.agent?.2:0))){const L=ATH.brand.filter(b=>b[2]<=a.fans+10&&!a.deals.some(d=>d.name===b[0]));if(L.length){const b=pick(L),s=athInfo(),pay=Math.round(px((s.ind?s.major:s.avg)*b[1])*(.4+a.fans/80)/1000)*1000;queueP({kind:"athp",ctx:{id:"deal",name:b[0],pay},cat:"Endorsement",title:b[0],tone:"friend",text:"They want your face for three years.",rows:[["Pays",money(pay)+" a year"]],choices:opts("Sign","Hold out for more","No thanks")})}}
  if(ch(.6)){const L=ATH_EV.filter(e=>e.id!==a.lastEv&&(!e.need||e.need()));const e=pick(L);a.lastEv=e.id;athQueue(e)}}
-function athQueue(e){const a=athD(),s=athInfo(),fill=t=>t.replace(/\{sport\}/g,s.name.toLowerCase()).replace(/\{rival\}/g,pick(ATH_RIVALS)).replace(/\{partner\}/g,partner()?.first||"your family");queueP({kind:"athp",ctx:{id:"ev",ev:e.id},cat:"Pro Athlete",title:e.t,tone:"friend",text:fill(e.x),choices:opts(...e.c.map(x=>x[0]))})}
+function athQueue(e){const a=athD(),s=athInfo(),PICK1=pick(ATH_RIVALS),fill=t=>t.replace(/\{sport\}/g,s.name.toLowerCase()).replace(/\{rival\}/g,PICK1).replace(/\{partner\}/g,partner()?.first||"your family");queueP({kind:"athp",ctx:{id:"ev",ev:e.id,o:e.c.map(x=>[x[4],x[6]].map(t=>typeof t==="string"?fill(t):null))},cat:"Pro Athlete",title:e.t,tone:"friend",text:fill(e.x),choices:opts(...e.c.map(x=>x[0]))})}
 const ATH_RIVALS=["Dez Calloway","Tori Vance","Marek Sobol","Jalen Pierce","Ana Ferreira","Kofi Adjei","Bram Holt","Niko Sato"];
 const athEvOdds=o=>o[2]>=100?100:Math.round(Math.max(5,Math.min(95,o[2]+(({charm:C().st.charm,smarts:C().st.smarts,health:C().st.health,karma:C().karma,fit:C().fit})[o[1]]-55)*.6)));
 function athApply(a,fx){const c=C(),rows=[],sign=v=>(v<0?"−":"+")+Math.abs(v),names={form:"Form",fans:"Fans",trust:"Coach's trust",ovr:"Rating"};
@@ -14355,7 +14355,7 @@ function athApply(a,fx){const c=C(),rows=[],sign=v=>(v<0?"−":"+")+Math.abs(v),
   else add(k,v)}
  return rows}
 function athResolve(q,i){const c=C(),a=c.ath,x=q.ctx;if(!a)return;const done=(title,body,tone,rows,meters)=>{write(body);S.verdict={kicker:"Pro Athlete",title,tone:tone||"",rows,meters:meters||[["Fans",a.fans]]}};
- if(x.id==="ev"){const e=ATH_EV.find(k=>k.id===x.ev),o=e?.c[i];if(!o)return;const ok=ch(athEvOdds(o)/100),rows=athApply(a,ok?o[3]:o[5]);return done(ok?"It worked":"It went wrong",ok?o[4]:o[6],ok?"yes":"no",rows)}
+ if(x.id==="ev"){const e=ATH_EV.find(k=>k.id===x.ev),o=e?.c[i];if(!o)return;const ok=ch(athEvOdds(o)/100),rows=athApply(a,ok?o[3]:o[5]);return done(ok?"It worked":"It went wrong",x.o?.[i]?.[ok?0:1]||(ok?o[4]:o[6]),ok?"yes":"no",rows)}
  if(x.id==="contract"){const o=x.offers[i];if(!o){athRetire();return done("Retired","You walked away on your own terms.")}athJoin(a,o);return done("Signed",`You're with the ${o.team} for ${o.yrs} ${o.yrs===1?"year":"years"} at ${money(o.sal)} a year.`,"yes")}
  if(x.id==="final"){const p=a.ovr+a.form,odds=[.3+(p-75)/70,.5+(c.st.smarts-60)/200,.45+(a.trust-50)/200][i],win=ch(Math.max(.1,Math.min(.9,odds)));
   if(win){a.titles++;a.fans=clamp(a.fans+(i===0?22:12));publicFameChange(i===0?9:5);add("mood",22);return done("Champions!",["You took it yourself and it went in. They'll show that clip forever.","A perfect pass, and your teammate did the rest. Champions.","The play worked exactly as drawn. Champions."][i],"yes")}
@@ -14468,7 +14468,7 @@ function prdYear(){const c=C(),p=c.prod;if(!p)return;
  if(p.done&&ch(.45)){const L=PRD_EV.filter(e=>e.id!==p.lastEv),e=pick(L);p.lastEv=e.id;prdQueue(e)}
  prdOffers()}
 const prdAwardOdds=()=>{const p=prdD();return Math.round(Math.max(5,Math.min(50,8+((p.last?.score||80)-82)*1.4+p.net*.15)))};
-function prdQueue(e){const p=prdD(),fill=t=>t.replace(/\{song\}/g,p.last?'"'+p.last.t+'"':"your newest track").replace(/\{artist\}/g,p.roster[0]?.name||p.last?.a||"A singer");queueP({kind:"prdp",ctx:{id:"ev",ev:e.id},cat:"Music Producer",title:e.t,tone:"friend",text:fill(e.x),choices:opts(...e.c.map(x=>x[0]))})}
+function prdQueue(e){const p=prdD(),fill=t=>t.replace(/\{song\}/g,p.last?'"'+p.last.t+'"':"your newest track").replace(/\{artist\}/g,p.roster[0]?.name||p.last?.a||"A singer");queueP({kind:"prdp",ctx:{id:"ev",ev:e.id,o:e.c.map(x=>[x[4],x[6]].map(t=>typeof t==="string"?fill(t):null))},cat:"Music Producer",title:e.t,tone:"friend",text:fill(e.x),choices:opts(...e.c.map(x=>x[0]))})}
 const prdEvOdds=o=>o[2]>=100?100:Math.round(Math.max(5,Math.min(95,o[2]+((o[1]==="ear"?prdD().ear:o[1]==="karma"?C().karma:C().st[o[1]])-55)*.6)));
 function prdApply(p,fx){const c=C(),rows=[],sign=v=>(v<0?"−":"+")+Math.abs(v),names={rep:"Reputation",net:"Connections",ear:"Ear"};
  for(const[k,v]of Object.entries(fx)){if(k in names){p[k]=clamp(p[k]+v);rows.push([names[k],sign(v)])}
@@ -14476,7 +14476,7 @@ function prdApply(p,fx){const c=C(),rows=[],sign=v=>(v<0?"−":"+")+Math.abs(v),
   else if(k==="fame")publicFameChange(v);else add(k,v)}
  return rows}
 function prdResolve(q,i){const c=C(),p=c.prod,x=q.ctx;if(!p)return;const done=(title,body,tone,rows,meters)=>{write(body);S.verdict={kicker:"Music Producer",title,tone:tone||"",rows,meters:meters||[["Reputation",p.rep]]}};
- if(x.id==="ev"){const e=PRD_EV.find(k=>k.id===x.ev),o=e?.c[i];if(!o)return;const ok=ch(prdEvOdds(o)/100),rows=prdApply(p,ok?o[3]:o[5]);return done(ok?"It worked":"It went wrong",ok?o[4]:o[6],ok?"yes":"no",rows)}
+ if(x.id==="ev"){const e=PRD_EV.find(k=>k.id===x.ev),o=e?.c[i];if(!o)return;const ok=ch(prdEvOdds(o)/100),rows=prdApply(p,ok?o[3]:o[5]);return done(ok?"It worked":"It went wrong",x.o?.[i]?.[ok?0:1]||(ok?o[4]:o[6]),ok?"yes":"no",rows)}
  if(x.id==="leave"){const k=p.roster.findIndex(a=>a.name===x.name),a=p.roster[k];if(!a)return;
   if(i===0){p.roster.splice(k,1);p.net=clamp(p.net+8);add("karma",5);return done("No hard feelings",x.name+" thanked you in front of everyone who matters.","yes")}
   if(i===1){p.roster.splice(k,1);const n=px(Math.round(60000*Math.pow(3,a.tier-1)));prdEarn(n);return done("Sold","The label paid "+money(n)+" for the contract.","yes")}
@@ -14565,7 +14565,7 @@ function modlYear(){const c=C(),m=c.modl;if(!m)return;
  if(m.jobs&&ch(.5)){const L=MODL_EV.filter(e=>e.id!==m.lastEv&&(!e.adult||c.age>=18)),e=pick(L);m.lastEv=e.id;modlQueue(e)}
  modlOffers()}
 const modlAwardOdds=()=>{const m=modlD();return Math.round(Math.max(5,Math.min(40,(m.rep-55)*.6+m.fans*.12)))};
-function modlQueue(e){const fill=t=>t.replace(/\{brand\}/g,pick(MODL.brands)).replace(/\{city\}/g,pick(MODL.cities)).replace(/\{rival\}/g,pick(["Sable Orin","Lior Vance","Mika Sorel","Anouk Devi","Tavi Brandt"]));queueP({kind:"modlp",ctx:{id:"ev",ev:e.id},cat:"Model",title:e.t,tone:"friend",text:fill(e.x),choices:opts(...e.c.map(x=>x[0]))})}
+function modlQueue(e){const PICK1=pick(MODL.brands),PICK2=pick(MODL.cities),PICK3=pick(["Sable Orin","Lior Vance","Mika Sorel","Anouk Devi","Tavi Brandt"]),fill=t=>t.replace(/\{brand\}/g,PICK1).replace(/\{city\}/g,PICK2).replace(/\{rival\}/g,PICK3);queueP({kind:"modlp",ctx:{id:"ev",ev:e.id,o:e.c.map(x=>[x[4],x[6]].map(t=>typeof t==="string"?fill(t):null))},cat:"Model",title:e.t,tone:"friend",text:fill(e.x),choices:opts(...e.c.map(x=>x[0]))})}
 const modlEvOdds=o=>o[2]>=100?100:Math.round(Math.max(5,Math.min(95,o[2]+((o[1]==="karma"?C().karma:o[1]==="fit"?C().fit:C().st[o[1]])-55)*.6)));
 function modlApply(m,fx){const c=C(),rows=[],sign=v=>(v<0?"−":"+")+Math.abs(v),names={rep:"Standing",book:"Book",poise:"Poise",fans:"Fans",net:"Connections"};
  for(const[k,v]of Object.entries(fx)){if(k in names){m[k]=clamp(m[k]+v);rows.push([names[k],sign(v)])}
@@ -14575,7 +14575,7 @@ function modlApply(m,fx){const c=C(),rows=[],sign=v=>(v<0?"−":"+")+Math.abs(v)
   else if(k==="fame")publicFameChange(v);else add(k,v)}
  return rows}
 function modlResolve(q,i){const c=C(),m=c.modl,x=q.ctx;if(!m)return;const done=(title,body,tone,rows,meters)=>{write(body);S.verdict={kicker:"Model",title,tone:tone||"",rows,meters:meters||[["Standing",m.rep]]}};
- if(x.id==="ev"){const e=MODL_EV.find(k=>k.id===x.ev),o=e?.c[i];if(!o||e.adult&&c.age<18)return;const ok=ch(modlEvOdds(o)/100),rows=modlApply(m,ok?o[3]:o[5]);return done(ok?"It worked":"It went wrong",ok?o[4]:o[6],ok?"yes":"no",rows)}
+ if(x.id==="ev"){const e=MODL_EV.find(k=>k.id===x.ev),o=e?.c[i];if(!o||e.adult&&c.age<18)return;const ok=ch(modlEvOdds(o)/100),rows=modlApply(m,ok?o[3]:o[5]);return done(ok?"It worked":"It went wrong",x.o?.[i]?.[ok?0:1]||(ok?o[4]:o[6]),ok?"yes":"no",rows)}
  if(x.id==="award"){if(i===2)return done("You stayed in","You watched it in pajamas.");if(ch(modlAwardOdds()/100+.1)){m.awards++;m.rep=clamp(m.rep+9);publicFameChange(7);add("mood",18);if(i===1)add("karma",5);return done("Model of the Year",i===1?"You thanked the young designer by name. Their phone hasn't stopped.":"The photo of you holding it is going in every magazine.","yes")}add("mood",-5);if(i===1){add("karma",4);m.net=clamp(m.net+4)}return done("Not this year","You clapped like a professional.","no")}}
 function modlArrest(prison){const m=C().modl;if(!m)return;m.rep=clamp(m.rep-(prison?30:10));if(prison){m.offers=[];m.agency=0}}
 function modlFacts(){const m=C().modl;if(!m||!m.jobs)return[];return[["Jobs booked",m.jobs],["Covers",m.covers],["Campaigns",m.campaigns],["Model of the Year",m.awards],["Modeling earnings",money(m.earned)]]}
@@ -14636,7 +14636,7 @@ const AST_EV=[
  {id:"cut",t:"Budget cuts",x:"Lawmakers want to cancel two flights and one of them might have been yours.",c:[["Testify in public","charm",50,{standing:12,fame:4},"Your three minutes saved the program.",{standing:-6},"You were asked to stick to flying."],["Work the back rooms","smarts",55,{standing:7},"A quiet coffee did it.",{standing:-4},"The wrong coffee."],["Keep training",null,100,{tech:3},"You'll be ready for whatever survives."]]},
  {id:"rival",t:"One seat, two names",x:"You and {rival} are both up for the same seat.",c:[["Outtrain them","fit",55,{nerve:4,tech:3,standing:8},"The board noticed.",{health:-6},"You pushed until something pulled."],["Help them study","karma",60,{team:8,standing:6,karma:5},"Crews are built on people like you.",{karma:5},"They got better. That was the problem."],["Mention their bad sim","smarts",35,{standing:7,karma:-8},"It landed quietly.",{standing:-14,team:-8,karma:-8},"Everyone knows who said it."]]},
  {id:"offer",t:"A private company calls",x:"A rocket company offers a great deal of money to fly tourists.",need:a=>a.stage==="active"&&a.flights>0,c:[["Take it",null,100,{private:1},"You start Monday in a very expensive jacket."],["Use it to negotiate","charm",45,{money:40,standing:5},"The agency found a bonus.",{standing:-9},"They told you to go, then."],["No thanks",null,100,{standing:6},"Some things aren't for sale."]]}];
-function astQueue(e){const fill=t=>t.replace(/\{partner\}/g,partner()?.first||"Your family").replace(/\{rival\}/g,pick(["Petra Lindqvist","Sam Okafor","Ines Duarte","Cal Brennan","Mei Tanaka"]));queueP({kind:"astp",ctx:{id:"ev",ev:e.id},cat:"Astronaut",title:e.t,tone:"friend",text:fill(e.x),choices:opts(...e.c.map(x=>x[0]))})}
+function astQueue(e){const PICK1=pick(["Petra Lindqvist","Sam Okafor","Ines Duarte","Cal Brennan","Mei Tanaka"]),fill=t=>t.replace(/\{partner\}/g,partner()?.first||"Your family").replace(/\{rival\}/g,PICK1);queueP({kind:"astp",ctx:{id:"ev",ev:e.id,o:e.c.map(x=>[x[4],x[6]].map(t=>typeof t==="string"?fill(t):null))},cat:"Astronaut",title:e.t,tone:"friend",text:fill(e.x),choices:opts(...e.c.map(x=>x[0]))})}
 // ---- The mission ----
 function astPhase(){const a=astD(),s=a.seat;if(!s)return;const M=AST.mission[s.k],phase=M[6][s.i],list=AST.scene[phase],n=(s.used=s.used||[]),open=list.map((x,i)=>i).filter(i=>!n.includes(phase+i)),i=open.length?pick(open):0;n.push(phase+i);const sc=list[i];s.sc=[phase,i];
  queueP({kind:"astp",ctx:{id:"mission",phase,i},cat:M[0],title:sc[0],tone:"friend",text:sc[1],choices:opts(...sc[2].map(x=>x[0]))})}
@@ -14682,7 +14682,7 @@ function astApply(a,fx){const c=C(),rows=[],sign=v=>(v<0?"−":"+")+Math.abs(v),
   else if(k==="fame")publicFameChange(v);else add(k,v)}
  return rows}
 function astResolve(q,i){const c=C(),a=c.astro,x=q.ctx;if(!a)return;const done=(title,body,tone,rows,meters)=>{write(body);S.verdict={kicker:"Astronaut",title,tone:tone||"",rows,meters:meters||[["Readiness",astReady(a)]]}};
- if(x.id==="ev"){const e=AST_EV.find(k=>k.id===x.ev),o=e?.c[i];if(!o)return;const ok=ch(astEvOdds(o)/100),rows=astApply(a,ok?o[3]:o[5]);return done(ok?"It worked":"It went wrong",ok?o[4]:o[6],ok?"yes":"no",rows)}
+ if(x.id==="ev"){const e=AST_EV.find(k=>k.id===x.ev),o=e?.c[i];if(!o)return;const ok=ch(astEvOdds(o)/100),rows=astApply(a,ok?o[3]:o[5]);return done(ok?"It worked":"It went wrong",x.o?.[i]?.[ok?0:1]||(ok?o[4]:o[6]),ok?"yes":"no",rows)}
  if(x.id==="wings"){if(i===0){a.team=clamp(a.team+4);add("mood",8)}else if(i===1){add("mood",6);const p=partner();if(p)p.close=clamp(p.close+6)}else a.tech=clamp(a.tech+3);return done("A good day",["The crew made a toast with orange drink.","Your family screamed down the phone.","The simulator didn't care about the occasion. Good."][i],"yes")}
  if(x.id==="seat"){if(i===1){a.standing=clamp(a.standing-6);return done("Passed","Somebody else took the seat.")}a.seat={k:x.k,i:0,good:0};return done("You're flying","You're on the "+AST.mission[x.k][0].toLowerCase()+" crew. Train while you can.","yes")}
  if(x.id==="mission"){const s=a.seat;if(!s)return;const M=AST.mission[s.k],o=AST.scene[x.phase]?.[x.i]?.[2]?.[i];if(!o)return;const ok=ch(astSceneOdds(a,o)/100);
@@ -14765,13 +14765,13 @@ function husYear(){const c=C(),h=c.hust;if(!h||h.quit)return;if(c.prison){h.cred
  h.heat=clamp(h.heat-15);h.cred=clamp(h.cred-(h.days>(h.seen||0)?4:9));h.seen=h.days;
  if(h.spot&&h.cred<HUS.spot[h.spot][3]-8){h.spot--;tell("work","Somebody hungrier took your spot.",{k:"Street Hustler",ic:"star",h:"Pushed out",p:58,tone:"no"})}
  if(h.days&&ch(.55)){const L=HUS_EV.filter(e=>e.id!==h.lastEv&&(!e.adult||c.age>=18)),e=pick(L);h.lastEv=e.id;husQueue(e)}}
-function husQueue(e){const fill=t=>t.replace(/\{cop\}/g,pick(["Delgado","Whitaker","Osei","Brandt"])).replace(/\{rival\}/g,pick(["Two-Coat Manny","Dice Ortega","Loud Lorraine","Skinny Pete Vale"])).replace(/\{boss\}/g,pick(["a loan shark","the pier boss","a very large man"]));queueP({kind:"husp",ctx:{id:"ev",ev:e.id},cat:"Street Hustler",title:e.t,tone:"friend",text:fill(e.x),choices:opts(...e.c.map(x=>x[0]))})}
+function husQueue(e){const PICK1=pick(["Delgado","Whitaker","Osei","Brandt"]),PICK2=pick(["Two-Coat Manny","Dice Ortega","Loud Lorraine","Skinny Pete Vale"]),PICK3=pick(["a loan shark","the pier boss","a very large man"]),fill=t=>t.replace(/\{cop\}/g,PICK1).replace(/\{rival\}/g,PICK2).replace(/\{boss\}/g,PICK3);queueP({kind:"husp",ctx:{id:"ev",ev:e.id,o:e.c.map(x=>[x[4],x[6]].map(t=>typeof t==="string"?fill(t):null))},cat:"Street Hustler",title:e.t,tone:"friend",text:fill(e.x),choices:opts(...e.c.map(x=>x[0]))})}
 const husEvOdds=o=>o[2]>=100?100:Math.round(Math.max(5,Math.min(95,o[2]+((o[1]==="karma"?C().karma:o[1]==="fit"?C().fit:C().st[o[1]])-55)*.6)));
 function husResolve(q,i){const c=C(),h=c.hust,x=q.ctx;if(!h)return;const e=HUS_EV.find(k=>k.id===x.ev),o=e?.c[i];if(!o||e.adult&&c.age<18)return;const ok=ch(husEvOdds(o)/100),fx=ok?o[3]:o[5],rows=[],sign=v=>(v<0?"−":"+")+Math.abs(v);
  // Money in these moments scales with how big an operator you are.
  const size=px(400+h.cred*45);
  for(const[k,v]of Object.entries(fx)){if(k==="cred"){h.cred=clamp(h.cred+v);rows.push(["Street cred",sign(v)])}else if(k==="heat"){h.heat=clamp(h.heat+v);rows.push(["Heat",sign(v)])}else if(k==="money"){let n=Math.round(v*size*10);if(n<0)n=-Math.min(c.money,-n);if(!n)continue;if(n>0)husEarn(n);else c.money+=n;rows.push(["Money",(n<0?"−":"+")+money(Math.abs(n))])}else if(k==="net")h.skill=clamp(h.skill+v);else if(k==="fame")publicFameChange(v);else add(k,v)}
- const body=ok?o[4]:o[6];write(body);S.verdict={kicker:"Street Hustler",title:ok?"It worked":"It went wrong",tone:ok?"yes":"no",rows,meters:[["Street cred",h.cred]]}}
+ const body=x.o?.[i]?.[ok?0:1]||(ok?o[4]:o[6]);write(body);S.verdict={kicker:"Street Hustler",title:ok?"It worked":"It went wrong",tone:ok?"yes":"no",rows,meters:[["Street cred",h.cred]]}}
 function husArrest(prison){const h=C().hust;if(!h)return;h.heat=clamp(h.heat+10);if(prison){h.cred=clamp(h.cred-10);h.spot=0}}
 function husFacts(){const h=C().hust;if(!h||!h.days)return[];return[["Street rank",husRank(h)],["Times busted",h.busts],["Best single haul",money(h.best)],["Hustle earnings",money(h.earned)]]}
 // ---- Screens ----
@@ -14849,11 +14849,11 @@ function dlrYear(){const c=C(),d=c.dlr;if(!d)return;if(d.quit){d.heat=clamp(d.he
  d.heat=clamp(d.heat-18);d.respect=clamp(d.respect-2);dlrPrices();
  if(d.moved>0&&ch(.6)){const L=DLR_EV.filter(e=>e.id!==d.lastEv),e=pick(L);d.lastEv=e.id;dlrQueue(e)}
  else if(ch(.02*(dlrRank(d)+1))){add("health",-ri(10,30));tell("work","Someone who wanted your corner put you in hospital.",{k:"Dealer",ic:"star",h:"Attacked",p:70,tone:"no"})}}
-function dlrQueue(e){const fill=t=>t.replace(/\{rival\}/g,pick(["Big Saffron","Knuckles Ferrante","The Twins","Old Marek"]));queueP({kind:"dlrp",ctx:{id:"ev",ev:e.id},cat:"Dealer",title:e.t,tone:"friend",text:fill(e.x),choices:opts(...e.c.map(x=>x[0]))})}
+function dlrQueue(e){const PICK1=pick(["Big Saffron","Knuckles Ferrante","The Twins","Old Marek"]),fill=t=>t.replace(/\{rival\}/g,PICK1);queueP({kind:"dlrp",ctx:{id:"ev",ev:e.id,o:e.c.map(x=>[x[4],x[6]].map(t=>typeof t==="string"?fill(t):null))},cat:"Dealer",title:e.t,tone:"friend",text:fill(e.x),choices:opts(...e.c.map(x=>x[0]))})}
 const dlrEvOdds=o=>o[2]>=100?100:Math.round(Math.max(5,Math.min(95,o[2]+((o[1]==="karma"?C().karma:o[1]==="fit"?C().fit:C().st[o[1]])-55)*.6+(dlrD().respect-30)*.15)));
 function dlrResolve(q,i){const c=C(),d=c.dlr,x=q.ctx;if(!d)return;const e=DLR_EV.find(k=>k.id===x.ev),o=e?.c[i];if(!o)return;const ok=ch(dlrEvOdds(o)/100),fx=ok?o[3]:o[5],rows=[],sign=v=>(v<0?"−":"+")+Math.abs(v);
  for(const[k,v]of Object.entries(fx)){if(k==="respect"){d.respect=clamp(d.respect+v);rows.push(["Respect",sign(v)])}else if(k==="heat"){d.heat=clamp(d.heat+v);rows.push(["Heat",sign(v)])}else if(k==="money"){const n=v<0?-Math.round(Math.min(c.money,Math.max(px(200),c.money*-v))):Math.round(Math.max(px(200),Math.min(c.money,d.moved*.1)*v*4));if(!n)continue;if(n>0)dlrEarn(n);else c.money+=n;rows.push(["Money",(n<0?"−":"+")+money(Math.abs(n))])}else if(k==="leave"){dlrLeave();rows.push(["The life","Left"])}else add(k,v)}
- const body=ok?o[4]:o[6];write(body);S.verdict={kicker:"Dealer",title:ok?"It worked":"It went wrong",tone:ok?"yes":"no",rows,meters:[["Respect",d.respect]]}}
+ const body=x.o?.[i]?.[ok?0:1]||(ok?o[4]:o[6]);write(body);S.verdict={kicker:"Dealer",title:ok?"It worked":"It went wrong",tone:ok?"yes":"no",rows,meters:[["Respect",d.respect]]}}
 function dlrArrest(prison){const d=C().dlr;if(!d)return;d.heat=clamp(d.heat+8);if(prison){d.stash=[0,0,0,0];d.crew={};d.respect=clamp(d.respect-10)}}
 function dlrFacts(){const d=C().dlr;if(!d||!d.moved)return[];return[["Rank on the street",DLR.rank[dlrRank(d)][0]],["Money moved",money(d.moved)],["Raids",d.busts]]}
 // ---- Screens ----
@@ -14939,7 +14939,7 @@ function mobYear(){const c=C(),m=c.mob;if(!m)return;
  if(m.rank<4){const n=MOB.next[m.rank];if(m.respect>=n[0]&&m.inRank>=n[1]+1&&m.loyalty>=45&&ch([.4,.25,.07,.012][m.rank])){mobPromote();queueP({kind:"mobp",ctx:{id:"made"},cat:"The family",title:m.rank===4?"The chair is yours":"You're moving up",tone:"friend",text:"You're now "+mobTitle()+".",choices:opts("Thank the old man","Celebrate loudly","Stay humble")});return}}
  else if(ch(.04)){if(ch(.4)){die("a bullet meant for the head of the "+mobFam()[0]+" family");return}add("health",-30);tell("work","Someone tried to take your chair. They missed, mostly.",{k:"Mafia",ic:"star",h:"A coup",p:82,tone:"no"})}
  if(ch(.6)){const L=MOB_EV.filter(e=>e.id!==m.lastEv&&(e.id!=="family"||partner())&&(e.id!=="order"||m.rank<3)),e=pick(L);m.lastEv=e.id;mobQueue(e)}}
-function mobQueue(e){const m=mobD(),fill=t=>t.replace(/\{boss\}/g,m.rank===4?"Your underboss":"The boss").replace(/\{rival\}/g,pick(["Sal Two-Shoes","Rita the Ledger","Big Aldo","Niko Quiet"])).replace(/\{partner\}/g,partner()?.first||"Your partner").replace(/\{other\}/g,pick(MOB.family.filter((f,i)=>i!==m.fam))[0]);queueP({kind:"mobp",ctx:{id:"ev",ev:e.id},cat:"The family",title:e.t,tone:"friend",text:fill(e.x),choices:opts(...e.c.map(x=>fill(x[0])))})}
+function mobQueue(e){const m=mobD(),PICK1=pick(["Sal Two-Shoes","Rita the Ledger","Big Aldo","Niko Quiet"]),PICK2=pick(MOB.family.filter((f,i)=>i!==m.fam)),fill=t=>t.replace(/\{boss\}/g,m.rank===4?"Your underboss":"The boss").replace(/\{rival\}/g,PICK1).replace(/\{partner\}/g,partner()?.first||"Your partner").replace(/\{other\}/g,PICK2[0]);queueP({kind:"mobp",ctx:{id:"ev",ev:e.id,o:e.c.map(x=>[x[4],x[6]].map(t=>typeof t==="string"?fill(t):null))},cat:"The family",title:e.t,tone:"friend",text:fill(e.x),choices:opts(...e.c.map(x=>fill(x[0])))})}
 const mobEvOdds=o=>o[2]>=100?100:Math.round(Math.max(5,Math.min(95,o[2]+((o[1]==="karma"?C().karma:o[1]==="fit"?C().fit:C().st[o[1]])-55)*.6)));
 function mobResolve(q,i){const c=C(),m=c.mob,x=q.ctx;if(!m)return;const done=(title,body,tone,rows)=>{write(body);S.verdict={kicker:"Mafia",title,tone:tone||"",rows,meters:[["Loyalty",m.loyalty]]}};
  if(x.id==="made"){if(i===0){m.loyalty=clamp(m.loyalty+8);return done("Respect","He held your face in both hands.","yes")}if(i===1){m.heat=clamp(m.heat+14);add("mood",10);return done("A big night","The whole street heard. So did the police.","yes")}m.respect=clamp(m.respect+4);return done("Humble","You bought the drinks and left early.","yes")}
@@ -14950,7 +14950,7 @@ function mobResolve(q,i){const c=C(),m=c.mob,x=q.ctx;if(!m)return;const done=(ti
   else if(k==="close"){const p=partner();if(p)p.close=clamp(p.close+v)}
   else if(k==="witness"){mobWitness();rows.push(["Name","Changed"])}
   else add(k,v)}
- done(ok?"It worked":"It went wrong",ok?o[4]:o[6],ok?"yes":"no",rows)}
+ done(ok?"It worked":"It went wrong",x.o?.[i]?.[ok?0:1]||(ok?o[4]:o[6]),ok?"yes":"no",rows)}
 function mobArrest(prison){const m=C().mob;if(!m||m.stage!=="in")return;m.heat=clamp(m.heat+6);if(prison)m.respect=clamp(m.respect+3)}
 function mobFacts(){const m=C().mob;if(!m)return[];return[["Family",MOB.family[m.fam][0]],["Highest rank",MOB.rank[m.rank]],["Jobs done",m.jobs],["Money from the life",money(m.earned)],...(m.stage==="witness"?[["Ending","Testified and vanished"]]:m.stage==="out"?[["Ending","Walked away with their blessing"]]:[])]}
 // ---- Screens ----
@@ -17591,7 +17591,7 @@ document.addEventListener("touchend",ev=>{if(!ui.riot||!riotTouch)return;const t
 
 // A phone can keep an old copy of the game open for days. Coming back to it asks the website for the newest build and reloads if there is one.
 // BUILD is filled in by build.py. The life is saved first, and nothing happens in the middle of a game, an exam or setting up a new life.
-const BUILD="7eb57f06c1be";
+const BUILD="fa436f95df5f";
 async function freshen(){if(!BUILD||!/^http/.test(location.protocol)||document.hidden||ui.freshing)return;ui.freshing=true;
  try{const r=await fetch("version.txt?"+Date.now(),{cache:"no-store"}),v=r.ok?(await r.text()).trim():"",busy=ui.setup||ui.blank||ui.casino||ui.race||ui.riot||ui.exam||ui.emi||ui.busy||/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName||"");
   // One try per version, so a half-finished deploy can never cause a loop.

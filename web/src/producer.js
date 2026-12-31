@@ -86,7 +86,7 @@ function prdYear(){const c=C(),p=c.prod;if(!p)return;
  if(p.done&&ch(.45)){const L=PRD_EV.filter(e=>e.id!==p.lastEv),e=pick(L);p.lastEv=e.id;prdQueue(e)}
  prdOffers()}
 const prdAwardOdds=()=>{const p=prdD();return Math.round(Math.max(5,Math.min(50,8+((p.last?.score||80)-82)*1.4+p.net*.15)))};
-function prdQueue(e){const p=prdD(),fill=t=>t.replace(/\{song\}/g,p.last?'"'+p.last.t+'"':"your newest track").replace(/\{artist\}/g,p.roster[0]?.name||p.last?.a||"A singer");queueP({kind:"prdp",ctx:{id:"ev",ev:e.id},cat:"Music Producer",title:e.t,tone:"friend",text:fill(e.x),choices:opts(...e.c.map(x=>x[0]))})}
+function prdQueue(e){const p=prdD(),fill=t=>t.replace(/\{song\}/g,p.last?'"'+p.last.t+'"':"your newest track").replace(/\{artist\}/g,p.roster[0]?.name||p.last?.a||"A singer");queueP({kind:"prdp",ctx:{id:"ev",ev:e.id,o:e.c.map(x=>[x[4],x[6]].map(t=>typeof t==="string"?fill(t):null))},cat:"Music Producer",title:e.t,tone:"friend",text:fill(e.x),choices:opts(...e.c.map(x=>x[0]))})}
 const prdEvOdds=o=>o[2]>=100?100:Math.round(Math.max(5,Math.min(95,o[2]+((o[1]==="ear"?prdD().ear:o[1]==="karma"?C().karma:C().st[o[1]])-55)*.6)));
 function prdApply(p,fx){const c=C(),rows=[],sign=v=>(v<0?"−":"+")+Math.abs(v),names={rep:"Reputation",net:"Connections",ear:"Ear"};
  for(const[k,v]of Object.entries(fx)){if(k in names){p[k]=clamp(p[k]+v);rows.push([names[k],sign(v)])}
@@ -94,7 +94,7 @@ function prdApply(p,fx){const c=C(),rows=[],sign=v=>(v<0?"−":"+")+Math.abs(v),
   else if(k==="fame")publicFameChange(v);else add(k,v)}
  return rows}
 function prdResolve(q,i){const c=C(),p=c.prod,x=q.ctx;if(!p)return;const done=(title,body,tone,rows,meters)=>{write(body);S.verdict={kicker:"Music Producer",title,tone:tone||"",rows,meters:meters||[["Reputation",p.rep]]}};
- if(x.id==="ev"){const e=PRD_EV.find(k=>k.id===x.ev),o=e?.c[i];if(!o)return;const ok=ch(prdEvOdds(o)/100),rows=prdApply(p,ok?o[3]:o[5]);return done(ok?"It worked":"It went wrong",ok?o[4]:o[6],ok?"yes":"no",rows)}
+ if(x.id==="ev"){const e=PRD_EV.find(k=>k.id===x.ev),o=e?.c[i];if(!o)return;const ok=ch(prdEvOdds(o)/100),rows=prdApply(p,ok?o[3]:o[5]);return done(ok?"It worked":"It went wrong",x.o?.[i]?.[ok?0:1]||(ok?o[4]:o[6]),ok?"yes":"no",rows)}
  if(x.id==="leave"){const k=p.roster.findIndex(a=>a.name===x.name),a=p.roster[k];if(!a)return;
   if(i===0){p.roster.splice(k,1);p.net=clamp(p.net+8);add("karma",5);return done("No hard feelings",x.name+" thanked you in front of everyone who matters.","yes")}
   if(i===1){p.roster.splice(k,1);const n=px(Math.round(60000*Math.pow(3,a.tier-1)));prdEarn(n);return done("Sold","The label paid "+money(n)+" for the contract.","yes")}

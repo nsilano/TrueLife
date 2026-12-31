@@ -68,7 +68,7 @@ function modlYear(){const c=C(),m=c.modl;if(!m)return;
  if(m.jobs&&ch(.5)){const L=MODL_EV.filter(e=>e.id!==m.lastEv&&(!e.adult||c.age>=18)),e=pick(L);m.lastEv=e.id;modlQueue(e)}
  modlOffers()}
 const modlAwardOdds=()=>{const m=modlD();return Math.round(Math.max(5,Math.min(40,(m.rep-55)*.6+m.fans*.12)))};
-function modlQueue(e){const fill=t=>t.replace(/\{brand\}/g,pick(MODL.brands)).replace(/\{city\}/g,pick(MODL.cities)).replace(/\{rival\}/g,pick(["Sable Orin","Lior Vance","Mika Sorel","Anouk Devi","Tavi Brandt"]));queueP({kind:"modlp",ctx:{id:"ev",ev:e.id},cat:"Model",title:e.t,tone:"friend",text:fill(e.x),choices:opts(...e.c.map(x=>x[0]))})}
+function modlQueue(e){const PICK1=pick(MODL.brands),PICK2=pick(MODL.cities),PICK3=pick(["Sable Orin","Lior Vance","Mika Sorel","Anouk Devi","Tavi Brandt"]),fill=t=>t.replace(/\{brand\}/g,PICK1).replace(/\{city\}/g,PICK2).replace(/\{rival\}/g,PICK3);queueP({kind:"modlp",ctx:{id:"ev",ev:e.id,o:e.c.map(x=>[x[4],x[6]].map(t=>typeof t==="string"?fill(t):null))},cat:"Model",title:e.t,tone:"friend",text:fill(e.x),choices:opts(...e.c.map(x=>x[0]))})}
 const modlEvOdds=o=>o[2]>=100?100:Math.round(Math.max(5,Math.min(95,o[2]+((o[1]==="karma"?C().karma:o[1]==="fit"?C().fit:C().st[o[1]])-55)*.6)));
 function modlApply(m,fx){const c=C(),rows=[],sign=v=>(v<0?"−":"+")+Math.abs(v),names={rep:"Standing",book:"Book",poise:"Poise",fans:"Fans",net:"Connections"};
  for(const[k,v]of Object.entries(fx)){if(k in names){m[k]=clamp(m[k]+v);rows.push([names[k],sign(v)])}
@@ -78,7 +78,7 @@ function modlApply(m,fx){const c=C(),rows=[],sign=v=>(v<0?"−":"+")+Math.abs(v)
   else if(k==="fame")publicFameChange(v);else add(k,v)}
  return rows}
 function modlResolve(q,i){const c=C(),m=c.modl,x=q.ctx;if(!m)return;const done=(title,body,tone,rows,meters)=>{write(body);S.verdict={kicker:"Model",title,tone:tone||"",rows,meters:meters||[["Standing",m.rep]]}};
- if(x.id==="ev"){const e=MODL_EV.find(k=>k.id===x.ev),o=e?.c[i];if(!o||e.adult&&c.age<18)return;const ok=ch(modlEvOdds(o)/100),rows=modlApply(m,ok?o[3]:o[5]);return done(ok?"It worked":"It went wrong",ok?o[4]:o[6],ok?"yes":"no",rows)}
+ if(x.id==="ev"){const e=MODL_EV.find(k=>k.id===x.ev),o=e?.c[i];if(!o||e.adult&&c.age<18)return;const ok=ch(modlEvOdds(o)/100),rows=modlApply(m,ok?o[3]:o[5]);return done(ok?"It worked":"It went wrong",x.o?.[i]?.[ok?0:1]||(ok?o[4]:o[6]),ok?"yes":"no",rows)}
  if(x.id==="award"){if(i===2)return done("You stayed in","You watched it in pajamas.");if(ch(modlAwardOdds()/100+.1)){m.awards++;m.rep=clamp(m.rep+9);publicFameChange(7);add("mood",18);if(i===1)add("karma",5);return done("Model of the Year",i===1?"You thanked the young designer by name. Their phone hasn't stopped.":"The photo of you holding it is going in every magazine.","yes")}add("mood",-5);if(i===1){add("karma",4);m.net=clamp(m.net+4)}return done("Not this year","You clapped like a professional.","no")}}
 function modlArrest(prison){const m=C().modl;if(!m)return;m.rep=clamp(m.rep-(prison?30:10));if(prison){m.offers=[];m.agency=0}}
 function modlFacts(){const m=C().modl;if(!m||!m.jobs)return[];return[["Jobs booked",m.jobs],["Covers",m.covers],["Campaigns",m.campaigns],["Model of the Year",m.awards],["Modeling earnings",money(m.earned)]]}

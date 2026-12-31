@@ -126,7 +126,7 @@ function athYear(){const c=C(),a=c.ath;
  // Sponsors come to people others watch.
  if(a.fans>=25&&a.deals.length<3&&ch(.35+(a.agent?.2:0))){const L=ATH.brand.filter(b=>b[2]<=a.fans+10&&!a.deals.some(d=>d.name===b[0]));if(L.length){const b=pick(L),s=athInfo(),pay=Math.round(px((s.ind?s.major:s.avg)*b[1])*(.4+a.fans/80)/1000)*1000;queueP({kind:"athp",ctx:{id:"deal",name:b[0],pay},cat:"Endorsement",title:b[0],tone:"friend",text:"They want your face for three years.",rows:[["Pays",money(pay)+" a year"]],choices:opts("Sign","Hold out for more","No thanks")})}}
  if(ch(.6)){const L=ATH_EV.filter(e=>e.id!==a.lastEv&&(!e.need||e.need()));const e=pick(L);a.lastEv=e.id;athQueue(e)}}
-function athQueue(e){const a=athD(),s=athInfo(),fill=t=>t.replace(/\{sport\}/g,s.name.toLowerCase()).replace(/\{rival\}/g,pick(ATH_RIVALS)).replace(/\{partner\}/g,partner()?.first||"your family");queueP({kind:"athp",ctx:{id:"ev",ev:e.id},cat:"Pro Athlete",title:e.t,tone:"friend",text:fill(e.x),choices:opts(...e.c.map(x=>x[0]))})}
+function athQueue(e){const a=athD(),s=athInfo(),PICK1=pick(ATH_RIVALS),fill=t=>t.replace(/\{sport\}/g,s.name.toLowerCase()).replace(/\{rival\}/g,PICK1).replace(/\{partner\}/g,partner()?.first||"your family");queueP({kind:"athp",ctx:{id:"ev",ev:e.id,o:e.c.map(x=>[x[4],x[6]].map(t=>typeof t==="string"?fill(t):null))},cat:"Pro Athlete",title:e.t,tone:"friend",text:fill(e.x),choices:opts(...e.c.map(x=>x[0]))})}
 const ATH_RIVALS=["Dez Calloway","Tori Vance","Marek Sobol","Jalen Pierce","Ana Ferreira","Kofi Adjei","Bram Holt","Niko Sato"];
 const athEvOdds=o=>o[2]>=100?100:Math.round(Math.max(5,Math.min(95,o[2]+(({charm:C().st.charm,smarts:C().st.smarts,health:C().st.health,karma:C().karma,fit:C().fit})[o[1]]-55)*.6)));
 function athApply(a,fx){const c=C(),rows=[],sign=v=>(v<0?"−":"+")+Math.abs(v),names={form:"Form",fans:"Fans",trust:"Coach's trust",ovr:"Rating"};
@@ -140,7 +140,7 @@ function athApply(a,fx){const c=C(),rows=[],sign=v=>(v<0?"−":"+")+Math.abs(v),
   else add(k,v)}
  return rows}
 function athResolve(q,i){const c=C(),a=c.ath,x=q.ctx;if(!a)return;const done=(title,body,tone,rows,meters)=>{write(body);S.verdict={kicker:"Pro Athlete",title,tone:tone||"",rows,meters:meters||[["Fans",a.fans]]}};
- if(x.id==="ev"){const e=ATH_EV.find(k=>k.id===x.ev),o=e?.c[i];if(!o)return;const ok=ch(athEvOdds(o)/100),rows=athApply(a,ok?o[3]:o[5]);return done(ok?"It worked":"It went wrong",ok?o[4]:o[6],ok?"yes":"no",rows)}
+ if(x.id==="ev"){const e=ATH_EV.find(k=>k.id===x.ev),o=e?.c[i];if(!o)return;const ok=ch(athEvOdds(o)/100),rows=athApply(a,ok?o[3]:o[5]);return done(ok?"It worked":"It went wrong",x.o?.[i]?.[ok?0:1]||(ok?o[4]:o[6]),ok?"yes":"no",rows)}
  if(x.id==="contract"){const o=x.offers[i];if(!o){athRetire();return done("Retired","You walked away on your own terms.")}athJoin(a,o);return done("Signed",`You're with the ${o.team} for ${o.yrs} ${o.yrs===1?"year":"years"} at ${money(o.sal)} a year.`,"yes")}
  if(x.id==="final"){const p=a.ovr+a.form,odds=[.3+(p-75)/70,.5+(c.st.smarts-60)/200,.45+(a.trust-50)/200][i],win=ch(Math.max(.1,Math.min(.9,odds)));
   if(win){a.titles++;a.fans=clamp(a.fans+(i===0?22:12));publicFameChange(i===0?9:5);add("mood",22);return done("Champions!",["You took it yourself and it went in. They'll show that clip forever.","A perfect pass, and your teammate did the rest. Champions.","The play worked exactly as drawn. Champions."][i],"yes")}

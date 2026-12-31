@@ -72,7 +72,7 @@ function mobYear(){const c=C(),m=c.mob;if(!m)return;
  if(m.rank<4){const n=MOB.next[m.rank];if(m.respect>=n[0]&&m.inRank>=n[1]+1&&m.loyalty>=45&&ch([.4,.25,.07,.012][m.rank])){mobPromote();queueP({kind:"mobp",ctx:{id:"made"},cat:"The family",title:m.rank===4?"The chair is yours":"You're moving up",tone:"friend",text:"You're now "+mobTitle()+".",choices:opts("Thank the old man","Celebrate loudly","Stay humble")});return}}
  else if(ch(.04)){if(ch(.4)){die("a bullet meant for the head of the "+mobFam()[0]+" family");return}add("health",-30);tell("work","Someone tried to take your chair. They missed, mostly.",{k:"Mafia",ic:"star",h:"A coup",p:82,tone:"no"})}
  if(ch(.6)){const L=MOB_EV.filter(e=>e.id!==m.lastEv&&(e.id!=="family"||partner())&&(e.id!=="order"||m.rank<3)),e=pick(L);m.lastEv=e.id;mobQueue(e)}}
-function mobQueue(e){const m=mobD(),fill=t=>t.replace(/\{boss\}/g,m.rank===4?"Your underboss":"The boss").replace(/\{rival\}/g,pick(["Sal Two-Shoes","Rita the Ledger","Big Aldo","Niko Quiet"])).replace(/\{partner\}/g,partner()?.first||"Your partner").replace(/\{other\}/g,pick(MOB.family.filter((f,i)=>i!==m.fam))[0]);queueP({kind:"mobp",ctx:{id:"ev",ev:e.id},cat:"The family",title:e.t,tone:"friend",text:fill(e.x),choices:opts(...e.c.map(x=>fill(x[0])))})}
+function mobQueue(e){const m=mobD(),PICK1=pick(["Sal Two-Shoes","Rita the Ledger","Big Aldo","Niko Quiet"]),PICK2=pick(MOB.family.filter((f,i)=>i!==m.fam)),fill=t=>t.replace(/\{boss\}/g,m.rank===4?"Your underboss":"The boss").replace(/\{rival\}/g,PICK1).replace(/\{partner\}/g,partner()?.first||"Your partner").replace(/\{other\}/g,PICK2[0]);queueP({kind:"mobp",ctx:{id:"ev",ev:e.id,o:e.c.map(x=>[x[4],x[6]].map(t=>typeof t==="string"?fill(t):null))},cat:"The family",title:e.t,tone:"friend",text:fill(e.x),choices:opts(...e.c.map(x=>fill(x[0])))})}
 const mobEvOdds=o=>o[2]>=100?100:Math.round(Math.max(5,Math.min(95,o[2]+((o[1]==="karma"?C().karma:o[1]==="fit"?C().fit:C().st[o[1]])-55)*.6)));
 function mobResolve(q,i){const c=C(),m=c.mob,x=q.ctx;if(!m)return;const done=(title,body,tone,rows)=>{write(body);S.verdict={kicker:"Mafia",title,tone:tone||"",rows,meters:[["Loyalty",m.loyalty]]}};
  if(x.id==="made"){if(i===0){m.loyalty=clamp(m.loyalty+8);return done("Respect","He held your face in both hands.","yes")}if(i===1){m.heat=clamp(m.heat+14);add("mood",10);return done("A big night","The whole street heard. So did the police.","yes")}m.respect=clamp(m.respect+4);return done("Humble","You bought the drinks and left early.","yes")}
@@ -83,7 +83,7 @@ function mobResolve(q,i){const c=C(),m=c.mob,x=q.ctx;if(!m)return;const done=(ti
   else if(k==="close"){const p=partner();if(p)p.close=clamp(p.close+v)}
   else if(k==="witness"){mobWitness();rows.push(["Name","Changed"])}
   else add(k,v)}
- done(ok?"It worked":"It went wrong",ok?o[4]:o[6],ok?"yes":"no",rows)}
+ done(ok?"It worked":"It went wrong",x.o?.[i]?.[ok?0:1]||(ok?o[4]:o[6]),ok?"yes":"no",rows)}
 function mobArrest(prison){const m=C().mob;if(!m||m.stage!=="in")return;m.heat=clamp(m.heat+6);if(prison)m.respect=clamp(m.respect+3)}
 function mobFacts(){const m=C().mob;if(!m)return[];return[["Family",MOB.family[m.fam][0]],["Highest rank",MOB.rank[m.rank]],["Jobs done",m.jobs],["Money from the life",money(m.earned)],...(m.stage==="witness"?[["Ending","Testified and vanished"]]:m.stage==="out"?[["Ending","Walked away with their blessing"]]:[])]}
 // ---- Screens ----
