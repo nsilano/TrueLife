@@ -59,6 +59,10 @@ function devMus(k){const c=C();if(c.age<10||c.prison)return R("Music shortcuts n
  if(S.pending)return R("Answer the event that's waiting first.",false);
  if(k==="event"){const L=MUS_EV.filter(e=>e.need(m));if(!L.length)return R("No music event fits yet. Make me a star first.",false);musQueue(m,pick(L));return R("A music event is waiting.")}
  queueP({kind:"musp",ctx:{id:"award",cat:"Album of the Year",t:"Dev Songs",crit:88,tier:3},cat:"Golden Needle Awards",title:"You're nominated",tone:"friend",text:"\"Dev Songs\" put you up for Album of the Year.",choices:opts("Go to the ceremony","Stay home")});return R("A nomination is waiting.")}
+function devAth(k){const c=C();if(c.age<18||c.prison)return R("Sports shortcuts need an adult who is free.",false);
+ if(k==="event"){if(!athActive())return R("Turn pro first.",false);if(S.pending)return R("Answer the event that's waiting first.",false);athQueue(pick(ATH_EV.filter(e=>!e.need||e.need())));return R("Something needs your decision.")}
+ if(k==="season"){if(!athActive())return R("Turn pro first.",false);athSeason();return R(c.ath.log[0].line)}
+ const s=ATH.sport[k];if(!s)return R("No such sport.",false);const a=athNew(k,s.pos[0]);a.ovr=88;a.pot=95;a.fans=60;athGoPro(a);if(!s.ind){const t=athTeam();athJoin(a,{team:t,str:70,sal:athSalary(a,1),yrs:4})}else a.rank=12;return R("You're a star now.")}
 function devPol(k){const c=C();if(c.age<18||c.prison)return R("Politics shortcuts need an adult who is free.",false);const p=polNew();
  if(k==="dirty"){p.dirty+=5;return R("There's now something to find.")}
  if(k==="polls"){if(!p.run)return R("Launch a campaign first.",false);p.run.boost+=80;polPoll();return R("The polls love you.")}

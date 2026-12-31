@@ -94,7 +94,7 @@ const hasDeg=id=>C().ed.degrees.some(d=>d.id===id);
 const hasLic=k=>k==="driver"?C().license:!!C().lic[k];
 // Acting and running a company count as work, just like a regular job.
 const actorWorking=()=>{const c=C(),a=c.actor;return !!a&&!c.retired&&!!(a.film||a.show||a.credits.some(x=>x.role!=="Extra"&&x.age>=c.age-1))};
-const hasWork=()=>!!(C().job||C().biz&&!C().biz.run||actorWorking()||dirWorking()||musWorking()||polIn());
+const hasWork=()=>!!(C().job||C().biz&&!C().biz.run||actorWorking()||dirWorking()||musWorking()||polIn()||athActive());
 function wealthTier(){const n=netWorth();return n<0?"In debt":n<2000?"Broke":n<25000?"Scraping by":n<150000?"Comfortable":n<750000?"Well off":n<5e6?"Wealthy":n<5e7?"Filthy rich":"Mogul"}
 function occupation(){const c=C();
  if(c.prison)return"Inmate";
@@ -104,6 +104,7 @@ function occupation(){const c=C();
  if(!c.retired&&c.actor?.credits.some(x=>x.role!=="Extra"&&(x.age===c.age||!c.job&&x.age===c.age-1)))return c.actor.renown>=50?"Famous Actor":"Actor";
  if(c.biz&&!c.biz.run)return"CEO of "+c.biz.name;
  if(polIn())return polName(c.pol.office);
+ if(athActive())return athTitle();
  if(musWorking()&&(!c.job||c.mus.pop>=45)&&!c.biz)return musTitle();
  if(c.job&&(!c.job.partTime||!inSchool()))return jobTitle(c.job);
  if(c.biz&&!c.retired)return"Owner of "+c.biz.name;
@@ -516,7 +517,7 @@ function newsCards(prompts){const all=NEWS||[],c=C();NEWS=null;if(!all.length||!
 function ageUp(){const c=C();if(!c.alive||S.pending)return;if(zeroHealth())return;const oldFame=fame();NEWS=[];
  c.age++;c.yr=newYear();if(c.age>=16&&c.held&&c.held.length){const h=c.held;c.held=[];if(!c.car){const i=h.findIndex(k=>!k.stored);if(i>=0)c.car=h.splice(i,1)[0]}c.cars=(c.cars||[]).concat(h);write("The cars your parent left you are finally yours to drive.")}S.log.push({age:c.age,e:[]});
  // Career prompts are held back so ordinary life still happens in the same year.
- const held=[];dirYear();held.push(...takePrompts());actorAnnual();held.push(...takePrompts());bizYear();held.push(...takePrompts());judYear();held.push(...takePrompts());musYear();held.push(...takePrompts());polYear();held.push(...takePrompts());
+ const held=[];dirYear();held.push(...takePrompts());actorAnnual();held.push(...takePrompts());bizYear();held.push(...takePrompts());judYear();held.push(...takePrompts());musYear();held.push(...takePrompts());polYear();held.push(...takePrompts());athYear();held.push(...takePrompts());
  if(c.prison)yPrison();else yFugitive();
  yPeople();childActorYear();
  if(!c.prison){ySchool();yWork()}
@@ -711,7 +712,7 @@ function yMoney(){const c=C(),a=c.age,inc=[],exp=[];employeeActions=[];staffRene
  if(c.job)inc.push([jobTitle(c.job),c.job.vol?Math.round(c.job.salary*(.35+rnd()*1.5)):c.job.salary]);
  const acting=actingUntaxed();if(acting)inc.push(["Acting income (after commission)",acting]);
  // These were deposited when they were earned; here they are listed and taxed.
- const A=c.actor||{},early=[["Residuals",A.residLast||0],["Endorsements",A.endorsementLast||0],["Teaching and tours",A.legacyPay||0],["Directing",c.dirPay||0],["Music",c.musPay||0],["Public office",c.polPay||0],["CEO salary",c.bizPay||0],["Dividends and bonuses",c.bizDiv||0]].filter(x=>x[1]>0),paid=acting+early.reduce((n,x)=>n+x[1],0),ceo=c.bizPay||0;for(const x of early)inc.push(x);c.bizPay=0;c.bizDiv=0;c.dirPay=0;c.musPay=0;c.polPay=0;if(A.legacyPay)A.legacyPay=0;
+ const A=c.actor||{},early=[["Residuals",A.residLast||0],["Endorsements",A.endorsementLast||0],["Teaching and tours",A.legacyPay||0],["Directing",c.dirPay||0],["Music",c.musPay||0],["Public office",c.polPay||0],["Sports",c.athPay||0],["CEO salary",c.bizPay||0],["Dividends and bonuses",c.bizDiv||0]].filter(x=>x[1]>0),paid=acting+early.reduce((n,x)=>n+x[1],0),ceo=c.bizPay||0;for(const x of early)inc.push(x);c.bizPay=0;c.bizDiv=0;c.dirPay=0;c.musPay=0;c.polPay=0;c.athPay=0;if(A.legacyPay)A.legacyPay=0;
  let royal=0;if(c.royal){royal=c.royal.pay;inc.push(["Residuals from "+c.royal.from,royal]);if(--c.royal.left<=0)c.royal=null}
  if(iv.cash)inc.push(["Dividends and interest",iv.cash]);
  if(c.retired&&c.pension)inc.push(["Pension",c.pension]);
@@ -948,6 +949,7 @@ function stalePrompt(p){const c=C(),x=p.ctx||{};
  if(p.kind==="event"){const e=EVENTS.find(q=>q.id===p.id),r=e?.requires||{};return!e||!!e.prison!==!!c.prison||!!r.hasJob&&!c.job||!!r.hasPartner&&!partner()||!!r.hasCar&&!c.car}
  if(p.kind==="depl")return p.step!=="medal"&&(!!c.prison||!isMil(c.job));
  if(p.kind==="judp")return!!c.prison||!onBench();
+ if(p.kind==="athp")return!c.ath||!!c.prison||(x.id!=="hof"&&c.ath.stage!=="pro");
  if(p.kind==="polp")return!c.pol||!!c.prison;
  if(p.kind==="musp")return!c.mus||!!c.prison||!!c.fugitive;
  if(p.kind==="dirp")return!!c.prison||!!c.fugitive||x.id==="set"&&!dirShooting()||x.id==="call"&&!!C().dir?.proj;
@@ -964,7 +966,7 @@ function choose0(i){const p=S.pending;if(!p)return;S.pending=null;
  if(p.kind==="grad"){if(p.id==="gradc"){write(["You decided to keep studying.","You started looking for a job in your field.","You decided to take some time off and enjoy it."][i]||"You took a breath.");if(i===2)add("mood",3);return}write(["You decided to go to college.","You decided to join the workforce and start earning.","You decided to join the military.","You decided to take some time off and figure things out."][i]||"You took a breath.");if(i===3)add("mood",3);return}
  if(p.kind==="babyname")return resolveBabyName(p);if(p.kind==="house")return resolveHouse(p,i);if(p.kind==="tuition")return resolveTuition(p,i);if(p.kind==="party")return resolveParty(p,i);if(p.kind==="tenant")return resolveTenant(p,i);if(p.kind==="moveout")return resolveMoveOut(p,i);if(p.kind==="inspdmg")return resolveInspDmg(p,i);if(p.kind==="cargift")return resolveCarGift(p,i);if(p.kind==="kid")return resolveKid(p,i);
  if(p.kind==="trial")return resolveTrial(p,i);if(p.kind==="arrest")return resolveArrest(p,i);if(p.kind==="riot")return resolveRiot(p,i);if(p.kind==="nolicense")return resolveNoLicense(p,i);if(p.kind==="lawyer")return resolveLawyer(p,i);if(p.kind==="plea")return resolvePlea(p,i);
- if(p.kind==="visa")return resolveVisa(p,i);if(p.kind==="bizev")return bizResolve(p,i);if(p.kind==="dirp")return dirResolve(p,i);if(p.kind==="judp")return judResolve(p,i);if(p.kind==="musp")return musResolve(p,i);if(p.kind==="polp")return polResolve(p,i);if(p.kind==="depl")return milResolve(p,i);if(p.kind==="link")return resolveLink(p,i);if(["carpet","award","scandal","fan","legacy","reboot","universe","tvraise","industry","pressTour"].includes(p.kind))return resolveActing(p,i);
+ if(p.kind==="visa")return resolveVisa(p,i);if(p.kind==="bizev")return bizResolve(p,i);if(p.kind==="dirp")return dirResolve(p,i);if(p.kind==="judp")return judResolve(p,i);if(p.kind==="musp")return musResolve(p,i);if(p.kind==="polp")return polResolve(p,i);if(p.kind==="athp")return athResolve(p,i);if(p.kind==="depl")return milResolve(p,i);if(p.kind==="link")return resolveLink(p,i);if(["carpet","award","scandal","fan","legacy","reboot","universe","tvraise","industry","pressTour"].includes(p.kind))return resolveActing(p,i);
  if(p.kind==="meet")return resolveMeet(p,i);
  const e=EVENTS.find(x=>x.id===p.id);
  if(!e||!e.choices[i]||!p.choices.find(q=>q.i===i)?.ok)return;
