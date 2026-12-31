@@ -5014,7 +5014,7 @@ function judNeeds(r){const c=C(),d=judD(),n=JUD.need[r],deg=c.ed.degrees.some(x=
 const judSeat=r=>{const y=judD().yrs||[];return r===1?(y[0]||0)+(y[1]||0):y[r-1]||0};
 const judCan=r=>judNeeds(r).every(x=>x[1])&&C().age<70&&judOpen(r);
 /** Seats on the two highest courts come free only now and then. The answer is fixed for the year. */
-function judOpen(r){if(r<2)return true;const d=judD(),a=C().age;if(d.oa!==a){d.oa=a;d.ou=rnd()}return d.ou<(r===3?.3:.6)}
+function judOpen(r){if(r<2)return true;const d=judD(),a=C().age;if(d.oa!==a){d.oa=a;d.ou=rnd();if(typeof save==="function")save()}return d.ou<(r===3?.3:.6)}
 function judOdds(r,run,spend=0){const c=C(),d=judD(),n=JUD.need[r],cc=(d.cc||0)*6;return Math.round(run?Math.max(8,Math.min(92,24+(c.st.charm-50)*.45+fame()*.35+d.rep*.25+(d.trust-50)*.3+(c.looks-50)*.08+[0,9,18,27][spend]-cc-(d.lost||0)*8)):Math.max(8,Math.min(92,(r===3?22:r===2?28:36)+Math.min(20,d.know-n[3])*.8+(d.rep-n[4])*.6+(c.st.smarts-55)*.3+(c.karma-50)*.25+(d.trust-50)*.15+Math.min(12,(judLegal()-n[1])*2)-cc-(d.lost||0)*15)))}
 const JUD_SPEND=[0,15000,60000,200000];
 const judRuns=r=>C().country==="United States"&&r<2;

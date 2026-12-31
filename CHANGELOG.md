@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-30 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- **Career playtest (2026-12-31):** bugs from it are fixed on this branch; balance findings wait for the owner and are in `/mnt/project-files/playtest-careers/report.md`.
 - **This is the TEST branch `claude/project-thread-oi32fy`, not live.** It holds current dev plus nine special careers, the huge-audience soft limit with separate marketing and reputation, your own crypto coin and the shorter lab popup, all web only and all waiting for the owner's yes. Do not push it to dev until the owner approves. An in-depth career playtest comes next.
 - **Your own crypto coin (web only, waiting for the owner's yes):** Assets > Investments > Launch Your Own Coin. Code is the "Your own coin" block in `web/src/loans.js` (`coinLaunch`, `coinYear`, `coinAction`, `coinPrompt`); screen `invCoinScreen` in `web/src/ui.js`. The coin counts in `invAll()` at what it would sell for, never its listed value. Test: `web/test/own_coin.js` (`BALANCE=1` prints how launches turn out).
 - AI company clients compare rivals with your best live model at their skill (web only).
@@ -363,10 +364,11 @@ Older open items: riot mini-game; replace placeholder car, plane and app names b
 - These now ask first: throwing out a song, releasing an artist, Ask for a Trade, hiring dealer crew, claiming a paid corner, buying hustler kit, Test Shoot, Look After Yourself, the mafia gift.
 - Dealer events that lose money take a share of the business (at least $200, at most based on a tenth of money moved), not a share of all your savings.
 - Clearer texts: strike result, producer news capital letter, mafia order and witness wording.
+- Judge: whether a higher court seat is open this year can no longer be re-rolled by reloading the game.
 - Money in currencies written like R$ is no longer converted twice (the achievement popup showed "RR$250,000" for R$50,000).
 
 **How it works (code):**
-- Web: `work.js` new `evOpts`; career queue functions use it. `music.js`, `politics.js`, `sports.js`, `producer.js`, `model.js`, `street.js`, `dealer.js`, `mafia.js` guards, `*Do` confirm actions and texts. `ui.js` `locFmt` marks symbols ending in "$" so a second pass leaves them alone.
+- Web: `work.js` new `evOpts`; career queue functions use it. `music.js`, `politics.js`, `sports.js`, `producer.js`, `model.js`, `street.js`, `dealer.js`, `mafia.js` guards, `*Do` confirm actions and texts. `work.js` `judOpen` saves its yearly roll. `ui.js` `locFmt` marks symbols ending in "$" so a second pass leaves them alone.
 - Swift: nothing (web only).
 - No new save fields.
 
