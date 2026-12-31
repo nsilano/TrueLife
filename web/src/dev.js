@@ -59,6 +59,11 @@ function devMus(k){const c=C();if(c.age<10||c.prison)return R("Music shortcuts n
  if(S.pending)return R("Answer the event that's waiting first.",false);
  if(k==="event"){const L=MUS_EV.filter(e=>e.need(m));if(!L.length)return R("No music event fits yet. Make me a star first.",false);musQueue(m,pick(L));return R("A music event is waiting.")}
  queueP({kind:"musp",ctx:{id:"award",cat:"Album of the Year",t:"Dev Songs",crit:88,tier:3},cat:"Golden Needle Awards",title:"You're nominated",tone:"friend",text:"\"Dev Songs\" put you up for Album of the Year.",choices:opts("Go to the ceremony","Stay home")});return R("A nomination is waiting.")}
+function devAst(k){const c=C();if(c.age<26||c.prison)return R("Space shortcuts need someone 26 or older who is free.",false);
+ if(k==="star"){astJoin();const a=c.astro||astNew();Object.assign(a,{stage:"active",since:c.age,tech:90,body:90,nerve:90,team:90,standing:90,flights:Math.max(2,a.flights),dose:0,seat:null});c.st.health=Math.max(c.st.health,90);c.fit=Math.max(c.fit,85);return R("You're a veteran astronaut.")}
+ if(!astActive())return R("Join the program first.",false);if(S.pending)return R("Answer the event that's waiting first.",false);
+ if(k==="event"){astQueue(pick(AST_EV.filter(e=>!e.need||e.need(c.astro))));return R("Something needs your decision.")}
+ c.astro.seat={k:"moon",i:0,good:0};astPhase();return R("You're on the pad.")}
 function devModl(k){const c=C();if(c.age<16||c.prison)return R("Modeling shortcuts need someone 16 or older who is free.",false);
  if(!c.modl)modlNew();c.modl.quit=false;
  if(k==="event"){if(S.pending)return R("Answer the event that's waiting first.",false);modlQueue(pick(MODL_EV.filter(e=>!e.adult||c.age>=18)));return R("Something needs your decision.")}

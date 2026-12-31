@@ -33,6 +33,7 @@ _Last updated: 2026-12-30 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - **iPhone is ON HOLD** (owner, 2026-12-28). Do not port until the owner asks. The waiting list is in `IPHONE_BACKLOG.md`; keep adding to it.
 
 ### In progress / half-done
+- Astronaut special career: built and tested on branch `claude/project-thread-66dc38`, stacked on the other special careers, waiting for the owner's OK.
 - Model special career: built and tested on branch `claude/project-thread-66dc38`, stacked on the other special careers, waiting for the owner's OK.
 - Music Producer special career: built and tested on branch `claude/project-thread-66dc38`, stacked on the musician, politician and athlete commits, waiting for the owner's OK.
 - Pro Athlete special career: built and tested on branch `claude/project-thread-66dc38`, stacked on the musician and politician commits, waiting for the owner's OK.
@@ -75,6 +76,29 @@ Older open items: riot mini-game; replace placeholder car, plane and app names b
 - Sliders for amounts, never jumping to huge numbers; no cap on opening locations. Player names their own companies, models and plans. The company page shows products and one "new" row.
 - Pay, prices and money should be based on real life; look them up.
 - One dismiss button per popup. Children appear only in Relationships. Other games' screenshots are layout references only; all text and art original.
+
+### Added (Astronaut special career, on branch claude/project-thread-66dc38, waiting for Nic's OK) – 2026-12-31, Claude
+**What the owner asked for:** "implement all the rest of the special careers that BitLife has... please make it in depth". Sixth one.
+
+**What changed for the player:**
+- Occupation → Special Careers → Astronaut (age 26 to 50 to apply). It replaces the old Astronaut job listing.
+- Needs a science or engineering master's, a medical degree, or military service with a pilot's license; a clean record; fitness and health 60. Selection odds 1 to 24%, six rejections ends it.
+- Two years of training, then seats on four missions: orbital station, telescope repair, Moon landing, and (rarely) the first crew to Mars. Each mission plays as several decisions in a row, with a small chance of dying on the worst calls.
+- Pay $105,000 to $185,000, private company $320,000. Ground events, talks, memoir, radiation limit and retirement at 62. Two achievements (one existing), gravestone card, developer console group.
+- Simulated 200 lives each who kept applying: barely qualified 33% got in; strong 65%; exceptional 84%. Those who got in flew about 5 or 6 times; Mars in 3 to 8 of 200; 3 to 16 of 200 died on a mission.
+
+**How it works (code):**
+- Web: new `web/src/astro.js` (`AST`, `AST_EV`, `astAction`, `astYear`, `astResolve`, `astroScreen`), in `build.py` and the test lists. Hooks in `engine.js`, `activities.js`, `work.js`, `ui.js`, `screens2.js`, `dev.js`, `extras.js`.
+- Swift: none.
+- New save fields `c.astro`, `c.astPay`, `c.astTries`; old saves need no migration. An old save already holding the Astronaut job keeps it.
+
+**Web ↔ Swift parity:** web only (Swift TODO in IPHONE_BACKLOG.md).
+
+**Tests:** new `web/test/astronaut.js`: pass. The other career tests and achievements, art_filled, dev, menus, popup_fit, fame, old_saves, news_cards, generations, director, judge, careers, fuzz, military: pass. `web/test/work.js` crashed at random when the test character had died before the car checks (now fixed); it still fails rarely (about 1 in 40) on "befriending a close coworker", which is older. Swift not compiled.
+
+**Files touched:** web/src/astro.js, engine.js, activities.js, work.js, ui.js, screens2.js, dev.js, extras.js; web/build.py; web/test/*, web/tools/export_world.js (source list); web/dist; CLAUDE.md; IPHONE_BACKLOG.md; CHANGELOG.md.
+
+**Not done / follow-ups:** waiting for Nic's OK before it goes live.
 
 ### Added (Model special career, on branch claude/project-thread-66dc38, waiting for Nic's OK) – 2026-12-31, Claude
 **What the owner asked for:** "implement all the rest of the special careers that BitLife has... please make it in depth". Fifth one.

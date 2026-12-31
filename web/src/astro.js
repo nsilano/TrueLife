@@ -1,0 +1,116 @@
+// ===== Astronaut: its own special career. Get picked from thousands, train for two years, wait for a seat, fly the mission one hard call at a time and come home changed. =====
+const AST={
+ // Yearly pay in US dollars. Real government astronaut pay sits between about $100,000 and $190,000; private commanders earn more.
+ pay:{candidate:105000,specialist:152000,commander:185000,private:320000},
+ train:[["sim","Simulator Runs","Crashes that don't count","tech"],["pool","Spacewalk Pool","Seven hours in a suit","body"],["wild","Survival Course","Cold, wet and hungry","nerve"],["crew","Crew Exercises","Live with people in a box","team"]],
+ skill:{tech:"Systems",body:"Endurance",nerve:"Nerve",team:"Crew fit"},
+ // key: [name, flights needed, readiness needed, days, danger per bad call, bonus to fame, phases]
+ mission:{station:["Six months on the orbital station",0,45,180,.03,4,["launch","station","home"]],
+  repair:["Telescope repair flight",1,58,16,.05,6,["launch","walk","home"]],
+  moon:["Moon landing",1,70,24,.07,20,["launch","land","walk","home"]],
+  mars:["First crew to Mars",3,88,900,.1,45,["launch","cruise","land","walk","home"]]},
+ // One or more decisions per phase. c: [button, skill (null certain), base chance, ok text, bad text, deadly]
+ scene:{
+  launch:[["Engine warning","Ninety seconds up, one engine light turns red.",[["Follow the checklist","tech",72,"Sensor fault. You called it before the ground did.","You read the wrong page and the ground had to shout.",false],["Abort now","nerve",80,"The capsule pulled away cleanly. The flight is scrubbed.","A hard landing in rough water.",false],["Ride it out","nerve",55,"The engine held. You will not tell your family how close it was.","The engine didn't hold.",true]]],
+   ["Weather hold","Clouds are building over the pad and the window is closing.",[["Ask to wait","team",75,"The next window was clear and smooth.","The mission slipped two weeks and somebody blamed you.",false],["Say you're ready","nerve",60,"You punched through and it was beautiful.","Lightning found the rocket.",true],["Trust the flight director",null,100,"A calm voice made a calm call.","",false]]]],
+  station:[["Smoke alarm","Something is burning behind a wall panel.",[["Fight it","nerve",68,"Out in forty seconds. You saved the lab.","You breathed more of it than you should have.",true],["Seal the module","tech",75,"Textbook. The fire starved itself.","You sealed the only spare air in with it.",true],["Get everyone to the capsule",null,100,"Safe, if a bit early. The science waited.","",false]]],
+   ["A crewmate stops talking","Four months in, your crewmate hasn't left their bunk in days.",[["Sit with them","team",72,"They talked for three hours. They're back.","You said the wrong thing and they shut the curtain.",false],["Tell the flight surgeon","team",80,"Help arrived by radio and it worked.","They felt reported.",false],["Give them space",null,100,"They came out when they were ready. Mostly.","",false]]],
+   ["Debris","A warning: junk on a collision course in six minutes.",[["Fire the thrusters","tech",70,"It passed a few hundred meters behind you.","You burned the wrong way and clipped a solar panel.",false],["Shelter in the capsule",null,100,"Nothing hit. An annoying, sensible afternoon.","",false],["Watch out the window","nerve",45,"You saw it go by. No one else ever will.","It came through the window module.",true]]]],
+  cruise:[["The long dark","Month five. Home is a dot and the radio takes eleven minutes.",[["Keep a strict routine","team",70,"The routine held everyone together.","Somebody threw a spoon. It floated menacingly.",false],["Throw a party","team",60,"Powdered cake has never been so good.","It ended in tears and frosting.",false],["Study the landing","tech",72,"You know that valley better than your own street.","You burned out by month seven.",false]]],
+   ["Solar storm","A flare is coming and the shelter only fits everyone if you leave the food outside.",[["Everyone into the shelter","tech",74,"Tight, smelly and safe.","The shielding had a gap.",true],["Finish the repair first","nerve",48,"Done with a minute to spare.","You took a heavy dose.",true],["Use the water tanks as a wall","tech",62,"A brilliant idea. They'll teach it.","The pump seized and you took the dose anyway.",true]]]],
+  land:[["Boulders","The landing site is full of rocks and the fuel light is on.",[["Take manual control","nerve",65,"You set it down like an egg with nine seconds of fuel.","A leg hit a rock and the lander tipped.",true],["Trust the computer","tech",70,"It found a flat patch you hadn't seen.","It was very sure about a crater.",true],["Abort to orbit",null,100,"Everyone lives. Nobody leaves footprints today.","",false]]]],
+  walk:[["Water in the helmet","A blob of water is creeping across your face, outside.",[["Head for the hatch now",null,100,"You got in with it at your eyebrows.","",false],["Finish the job fast","nerve",50,"Finished, inside, dripping and grinning.","It reached your nose.",true],["Clear it and carry on","tech",55,"A trick with a sponge. It worked.","It made things much worse.",true]]],
+   ["A stuck bolt","The last bolt won't turn and your hands are numb.",[["Force it","body",62,"It gave. So did a fingernail.","The tool snapped and your glove tore.",true],["Try the other tool","tech",74,"Patience beat the bolt.","You ran out of time.",false],["Leave it and head in",null,100,"Somebody else's bolt now.","",false]]],
+   ["A strange rock","Off the planned route is a rock nobody can explain.",[["Go and get it","body",65,"It's the find of the decade.","You ran low on air getting back.",true],["Ask the ground","team",70,"They said yes, carefully. Worth it.","By the time they answered, it was time to go.",false],["Stick to the plan",null,100,"The plan was good. The rock waits.","",false]]]],
+  home:[["Coming home","The heat shield is glowing and the radio has gone silent.",[["Hold your breath and your course","nerve",90,"Parachutes. Blue sky. Gravity, the old enemy.","A rough landing left you in a brace.",false],["Run the checklist again","tech",92,"Every light green.","You missed a switch and landed far out to sea.",false]]]]}
+};
+const astD=()=>C().astro;
+const astActive=()=>!!C().astro&&["candidate","active","commercial"].includes(C().astro.stage);
+const astTitle=()=>{const a=C().astro;return a.stage==="candidate"?"Astronaut Candidate":a.stage==="commercial"?"Private Flight Commander":a.flights>=2?"Flight Commander":a.flights?"Astronaut":"Mission Specialist"};
+const astPayOf=a=>px(a.stage==="candidate"?AST.pay.candidate:a.stage==="commercial"?AST.pay.private:a.flights>=2?AST.pay.commander:AST.pay.specialist);
+/** What the selection board will and won't overlook. */
+function astWhyNot(){const c=C();if(c.prison)return"Not from prison.";if(c.fugitive)return"You're on the run.";if(c.record>0)return"A criminal record ends it at the first screen";if(c.age<26)return"Needs age 26";if(c.age>50)return"The last class takes applicants up to 50";
+ const d=c.ed.degrees,stem=d.some(x=>x.id==="master"&&["Engineering","Computer Science","Biology","Chemistry"].includes(x.field))||d.some(x=>x.id==="md"),flyer=!!c.mil&&!c.mil.dishonor&&!!c.lic.pilot;if(!stem&&!flyer)return"Needs a science or engineering master's, a medical degree, or military service with a pilot's license";if((c.astTries||0)>=6)return"Six rejections: the board has stopped reading";if(c.fit<60)return"Needs fitness 60";if(c.st.health<60)return"Needs better health";return""}
+const astOdds=()=>{const c=C();return Math.round(Math.max(1,Math.min(24,2+(c.st.smarts-75)*.45+(c.fit-65)*.2+(c.st.health-75)*.1+(c.lic.pilot?3:0)+(c.mil?4:0)+Math.min(3,c.astTries||0))))};
+const astReady=a=>Math.round((a.tech+a.body+a.nerve+a.team)/4);
+function astNew(){const c=C();return c.astro={stage:"candidate",since:c.age,left:2,tech:clamp(Math.round(c.st.smarts*.45+ri(0,12))),body:clamp(Math.round(c.fit*.45+ri(0,12))),nerve:clamp(Math.round(20+ri(0,25))),team:clamp(Math.round(c.st.charm*.4+ri(0,14))),flights:0,days:0,walks:0,log:[],seat:null,earned:0,dose:0,standing:50,lastEv:""}}
+const astEarn=n=>{n=Math.round(n);if(!n)return;const c=C();c.money+=n;if(n>0){c.astPay=(c.astPay||0)+n;if(c.astro)c.astro.earned+=n}};
+function astJoin(){const c=C();if(c.job){recordJob(c.job);c.job=null}}
+function astLeave(){const c=C(),a=c.astro;if(!a||!astActive())return;(c.jobHist=c.jobHist||[]).push({t:"Astronaut",emp:"",from:a.since,to:c.age});a.stage="retired";a.seat=null}
+// ---- Events on the ground. c: [button, stat (null certain), base chance, ok effects, ok text, bad effects, bad text] ----
+const AST_EV=[
+ {id:"family",t:"The long absence",x:"{partner} says the training schedule is starting to feel like you've already left.",c:[["Take real leave",null,100,{close:14,standing:-4,mood:6},"Two weeks with the phone off."],["Explain what's at stake","charm",55,{close:4},"They understood, mostly.",{close:-14},"It sounded like you were choosing."],["Promise it's the last time","karma",45,{close:8},"You meant it, and it showed.",{close:-10,karma:-3},"You've made that promise before."]]},
+ {id:"press",t:"A school visit",x:"A nine year old asks how you go to the toilet up there. The cameras are on.",c:[["Explain it properly","charm",55,{standing:6,fame:3},"The clip is shown in classrooms now.",{standing:-3},"Too properly."],["Make a joke","charm",65,{standing:4,fame:2},"The room howled.",{standing:-4},"The agency had notes."],["Pass it to a colleague",null,100,{team:-3},"Your colleague will remember this."]]},
+ {id:"medical",t:"The flight surgeon frowns",x:"Your yearly scan shows something small. It could ground you.",c:[["Report every symptom","karma",65,{health:5,standing:4},"Cleared after tests. Honesty counted.",{standing:-10},"Grounded for review, but looked after."],["Say you feel great","smarts",45,{standing:2},"It passed. You watch it quietly.",{health:-10,standing:-18},"They found out you hid it."],["Get an outside opinion","smarts",60,{health:4},"Nothing to it, and you have it in writing.",{money:-6},"Expensive and inconclusive."]]},
+ {id:"cut",t:"Budget cuts",x:"Lawmakers want to cancel two flights and one of them might have been yours.",c:[["Testify in public","charm",50,{standing:12,fame:4},"Your three minutes saved the program.",{standing:-6},"You were asked to stick to flying."],["Work the back rooms","smarts",55,{standing:7},"A quiet coffee did it.",{standing:-4},"The wrong coffee."],["Keep training",null,100,{tech:3},"You'll be ready for whatever survives."]]},
+ {id:"rival",t:"One seat, two names",x:"You and {rival} are both up for the same seat.",c:[["Outtrain them","fit",55,{nerve:4,tech:3,standing:8},"The board noticed.",{health:-6},"You pushed until something pulled."],["Help them study","karma",60,{team:8,standing:6,karma:5},"Crews are built on people like you.",{karma:5},"They got better. That was the problem."],["Mention their bad sim","smarts",35,{standing:7,karma:-8},"It landed quietly.",{standing:-14,team:-8,karma:-8},"Everyone knows who said it."]]},
+ {id:"offer",t:"A private company calls",x:"A rocket company offers a great deal of money to fly tourists.",need:a=>a.stage==="active"&&a.flights>0,c:[["Take it",null,100,{private:1},"You start Monday in a very expensive jacket."],["Use it to negotiate","charm",45,{money:40,standing:5},"The agency found a bonus.",{standing:-9},"They told you to go, then."],["No thanks",null,100,{standing:6},"Some things aren't for sale."]]}];
+function astQueue(e){const fill=t=>t.replace(/\{partner\}/g,partner()?.first||"Your family").replace(/\{rival\}/g,pick(["Petra Lindqvist","Sam Okafor","Ines Duarte","Cal Brennan","Mei Tanaka"]));queueP({kind:"astp",ctx:{id:"ev",ev:e.id},cat:"Astronaut",title:e.t,tone:"friend",text:fill(e.x),choices:opts(...e.c.map(x=>x[0]))})}
+// ---- The mission ----
+function astPhase(){const a=astD(),s=a.seat;if(!s)return;const M=AST.mission[s.k],phase=M[6][s.i],list=AST.scene[phase],n=(s.used=s.used||[]),open=list.map((x,i)=>i).filter(i=>!n.includes(phase+i)),i=open.length?pick(open):0;n.push(phase+i);const sc=list[i];s.sc=[phase,i];
+ queueP({kind:"astp",ctx:{id:"mission",phase,i},cat:M[0],title:sc[0],tone:"friend",text:sc[1],choices:opts(...sc[2].map(x=>x[0]))})}
+const astSceneOdds=(a,o)=>o[2]>=100?100:Math.round(Math.max(10,Math.min(97,o[2]+((a[o[1]]||50)-60)*.5)));
+function astFinish(a){const c=C(),s=a.seat,M=AST.mission[s.k];a.seat=null;a.flights++;a.days+=M[3];const good=s.good>=Math.ceil(M[6].length/2);a.log.unshift({age:c.age,line:M[0]+(good?", a success":", home early and shaken")});
+ a.standing=clamp(a.standing+(good?12:-6));publicFameChange(good?M[5]:Math.ceil(M[5]/3));add("mood",good?22:4);add("health",-Math.min(25,Math.round(M[3]/30)));c.fit=clamp(c.fit-Math.min(20,Math.round(M[3]/25)));a.dose+=Math.round(M[3]/180*10)/10;
+ astEarn(px(Math.round(M[3]*(good?300:120))));if(a.stage==="commercial")astEarn(px(150000))}
+// ---- Actions ----
+const astAsk=(title,desc,rows,buttons,x)=>R("",false,null,{ask:Object.assign({a:"ast",title,cat:"Astronaut",icon:"star",art:"tl26_070",desc,rows,buttons},x||{})});
+const astDone=(title,msg,tone="yes",x)=>R(msg,true,x&&(x.rows||x.meters)?{kicker:"Astronaut",title,body:msg,tone,art:null,icon:"star",rows:x.rows,meters:x.meters}:null,{title,tone,...x});
+const astNo=msg=>R(msg,false,{kicker:"Astronaut",title:"Not right now",body:msg,tone:"no",art:null,icon:"star"});
+function astAction(cmd){return act(0,()=>{
+ const c=C(),[op,arg]=String(cmd).split("|"),a=c.astro;if(c.prison)return astNo("Not from prison.");
+ if(op==="apply"){const why=astWhyNot();if(why||astActive())return astNo(why||"You're already in.");return astAsk("Apply","Thousands apply. A handful are chosen. Essays, medicals, a week in a room with strangers, then a phone call or silence.",[["Your chance",astOdds()+"%"],["Candidate pay",money(px(AST.pay.candidate))+"/yr"],...(c.job?[["If chosen","You leave your job"]]:[])],[["Send the application","send"],["Not this year","cancel"]])}
+ if(op==="send"){const why=astWhyNot();if(why||astActive())return astNo(why||"You're already in.");if(yrCount("astApply"))return astNo("One application a year.");yrBump("astApply");if(!ch(astOdds()/100)){c.astTries=(c.astTries||0)+1;add("mood",-7);return astDone("Not selected",pick(["A very kind letter. You read it four times.","You made the final hundred. They took eleven."]),"no")}astJoin();const n=astNew();if(a){n.flights=a.flights;n.days=a.days;n.log=a.log;n.earned=a.earned}add("mood",25);publicFameChange(3);return astDone("You're in","The phone rang at dinner. Two years of training start now.","yes",{meters:[["Readiness",astReady(n)]]})}
+ if(op==="book"){if(!a||!a.flights||a.book)return astNo("Nothing to write yet.");a.book=true;const n=px(Math.round(40000+a.days*200+fame()*2500+c.skills.writing*800));astEarn(n);publicFameChange(3);return astDone("Your memoir","People wanted to know what it looked like from up there. It earned "+money(n)+".")}
+ if(op==="talk"){if(!a||!a.flights)return astNo("Fly first.");if(yrCount("astTalk"))return astNo("Done for this year.");yrBump("astTalk");const n=px(Math.round((5000+fame()*600)*(a.stage==="retired"?ri(3,8):1)));if(a.stage==="retired")astEarn(n);add("mood",5);publicFameChange(2);a.standing=clamp(a.standing+4);return astDone("Speaking","You showed them the photo of home, very small."+(a.stage==="retired"?" Your fee was "+money(n)+".":""))}
+ if(!astActive())return astNo("You're not in the program.");
+ if(op==="train"){const t=AST.train.find(x=>x[0]===arg);if(!t)return astNo("Pick a course.");if(yrCount("astTrain")>=3)return astNo("The schedule is full.");yrBump("astTrain");const k=t[3],g=a[k]<60?ri(4,8):a[k]<85?ri(2,5):a[k]<99?ri(0,2):0;a[k]=clamp(a[k]+g);add("stress",4);if(k==="body")c.fit=clamp(c.fit+ri(2,5));if(ch(k==="body"||k==="nerve"?.06:.01)){add("health",-9);return astDone("Hurt in training","You tore something and finished anyway.","no",{meters:[[AST.skill[k],a[k]]]})}return astDone(t[1],g?"You're sharper than you were.":"Nothing new, but nothing lost.","yes",{meters:[[AST.skill[k],a[k]]]})}
+ if(op==="leave")return astAsk("Leave the Program","Hand in your badge."+(a.seat?" You'd give up your seat.":""),[],[["Leave","leaveDo"],["Stay","cancel"]]);
+ if(op==="leaveDo"){astLeave();return astDone("You left the program","You kept one patch.","")}
+ return astNo("Nothing to do.")})}
+// ---- The year ----
+function astYear(){const c=C(),a=c.astro;if(!a||!astActive())return;
+ if(c.prison||c.fugitive){astLeave();tell("work","The program removed you.",{k:"Astronaut",ic:"star",h:"Removed",p:70,tone:"no"});return}
+ if(c.age<=a.since)return;
+ astEarn(astPayOf(a));
+ if(a.stage==="candidate"){a.left--;if(a.left<=0){if(astReady(a)<38){astLeave();tell("work","You didn't pass the final evaluation. The program let you go.",{k:"Astronaut",ic:"star",h:"Washed out",p:72,tone:"no"});return}a.stage="active";publicFameChange(4);queueP({kind:"astp",ctx:{id:"wings"},cat:"Astronaut",title:"You got your wings",tone:"friend",text:"Two years done. You're cleared to fly. Now you wait for a seat.",choices:opts("Celebrate with the crew","Call home","Go back to the simulator")})}return}
+ if(c.st.health<45){tell("work","The flight surgeon grounded you until your health improves.",{k:"Astronaut",ic:"star",h:"Grounded",p:66,tone:"no"});return}
+ if(c.age>=62||a.dose>=12){astLeave();queueP({kind:"astp",ctx:{id:"wings"},cat:"Astronaut",title:"Your last day",tone:"friend",text:c.age>=62?"The program says it's time.":"You've taken all the radiation a career allows.",choices:opts("Say goodbye","Call home","Sit in the simulator once more")});return}
+ if(a.seat){a.seat.i=0;a.seat.good=0;astPhase();return}
+ // A seat: readiness and standing decide who gets one.
+ const can=Object.entries(AST.mission).filter(([k,m])=>a.flights>=m[1]&&astReady(a)>=m[2]&&(k!=="mars"||a.standing>=90&&!a.log.some(x=>x.line.startsWith("First crew"))&&ch(.04)));
+ if(can.length&&ch(Math.max(.05,Math.min(.4,.1+(a.standing-50)/300+(astReady(a)-60)/400+(a.stage==="commercial"?.2:0))))){const hard=can[can.length-1],[k,M]=ch(astHardOdds(hard[0]))?hard:pick(can);queueP({kind:"astp",ctx:{id:"seat",k},cat:"Crew assignment",title:M[0],tone:"friend",text:"They're offering you a seat. You'd fly next year.",rows:[["Time away",M[3]+" days"],["Risk",M[4]>=.1?"Very high":M[4]>=.06?"High":M[4]>=.04?"Real":"Low"]],choices:opts("Take the seat","Pass this time")});return}
+ if(ch(.55)){const L=AST_EV.filter(e=>e.id!==a.lastEv&&(!e.need||e.need(a))),e=pick(L);a.lastEv=e.id;astQueue(e)}}
+const astHardOdds=k=>k==="mars"?.5:k==="moon"?.35:.45;
+const astEvOdds=o=>o[2]>=100?100:Math.round(Math.max(5,Math.min(95,o[2]+((o[1]==="karma"?C().karma:o[1]==="fit"?C().fit:C().st[o[1]])-55)*.6)));
+function astApply(a,fx){const c=C(),rows=[],sign=v=>(v<0?"−":"+")+Math.abs(v),names={standing:"Standing",tech:AST.skill.tech,body:AST.skill.body,nerve:AST.skill.nerve,team:AST.skill.team};
+ for(const[k,v]of Object.entries(fx)){if(k in names){a[k]=clamp(a[k]+v);rows.push([names[k],sign(v)])}
+  else if(k==="money"){const n=px(v*1000);if(n>0)astEarn(n);else c.money+=n;rows.push(["Money",(n<0?"−":"+")+money(Math.abs(n))])}
+  else if(k==="close"){const q=partner()||c.people.find(p=>p.alive!==false&&["mother","father","sibling","child"].includes(p.rel));if(q)q.close=clamp(q.close+v)}
+  else if(k==="private"){a.stage="commercial";rows.push(["Pay",money(astPayOf(a))+"/yr"])}
+  else if(k==="fame")publicFameChange(v);else add(k,v)}
+ return rows}
+function astResolve(q,i){const c=C(),a=c.astro,x=q.ctx;if(!a)return;const done=(title,body,tone,rows,meters)=>{write(body);S.verdict={kicker:"Astronaut",title,tone:tone||"",rows,meters:meters||[["Readiness",astReady(a)]]}};
+ if(x.id==="ev"){const e=AST_EV.find(k=>k.id===x.ev),o=e?.c[i];if(!o)return;const ok=ch(astEvOdds(o)/100),rows=astApply(a,ok?o[3]:o[5]);return done(ok?"It worked":"It went wrong",ok?o[4]:o[6],ok?"yes":"no",rows)}
+ if(x.id==="wings"){if(i===0){a.team=clamp(a.team+4);add("mood",8)}else if(i===1){add("mood",6);const p=partner();if(p)p.close=clamp(p.close+6)}else a.tech=clamp(a.tech+3);return done("A good day",["The crew made a toast with orange drink.","Your family screamed down the phone.","The simulator didn't care about the occasion. Good."][i],"yes")}
+ if(x.id==="seat"){if(i===1){a.standing=clamp(a.standing-6);return done("Passed","Somebody else took the seat.")}a.seat={k:x.k,i:0,good:0};return done("You're flying","You're on the "+AST.mission[x.k][0].toLowerCase()+" crew. Train while you can.","yes")}
+ if(x.id==="mission"){const s=a.seat;if(!s)return;const M=AST.mission[s.k],o=AST.scene[x.phase]?.[x.i]?.[2]?.[i];if(!o)return;const ok=ch(astSceneOdds(a,o)/100);
+  if(!ok&&o[5]&&ch(M[4]*1.1)){write(o[4]);die("an accident during the "+M[0].toLowerCase());return}
+  if(ok){s.good++;a.nerve=clamp(a.nerve+2);if(x.phase==="walk"&&o[2]<100)a.walks++}else{add("health",-ri(4,14));add("stress",10)}
+  // Turning back ends the flight early.
+  const abort=x.phase==="launch"&&x.i===0&&i===1||x.phase==="land"&&i===2;
+  if(abort){a.seat=null;a.standing=clamp(a.standing-2);return done("Mission aborted",ok?o[3]:o[4],ok?"":"no")}
+  s.i++;if(s.i>=M[6].length){astFinish(a);return done("Home",(ok?o[3]:o[4])+" You're back on Earth.",ok?"yes":"",[["Days in space",a.days]])}
+  done(ok?"Good call":"That hurt",ok?o[3]:o[4],ok?"yes":"no");astPhase()}}
+function astArrest(prison){if(prison&&C().astro)astLeave()}
+function astFacts(){const a=C().astro;if(!a)return[];return[["Space flights",a.flights],["Days in space",a.days],["Spacewalks",a.walks],["Astronaut pay and fees",money(a.earned)]]}
+// ---- Screens ----
+const astRow=(x,title,sub,art,o={})=>li({a:"ast",x,title,sub,icon:"star",art,...o});
+function astroScreen(){const c=C();if(c.prison)return{title:"Astronaut",html:card(null,"Not from prison.")};const a=c.astro;let h="";
+ if(astActive()){const t=yrCount("astTrain");h+=card(astTitle(),Object.entries(AST.skill).map(([k,n])=>statRow(n,a[k])).join("")+statRow("Standing",a.standing)+il("Salary",money(astPayOf(a))+"/yr")+il("Flights",a.flights)+il("Days in space",a.days)+(a.stage==="candidate"?il("Training left",a.left+(a.left===1?" year":" years")):"")+(a.seat?il("Next flight",AST.mission[a.seat.k][0]):""));
+  h+=sec("Train")+AST.train.map((x,i)=>astRow("train|"+x[0],x[1],t>=3?"Done for this year":x[2],["tl26_070","job_swim_instructor","martial_arts","acting_mask"][i],{off:t>=3})).join("")+sec("Career")}
+ else{if(a){h+=card("Your flights",astFacts().map(([k,v])=>il(k,v)).join(""))}else h+=card(null,"Science degree or a military flying career, a clean record, good health. Then one chance in many.");const why=astWhyNot();h+=astRow("apply","Apply to the Program",why||astOdds()+"% chance this year","tl26_070",{off:!!why})}
+ if(a?.flights)h+=astRow("talk","Give a Talk",yrCount("astTalk")?"Done this year":a.stage==="retired"?"Get paid for your stories":"Inspire a room","microphone",{off:!!yrCount("astTalk")})+astRow("book","Write a Memoir",a.book?"Already written":"Once in a lifetime","memoir_book",{off:!!a.book});
+ if(astActive())h+=astRow("leave","Leave the Program","Hand in your badge","head_down");
+ if(a?.log.length)h+=card("Flight log",a.log.slice(0,8).map(l=>il("Age "+l.age,esc(l.line))).join(""));
+ return{title:"Astronaut",html:h}}

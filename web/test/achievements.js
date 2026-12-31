@@ -22,6 +22,7 @@ const free=await ev(`(()=>{const n={};for(let i=0;i<300;i++){newLife();ACHV={got
 // P: a grown-up with money. Real actions run until they succeed; states set by hand are the ones the game's own screens produce.
 const how={start:`c.age=6;c.ed.stage="elementary"`,club:`c.age=15;c.ed.stage="high";c.ed.clubs=["chess"]`,teacher:`c.age=9;c.ed.stage="elementary";schoolPeople().staff[1].close=80`,diploma:`c.ed.diploma=true`,grades:`c.age=9;c.ed.stage="elementary";c.ed.grades=95`,popular:`c.age=9;c.ed.stage="elementary";schoolPeople().mates.forEach(p=>p.close=70)`,
  degree:`c.ed.stage="college";c.ed.program="university";c.ed.major="Biology";finishProgram()`,doctor:`c.ed.stage="college";c.ed.program="med";finishProgram()`,degrees:`for(const p of ["trade","bootcamp","culinary","community"]){c.ed.stage="college";c.ed.program=p;finishProgram()}`,
+ moonwalk:`C().astro={flights:3}`,
  booked:`C().modl={jobs:1}`,covergirl:`C().modl={jobs:1,covers:1}`,
  producer:`C().prod={hits:1}`,needle:`C().prod={hits:1,awards:1}`,
  drafted:`C().ath={titles:0}`,champion:`C().ath={titles:1,majors:0}`,

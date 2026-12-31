@@ -412,7 +412,8 @@ const ACH=[
  ["ladder","work","s","Top of the Ladder","Climb to the highest title of a job with at least 3 ranks.","job_executive",f=>!!f.c.job&&f.c.job.titles.length>2&&!canPromote(f.c.job)],
  ["salary","work","s","Name Your Price","Earn a salary of $250,000 a year.","take_home_pay",f=>f.c.job?.salary||0,250000,{m:1}],
  ["watch","work","s","The Gold Watch","Stay in the same job for 25 years.","watch_gold",f=>f.c.job?.years||0,25],
- ["space","work","g","Office with a View","Become an astronaut.","tl26_070",f=>f.c.job?.id==="sp_astronaut"],
+ ["space","work","g","Office with a View","Become an astronaut.","tl26_070",f=>f.c.job?.id==="sp_astronaut"||f.c.astro?.flights>0],
+ ["moonwalk","work","g","Beyond the Station","Fly three space missions.","tl26_070",f=>f.c.astro?.flights||0,3,{need:()=>typeof AST!=="undefined"}],
  ["president","work","g","Leader of the Nation","Be elected president.","bank_columns",f=>f.c.job?.id==="sp_politician"&&!canPromote(f.c.job)],
 
  ["rainy","money","b","Rainy Day Fund","Have $10,000 in cash.","piggy_bank",f=>f.c.money,10000,{m:1}],

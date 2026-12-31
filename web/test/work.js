@@ -2,7 +2,7 @@
 const fs=require("fs"),path=require("path"),vm=require("vm");
 const W=path.join(__dirname,"..");
 const jobs=JSON.parse(fs.readFileSync(W+"/content/jobs.json"));
-const src=["data.js","art.js","art_fn.js","engine.js","actions.js","activities.js","meet.js","gigs.js","market.js","extras.js","work.js","music.js","politics.js","sports.js","producer.js","model.js","casino.js","loans.js","martial.js","races.js","dev.js"].map(f=>fs.readFileSync(W+"/src/"+f,"utf8")).join("\n");
+const src=["data.js","art.js","art_fn.js","engine.js","actions.js","activities.js","meet.js","gigs.js","market.js","extras.js","work.js","music.js","politics.js","sports.js","producer.js","model.js","astro.js","casino.js","loans.js","martial.js","races.js","dev.js"].map(f=>fs.readFileSync(W+"/src/"+f,"utf8")).join("\n");
 const t=`
 const EVENTS=[],JOBS=__jobs.jobs;const res=[];const ok=(n,c,x)=>res.push([c?"PASS":"FAIL",n,x||""]);
 newLife("Test","Worker","male");S.rng=7;const c=C();c.age=25;c.ed.diploma=true;c.ed.stage="finished";c.st.smarts=90;c.st.charm=90;c.money=500000;c.st.energy=100;c.license=true;
@@ -28,6 +28,7 @@ for(let i=0;i<30&&!C().job;i++){c.yr.applied=[];applyJob(j0.id)}
 let conv=false;for(let i=0;i<80&&C().job&&!conv;i++){const cw2=C().job.team.find(p=>p.rel==="coworker");if(!cw2)break;cw2.close=62;c.st.energy=100;const n0=c.people.length;interact("befriend",cw2.id);conv=c.people.length>n0}
 ok("befriending a close coworker makes them a friend",conv);
 // vehicle
+c.alive=true;c.st.health=90;c.prison=null; // the workplace actions above can occasionally be fatal
 c.car=null;c.age=30;c.money=900000;c.job={...(c.job||{}),salary:250000,partTime:false}; // the lender checks income, and the random job may pay too little
 const L=stock("car_lo1")[0];
 r=buyListing("car_lo1",L.id,"loan");ok("financed purchase",c.car&&c.car.loan>0&&c.car.body,r.m);
