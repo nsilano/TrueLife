@@ -23,6 +23,7 @@ const free=await ev(`(()=>{const n={};for(let i=0;i<300;i++){newLife();ACHV={got
 const how={start:`c.age=6;c.ed.stage="elementary"`,club:`c.age=15;c.ed.stage="high";c.ed.clubs=["chess"]`,teacher:`c.age=9;c.ed.stage="elementary";schoolPeople().staff[1].close=80`,diploma:`c.ed.diploma=true`,grades:`c.age=9;c.ed.stage="elementary";c.ed.grades=95`,popular:`c.age=9;c.ed.stage="elementary";schoolPeople().mates.forEach(p=>p.close=70)`,
  degree:`c.ed.stage="college";c.ed.program="university";c.ed.major="Biology";finishProgram()`,doctor:`c.ed.stage="college";c.ed.program="med";finishProgram()`,degrees:`for(const p of ["trade","bootcamp","culinary","community"]){c.ed.stage="college";c.ed.program=p;finishProgram()}`,
  moonwalk:`C().astro={flights:3}`,
+ made:`C().mob={rank:0}`,thechair:`C().mob={rank:4}`,
  kingpin:`C().dlr={moved:1e9}`,gotout:`C().dlr={quit:true,moved:1}`,
  curb:`C().hust={earned:1,cred:1}`,streetking:`C().hust={earned:1,cred:90}`,
  booked:`C().modl={jobs:1}`,covergirl:`C().modl={jobs:1,covers:1}`,
