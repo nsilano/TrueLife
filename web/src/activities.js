@@ -67,7 +67,7 @@ function schoolEdge(){const c=C(),e=c.ed;let pay=0,odds=0,why=[];
  if(e.degree||e.degrees?.length){pay+=10;odds+=.06;why.push("your degree")}
  if(c.age>=18&&!e.diploma){pay-=15;odds-=.12;why.push("no diploma")}
  return{pay,odds,why}}
-function applyJob(id){const j=JOBS.find(x=>x.id===id);if(!j)return R("Pick a job.",false);if(id==="judge")return R("Nobody applies for the bench like that. Look under Special Careers, Judge.",false);const stop=jobStop(j);if(stop)return R(stop,false);
+function applyJob(id){const j=JOBS.find(x=>x.id===id);if(!j)return R("Pick a job.",false);if(polFullTime())return R("You hold public office. Resign first.",false);if(id==="judge")return R("Nobody applies for the bench like that. Look under Special Careers, Judge.",false);const stop=jobStop(j);if(stop)return R(stop,false);
  return act(0,()=>{const c=C();c.yr.applied.push(j.id);
   const emp=pick(EMP[j.emp]||["the company"]),title=j.titles[0],miss=jobReqs(j).filter(r=>r.hard&&!r.ok);
   const reject=(text,why)=>{add("mood",-3);const m=`You applied to be ${aOrAn(title)} ${title.toLowerCase()} at ${emp}. ${text}`;return R(m,true,{title:"Rejected",tone:"no",body:`You applied for the position of ${title}.\n\n${text}`+(why?`\n\nYou were missing: ${why}.`:"")})};

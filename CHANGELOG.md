@@ -33,6 +33,7 @@ _Last updated: 2026-12-30 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - **iPhone is ON HOLD** (owner, 2026-12-28). Do not port until the owner asks. The waiting list is in `IPHONE_BACKLOG.md`; keep adding to it.
 
 ### In progress / half-done
+- Politician special career: built and tested on branch `claude/project-thread-66dc38`, stacked on the musician commits, not merged here until the owner approves it (entry below, 2026-12-31).
 - Musician special career: built and tested on branch `claude/project-thread-66dc38`, not merged here until the owner approves it (entry below, 2026-12-31).
 - Owner approved corporate capital spending, personal high-net-worth activities/assets, and more nuanced valuation. Valuation, corporate capital allocation and the personal luxury stage are all complete on web. Extend R&D concepts into other appropriate industries with sector-specific effects in separate approved work.
 - Continue with the unchecked items below. Swift on hold.
@@ -71,6 +72,31 @@ Older open items: riot mini-game; replace placeholder car, plane and app names b
 - Sliders for amounts, never jumping to huge numbers; no cap on opening locations. Player names their own companies, models and plans. The company page shows products and one "new" row.
 - Pay, prices and money should be based on real life; look them up.
 - One dismiss button per popup. Children appear only in Relationships. Other games' screenshots are layout references only; all text and art original.
+
+### Added (Politician special career, on branch claude/project-thread-66dc38, waiting for Nic's OK) – 2026-12-31, Claude
+**What the owner asked for:** "implement all the rest of the special careers that BitLife has... please make it in depth". Politician is the second one, after Musician.
+
+**What changed for the player:**
+- Occupation → Special Careers → Politician (age 18+). It replaces the old Politician job listing.
+- Seven offices with real US pay: school board ($4,800), city council, mayor ($135,000), state house, governor ($180,000), senator ($174,000), president ($400,000). Titles follow the country, state or region where the character lives. Higher offices need age and experience (or fame), and have term limits.
+- Campaign: pick a party and two promises, raise money (small donations, big donors who want favors later, your own money), five campaign moves, opponent and polls, election night on your birthday.
+- In office: approval, four measures of the place (jobs, safety, schools, parks), up to two policies a year, a town hall, 12 kinds of events with choices (flood, strike, envelope, affair, budget, protest, investigation and more), re-election prompt, removal by voters or conviction.
+- After office: speaking tour, memoir, lobbying, or a comeback. Two presidential defeats end that road.
+- A full-time office ends the day job and blocks new ones. Two new achievements, a gravestone card, and a Politician group in the developer console.
+- Simulated 150 lives each: weak and lazy never gets past school board; average rarely passes state level and never becomes president; strong and hard-working becomes president in about 3 of 4 lives that keep trying.
+
+**How it works (code):**
+- Web: new `web/src/politics.js` (`POL`, `POL_EV`, `polAction`, `polYear`, `polResolve`, `politicsScreen`), added to `build.py` and the test and tool lists. Hooks in `engine.js`, `activities.js`, `work.js`, `ui.js`, `screens2.js`, `dev.js`, `extras.js`.
+- Swift: none.
+- New save fields `c.pol` and `c.polPay`; old saves need no migration.
+
+**Web ↔ Swift parity:** web only (Swift TODO in IPHONE_BACKLOG.md).
+
+**Tests:** new `web/test/politician.js` (taps every row and popup, fit checks, rules, simulated careers): pass. achievements, art_filled, dev, musician, menus, popup_fit, fame, old_saves, news_cards, generations, director, judge, work, careers, fuzz: pass. Swift not compiled.
+
+**Files touched:** web/src/politics.js, engine.js, activities.js, work.js, ui.js, screens2.js, dev.js, extras.js; web/build.py; web/test/*, web/tools/* (source lists); web/dist; CLAUDE.md; IPHONE_BACKLOG.md; CHANGELOG.md.
+
+**Not done / follow-ups:** waiting for Nic's OK before it goes live.
 
 ### Added (Musician special career, on branch claude/project-thread-66dc38, waiting for Nic's OK) – 2026-12-31, Claude
 **What the owner asked for:** "implement all the rest of the special careers that BitLife has ... in depth", one at a time, musician first.

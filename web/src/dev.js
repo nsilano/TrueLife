@@ -59,6 +59,11 @@ function devMus(k){const c=C();if(c.age<10||c.prison)return R("Music shortcuts n
  if(S.pending)return R("Answer the event that's waiting first.",false);
  if(k==="event"){const L=MUS_EV.filter(e=>e.need(m));if(!L.length)return R("No music event fits yet. Make me a star first.",false);musQueue(m,pick(L));return R("A music event is waiting.")}
  queueP({kind:"musp",ctx:{id:"award",cat:"Album of the Year",t:"Dev Songs",crit:88,tier:3},cat:"Golden Needle Awards",title:"You're nominated",tone:"friend",text:"\"Dev Songs\" put you up for Album of the Year.",choices:opts("Go to the ceremony","Stay home")});return R("A nomination is waiting.")}
+function devPol(k){const c=C();if(c.age<18||c.prison)return R("Politics shortcuts need an adult who is free.",false);const p=polNew();
+ if(k==="dirty"){p.dirty+=5;return R("There's now something to find.")}
+ if(k==="polls"){if(!p.run)return R("Launch a campaign first.",false);p.run.boost+=80;polPoll();return R("The polls love you.")}
+ if(k==="event"){if(p.office==null)return R("Take an office first.",false);if(S.pending)return R("Answer the event that's waiting first.",false);polQueue(pick(POL_EV.filter(e=>e.min<=p.office&&(!e.need||e.need(p)))));return R("Something needs your decision.")}
+ const i=+k;p.run=null;p.promise=["econ","services"];polTake(i);p.appr=60;return R("You're now "+polName(i)+".")}
 function devActorSkill(){const c=C();const a=c.actor??={skill:0,renown:0,credits:[],agent:null};a.skill=100;return R("Acting skill set to 100/100.")}
 function devFameEvent(){const c=C();if(S.pending)return R("Answer the event that's waiting first.",false);if(fame()<30)return R("You need to be at least locally known (30). Set fame first.",false);
  const pool=EVENTS.filter(e=>e.requires&&e.requires.minFame!=null&&e.choices&&C().age>=e.minAge&&C().age<=e.maxAge&&meets(e.requires)&&[...tokensOf(e)].every(canBind));if(!pool.length)return R("No fame events fit right now.",false);present(pick(pool));return R("A fame event is waiting.")}

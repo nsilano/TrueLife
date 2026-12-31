@@ -49,3 +49,4 @@ Swift is level with web `414c60b` (batches 1 to 6).
 - Bought businesses keep a 5x earnings multiple that fades into the normal valuation over 3 years (`bizValuation`, `deal`).
 - Company clients count the best live model at their skill (`aiYearExtra`).
 - Musician special career (branch claude/project-thread-66dc38, not live until Nic OKs it, 2026-12-31): all of web/src/music.js, plus its hooks (year tick, prompts, fame, taxes, arrest, gravestone, achievements, dev console).
+- Politician special career (branch claude/project-thread-66dc38, not live until Nic OKs it, 2026-12-31): all of web/src/politics.js, plus its hooks (year tick, prompts, occupation, taxes, arrest, gravestone, achievements, dev console). It replaces the sp_politician job row. Nothing in Swift.

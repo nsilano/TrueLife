@@ -516,6 +516,8 @@ const ACH=[
  ["record","fame","b","Liner Notes","Release your first song or album.","microphone",f=>!!f.c.mus?.releases.length,0,{need:()=>typeof MUS!=="undefined"}],
  ["platinum","fame","s","Shiny Disc","Release a record that goes platinum.","award_trophy",f=>!!f.c.mus?.releases.some(r=>r.units>=1e6),0,{need:()=>typeof MUS!=="undefined"}],
  ["musichall","fame","g","Encore Forever","Be inducted into the Music Hall of Fame.","star",f=>!!f.c.mus?.hall,0,{need:()=>typeof MUS!=="undefined"}],
+ ["elected","work","b","On the Ballot","Win an election.","club_council",f=>f.c.pol?.won>0,0,{need:()=>typeof POL!=="undefined"}],
+ ["topoffice","work","g","Head of State","Lead the whole country.","crown",f=>f.c.pol?.office===6,0,{need:()=>typeof POL!=="undefined"}],
  ["robe","work","s","All Rise","Become a judge.","job_judge",f=>!!f.c.job?.bench,0,{need:()=>typeof JUD!=="undefined"}],
  ["docket","work","b","Next Case, Please","Decide 25 cases or hearings as a judge.","clipboard",f=>{const n=f.c.jud?.n;return n?n.G+n.L+n.N+n.P+n.X+n.h:0},25,{need:()=>typeof JUD!=="undefined"}],
  ["sound","work","g","Fair and Square","Have 90% sound rulings after at least 100 of them.","scales",f=>{const n=f.c.jud?.n;return !!n&&n.all>=100&&n.sound/n.all>=.9},0,{need:()=>typeof JUD!=="undefined"}],
