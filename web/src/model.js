@@ -22,7 +22,7 @@ const modlD=()=>C().modl;
 const modlActive=()=>!!C().modl&&!C().modl.quit;
 const modlStanding=m=>m.rep<20?"New face":m.rep<40?"Working model":m.rep<60?"Runway regular":m.rep<80?"Cover model":"Supermodel";
 /** What a camera sees: looks first, then shape, ease and the book. */
-function modlGrade(){const c=C(),m=modlD();return Math.round(c.st.looks*.56+c.fit*.16+c.st.charm*.12+m.poise*.16)}
+function modlGrade(){const c=C(),m=modlD();return Math.round(c.looks*.56+c.fit*.16+c.st.charm*.12+m.poise*.16)}
 function modlStop(){const c=C();return c.age<16?"Agencies sign models from 16.":c.prison?"No castings in here.":c.fugitive?"A famous face is a bad idea right now.":""}
 function modlNew(){const c=C();return c.modl={agency:0,rep:clamp(Math.round(2+fame()*.3)),book:5,poise:clamp(Math.round(10+c.st.charm*.25+ri(0,12))),fans:clamp(Math.round(2+fame()*.5)),net:5,jobs:0,covers:0,campaigns:0,awards:0,earned:0,strain:0,offers:[],quit:false,start:c.age,line:0,lastEv:"",top:0}}
 const modlEarn=n=>{n=Math.round(n);if(!n)return;const c=C();c.money+=n;if(n>0){c.modlPay=(c.modlPay||0)+n;if(c.modl)c.modl.earned+=n}};

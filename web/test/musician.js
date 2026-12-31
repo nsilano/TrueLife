@@ -41,7 +41,7 @@ ok("you can't tour without releases or as a child",await ev(`(()=>{fresh({age:12
 ok("advance is paid back before royalties",await ev(`(()=>{fresh();const m=musNew("pop","singer");musSign(m,{name:"X",tier:"major",adv:1e6,rate:.2,years:5,albums:3});const a=musRoyalty(m,1e6,{name:"X",rate:.2});return m.label.owed===8e5&&a===120000})()`),await ev(`musD().label.owed`));
 ok("the sp_singer job turns into the career",await ev(`(()=>{const c=fresh();c.job={id:"sp_singer",level:2,titles:["a","b","c","d","e"],salary:1,since:20};const m=musNew("pop","singer");return !c.job&&m.pop===38})()`));
 // ---- Simulated lives: a hopeless one, a steady one and a great one. ----
-const run=(talent,effort,n)=>ev(`(()=>{const out=[];for(let k=0;k<${n};k++){const c=fresh({age:15,money:2000});c.skills.music=${talent};c.st.charm=c.st.looks=c.st.smarts=${talent>=70?85:talent>=40?60:35};const m=musNew("pop","singer");let best=0,tours=0,signed=0;
+const run=(talent,effort,n)=>ev(`(()=>{const out=[];for(let k=0;k<${n};k++){const c=fresh({age:15,money:2000});c.skills.music=${talent};c.looks=c.st.charm=c.st.smarts=${talent>=70?85:talent>=40?60:35};const m=musNew("pop","singer");let best=0,tours=0,signed=0;
  while(c.age<60&&c.alive){c.yr=newYear();S.pending=null;S.pq=[];
   for(let i=0;i<${effort};i++)musAction("p|"+(i%2?"write":c.money>5000?"lesson":"solo"));for(let i=0;i<${effort};i++){musAction("writeDo",{mt:ri(0,6)})}
   if(c.age<23)for(let i=0;i<3;i++)musAction("gigDo|"+(m.craft>=25?3:m.craft>=10?2:0));

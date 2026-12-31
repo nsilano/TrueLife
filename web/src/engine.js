@@ -502,7 +502,7 @@ function tell(g,t,o={}){write(t,o.d);if(NEWS)NEWS.push({g,t,p:50,...o})}
 function newsCard(L){const top=L[0],works=L.filter(n=>n.film),many=works.length>1,words=L.map(n=>n.b??n.t).filter(Boolean);
  // A business year with good and bad in it says both in the title; good news never hides the bad.
  const good=L.find(n=>n.tone==="yes"),bad=L.find(n=>n.tone==="no"&&!n.minor),mix=top.g==="biz"&&good&&bad;
- return{kicker:top.k||NEWS_CAT[top.g],icon:top.ic||NEWS_ICON[top.g],title:mix?good.h+", but "+(bad.s||bad.h.charAt(0).toLowerCase()+bad.h.slice(1)):top.h,tone:mix?"":top.tone||"",body:[...words,...new Set(L.map(n=>n.foot).filter(Boolean))].join("\n\n"),
+ return{kicker:top.k||NEWS_CAT[top.g],icon:top.ic||NEWS_ICON[top.g],title:mix&&good.h&&(bad.s||bad.h)?good.h+", but "+(bad.s||bad.h.charAt(0).toLowerCase()+bad.h.slice(1)):top.h||L.find(n=>n.h)?.h||top.k||NEWS_CAT[top.g],tone:mix?"":top.tone||"",body:[...words,...new Set(L.map(n=>n.foot).filter(Boolean))].join("\n\n"),
   rows:L.flatMap(n=>n.film&&many?[[n.film,n.sum]]:n.row?[n.row]:n.rows||[]),meters:many?null:L.find(n=>n.meters)?.meters,folks:L.flatMap(n=>n.who||[]).filter(p=>p.rel!=="pet").slice(0,4)}}
 /** One card per topic. Two at most, one if there are already two prompts this year; if several topics are left over they share a card. */
 function newsCards(prompts){const all=NEWS||[],c=C();NEWS=null;if(!all.length||!c.alive)return;

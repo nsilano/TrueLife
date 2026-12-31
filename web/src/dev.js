@@ -71,7 +71,7 @@ function devAst(k){const c=C();if(c.age<26||c.prison)return R("Space shortcuts n
 function devModl(k){const c=C();if(c.age<16||c.prison)return R("Modeling shortcuts need someone 16 or older who is free.",false);
  if(!c.modl)modlNew();c.modl.quit=false;
  if(k==="event"){if(S.pending)return R("Answer the event that's waiting first.",false);modlQueue(pick(MODL_EV.filter(e=>!e.adult||c.age>=18)));return R("Something needs your decision.")}
- Object.assign(c.modl,{agency:3,rep:85,book:85,poise:85,fans:75});c.st.looks=Math.max(c.st.looks,90);modlOffers();return R("The cameras love you.")}
+ Object.assign(c.modl,{agency:3,rep:85,book:85,poise:85,fans:75});c.looks=Math.max(c.looks,90);modlOffers();return R("The cameras love you.")}
 function devPrd(k){const c=C();if(c.age<16||c.prison)return R("Producing shortcuts need someone 16 or older who is free.",false);
  if(k==="money"){c.money+=px(1e6);return R("The studio fund is full.")}
  if(!c.prod)prdNew("pop");c.prod.quit=false;

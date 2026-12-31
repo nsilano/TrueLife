@@ -75,7 +75,7 @@ function musSongQ(m,theme){const c=C(),mood=c.st.mood;let b=0;
  return clamp(Math.round(m.write*.55+m.craft*.2+m.gift*.08+c.st.smarts*.07+mood*.05+b+ri(-14,13)))}
 function musTitleFor(m,theme){const used=new Set([...m.songs.map(s=>s.t),...m.releases.map(r=>r.t)]),L=MUS.theme[theme][1].filter(t=>!used.has(t));if(L.length)return pick(L);let t=pick(MUS.theme[theme][1]),n=2;while(used.has(t+" (Part "+n+")"))n++;return t+" (Part "+n+")"}
 const musBandQ=m=>m.band?((m.band.mem.reduce((t,x)=>t+x.skill,0)/m.band.mem.length)-50)*.12+(m.band.chem-60)*.1:0;
-function musLuck(m,q,promo){const c=C();return q*.72+m.pop*.18+promo*.7+(m.gift-60)*.12+(ch(.03)?18:0)-Math.max(0,c.age-32)*(.4+musG(m)[3]*.15)+(c.st.looks-50)*.05+(c.st.charm-50)*.04+musBandQ(m)*.5+(m.label?{indie:1,mid:3,major:6}[m.label.tier]||2:0)+ri(-22,16)}
+function musLuck(m,q,promo){const c=C();return q*.72+m.pop*.18+promo*.7+(m.gift-60)*.12+(ch(.03)?18:0)-Math.max(0,c.age-32)*(.4+musG(m)[3]*.15)+(c.looks-50)*.05+(c.st.charm-50)*.04+musBandQ(m)*.5+(m.label?{indie:1,mid:3,major:6}[m.label.tier]||2:0)+ri(-22,16)}
 const musTier=s=>s<50?0:s<68?1:s<84?2:s<97?3:4;
 function musCert(units){return units>=1e7?"Diamond":units>=2e6?Math.floor(units/1e6)+"× Platinum":units>=1e6?"Platinum":units>=5e5?"Gold":""}
 /** Releases one song or one album and settles what it earns. */
@@ -192,7 +192,7 @@ function musAction(cmd,v){v=v||{};return act(0,()=>{
  if(op==="comeback"){if(!musCanComeback(m))return musNo("There's nothing to come back from.");return musAsk("Announce a Comeback","You've been quiet a long time. A big announcement could bring the old crowd back, or show that they moved on.",[["Chance they care",musComebackOdds(m)+"%"],["Costs",money(px(25000))]],[["Announce it","comebackDo"],["Not yet","cancel"]])}
  if(op==="comebackDo"){const cost=px(25000);if(!musCanComeback(m))return musNo("Not now.");if(c.money<cost)return musNo("You need "+money(cost)+".");c.money-=cost;m.came=c.age;m.quit=false;if(ch(musComebackOdds(m)/100)){m.pop=Math.max(m.pop,m.peak*.65);publicFameChange(6);add("mood",12);musSync(m);return musDone("They remember","Tickets for your comeback sold out in minutes.","yes",{meters:[["Popularity",m.pop]]})}add("mood",-12);return musDone("Quiet","The announcement got eleven likes. One was your aunt.","no")}
  return musNo("Nothing to do.")})}
-const musDemoOdds=m=>{const c=C();return Math.round(Math.max(3,Math.min(92,(musSongAvg(m)||m.releases[0]?.q||30)-60+m.pop*.8+(c.st.looks-50)*.15+(c.st.charm-50)*.2+(m.craft-40)*.25)))};
+const musDemoOdds=m=>{const c=C();return Math.round(Math.max(3,Math.min(92,(musSongAvg(m)||m.releases[0]?.q||30)-60+m.pop*.8+(c.looks-50)*.15+(c.st.charm-50)*.2+(m.craft-40)*.25)))};
 const musJoinOdds=(m,o)=>{const c=C();return Math.round(Math.max(5,Math.min(95,55+((m.craft*.6+m.perf*.4)-o.need)*1.3+(c.st.charm-50)*.3)))};
 const musCanComeback=m=>m.peak>=40&&m.pop<m.peak*.6&&m.came!==C().age&&!m.releases.some(r=>r.age>C().age-4)&&C().age-m.start>=6;
 const musComebackOdds=m=>Math.round(Math.max(10,Math.min(90,m.resp*.6+m.peak*.3)));

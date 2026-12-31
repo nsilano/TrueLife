@@ -78,7 +78,7 @@ function athRetire(banned){const c=C(),a=c.ath;if(!a||a.stage!=="pro")return;a.s
  a.hofScore=(a.titles*(ATH.sport[a.sport].ind?0:14))+a.majors*22+a.mvps*24+a.allstar*5+Math.min(20,a.years*1.5)}
 // ---- The season ----
 function athSeason(){const c=C(),a=c.ath,s=ATH.sport[a.sport];
- const out=a.hurt>=2;const play=a.ovr+a.form*.4+(c.fit-60)*.15+(c.st.health-60)*.08-(a.hurt?8:0)-Math.max(0,c.st.stress-60)*.15+ri(-9,9);
+ const out=a.hurt>=2;const play=a.ovr+a.form*.4+(c.fit-60)*.15+(c.st.health-60)*.08-(a.hurt?8:0)-Math.max(0,c.stress-60)*.15+ri(-9,9);
  a.years++;let line="",extra=[];
  if(out){line="You missed the season hurt."}
  else if(s.ind){const before=a.rank;const target=Math.max(1,Math.round(Math.pow(Math.max(0,99-play),1.75)*.8)+1);a.rank=Math.max(1,Math.round(before*.35+target*.65));

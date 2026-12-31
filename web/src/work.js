@@ -2753,7 +2753,7 @@ function bizYear(){if(C().biz)C().biz.crew??=bizCrew(C().biz);
  if(b.hired){const r=b.reports;b.board=clamp((b.board??60)+(net<0?-15:r[1]&&r[0].net<r[1].net*.9?-4:5)+(b.perf>=65?4:b.perf<35?-8:0))}
  bizQuarters(b);if(b.qr?.age===report.age)report.quarters=clone(b.qr);if(b.pub)bizPublicYear(b,net);
  Object.assign(report,{capital:b.capital,loan:b.loan||0,value:bizValue(b),ownerShare:bizOwn(b),morale:bizMorale(b),condition:bizUp(b),metrics:clone(play?.bars?.(b)||{}),...(b.pub?{sharePrice:b.pub.price,shareChange:b.pub.change}:{})});
- const now=bizMarket().d[b.ind];if(Math.abs(now-was)>=10)tell("biz","Demand for "+bizInd(b.ind).name.toLowerCase()+" is "+(now>was?"up":"down")+" to "+now+"/100."+(play?"":" Check your production plan."),{b:"",rep:1,row:["Demand",(now>was?"Up":"Down")+" to "+now+"/100"]});
+ const now=bizMarket().d[b.ind];if(Math.abs(now-was)>=10)tell("biz","Demand for "+bizInd(b.ind).name.toLowerCase()+" is "+(now>was?"up":"down")+" to "+now+"/100."+(play?"":" Check your production plan."),{h:"Demand is "+(now>was?"up":"down"),b:"",rep:1,row:["Demand",(now>was?"Up":"Down")+" to "+now+"/100"]});
  if(b.capital<0)coSellForDebt(b);
  if(b.capital<0){if(b.warned&&(bizSunk(b)||b.owed>0&&-b.capital>=b.owed))return bizCollapse(b);b.warned=true;b.owed=0;return bizBank(b)}
  b.warned=false;b.owed=0;
