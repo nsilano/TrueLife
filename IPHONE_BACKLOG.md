@@ -55,3 +55,4 @@ Swift is level with web `414c60b` (batches 1 to 6).
 - Model special career (branch claude/project-thread-66dc38, not live until Nic OKs it, 2026-12-31): all of web/src/model.js plus its hooks. It replaces the sp_model job row. Nothing in Swift.
 - Astronaut special career (branch claude/project-thread-66dc38, not live until Nic OKs it, 2026-12-31): all of web/src/astro.js plus its hooks. It replaces the sp_astronaut job row. Nothing in Swift.
 - Street Hustler special career (branch claude/project-thread-66dc38, not live until Nic OKs it, 2026-12-31): all of web/src/street.js plus its hooks. Nothing in Swift.
+- Dealer special career (branch claude/project-thread-66dc38, not live until Nic OKs it, 2026-12-31): all of web/src/dealer.js plus its hooks. Nothing in Swift.

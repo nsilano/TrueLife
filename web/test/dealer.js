@@ -1,0 +1,30 @@
+// The dealer career: every row and popup is tapped, popups fit 375x667, then the rules and many simulated lives.
+const {chromium}=require("playwright"),fs=require("fs");
+(async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:375,height:667},deviceScaleFactor:+process.env.SCALE||1}),errs=[];p.on("pageerror",e=>errs.push(e.message));p.setDefaultTimeout(4000);
+const dir=process.env.SHOT_DIR||"/tmp",h=fs.readFileSync(__dirname+"/../dist/index.html","utf8").replace(/const (ri=[^\n]*?)?ch=/,m=>m.replace("const","let")),i=h.lastIndexOf("}"),pa=dir+"/dealer.html";fs.writeFileSync(pa,h.slice(0,i)+";window.T={ev:x=>eval(x)};"+h.slice(i));
+await p.goto("file://"+pa);await p.click('[data-a="born"]');await p.waitForTimeout(300);
+let f=0;const ok=(n,v,x)=>{const good=v===true;console.log((good?"PASS ":"FAIL ")+n+(good?"":" "+JSON.stringify(x??v)));if(!good)f++},ev=x=>p.evaluate(x=>T.ev(x),x);
+const shot=async n=>{await p.waitForTimeout(700);await p.screenshot({path:dir+"/"+n+".png"})};
+const fits=async n=>{await p.waitForTimeout(450);const m=await p.evaluate(()=>{const m=document.getElementById("mdl"),r=m.getBoundingClientRect();return document.getElementById("modal")?.hidden?[-1]:[m.scrollHeight,m.clientHeight,Math.round(r.bottom),Math.round(r.top)]});ok(n+" fits 375x667",m[0]>0&&m[0]<=m[1]+1&&m[2]<=668&&m[3]>=-1,m)};
+const tap=async x=>{await p.click(`#pgbody [data-x="${x}"]`);await p.waitForTimeout(90)},press=async x=>{await p.click(`#mdl [data-x="${x}"]`);await p.waitForTimeout(140)},okay=async()=>{await p.click('#mdl [data-a="okmodal"]');await p.waitForTimeout(90)};
+await ev(`window.fresh=(o={})=>{const c=C();Object.assign(c,{dlrPay:0,first:"Jordan",last:"Vale",g:"male",country:"United States",city:"Chicago",age:22,alive:true,prison:null,fugitive:false,retired:false,biz:null,job:null,pol:null,mus:null,ath:null,prod:null,modl:null,astro:null,hust:null,dlr:null,record:0,money:5000,stress:20,karma:55,fit:65},o);c.st={health:85,mood:70,smarts:60,looks:55,charm:65};c.yr=newYear();S.pending=null;S.pq=[];S.case=null;return c};
+window.show=(s=[{id:"work"},{id:"dealer"}])=>{ui.modal=null;ui.mq=[];ui.buy=null;S.pending=null;S.pq=[];S.case=null;ui.stack=s;renderMain()};0`);
+await ev(`fresh();show([{id:"work"}])`);await tap("special");await tap("dealer");await shot("00_start");await tap("start");await fits("warning");await shot("01_warning");await press("begin");await fits("in");await okay();await shot("02_market");
+await tap("good|0");await fits("price");await shot("03_price");await ev(`window.o=ch;ch=()=>false`);await press("buy|0");await fits("bought");await okay();await tap("area|2");await fits("moved");await okay();await tap("good|0");await press("sell|0");await fits("sold");await shot("04_sold");await okay();await ev(`ch=window.o`);
+await tap("low");await fits("low");await okay();await ev(`C().money=2e5;show()`);await tap("hire|look");await fits("hire");await okay();await tap("quit");await fits("quit");await press("cancel");
+await tap("good|0");await ev(`ch=()=>true`);await press("buy|0");await p.waitForTimeout(200);await fits("raid");await shot("05_raid");await ev(`ch=window.o`);ok("a raid takes the stash and opens a case",await ev(`C().dlr.busts===1&&dlrHeld(C().dlr)===0&&(!!S.case||C().record>0)`));
+await ev(`fresh();dlrNew().moved=100;show()`);
+for(const e of await ev(`DLR_EV.map(e=>e.id)`)){await ev(`(()=>{show();dlrQueue(DLR_EV.find(x=>x.id==="${e}"));renderMain()})()`);await fits("event "+e);if(e==="kid")await shot("06_event");}
+ok("every answer works both ways",await ev(`(()=>{for(const e of DLR_EV)for(let i=0;i<e.c.length;i++)for(const v of [true,false]){const c=fresh();const d=dlrNew();const o=ch;ch=n=>n>=1||v;try{S.verdict=null;dlrResolve({ctx:{id:"ev",ev:e.id}},i);if(!S.verdict)return e.id+i}finally{ch=o}if(![c.money,d.heat,d.respect].every(Number.isFinite)||c.money<0)return e.id+" nan"}return true})()`));
+ok("nobody under 18",await ev(`(()=>{fresh({age:17});return !dlrAction("begin").ok&&!C().dlr})()`));
+const run=(care,n)=>ev(`(()=>{const L=[];for(let k=0;k<${n};k++){const c=fresh({age:19,money:2000});dlrAction("begin");const d=c.dlr;let jail=0,held={};
+ while(c.age<45){c.yr=newYear();c.st={health:85,mood:70,smarts:60,looks:55,charm:65};S.case=null;c.prison=null;if(!dlrActive()){if(c.money<px(400))c.money=px(400);dlrAction("begin")}
+  if(${care}>1){for(const x of ["look","run","law"])if(c.money>px(DLR.crew[x][1])*3&&!d.crew[x])dlrAction("hire|"+x);if(d.heat>${care}===3?25:45)dlrAction("low")}
+  for(let t=0;t<12&&dlrActive();t++){const rank=dlrRank(d);let best=null;for(let a=0;a<4;a++)for(let i=0;i<=Math.min(3,rank);i++){if(d.stash[i]&&d.prices[a][i]>px(DLR.goods[i][1])*1.05){const v=d.stash[i]*d.prices[a][i];if(!best||v>best.v)best={a,i,v,op:"sell"}}}
+   if(!best)for(let a=0;a<4;a++)for(let i=0;i<=Math.min(3,rank);i++){const r=d.prices[a][i]/px(DLR.goods[i][1]);if(r<.8&&dlrRoom(d)-dlrHeld(d)>0&&c.money>=d.prices[a][i]){const v=(1-r)*px(DLR.goods[i][1])*Math.min(dlrRoom(d)-dlrHeld(d),Math.floor(c.money/d.prices[a][i]));if(!best||v>best.v)best={a,i,v,op:"buy"}}}
+   if(!best)break;if(d.area!==best.a)dlrAction("area|"+best.a);if(d.heat>(${care}===3?30:${care}===2?55:101))break;dlrAction(best.op+"|"+best.i);if(S.case){S.case=null;jail++;break}}
+  c.age++;c.yr=newYear();S.pending=null;S.pq=[];const b=d.busts;dlrYear();if(d.busts>b){jail++;S.case=null}while(S.pending){const q=S.pending;S.pending=(S.pq||[]).shift()||null;if(q.kind==="dlrp")dlrResolve(q,q.ctx.ev==="out"?1:0)}}
+ L.push({r:dlrRank(d),busts:d.busts,m:d.moved})}
+ const med=k=>L.map(o=>o[k]).sort((a,b)=>a-b)[Math.floor(L.length/2)];return{medRank:med("r"),kingpins:L.filter(o=>o.r===4).length,medRaids:med("busts"),neverRaided:L.filter(o=>!o.busts).length,moved:med("m")}})()`);
+for(const[n,k]of[["reckless",1],["sensible",2],["very careful",3]])console.log("SIM",n,JSON.stringify(await run(k,120)));
+ok("no page errors",errs.length===0,errs);console.log(f?f+" FAILED":"ALL PASS");await b.close()})().catch(e=>{console.log("FAIL crashed",e.message.slice(0,600));process.exit(1)});

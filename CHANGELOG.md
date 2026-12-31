@@ -33,6 +33,7 @@ _Last updated: 2026-12-30 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - **iPhone is ON HOLD** (owner, 2026-12-28). Do not port until the owner asks. The waiting list is in `IPHONE_BACKLOG.md`; keep adding to it.
 
 ### In progress / half-done
+- Dealer special career: built and tested on branch `claude/project-thread-66dc38`, stacked on the other special careers. Nic wants everything fully tested before any of it goes live.
 - Street Hustler special career: built and tested on branch `claude/project-thread-66dc38`, stacked on the other special careers, waiting for the owner's OK.
 - Astronaut special career: built and tested on branch `claude/project-thread-66dc38`, stacked on the other special careers, waiting for the owner's OK.
 - Model special career: built and tested on branch `claude/project-thread-66dc38`, stacked on the other special careers, waiting for the owner's OK.
@@ -77,6 +78,27 @@ Older open items: riot mini-game; replace placeholder car, plane and app names b
 - Sliders for amounts, never jumping to huge numbers; no cap on opening locations. Player names their own companies, models and plans. The company page shows products and one "new" row.
 - Pay, prices and money should be based on real life; look them up.
 - One dismiss button per popup. Children appear only in Relationships. Other games' screenshots are layout references only; all text and art original.
+
+### Added (Dealer special career, on branch claude/project-thread-66dc38, waiting for Nic's OK) – 2026-12-31, Claude
+**What the owner asked for:** "implement all the rest of the special careers that BitLife has... please make it in depth". Eighth one.
+
+**What changed for the player:**
+- Occupation → Special Careers → Dealer (age 18+ only). A trading game with four made-up goods across four parts of town.
+- Buy low and sell high; heat and raids that open a real court case; five street ranks; lookout, runners and a lawyer; laying low; getting out; 6 kinds of events. Two achievements, gravestone card, developer console group.
+- Simulated 120 lives each, 26 years: everyone trading a lot gets raided, typically 3 or 4 times; Kingpin is reached by 3 (reckless) to 13 (careful) of 120.
+
+**How it works (code):**
+- Web: new `web/src/dealer.js` (`DLR`, `DLR_EV`, `dlrAction`, `dlrYear`, `dlrResolve`, `dealerScreen`), in `build.py` and the test lists. Hooks in `engine.js`, `work.js`, `ui.js`, `screens2.js`, `dev.js`, `extras.js`.
+- Swift: none.
+- New save fields `c.dlr`, `c.dlrPay`; old saves need no migration.
+
+**Web ↔ Swift parity:** web only (Swift TODO in IPHONE_BACKLOG.md).
+
+**Tests:** new `web/test/dealer.js`: pass. All other career tests and achievements, art_filled, dev, menus, popup_fit, fame, old_saves, news_cards, generations, director, judge, work, careers, fuzz, military: pass. Swift not compiled.
+
+**Files touched:** web/src/dealer.js, engine.js, work.js, ui.js, screens2.js, dev.js, extras.js; web/build.py; web/test/*, web/tools/export_world.js; web/dist; CLAUDE.md; IPHONE_BACKLOG.md; CHANGELOG.md.
+
+**Not done / follow-ups:** waiting for testing and Nic's OK before it goes live.
 
 ### Added (Street Hustler special career, on branch claude/project-thread-66dc38, waiting for Nic's OK) – 2026-12-31, Claude
 **What the owner asked for:** "implement all the rest of the special careers that BitLife has... please make it in depth". Seventh one.

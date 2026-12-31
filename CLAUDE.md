@@ -49,6 +49,7 @@ Web files are in `web/src/`, Swift files in `TrueLife/Core/`.
 | Model | `model.js` (`MODL`, `modl...`) | not ported |
 | Astronaut | `astro.js` (`AST`, `ast...`) | not ported |
 | Street hustler | `street.js` (`HUS`, `hus...`) | not ported |
+| Dealer | `dealer.js` (`DLR`, `dlr...`) | not ported |
 | Business and CEO, shared parts | `work.js` (`biz...`) | `Business`, `BusinessDepth`, `BizSites`, `CareerLife` |
 | Businesses with their own way to play | `work.js` (`BIZ_PLAY`, `WAY`, `MAKE`, `CINE`, `MOTOR`, `KITCH`, `TAL`, `STREAM`) | `BizPlay`, `BizWay`, `Way*`, `Cinema`, `CarMaker`, `Kitchen`, `Talent`, `Streaming*` |
 | Loans, investments | `loans.js` | `Loans`, `Invest`, `InvestMenu` |
