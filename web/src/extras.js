@@ -517,6 +517,8 @@ const ACH=[
  ["record","fame","b","Liner Notes","Release your first song or album.","microphone",f=>!!f.c.mus?.releases.length,0,{need:()=>typeof MUS!=="undefined"}],
  ["platinum","fame","s","Shiny Disc","Release a record that goes platinum.","award_trophy",f=>!!f.c.mus?.releases.some(r=>r.units>=1e6),0,{need:()=>typeof MUS!=="undefined"}],
  ["musichall","fame","g","Encore Forever","Be inducted into the Music Hall of Fame.","star",f=>!!f.c.mus?.hall,0,{need:()=>typeof MUS!=="undefined"}],
+ ["curb","work","b","On the Curb","Earn your first street money.","head_down",f=>f.c.hust?.earned>0,0,{need:()=>typeof HUS!=="undefined"}],
+ ["streetking","work","g","Street Legend","Reach the top of the street.","party_popper",f=>f.c.hust?.cred>=85,0,{need:()=>typeof HUS!=="undefined"}],
  ["booked","work","b","Signed and Booked","Book your first modeling job.","camera",f=>f.c.modl?.jobs>0,0,{need:()=>typeof MODL!=="undefined"}],
  ["covergirl","work","g","Cover Story","Land a magazine cover.","red_carpet",f=>f.c.modl?.covers>0,0,{need:()=>typeof MODL!=="undefined"}],
  ["producer","work","b","Behind the Glass","Produce a hit record.","headset",f=>f.c.prod?.hits>0,0,{need:()=>typeof PRD!=="undefined"}],

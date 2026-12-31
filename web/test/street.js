@@ -1,0 +1,29 @@
+// The street hustler career: every row and popup is tapped, popups fit 375x667, then the rules and many simulated lives.
+const {chromium}=require("playwright"),fs=require("fs");
+(async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:375,height:667},deviceScaleFactor:+process.env.SCALE||1}),errs=[];p.on("pageerror",e=>errs.push(e.message));p.setDefaultTimeout(4000);
+const dir=process.env.SHOT_DIR||"/tmp",h=fs.readFileSync(__dirname+"/../dist/index.html","utf8").replace(/const (ri=[^\n]*?)?ch=/,m=>m.replace("const","let")),i=h.lastIndexOf("}"),pa=dir+"/street.html";fs.writeFileSync(pa,h.slice(0,i)+";window.T={ev:x=>eval(x)};"+h.slice(i));
+await p.goto("file://"+pa);await p.click('[data-a="born"]');await p.waitForTimeout(300);
+let f=0;const ok=(n,v,x)=>{const good=v===true;console.log((good?"PASS ":"FAIL ")+n+(good?"":" "+JSON.stringify(x??v)));if(!good)f++},ev=x=>p.evaluate(x=>T.ev(x),x);
+const shot=async n=>{await p.waitForTimeout(700);await p.screenshot({path:dir+"/"+n+".png"})};
+const fits=async n=>{await p.waitForTimeout(450);const m=await p.evaluate(()=>{const m=document.getElementById("mdl"),r=m.getBoundingClientRect();return document.getElementById("modal")?.hidden?[-1]:[m.scrollHeight,m.clientHeight,Math.round(r.bottom),Math.round(r.top)]});ok(n+" fits 375x667",m[0]>0&&m[0]<=m[1]+1&&m[2]<=668&&m[3]>=-1,m)};
+const tap=async x=>{await p.click(`#pgbody [data-x="${x}"]`);await p.waitForTimeout(90)},press=async x=>{await p.click(`#mdl [data-x="${x}"]`);await p.waitForTimeout(140)},okay=async()=>{await p.click('#mdl [data-a="okmodal"]');await p.waitForTimeout(90)};
+await ev(`window.fresh=(o={})=>{const c=C();Object.assign(c,{husPay:0,first:"Jordan",last:"Vale",g:"male",country:"United States",city:"Chicago",age:22,alive:true,prison:null,fugitive:false,retired:false,biz:null,job:null,pol:null,mus:null,ath:null,prod:null,modl:null,astro:null,hust:null,record:0,money:5000,stress:20,karma:55,fit:65},o);c.st={health:85,mood:70,smarts:60,looks:55,charm:65};c.yr=newYear();S.pending=null;S.pq=[];S.case=null;return c};
+window.show=(s=[{id:"work"},{id:"street"}])=>{ui.modal=null;ui.mq=[];ui.buy=null;S.pending=null;S.pq=[];S.case=null;ui.stack=s;renderMain()};0`);
+await ev(`fresh();show([{id:"work"}])`);await tap("special");await tap("street");await shot("00_start");await tap("start");await fits("start");await okay();await shot("01_corner");
+await tap("work|cans");await fits("gig");await shot("02_gig");await ev(`window.o=ch;ch=()=>false`);await press("go|cans");await fits("earned");await shot("03_earned");await okay();await ev(`ch=window.o`);
+await tap("low");await fits("low");await okay();await tap("buy|amp");await fits("kit");await okay();await ev(`C().hust.cred=70;C().money=20000;show()`);await shot("04_board");await tap("spot|2");await fits("spot");await okay();await tap("book");await fits("book");await okay();
+await ev(`show()`);await tap("work|cards");await fits("cards");await ev(`ch=n=>true`);await press("go|cards");await p.waitForTimeout(200);await fits("caught");await shot("05_busted");await ev(`ch=window.o`);
+ok("getting caught opens a real case",await ev(`C().hust.busts===1&&(!!S.case||C().record>0)`));
+await ev(`fresh();C().hust=husNew();C().hust.cred=50;show()`);await tap("quit");await fits("quit");await press("cancel");
+for(const e of await ev(`HUS_EV.map(e=>e.id)`)){await ev(`(()=>{show();husQueue(HUS_EV.find(x=>x.id==="${e}"));renderMain()})()`);await fits("event "+e);if(e==="cop")await shot("06_event");}
+ok("every answer works both ways",await ev(`(()=>{for(const e of HUS_EV)for(let i=0;i<e.c.length;i++)for(const v of [true,false]){const c=fresh();const h=husNew();const o=ch;ch=n=>n>=1||v;try{S.verdict=null;husResolve({ctx:{id:"ev",ev:e.id}},i);if(!S.verdict)return e.id+i}finally{ch=o}if(![c.money,h.cred,h.heat].every(Number.isFinite)||c.money<0)return e.id+" nan"}return true})()`));
+ok("children only get honest work and no grown-up events",await ev(`(()=>{fresh({age:13});const h=husNew();h.cred=99;if(husAction("go|cards").ok||husAction("go|knock").ok)return false;for(let i=0;i<300;i++){S.pending=null;S.pq=[];h.days=1;h.lastEv="";husYear();if([S.pending,...(S.pq||[])].filter(Boolean).some(q=>HUS_EV.find(e=>e.id===q.ctx?.ev)?.adult))return false}return true})()`));
+const run=(crooked,effort,n)=>ev(`(()=>{const L=[];for(let k=0;k<${n};k++){const c=fresh({age:18,money:200});husAction("start");const h=c.hust;
+ while(c.age<50){c.yr=newYear();c.st={health:85,mood:70,smarts:60,looks:55,charm:65};c.prison=null;S.case=null;if(!husActive())husAction("start");
+  if(${effort}>1){if(h.heat>55)husAction("low");for(let i=3;i>h.spot;i--){if(h.cred>=HUS.spot[i][3]&&c.money>px(HUS.spot[i][1])*3){husAction("spot|"+i);break}}for(const k of ["amp","cart","look"])if(c.money>px(HUS.kit[k][1])*4&&!h.kit[k])husAction("buy|"+k)}
+  for(let j=0;j<${effort}*2;j++){const G=HUS.gig.filter(g=>(${crooked}||g[3])&&h.cred>=g[9]&&(!g[10]||h.kit[g[10]]));const g=G[G.length-1];husAction("go|"+g[0]);if(!husActive())break;S.case=null;c.prison=null}
+  c.money=Math.max(0,c.money-px(9000));c.age++;c.yr=newYear();S.pending=null;S.pq=[];S.case=null;husYear();while(S.pending){const q=S.pending;S.pending=(S.pq||[]).shift()||null;husResolve(q,0)}}
+ L.push({cred:h.cred,busts:h.busts,e:h.earned})}
+ const med=k=>L.map(o=>o[k]).sort((a,b)=>a-b)[Math.floor(L.length/2)];return{cred:med("cred"),busts:med("busts"),legends:L.filter(o=>o.cred>=85).length,earned:med("e"),perYear:Math.round(med("e")/32)}})()`);
+for(const[n,cr,e]of[["honest, little effort",false,1],["honest, works hard",false,3],["crooked, works hard",true,3]])console.log("SIM",n,JSON.stringify(await run(cr,e,150)));
+ok("no page errors",errs.length===0,errs);console.log(f?f+" FAILED":"ALL PASS");await b.close()})().catch(e=>{console.log("FAIL crashed",e.message.slice(0,600));process.exit(1)});

@@ -33,6 +33,7 @@ _Last updated: 2026-12-30 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - **iPhone is ON HOLD** (owner, 2026-12-28). Do not port until the owner asks. The waiting list is in `IPHONE_BACKLOG.md`; keep adding to it.
 
 ### In progress / half-done
+- Street Hustler special career: built and tested on branch `claude/project-thread-66dc38`, stacked on the other special careers, waiting for the owner's OK.
 - Astronaut special career: built and tested on branch `claude/project-thread-66dc38`, stacked on the other special careers, waiting for the owner's OK.
 - Model special career: built and tested on branch `claude/project-thread-66dc38`, stacked on the other special careers, waiting for the owner's OK.
 - Music Producer special career: built and tested on branch `claude/project-thread-66dc38`, stacked on the musician, politician and athlete commits, waiting for the owner's OK.
@@ -76,6 +77,28 @@ Older open items: riot mini-game; replace placeholder car, plane and app names b
 - Sliders for amounts, never jumping to huge numbers; no cap on opening locations. Player names their own companies, models and plans. The company page shows products and one "new" row.
 - Pay, prices and money should be based on real life; look them up.
 - One dismiss button per popup. Children appear only in Relationships. Other games' screenshots are layout references only; all text and art original.
+
+### Added (Street Hustler special career, on branch claude/project-thread-66dc38, waiting for Nic's OK) – 2026-12-31, Claude
+**What the owner asked for:** "implement all the rest of the special careers that BitLife has... please make it in depth". Seventh one.
+
+**What changed for the player:**
+- Occupation → Special Careers → Street Hustler (age 12+; cons from 18).
+- Honest work (cans, windshields, busking, thrift flipping, a food cart) and illegal work (knockoffs, ticket scalping, three-card table, the long con) that can land a real court case.
+- Street cred, skill, heat, four spots to claim, three pieces of kit, laying low, selling your story; 7 kinds of events; two achievements, gravestone card, developer console group.
+- Simulated 150 lives each, 32 years: honest with little effort about $1,300 a year; honest and hard-working about $15,000 a year; crooked and hard-working about $77,000 a year with about 19 busts. Street Legend is rare (4 or 5 of 150).
+
+**How it works (code):**
+- Web: new `web/src/street.js` (`HUS`, `HUS_EV`, `husAction`, `husYear`, `husResolve`, `streetScreen`), in `build.py` and the test lists. Hooks in `engine.js`, `work.js`, `ui.js`, `screens2.js`, `dev.js`, `extras.js`.
+- Swift: none.
+- New save fields `c.hust`, `c.husPay`; old saves need no migration.
+
+**Web ↔ Swift parity:** web only (Swift TODO in IPHONE_BACKLOG.md).
+
+**Tests:** new `web/test/street.js`: pass. All other career tests and achievements, art_filled, dev, menus, popup_fit, fame, old_saves, news_cards, generations, director, judge, work, careers, fuzz, military: pass. Swift not compiled.
+
+**Files touched:** web/src/street.js, engine.js, work.js, ui.js, screens2.js, dev.js, extras.js; web/build.py; web/test/*, web/tools/export_world.js; web/dist; CLAUDE.md; IPHONE_BACKLOG.md; CHANGELOG.md.
+
+**Not done / follow-ups:** waiting for Nic's OK before it goes live.
 
 ### Added (Astronaut special career, on branch claude/project-thread-66dc38, waiting for Nic's OK) – 2026-12-31, Claude
 **What the owner asked for:** "implement all the rest of the special careers that BitLife has... please make it in depth". Sixth one.
