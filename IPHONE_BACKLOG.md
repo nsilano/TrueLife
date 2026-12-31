@@ -52,3 +52,4 @@ Swift is level with web `414c60b` (batches 1 to 6).
 - Politician special career (branch claude/project-thread-66dc38, not live until Nic OKs it, 2026-12-31): all of web/src/politics.js, plus its hooks (year tick, prompts, occupation, taxes, arrest, gravestone, achievements, dev console). It replaces the sp_politician job row. Nothing in Swift.
 - Pro Athlete special career (branch claude/project-thread-66dc38, not live until Nic OKs it, 2026-12-31): all of web/src/sports.js plus its hooks. It replaces the basketball, soccer and tennis job rows. Nothing in Swift.
 - Music Producer special career (branch claude/project-thread-66dc38, not live until Nic OKs it, 2026-12-31): all of web/src/producer.js plus its hooks. Nothing in Swift.
+- Model special career (branch claude/project-thread-66dc38, not live until Nic OKs it, 2026-12-31): all of web/src/model.js plus its hooks. It replaces the sp_model job row. Nothing in Swift.

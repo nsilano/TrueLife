@@ -2,7 +2,7 @@
 const fs=require("fs"),path=require("path"),vm=require("vm");
 const W=path.join(__dirname,"..");
 const jobs=JSON.parse(fs.readFileSync(W+"/content/jobs.json"));
-const src=["data.js","art.js","art_fn.js","engine.js","actions.js","activities.js","meet.js","gigs.js","market.js","extras.js","work.js","music.js","politics.js","sports.js","producer.js","casino.js","loans.js","martial.js","races.js","dev.js"].map(f=>fs.readFileSync(W+"/src/"+f,"utf8")).join("\n");
+const src=["data.js","art.js","art_fn.js","engine.js","actions.js","activities.js","meet.js","gigs.js","market.js","extras.js","work.js","music.js","politics.js","sports.js","producer.js","model.js","casino.js","loans.js","martial.js","races.js","dev.js"].map(f=>fs.readFileSync(W+"/src/"+f,"utf8")).join("\n");
 const t=`
 const EVENTS=[],JOBS=__jobs.jobs;const res=[];const ok=(n,c,x)=>res.push([c?"PASS":"FAIL",n,x||""]);
 newLife("Test","Worker","male");S.rng=7;const c=C();c.age=25;c.ed.diploma=true;c.ed.stage="finished";c.st.smarts=90;c.st.charm=90;c.money=500000;c.st.energy=100;c.license=true;
@@ -34,7 +34,7 @@ r=buyListing("car_lo1",L.id,"loan");ok("financed purchase",c.car&&c.car.loan>0&&
 const k=c.car;ok("car age/body",carAge(k)===L.age&&k.body===L.body,carAge(k)+" "+k.body);
 r=driveCar();ok("drive runs",r&&r.m);r=maintainCar();ok("maintenance runs",r&&r.m);
 const owed=k.loan;r=payOffCar();ok("pay off clears loan",c.car.loan===0,r.m);
-r=giftCar(c.people.find(p=>p.age>=16&&p.rel!=="pet").id);ok("gift car",r.ok&&!c.car,r.m);
+if(!c.people.some(p=>p.alive&&p.age>=16&&p.rel!=="pet"))c.people.push(mkPerson("sibling",null,25,null,70));r=giftCar(c.people.find(p=>p.alive&&p.age>=16&&p.rel!=="pet").id);ok("gift car",r.ok&&!c.car,r.m);
 c.car=null;r=buyListing("car_lo1",stock("car_lo1")[0].id,"cash");ok("cash purchase",!!c.car&&!c.car.loan);
 r=scrapCar();ok("scrap",!c.car&&r.ok,r.m);
 const L2=stock("car_hi1")[0];c.money=10;ok("can't afford luxury with loan",!buyListing("car_hi1",L2.id,"loan").ok);

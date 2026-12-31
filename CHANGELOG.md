@@ -33,6 +33,7 @@ _Last updated: 2026-12-30 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - **iPhone is ON HOLD** (owner, 2026-12-28). Do not port until the owner asks. The waiting list is in `IPHONE_BACKLOG.md`; keep adding to it.
 
 ### In progress / half-done
+- Model special career: built and tested on branch `claude/project-thread-66dc38`, stacked on the other special careers, waiting for the owner's OK.
 - Music Producer special career: built and tested on branch `claude/project-thread-66dc38`, stacked on the musician, politician and athlete commits, waiting for the owner's OK.
 - Pro Athlete special career: built and tested on branch `claude/project-thread-66dc38`, stacked on the musician and politician commits, waiting for the owner's OK.
 - Politician special career: built and tested on branch `claude/project-thread-66dc38`, stacked on the musician commits, not merged here until the owner approves it (entry below, 2026-12-31).
@@ -74,6 +75,29 @@ Older open items: riot mini-game; replace placeholder car, plane and app names b
 - Sliders for amounts, never jumping to huge numbers; no cap on opening locations. Player names their own companies, models and plans. The company page shows products and one "new" row.
 - Pay, prices and money should be based on real life; look them up.
 - One dismiss button per popup. Children appear only in Relationships. Other games' screenshots are layout references only; all text and art original.
+
+### Added (Model special career, on branch claude/project-thread-66dc38, waiting for Nic's OK) – 2026-12-31, Claude
+**What the owner asked for:** "implement all the rest of the special careers that BitLife has... please make it in depth". Fifth one.
+
+**What changed for the player:**
+- Occupation → Special Careers → Model (age 16+). It replaces the old Model job listing. It can run beside a day job or school with fewer bookings.
+- Agencies (freelance plus three, taking 0 to 25%), casting calls with the chance shown, nine kinds of work from fittings to beauty campaigns, walk practice, test shoots, posting, looking after yourself, your own clothing label.
+- 7 kinds of events, Model of the Year, two achievements, a gravestone card, a developer console group.
+- Under 18: no swimwear or beauty-house work and no body-pressure event.
+- Simulated 150 careers each: plain and lazy earns about $170K lifetime with almost no covers; good looking earns about $4M; stunning and hard-working about $17M.
+
+**How it works (code):**
+- Web: new `web/src/model.js` (`MODL`, `MODL_EV`, `modlAction`, `modlYear`, `modlResolve`, `modelScreen`), in `build.py` and the test lists. Hooks in `engine.js`, `work.js`, `ui.js`, `screens2.js`, `dev.js`, `extras.js`.
+- Swift: none.
+- New save fields `c.modl`, `c.modlPay`; old saves need no migration.
+
+**Web ↔ Swift parity:** web only (Swift TODO in IPHONE_BACKLOG.md).
+
+**Tests:** new `web/test/model.js`: pass. The other career tests and achievements, art_filled, dev, menus, popup_fit, fame, old_saves, news_cards, generations, director, judge, work, careers, fuzz: pass. Fixed an older random failure in `web/test/work.js` ("gift car" could pick a relative who had died); it failed the same way on the dev branch. Swift not compiled.
+
+**Files touched:** web/src/model.js, producer.js (award card label), engine.js, work.js, ui.js, screens2.js, dev.js, extras.js; web/build.py; web/test/*; web/dist; CLAUDE.md; IPHONE_BACKLOG.md; CHANGELOG.md.
+
+**Not done / follow-ups:** waiting for Nic's OK before it goes live.
 
 ### Added (Music Producer special career, on branch claude/project-thread-66dc38, waiting for Nic's OK) – 2026-12-31, Claude
 **What the owner asked for:** "implement all the rest of the special careers that BitLife has... please make it in depth". Fourth one.

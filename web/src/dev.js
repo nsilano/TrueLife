@@ -59,6 +59,10 @@ function devMus(k){const c=C();if(c.age<10||c.prison)return R("Music shortcuts n
  if(S.pending)return R("Answer the event that's waiting first.",false);
  if(k==="event"){const L=MUS_EV.filter(e=>e.need(m));if(!L.length)return R("No music event fits yet. Make me a star first.",false);musQueue(m,pick(L));return R("A music event is waiting.")}
  queueP({kind:"musp",ctx:{id:"award",cat:"Album of the Year",t:"Dev Songs",crit:88,tier:3},cat:"Golden Needle Awards",title:"You're nominated",tone:"friend",text:"\"Dev Songs\" put you up for Album of the Year.",choices:opts("Go to the ceremony","Stay home")});return R("A nomination is waiting.")}
+function devModl(k){const c=C();if(c.age<16||c.prison)return R("Modeling shortcuts need someone 16 or older who is free.",false);
+ if(!c.modl)modlNew();c.modl.quit=false;
+ if(k==="event"){if(S.pending)return R("Answer the event that's waiting first.",false);modlQueue(pick(MODL_EV.filter(e=>!e.adult||c.age>=18)));return R("Something needs your decision.")}
+ Object.assign(c.modl,{agency:3,rep:85,book:85,poise:85,fans:75});c.st.looks=Math.max(c.st.looks,90);modlOffers();return R("The cameras love you.")}
 function devPrd(k){const c=C();if(c.age<16||c.prison)return R("Producing shortcuts need someone 16 or older who is free.",false);
  if(k==="money"){c.money+=px(1e6);return R("The studio fund is full.")}
  if(!c.prod)prdNew("pop");c.prod.quit=false;
