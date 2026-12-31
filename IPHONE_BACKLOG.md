@@ -9,6 +9,7 @@ Swift is level with web `414c60b` (batches 1 to 6).
 - After an Investments change: the same with `node web/tools/invest_fixture.js` and `testInvestmentsMatchTheWeb`.
 
 ## Waiting
+- Huge audiences (`crowd*`, `CROWD_EV`), and marketing ("noticed") kept apart from reputation (`bizConduct`, layoff reputation). See CHANGELOG 2026-12-31.
 - Personal Luxury Lifestyle: private islands/estates, amenities, teams, ownership/resale/inheritance, private vehicle brokers, collectible auctions, wellness, clubs/events, donations and foundations with annual accounting.
 - Capital Allocation industry-specific projects, regional hubs, energy/foundry facilities, divisions, executive roster, venture investments, annual accounting and valuation.
 - Trillion compact formatting, sector-specific sustainable valuation and disclosure, mature AI market transition and global operating costs.

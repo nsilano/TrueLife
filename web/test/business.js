@@ -45,7 +45,7 @@ const fresh=()=>p.evaluate(()=>{const c=T.C();c.biz=null;c.job=null;c.age=35;c.y
 const run=async(x,fit=true)=>{await stack([{id:"work"},{id:"biz"}]);await tap(x);ok(x+" opens a prompt",await p.isVisible("#modal"));if(fit)await fits(x)};
 const go0=async x=>{await p.click(`#mdl [data-x="${x}"]`);await p.waitForTimeout(150)};
 const go=async x=>{await p.click(`#mdl [data-x="${x}"]`);await p.waitForTimeout(150);await clear()};
-await fresh();await run("market");await go("marketDo");ok("marketing raises brand",await p.evaluate(()=>T.C().biz.brand>0));
+await fresh();await run("market");await go("marketDo");ok("marketing gets you noticed",await p.evaluate(()=>T.C().biz.noticed>0));
 await run("loan");await go("loanDo");ok("loan adds money and debt",await p.evaluate(()=>T.C().biz.loan>0));await run("holders");await clear();
 let offered=false;for(let k=0;k<8&&!offered;k++){await p.evaluate(()=>{T.C().yr.uses={}});await stack([{id:"work"},{id:"biz"}]);await tap("raiseCap");offered=await p.locator('#mdl [data-x="dealDo"]').count()===1;if(offered){await fits("investor");await go("dealDo")}else await clear()}
 ok("investor deal dilutes you",offered&&await p.evaluate(()=>T.C().biz.own<100&&T.C().biz.holders.length===1));

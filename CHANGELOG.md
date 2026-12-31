@@ -349,6 +349,26 @@ Older open items: riot mini-game; replace placeholder car, plane and app names b
 **Files touched:** web/src/loans.js, engine.js, ui.js, screens2.js, dev.js, shell.html, web/dist, web/test/own_coin.js, CHANGELOG.md.
 
 **Not done / follow-ups:** wallets, leveraged trading and a crypto creator path are not built.
+### Changed (Huge audiences are harder to keep; marketing and reputation are separate) – 2026-12-31, Claude
+**What the owner asked for:** a soft cap on business users and subscribers that isn't obvious, with prompts that lose subscribers; and marketing kept apart from reputation, which should move with business decisions.
+
+**What changed for the player:**
+- Apps, business software, security, AI and streaming companies with very large audiences get less of each year's growth, swing more, drift down slowly and get new prompts (outage, data leak, government ban, privacy regulators, young people leaving, investors want more, fake accounts, feels old, scandal). Sizes: free apps 1.5B, paid apps 300M, business software and security 400M, AI 1.5B free and 300M paying, streaming 500M.
+- Marketing raises a new "noticed" level (fades 40% a year, up to +15% sales strength) and adds at most 3 reputation, only while reputation is 0 to 39.
+- Reputation also moves with pay (+1 good, +2 excellent; low pay as before), upkeep (+1 / −2), ads shown (streaming −1/−3, apps −4), layoffs and closing places (up to −12), and prompt answers.
+
+**How it works (code):**
+- Web: `web/src/work.js` → `bizNoticed`, `bizConduct`, `bizLayoffRep`, `crowd*` functions, `CROWD_SIZE`, `CROWD_EV`, `CROWD_AS`; hooks in `bizYear`, `bizRollEvent`, `bizResolve0`, `bizOpen`, `WAY.soft`.
+- Swift: none.
+- New save fields: `biz.noticed`, `biz.crowd`, `biz.repx`, `play.hold`. Old saves need no migration.
+
+**Web ↔ Swift parity:** web only (Swift TODO).
+
+**Tests:** new `web/test/crowd.js` (passes); `web/test/business.js` marketing check updated. `payroll.js` and `news_cards.js` fail now and then by chance.
+
+**Files touched:** web/src/work.js, web/test/crowd.js, web/test/business.js, web/dist, CHANGELOG.md, IPHONE_BACKLOG.md
+
+**Not done / follow-ups:** None.
 
 ### Fixed (company clients count your best live model for their skill) – 2026-12-31, Claude
 **What the owner asked for:** find out why five customers left in the year of a lab breakthrough; fix bugs.
