@@ -59,6 +59,16 @@ function devMus(k){const c=C();if(c.age<10||c.prison)return R("Music shortcuts n
  if(S.pending)return R("Answer the event that's waiting first.",false);
  if(k==="event"){const L=MUS_EV.filter(e=>e.need(m));if(!L.length)return R("No music event fits yet. Make me a star first.",false);musQueue(m,pick(L));return R("A music event is waiting.")}
  queueP({kind:"musp",ctx:{id:"award",cat:"Album of the Year",t:"Dev Songs",crit:88,tier:3},cat:"Golden Needle Awards",title:"You're nominated",tone:"friend",text:"\"Dev Songs\" put you up for Album of the Year.",choices:opts("Go to the ceremony","Stay home")});return R("A nomination is waiting.")}
+function devMob(k){const c=C();if(c.age<18||c.prison)return R("Mafia shortcuts need an adult who is free.",false);
+ if(k==="join"){if(mobIn())return R("You're already in a family.",false);mobNew(0);return R("You're in the "+MOB.family[0][0]+" family.")}
+ if(!mobIn())return R("Join a family first.",false);
+ if(k==="rank"){mobPromote();c.mob.respect=Math.max(c.mob.respect,70);return R("You're now "+mobTitle()+".")}
+ if(S.pending)return R("Answer the event that's waiting first.",false);mobQueue(pick(MOB_EV));return R("Something needs your decision.")}
+function devDlr(k){const c=C();if(c.age<18||c.prison)return R("Dealer shortcuts need an adult who is free.",false);
+ if(!c.dlr)dlrNew();c.dlr.quit=false;
+ if(k==="cool"){c.dlr.heat=0;return R("Nobody is looking for you.")}
+ if(k==="event"){if(S.pending)return R("Answer the event that's waiting first.",false);dlrQueue(pick(DLR_EV));return R("Something needs your decision.")}
+ Object.assign(c.dlr,{moved:px(4e7),respect:90,heat:0,crew:{look:true,run:true,law:true}});c.money+=px(2e5);dlrPrices();return R("The whole city buys from you.")}
 function devHus(k){const c=C();if(c.age<12||c.prison)return R("Hustle shortcuts need someone 12 or older who is free.",false);
  if(!c.hust)husNew();c.hust.quit=false;
  if(k==="event"){if(S.pending)return R("Answer the event that's waiting first.",false);husQueue(pick(HUS_EV.filter(e=>!e.adult||c.age>=18)));return R("Something needs your decision.")}

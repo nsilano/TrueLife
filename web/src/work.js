@@ -1896,7 +1896,7 @@ function actorIndustryEvent(kind,tv){
 }
 // Trouble with the law follows an actor: an arrest costs standing and brand deals; prison ends every project.
 function legalHeat(a=C().actor){return a?.crimeAge==null?0:Math.max(0,6-(C().age-a.crimeAge))}
-function actorArrestFallout(prison){const c=C(),a=c.actor;bizFallout(prison?-15:-8,prison?-20:-10,"Your arrest made headlines and hurt ");dirArrest(prison);judArrest(prison);musArrest(prison);polArrest(prison);athArrest(prison);prdArrest(prison);modlArrest(prison);astArrest(prison);husArrest(prison);if(!a||!(a.credits.length||a.film||a.show))return;a.crimeAge=c.age;
+function actorArrestFallout(prison){const c=C(),a=c.actor;bizFallout(prison?-15:-8,prison?-20:-10,"Your arrest made headlines and hurt ");dirArrest(prison);judArrest(prison);musArrest(prison);polArrest(prison);athArrest(prison);prdArrest(prison);modlArrest(prison);astArrest(prison);husArrest(prison);dlrArrest(prison);mobArrest(prison);if(!a||!(a.credits.length||a.film||a.show))return;a.crimeAge=c.age;
  if(prison){const lost=[a.film,a.show].filter(Boolean).map(x=>x.title);a.film=null;a.show=null;a.fr=[];
   if(lost.length)write("You were dropped from "+lost.join(" and ")+". The role was recast while you were locked up.");
   if(a.endorsements?.length){write("Every brand you worked with ended your deal.");a.endorsements=[]}
