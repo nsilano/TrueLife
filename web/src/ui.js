@@ -1231,7 +1231,7 @@ document.addEventListener("keydown",ev=>{
 const LOCRE=/\$(\d[\d,]*(?:\.\d+)?)([KMB]?)/g,LOCSEEN=new WeakSet();
 function locFmt(v,short,I=CI()){const a=Math.abs(v),t=(x,p)=>String(+x.toFixed(p));let b;
  if(short&&a>=1e9)b=t(a/1e9,2)+"B";else if(short&&a>=1e6)b=t(a/1e6,2)+"M";else if(short&&a>=1e5)b=t(a/1e3,0)+"K";else if(short&&a>=1e4)b=t(a/1e3,1)+"K";else b=grp(Math.round(a));
- return I.sym+(/[A-Za-z]$/.test(I.sym)?"\u00A0":I.sym==="$"?"\u2060":"")+b}
+ return I.sym+(/[A-Za-z]$/.test(I.sym)?"\u00A0":I.sym.endsWith("$")?"\u2060":"")+b}
 function locText(s,J){const I=J||CI();if(!J&&I.fx===1&&I.sym==="$")return s;return s.replace(LOCRE,(m,n,suf)=>{const v=parseFloat(n.replace(/,/g,""))*({K:1e3,M:1e6,B:1e9}[suf]||1)*I.fx;return!suf&&n.includes(".")&&v<100?locFmt(0,false,I).replace("0",(v<.01&&v>0?v.toFixed(Math.min(10,3-Math.floor(Math.log10(v)))):v.toFixed(2))):locFmt(v,!!suf,I)})}
 /** Money in the text of a saved or past life stays in that life's own currency, whoever is being played now. */
 const locOf=(L,s)=>locText(String(s),COUNTRY_INFO[L.country]||COUNTRY_INFO["United States"]);

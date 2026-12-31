@@ -354,6 +354,30 @@ Older open items: riot mini-game; replace placeholder car, plane and app names b
 
 ## [Unreleased]
 
+### Fixed (career playtest: events that fit the life, costs you can't pay, confirms, money shown twice-converted) – 2026-12-31, Claude
+**What the owner asked for:** "Run a fully in depth playtest testing out all the special careers please make it as in depth as possible." (Test branch only, nothing live.)
+
+**What changed for the player:**
+- Career events now fit the life: no afterparty or stalker before 18, lip-sync only after a recent tour, no label notes or master sale on your own label, individual sports have no teammates, captain or benching, appointed leaders (China, UAE) never read about votes, the runway fall needs standing 22, the street "kid" event is adults only.
+- Answers that cost money you don't have are greyed out in the music, politics, producer, model, astronaut and athlete events (one answer is always open).
+- These now ask first: throwing out a song, releasing an artist, Ask for a Trade, hiring dealer crew, claiming a paid corner, buying hustler kit, Test Shoot, Look After Yourself, the mafia gift.
+- Dealer events that lose money take a share of the business (at least $200, at most based on a tenth of money moved), not a share of all your savings.
+- Clearer texts: strike result, producer news capital letter, mafia order and witness wording.
+- Money in currencies written like R$ is no longer converted twice (the achievement popup showed "RR$250,000" for R$50,000).
+
+**How it works (code):**
+- Web: `work.js` new `evOpts`; career queue functions use it. `music.js`, `politics.js`, `sports.js`, `producer.js`, `model.js`, `street.js`, `dealer.js`, `mafia.js` guards, `*Do` confirm actions and texts. `ui.js` `locFmt` marks symbols ending in "$" so a second pass leaves them alone.
+- Swift: nothing (web only).
+- No new save fields.
+
+**Web ↔ Swift parity:** web only.
+
+**Tests:** new `web/test/career_fixes.js` (pass); career tests updated to press the new confirms (pass). Swift not compiled.
+
+**Files touched:** `web/src/{work,music,politics,sports,producer,model,street,dealer,mafia,ui}.js`, `web/test/{career_fixes,athlete,producer,model,street,dealer,mafia}.js`, `web/dist/*`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** balance findings are listed for the owner in the playtest report, not changed.
+
 ### Fixed (Test branch: everything from 2026-12-31 combined and tested) – 2026-12-31, Claude
 **What the owner asked for:** "no i want it all fully tested first".
 
