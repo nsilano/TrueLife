@@ -1051,8 +1051,8 @@ const CARD_SUITS=["♠","♥","♦","♣"];
 const r14=r=>({11:"J",12:"Q",13:"K",14:"A"})[r]||r;
 function mcard(r,_d,cls,s){const su=s==null?(r*3)%4:s;return`<span class="pc ${"♥♦".includes(CARD_SUITS[su])?"red":""} ${cls||""}">${r14(r)}<i>${CARD_SUITS[su]}</i></span>`}
 /** Shrink a popup just enough that all of it fits the visible screen (short phones, browser bars, split screen). Past the limit it scrolls instead. */
-function fitPop(){const m=$("mdl");if(!m||$("modal").hidden)return;m.style.zoom="";const room=innerHeight-16,h=m.offsetHeight;if(h>room)m.style.zoom=Math.max(ui.casino&&m.classList.contains("casino")?.45:.6,room/h).toFixed(3)}
-window.addEventListener("resize",fitPop);document.fonts?.ready.then(fitPop);
+function fitPop(){const m=$("mdl");if(!m||$("modal").hidden)return;m.style.zoom="";const room=innerHeight-16,h=m.offsetHeight;if(h>room)m.style.zoom=Math.max(ui.casino&&m.classList.contains("casino")?.45:.6,Math.floor(room/h*1000)/1000).toFixed(3)}
+window.addEventListener("resize",fitPop);document.addEventListener("load",e=>{if(e.target.closest?.("#mdl"))fitPop()},true);document.fonts?.ready.then(fitPop);
 /** Three-card shuffle: show the queen, flip the cards, then swap slots while the player watches. */
 function shufAnim(){const cs=ui.casino;if(!cs||cs.game!=="shuffle"||cs.phase!=="pick"||cs.shufStarted)return;const w=$("shuf");if(!w)return;cs.shufStarted=true;ui.caBusy=true;
  const cards=[...w.querySelectorAll(".sc")],slot=[0,1,2],lbl=$("shlbl");
