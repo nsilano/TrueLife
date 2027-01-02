@@ -14109,7 +14109,7 @@ const polPay=i=>px(POL.office[i][2]);
 const polCost=i=>px(POL.office[i][3]);
 const polAppointed=i=>i>=1&&POL.appointed.includes(C().country);
 function polStop(){const c=C();return c.age<18?"You can run for office at 18.":c.prison?"You can't run for office from prison.":c.fugitive?"Candidates can't be on the run.":""}
-function polWhyNot(i){const c=C(),p=c.pol||{best:-1,terms:{}},o=POL.office[i];if(c.age<polMinAge(i))return"Needs age "+polMinAge(i);if(c.record>0&&i>=4)return"A criminal record keeps you off this ballot";if(o[6]&&(p.terms[i]||0)>=o[6])return"Term limit reached";if(i===6&&p.office!==6&&(p.losses?.[6]||0)>=2)return"Two defeats: your party won't nominate you again";
+function polWhyNot(i){const c=C(),p=c.pol||{best:-1,terms:{}},o=POL.office[i],wait=(p.next?.[i]||0)-c.age;if(c.age<polMinAge(i))return"Needs age "+polMinAge(i);if(c.record>0&&i>=4)return"A criminal record keeps you off this ballot";if(o[6]&&(p.terms[i]||0)>=o[6])return"Term limit reached";if(i===6&&p.office!==6&&(p.losses?.[6]||0)>=2)return"Two defeats: your party won't nominate you again";if(wait>0&&p.office!==i)return(polAppointed(i)?"The next opening":"The next election for this seat")+" is in "+wait+(wait===1?" year":" years");
  // Each step needs a step or two below it, or a very famous name.
  const f=fame();if(i>=2&&i<6&&p.best<i-3&&f<60&&!(i===2&&p.best>=0))return"Needs a lower office first, or a famous name";if(i===6&&p.best<4&&f<85)return"Needs to have been governor or senator, or be very famous";return""}
 const polParty=k=>POL.party.find(x=>x[0]===k)||POL.party[3];
@@ -14165,7 +14165,10 @@ const polPass=()=>{const c=C(),p=polD();return Math.round(Math.max(20,Math.min(9
 function polElection(){const c=C(),p=polD(),r=p.run;p.run=null;if(r.age!==c.age-1)return;const i=r.i;r.poll=Math.max(1,Math.min(99,Math.round(polElectBase(i,r))));const shock=i===6?pick(POL.shock):null;if(shock)r.poll=Math.max(1,Math.min(99,r.poll+shock[1]));
  const won=ch(polOdds(i,r)/100),vote=Math.max(20,Math.min(79,Math.round(50+(r.poll-50)*.6+(won?1:-1)*ri(1,6))));
  if(won){polTake(i);p.appr=Math.round(clamp(55+(vote-50)*.8));publicFameChange([1,2,5,3,9,8,30][i]);add("mood",14);queueP({kind:"polp",ctx:{id:"won",i,vote},cat:"Election night",title:polAppointed(i)?"You got the job":"You won!",tone:"friend",text:polAppointed(i)?"The people who choose picked you. You're the new "+polName(i)+". "+r.opp.name+" sent a short note.":"With "+vote+"% of the vote, you're the new "+polName(i)+". The other side, "+r.opp.name+", called to concede.",choices:opts("Thank your volunteers","Give a victory speech","Go straight to work")})}
- else{p.lost++;(p.losses=p.losses||{})[i]=(p.losses[i]||0)+1;add("mood",-12);const old=p.office===i;if(old)polLeave();queueP({kind:"polp",ctx:{id:"lost",i,vote,opp:r.opp.name},cat:"Election night",title:polAppointed(i)?"Not chosen":"You lost",tone:"no",text:(shock&&shock[1]<0?shock[0]+" ":"")+(polAppointed(i)?r.opp.name+" was chosen instead of you.":r.opp.name+" beat you with "+(100-vote)+"% of the vote.")+(old?" You're out of office.":""),choices:opts("Concede with grace",polAppointed(i)?"Ask them to reconsider":"Demand a recount","Blame the media")})}}
+ else{p.lost++;(p.losses=p.losses||{})[i]=(p.losses[i]||0)+1;
+  // Elections come round every two to four years, so a loss means a wait.
+  (p.next=p.next||{})[i]=c.age+polCycle(i)-1;add("mood",-12);const old=p.office===i;if(old)polLeave();queueP({kind:"polp",ctx:{id:"lost",i,vote,opp:r.opp.name},cat:"Election night",title:polAppointed(i)?"Not chosen":"You lost",tone:"no",text:(shock&&shock[1]<0?shock[0]+" ":"")+(polAppointed(i)?r.opp.name+" was chosen instead of you.":r.opp.name+" beat you with "+(100-vote)+"% of the vote.")+(old?" You're out of office.":""),choices:opts("Concede with grace",polAppointed(i)?"Ask them to reconsider":"Demand a recount","Blame the media")})}}
+const polCycle=i=>Math.max(2,Math.min(4,POL.office[i][4]));
 const polElectBase=(i,r)=>polBase(i,r)+r.boost+ri(-5,5);
 function polYear(){const c=C(),p=c.pol;if(!p)return;const said=(h,t,tone="",x)=>tell("work",t,{k:"Politics",ic:"star",h,p:65,tone,...x});p.year=0;
  if(c.prison||c.fugitive){if(p.office!=null){said("Removed from office","You were removed as "+polName(p.office)+".","no");polLeave()}p.run=null;return}
@@ -14273,9 +14276,9 @@ function athAction(cmd,v){v=v||{};return act(0,()=>{
   athGoPro(n);if(g<58){n.pro=false;n.team=athTeam();n.str=ri(30,60);n.salary=px(Math.round(s.min*.08/1000)*1000);n.left=3;return athDone("Signed to the minors","No one drafted you, but the "+n.team+" farm club will give you a locker for "+money(n.salary)+" a year.","yes",{meters:[["Rating",n.ovr]]})}
   const pickNo=g>=78?ri(1,5):g>=68?ri(6,30):ri(31,120),o={team:athTeam(),str:ri(25,75),sal:Math.round(px(s.min)*(pickNo<=5?5:pickNo<=30?2.2:1)/1000)*1000,yrs:pickNo<=30?4:3};athJoin(n,o);publicFameChange(pickNo<=5?8:pickNo<=30?3:1);n.fans=pickNo<=5?40:pickNo<=30?22:10;add("mood",18);
   return athDone("Drafted!","With pick "+pickNo+", the "+o.team+" select "+c.first+" "+c.last+".","yes",{rows:[["Salary",money(o.sal)+"/yr"],["Contract",o.yrs+" years"]],meters:[["Rating",n.ovr]]})}
- if(op==="tv"){if(!a||a.stage!=="retired"||a.banned)return athNo("Nobody is asking.");if(yrCount("athTV"))return athNo("You've done your broadcasts this year.");yrBump("athTV");const n=px(Math.round((60000+a.fans*9000+a.titles*250000+a.mvps*400000)*(.6+c.st.charm/120)));athEarn(n);publicFameChange(2);return athDone("In the booth","You explained the game to millions and earned "+money(n)+".")}
+ if(op==="tv"){if(!a||a.stage!=="retired"||a.banned)return athNo("Nobody is asking.");if(yrCount("athTV"))return athNo("You've done your broadcasts this year.");yrBump("athTV");const why=athBoothWhy();if(why)return athNo(why);const n=px(Math.min(4e6,Math.round((90000+a.allstar*50000+a.titles*150000+a.mvps*400000+a.majors*300000)*(.6+c.st.charm/120))));athEarn(n);publicFameChange(2);return athDone("In the booth","You explained the game to millions and earned "+money(n)+".")}
  if(op==="clinic"){if(!a)return athNo("Nobody is asking.");if(yrCount("athCamp"))return athNo("One camp a year.");yrBump("athCamp");add("karma",7);add("mood",6);a.fans=clamp(a.fans+6);return athDone("Youth camp","Sixty kids, one whistle and a very muddy afternoon.","yes",{meters:[["Fans",a.fans]]})}
- if(op==="coach_kids"){if(!a||a.stage!=="retired")return athNo("Retire first.");if(yrCount("athCoach"))return athNo("Done for this year.");yrBump("athCoach");const n=px(Math.round((45000+a.ovr*900+a.titles*60000)*ri(8,14)/10));athEarn(n);add("mood",5);return athDone("Coaching","You coached a season and earned "+money(n)+". One of them might be good.")}
+ if(op==="coach_kids"){if(!a||a.stage!=="retired")return athNo("Retire first.");if(c.age>=65)return athNo("Your coaching days are behind you.");if(yrCount("athCoach"))return athNo("Done for this year.");yrBump("athCoach");const n=px(Math.round((45000+a.ovr*900+a.titles*60000)*ri(8,14)/10));athEarn(n);add("mood",5);return athDone("Coaching","You coached a season and earned "+money(n)+". One of them might be good.")}
  if(!athActive())return athNo("You're not playing.");const s=athInfo();
  if(op==="train"){const t=ATH.train.find(x=>x[0]===arg);if(!t)return athNo("Pick something.");if(yrCount("athTrain")>=3)return athNo("Three training blocks a year is all your body allows.");yrBump("athTrain");
   if(arg==="rest"){a.hurt=Math.max(0,a.hurt-1);add("stress",-14);add("health",5);a.form=Math.min(20,a.form+2);return athDone("Recovery","You slept like it was your job.","yes")}
@@ -14290,6 +14293,9 @@ function athAction(cmd,v){v=v||{};return act(0,()=>{
  if(op==="retire")return athAsk("Retire","Hang it up for good after "+a.years+(a.years===1?" season.":" seasons."),[["Career pay",money(a.earned)]],[["Retire","retireDo"],["One more year","cancel"]]);
  if(op==="retireDo"){athRetire();return athDone("You retired","The crowd stood for a long time. You looked at your shoes.")}
  return athNo("Nothing to do.")})}
+// The broadcast booth only calls people the public remembers, and only until 65.
+const athStar=a=>a.titles>0||a.mvps>0||a.majors>0||a.allstar>=3||a.wins>=8;
+const athBoothWhy=()=>C().age>=65?"The networks want younger voices now.":athStar(C().ath)?"":"Only star players get the call.";
 const athCoachPay=a=>px(Math.round(ATH.sport[a.sport].cost*.8));
 function athRetire(banned){const c=C(),a=c.ath;if(!a||a.stage!=="pro")return;a.stage="retired";a.retiredAt=c.age;if(banned)a.banned=true;a.deals=[];a.left=0;
  (c.jobHist=c.jobHist||[]).push({t:"Pro "+ATH.sport[a.sport].name+" player",emp:a.team,from:a.since,to:c.age});
@@ -14379,7 +14385,7 @@ function athleteScreen(){const c=C();if(c.prison)return{title:"Pro Athlete",html
   const T=yrCount("athTrain");h+=sec("Train")+ATH.train.map((t,i)=>athRow("train|"+t[0],t[1],T>=3?"Done for this year":t[2],["hobby_sports","amen_gym","memoir_book","head_down"][i],{off:T>=3})).join("");
   h+=sec("Career")+(s.ind?athRow("coach",a.coach?"Let Your Coach Go":"Hire a Coach",money(athCoachPay(a))+"/yr","club_debate"):athRow("coach","Talk to Your Coach",yrCount("athTalk")?"Done this year":"Ask for a bigger role","club_debate",{off:!!yrCount("athTalk")})+athRow("trade","Ask for a Trade",yrCount("athTrade")?"Asked this year":"A change of scenery","contract",{off:!!yrCount("athTrade")}))
    +athRow("agent",a.agent?"Drop Your Agent":"Sign an Agent",a.agent?"Takes 4% of your pay":"Better offers, more sponsors","job_executive")+athRow("clinic","Run a Youth Camp",yrCount("athCamp")?"Done this year":"Give something back","heart_pink",{off:!!yrCount("athCamp")})+athRow("retire","Retire","Hang it up","party_popper")}
- else{if(a){h+=card("Retired",athFacts().map(([k,v])=>il(k,v)).join(""));if(!a.banned)h+=sec("Life after sports")+athRow("tv","Broadcast Games",yrCount("athTV")?"Done this year":"Talk for money","microphone",{off:!!yrCount("athTV")})+athRow("coach_kids","Coach a Season",yrCount("athCoach")?"Done this year":"Teach what you know","club_debate",{off:!!yrCount("athCoach")})+athRow("clinic","Run a Youth Camp",yrCount("athCamp")?"Done this year":"Give something back","heart_pink",{off:!!yrCount("athCamp")})}
+ else{if(a){h+=card("Retired",athFacts().map(([k,v])=>il(k,v)).join(""));if(!a.banned)h+=sec("Life after sports")+athRow("tv","Broadcast Games",athBoothWhy()||(yrCount("athTV")?"Done this year":"Talk for money"),"microphone",{off:!!athBoothWhy()||!!yrCount("athTV")})+athRow("coach_kids","Coach a Season",c.age>=65?"Retired from coaching":yrCount("athCoach")?"Done this year":"Teach what you know","club_debate",{off:c.age>=65||!!yrCount("athCoach")})+athRow("clinic","Run a Youth Camp",yrCount("athCamp")?"Done this year":"Give something back","heart_pink",{off:!!yrCount("athCamp")})}
   h+=sec(a?"Make a comeback":"Turn pro")+Object.entries(ATH.sport).map(([k,s])=>{const why=athWhyNot(k);return athRow("try|"+k,s.name,why||(s.ind?"Your scouting grade: "+athScout(k):"Draft · grade "+athScout(k)),s.art,{off:!!why})}).join("")}
  if(a?.log.length)h+=card("Seasons",a.log.slice(0,8).map(l=>il("Age "+l.age,esc(l.line))).join(""));
  return{title:"Pro Athlete",html:h}}
@@ -14525,6 +14531,12 @@ const modlActive=()=>!!C().modl&&!C().modl.quit;
 const modlStanding=m=>m.rep<20?"New face":m.rep<40?"Working model":m.rep<60?"Runway regular":m.rep<80?"Cover model":"Supermodel";
 /** What a camera sees: looks first, then shape, ease and the book. */
 function modlGrade(){const c=C(),m=modlD();return Math.round(c.looks*.56+c.fit*.16+c.st.charm*.12+m.poise*.16)}
+/** The highest standing this face can reach. Great looks have no limit; ordinary ones stop at a good working career. */
+const modlCap=()=>Math.max(20,Math.min(100,Math.round(38+(modlGrade()-58)*1.6)));
+/** Standing moves both ways, but nothing lifts it past what the face can carry. */
+const modlRep=(m,v)=>{m.rep=clamp(v>0?Math.min(Math.max(m.rep,modlCap()),m.rep+v):m.rep+v)};
+/** What an agency's everyday work pays a model who turned up this year. */
+const modlSteady=m=>m.agency&&m.rep>=10?px(Math.round((6000+m.rep*900)*(1+m.agency*.2)/100)*100):0;
 function modlStop(){const c=C();return c.age<16?"Agencies sign models from 16.":c.prison?"No castings in here.":c.fugitive?"A famous face is a bad idea right now.":""}
 function modlNew(){const c=C();return c.modl={agency:0,rep:clamp(Math.round(2+fame()*.3)),book:5,poise:clamp(Math.round(10+c.st.charm*.25+ri(0,12))),fans:clamp(Math.round(2+fame()*.5)),net:5,jobs:0,covers:0,campaigns:0,awards:0,earned:0,strain:0,offers:[],quit:false,start:c.age,line:0,lastEv:"",top:0}}
 const modlEarn=n=>{n=Math.round(n);if(!n)return;const c=C();c.money+=n;if(n>0){c.modlPay=(c.modlPay||0)+n;if(c.modl)c.modl.earned+=n}};
@@ -14547,7 +14559,8 @@ function modlAction(cmd,v){return act(0,()=>{
  if(op==="cast"){const o=m.offers[+arg];if(!o)return modlNo("That call is closed.");if(yrCount("modlJob")>=modlSlots())return modlNo("Your calendar is full this year.");const j=MODL.job[o.k];if(j[4]&&c.age<18)return modlNo("That job is for adults.");yrBump("modlJob");m.offers.splice(+arg,1);add("stress",4);
   if(!ch(modlOdds(o)/100)){add("mood",-3);return modlDone("Not booked",pick(["\"Thank you, we'll call.\" They will not call.","They wanted someone taller. Or shorter. It was unclear.","You were number forty of two hundred."]),"no")}
   const cut=MODL.agency[m.agency][1],pay=Math.round(o.fee*(1-cut));modlEarn(pay);m.jobs++;m.top=Math.max(m.top,o.fee);if(o.k==="cover"){m.covers++;publicFameChange(4)}if(o.k==="campaign"||o.k==="face"){m.campaigns++;publicFameChange(o.k==="face"?9:5)}
-  const up={book:[3,6],poise:[3,6],fans:[3,8]}[j[5]];m[j[5]]=clamp(m[j[5]]+ri(...up));const gain=Math.max(1,Math.round((j[3]-25)/9*Math.max(.15,1-m.rep/110)));m.rep=clamp(m.rep+gain);
+  const up={book:[3,6],poise:[3,6],fans:[3,8]}[j[5]];m[j[5]]=clamp(m[j[5]]+ri(...up));// Better jobs count far more than extra ones, and a face only carries so far.
+  const done=m.yj||0,gain=Math.max(done<3?1:0,Math.round(Math.pow((j[3]-20)/10,1.4)*(done<3?1:.25)*Math.max(.15,1-m.rep/110)));m.yj=done+1;modlRep(m,gain);
   return modlDone("Booked!",{fit:"You stood very still while someone pinned a sleeve.",catalog:"Forty outfits, one smile, "+o.who+" loved it.",commercial:"You drank the same juice sixty times for "+o.who+".",editorial:o.who+" made you wear a kettle. It looks incredible.",runway:"You walked for "+o.who+" in "+o.city+" and didn't fall.",swim:"Three cold mornings on a beach for "+o.who+".",week:"You closed the "+o.who+" show in "+o.city+".",cover:"You're on the cover of "+o.who+".",campaign:o.who+" put you on walls in "+o.city+".",face:"You're the new face of "+o.who+"."}[o.k],"yes",{rows:[["Your pay",money(pay)],...(cut?[["Agency took",money(o.fee-pay)]]:[])],meters:[["Standing",m.rep]]})}
  if(op==="walk"){if(yrCount("modlWalk")>=3)return modlNo("Enough practice for one year.");yrBump("modlWalk");const g=m.poise<60?ri(3,7):m.poise<90?ri(1,3):ch(.3)?1:0;m.poise=clamp(m.poise+g);add("stress",1);return modlDone("Practice",pick(["Up and down the hallway with a book on your head.","A coach said \"less duck\". You tried less duck."]),"yes",{meters:[["Poise",m.poise]]})}
  if(op==="shoot")return modlAsk("Test Shoot","A day with a good photographer makes your book stronger.",[["Costs",money(px(1500))]],[["Book it","shootDo"],["Not now","cancel"]]);
@@ -14564,8 +14577,10 @@ function modlAction(cmd,v){return act(0,()=>{
 function modlYear(){const c=C(),m=c.modl;if(!m)return;
  // A label keeps selling, or keeps costing.
  if(m.line){const n=px(Math.round((m.strength-45)*ri(1500,4000)/100)*100);if(n>0)modlEarn(n);else c.money+=n;m.strength+=ri(-7,5);if(m.strength<20){m.line=0;tell("work","Your clothing label closed. There are still boxes in the garage.",{k:"Model",ic:"star",h:"Label closed",p:58,tone:"no"})}}
+ const yj=m.yj||0;m.yj=0;
  if(m.quit)return;if(c.prison){m.offers=[];m.agency=0;m.rep=clamp(m.rep-20);return}
- m.rep=clamp(m.rep-(c.age>30?Math.min(9,2+(c.age-30)):2));m.fans=clamp(m.fans-3);m.book=clamp(m.book-4);
+ const steady=yj?modlSteady(m):0;if(steady){modlEarn(steady);tell("work",MODL.agency[m.agency][0]+" kept you in showroom and catalog work between the big calls: "+money(steady)+".",{k:"Model",ic:"star",h:"Steady work",p:40,tone:"yes"})}
+ m.rep=clamp(m.rep-(c.age>30?Math.min(9,2+(c.age-30)):yj?1:3));m.fans=clamp(m.fans-3);m.book=clamp(m.book-4);
  if(m.strain){add("health",-3*m.strain);add("mood",-3*m.strain);if(ch(.3))m.strain--}
  if(m.agency&&m.rep<MODL.agency[m.agency][3]*.3&&ch(.5)){tell("work",MODL.agency[m.agency][0]+" didn't renew your contract.",{k:"Model",ic:"star",h:"Dropped",p:62,tone:"no"});m.agency=0}
  if(m.rep>=62&&m.fans>=35&&ch(modlAwardOdds()/100))queueP({kind:"modlp",ctx:{id:"award"},cat:"Award night",title:"Model of the Year",tone:"friend",text:"You're nominated.",choices:opts("Go in something daring and tasteful","Wear a young designer","Skip it")});
@@ -14575,7 +14590,7 @@ const modlAwardOdds=()=>{const m=modlD();return Math.round(Math.max(5,Math.min(4
 function modlQueue(e){const PICK1=pick(MODL.brands),PICK2=pick(MODL.cities),PICK3=pick(["Sable Orin","Lior Vance","Mika Sorel","Anouk Devi","Tavi Brandt"]),fill=t=>t.replace(/\{brand\}/g,PICK1).replace(/\{city\}/g,PICK2).replace(/\{rival\}/g,PICK3);queueP({kind:"modlp",ctx:{id:"ev",ev:e.id,o:e.c.map(x=>[x[4],x[6]].map(t=>typeof t==="string"?fill(t):null))},cat:"Model",title:e.t,tone:"friend",text:fill(e.x),choices:evOpts(e.c)})}
 const modlEvOdds=o=>o[2]>=100?100:Math.round(Math.max(5,Math.min(95,o[2]+((o[1]==="karma"?C().karma:o[1]==="fit"?C().fit:C().st[o[1]])-55)*.6)));
 function modlApply(m,fx){const c=C(),rows=[],sign=v=>(v<0?"−":"+")+Math.abs(v),names={rep:"Standing",book:"Book",poise:"Poise",fans:"Fans",net:"Connections"};
- for(const[k,v]of Object.entries(fx)){if(k in names){m[k]=clamp(m[k]+v);rows.push([names[k],sign(v)])}
+ for(const[k,v]of Object.entries(fx)){if(k in names){if(k==="rep")modlRep(m,v);else m[k]=clamp(m[k]+v);rows.push([names[k],sign(v)])}
   else if(k==="money"){const n=px(v*1000);if(n>0)modlEarn(n);else c.money+=n;rows.push(["Money",(n<0?"−":"+")+money(Math.abs(n))])}
   else if(k==="strain")m.strain=Math.min(3,m.strain+v);
   else if(k==="close"){const q=partner()||c.people.find(p=>p.alive!==false&&["mother","father","sibling"].includes(p.rel));if(q)q.close=clamp(q.close+v)}
@@ -14583,7 +14598,7 @@ function modlApply(m,fx){const c=C(),rows=[],sign=v=>(v<0?"−":"+")+Math.abs(v)
  return rows}
 function modlResolve(q,i){const c=C(),m=c.modl,x=q.ctx;if(!m)return;const done=(title,body,tone,rows,meters)=>{write(body);S.verdict={kicker:"Model",title,tone:tone||"",rows,meters:meters||[["Standing",m.rep]]}};
  if(x.id==="ev"){const e=MODL_EV.find(k=>k.id===x.ev),o=e?.c[i];if(!o||e.adult&&c.age<18)return;const ok=ch(modlEvOdds(o)/100),rows=modlApply(m,ok?o[3]:o[5]);return done(ok?"It worked":"It went wrong",x.o?.[i]?.[ok?0:1]||(ok?o[4]:o[6]),ok?"yes":"no",rows)}
- if(x.id==="award"){if(i===2)return done("You stayed in","You watched it in pajamas.");if(ch(modlAwardOdds()/100+.1)){m.awards++;m.rep=clamp(m.rep+9);publicFameChange(7);add("mood",18);if(i===1)add("karma",5);return done("Model of the Year",i===1?"You thanked the young designer by name. Their phone hasn't stopped.":"The photo of you holding it is going in every magazine.","yes")}add("mood",-5);if(i===1){add("karma",4);m.net=clamp(m.net+4)}return done("Not this year","You clapped like a professional.","no")}}
+ if(x.id==="award"){if(i===2)return done("You stayed in","You watched it in pajamas.");if(ch(modlAwardOdds()/100+.1)){m.awards++;modlRep(m,9);publicFameChange(7);add("mood",18);if(i===1)add("karma",5);return done("Model of the Year",i===1?"You thanked the young designer by name. Their phone hasn't stopped.":"The photo of you holding it is going in every magazine.","yes")}add("mood",-5);if(i===1){add("karma",4);m.net=clamp(m.net+4)}return done("Not this year","You clapped like a professional.","no")}}
 function modlArrest(prison){const m=C().modl;if(!m)return;m.rep=clamp(m.rep-(prison?30:10));if(prison){m.offers=[];m.agency=0}}
 function modlFacts(){const m=C().modl;if(!m||!m.jobs)return[];return[["Jobs booked",m.jobs],["Covers",m.covers],["Campaigns",m.campaigns],["Model of the Year",m.awards],["Modeling earnings",money(m.earned)]]}
 // ---- Screens ----
@@ -14591,7 +14606,7 @@ const modlRow=(x,title,sub,art,o={})=>li({a:"modl",x,title,sub,icon:"star",art,.
 function modelScreen(){const c=C(),stop=modlStop();if(stop)return{title:"Model",html:card(null,esc(stop))};const m=c.modl;
  if(!modlActive())return{title:"Model",html:(m?card("Your book",modlFacts().map(([k,v])=>il(k,v)).join("")):card(null,"Castings, campaigns and runways. Looks open the door; the rest keeps it open."))+modlRow("start",m?"Come Back":"Become a Model","Test shots and open calls","camera")};
  const used=yrCount("modlJob"),left=Math.max(0,modlSlots()-used),a=MODL.agency[m.agency];
- let h=card(modlStanding(m),statRow("Standing",m.rep)+statRow("Camera grade",modlGrade())+statRow("Book",m.book)+statRow("Poise",m.poise)+statRow("Fans",m.fans)+il("Agency",a[0])+il("Bookings left",left)+(m.strain?il("Strain",["","Tired","Worn down","Running on empty"][m.strain]):"")+(m.line?il("Your label","Selling"):""));
+ let h=card(modlStanding(m),statRow("Standing",m.rep)+statRow("Camera grade",modlGrade())+il("Standing your face can reach",modlCap())+statRow("Book",m.book)+statRow("Poise",m.poise)+statRow("Fans",m.fans)+il("Agency",a[0])+il("Bookings left",left)+(m.strain?il("Strain",["","Tired","Worn down","Running on empty"][m.strain]):"")+(m.line?il("Your label","Selling"):""));
  h+=sec("Casting calls")+(m.offers.length?m.offers.map((o,i)=>{const j=MODL.job[o.k];return modlRow("cast|"+i,j[0]+" · "+o.who,o.city+" · "+money(o.fee)+" · "+modlOdds(o)+"% chance",j[6],{off:left<=0})}).join(""):card(null,"No more calls this year."));
  h+=sec("Your work")+modlRow("agencies","Agencies",a[0],"job_executive")+modlRow("walk","Practice Your Walk",yrCount("modlWalk")>=3?"Done for this year":"Poise","red_carpet",{off:yrCount("modlWalk")>=3})+modlRow("shoot","Test Shoot",yrCount("modlShoot")?"Done this year":money(px(1500))+" · better book","camera",{off:!!yrCount("modlShoot")})+modlRow("post","Post Online",yrCount("modlPost")?"Done this year":"Grow your fans","headset",{off:!!yrCount("modlPost")})+modlRow("care","Look After Yourself",yrCount("modlCare")?"Done this year":money(px(900))+" · health and calm","heart_pink",{off:!!yrCount("modlCare")})+(c.age>=18&&!m.line&&m.rep>=55?modlRow("line","Start a Clothing Label","Put your name on it","contract"):"")+modlRow("quit","Leave Modeling","Hand back the book","head_down");
  return{title:"Model",html:h}}
@@ -17598,7 +17613,7 @@ document.addEventListener("touchend",ev=>{if(!ui.riot||!riotTouch)return;const t
 
 // A phone can keep an old copy of the game open for days. Coming back to it asks the website for the newest build and reloads if there is one.
 // BUILD is filled in by build.py. The life is saved first, and nothing happens in the middle of a game, an exam or setting up a new life.
-const BUILD="e5cd1c086882";
+const BUILD="ec0aeb72b98b";
 async function freshen(){if(!BUILD||!/^http/.test(location.protocol)||document.hidden||ui.freshing)return;ui.freshing=true;
  try{const r=await fetch("version.txt?"+Date.now(),{cache:"no-store"}),v=r.ok?(await r.text()).trim():"",busy=ui.setup||ui.blank||ui.casino||ui.race||ui.riot||ui.exam||ui.emi||ui.busy||/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName||"");
   // One try per version, so a half-finished deploy can never cause a loop.
