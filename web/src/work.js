@@ -1305,7 +1305,12 @@ const repWord=v=>v>=85?"Respected":v>=65?"Solid":v>=45?"Shaky":v>=20?"Damaged":"
 function genreCounts(a=C().actor){const g={};for(const x of a?.credits||[])if(x.genre&&!SKIP_G.includes(x.role))g[x.genre]=(g[x.genre]||0)+1;return g}
 function typecast(a=C().actor){const rec=(a?.credits||[]).filter(x=>x.genre&&!SKIP_G.includes(x.role)).slice(0,6);if(rec.length<3)return null;const g={};for(const x of rec)g[x.genre]=(g[x.genre]||0)+1;const [k,n]=Object.entries(g).sort((x,y)=>y[1]-x[1])[0];return n>=3&&n*2>=rec.length?k:null}
 /** Event answers that cost a fixed sum (in thousands) are greyed out when you can't pay it. */
-const evOpts=E=>opts(...E.map(x=>x[0])).map((o,i)=>{const n=E[i][2]>=100&&E[i][3]?.money;return n<0&&C().money<px(-n*1000)?{...o,text:o.text+" (can't afford)",ok:false}:o});
+// What an answer can cost is shown on the button. A certain cost you can't pay greys it out, unless the career only takes what you have (capped).
+const evOpts=(E,cost=v=>px(Math.round(-v*1000)),capped)=>opts(...E.map(x=>x[0])).map((o,i)=>{const x=E[i],good=x[3]?.money<0?cost(x[3].money):0,bad=x[2]<100&&x[5]?.money<0?cost(x[5].money):0;if(!good&&!bad)return o;
+ const sure=good&&(x[2]>=100||bad),low=sure&&bad?Math.min(good,bad):good,tag=!sure?"may cost "+money(good||bad):money(low)+(bad&&bad!==good?" or more":"");
+ return x[2]>=100&&good&&!capped&&C().money<good?{...o,text:o.text+" ("+tag+", can't afford)",ok:false}:{...o,text:o.text+" ("+tag+")"}});
+/** A new thing to happen: nothing from the last few times comes round again. */
+function freshEv(st,L){const R=st.recent||[],F=L.filter(e=>!R.includes(e.id)&&e.id!==st.lastEv),e=pick(F.length?F:L);st.lastEv=e.id;st.recent=[e.id,...R].slice(0,Math.max(0,L.length-3));return e}
 const queueP=pd=>{if(S.pending)(S.pq||(S.pq=[])).push(pd);else S.pending=pd};
 const opts=(...t)=>t.map((x,i)=>({i,text:typeof x==="string"?x:x[0],ok:typeof x==="string"?true:x[1]!==false}));
 const buzz=n=>{const a=C().actor;if(a)a.renown=Math.min(100,a.renown+renownGain(a,Math.max(0,Math.round(n/2))));actorFans(Math.max(0,n)*n*60)};
@@ -8093,8 +8098,11 @@ function milFix(){const j=C()?.job;if(!isMil(j))return;const full=milBr(j)[milKi
 
 // ---- Promotions ----
 const milTime=j=>MIL_WAIT[milKind(j)][j.level]||99;
+// The senior ranks want more than time served: commendations, earned by what you choose to do. Old saves are credited for the rank they hold.
+const milMerit=()=>{const d=milD(),j=C().job;if(d.merit==null)d.merit=isMil(j)?Math.max(0,j.level-2)*3:0;return d.merit};
+const milNeed=j=>{const from=milKind(j)==="off"?3:4;return j.level>=from?(j.level-from+1)*3:0};
 function milOdds(j){const c=C(),d=milD(),k=milKind(j),i=j.level,senior=k==="off"?i>=3:i>=4;
- if(!canPromote(j)||j.yal<milTime(j)||j.perf<(i>=(k==="off"?6:7)?75:senior?60:45))return 0;
+ if(!canPromote(j)||j.yal<milTime(j)||j.perf<(i>=(k==="off"?6:7)?75:senior?60:45)||milMerit()<milNeed(j))return 0;
  return Math.min(.95,MIL_ODDS[k][i]*swing("promo",.5)*(1+(j.perf-60)/120)*(1+(c.fit-50)/250+(c.st.smarts-50)/250)*(1+Math.min(.18,d.tours*.03))*(j.boost?1.25:1))}
 function milPromote(){const c=C(),j=c.job,ot=jobTitle(j),os=j.salary;j.level++;j.yal=0;j.boost=false;j.salary=Math.max(tr(os*1.02),milPay(j));add("mood",8);c.glow+=3;
  const pct=((j.salary/os-1)*100).toFixed(1);write(`You were promoted to ${jobTitle(j)}!`,`Salary ${money(j.salary)} · +8 Mood`);
@@ -8111,12 +8119,31 @@ function milAge(j){const c=C(),d=milD();
 function milYear(j){if(milAge(j))return;j.salary=Math.max(j.salary,tr(milPay(j)*(1+Math.min(.12,j.yal*.015))));
  if(ch(milOdds(j)))NOTICES.push(milPromote());
  const c=C(),d=milD();
- if(j.years>=2&&c.age<=55&&!c.prison&&c.age-(d.last??-9)>=2&&ch(milBr(j).chance*(milKind(j)==="off"?.8:1)*1.25))milOrders()}
+ milMerit();if(j.years>=2&&c.age<=55&&!c.prison&&c.age-(d.last??-9)>=2&&ch(milBr(j).chance*(milKind(j)==="off"?.8:1)*1.25))milOrders();
+ else if(!c.prison&&ch(.5))milEvent()}
 function milAsk(){const j=C().job;if(!canPromote(j))return R("You're already at the top rank.",false);if(j.asked)return R("You already asked this year.",false);
  if(j.yal<milTime(j)){const n=milTime(j)-j.yal;return R(`The board won't look at you yet. You need ${n} more year${n>1?"s":""} as ${aOrAn(jobTitle(j))} ${jobTitle(j)}.`,false)}
+ const short=milNeed(j)-milMerit();if(short>0)return R(`The board wants to see more than time served. You need ${short} more commendation point${short>1?"s":""} for the next rank.`,false);
  return act(0,()=>{j.asked=true;if(ch(milOdds(j)*.6)){const m=milPromote();return R(`You asked to go before the board early, and it worked. You're now ${aOrAn(jobTitle(j))} ${jobTitle(j)}.`,true,m)}
   j.perf=clamp(j.perf-2);add("mood",-3);return R("You asked to go before the board. They said your time will come.")})}
 function milStop(){const c=C();return c.mil?.dishonor?"The military won't take you back after how you left.":c.mil?.pension?"You've retired from the military.":c.age>=MIL_END?`The military takes nobody over ${MIL_END-1}.`:null}
+
+// ---- Life in uniform ----
+// c: [button, stat (null certain), base chance, ok effects, ok text, bad effects, bad text]. merit = commendation points.
+const MIL_EV=[
+ {id:"school",t:"A leadership course",x:"There is one place on a hard leadership course this year.",c:[["Put your name down","smarts",55,{merit:3,perf:8,stress:8},"You finished near the top of the class.",{perf:-4,mood:-8},"You washed out in week five."],["Stay with your unit",null,100,{mood:3},"Somebody else went."]]},
+ {id:"watch",t:"Asleep on watch",x:"You find a friend asleep on night watch.",c:[["Wake them and say nothing","charm",60,{mood:2},"Nobody ever knew.",{merit:-2,perf:-10},"The sergeant saw all of it."],["Report it",null,100,{merit:2,mood:-8},"It was the right call. Lunch has been quiet since."],["Take the rest of their watch",null,100,{karma:6,health:-4,perf:2},"A very long night."]]},
+ {id:"posting",t:"A hard posting",x:"A remote cold-weather station needs one volunteer for six months.",c:[["Volunteer",null,100,{merit:3,health:-6,mood:-10},"Your file now says you'll go anywhere."],["Let someone else",null,100,{},"You stayed warm."]]},
+ {id:"corner",t:"A cut corner",x:"An officer tells you to sign off a vehicle check that was never done.",c:[["Refuse and write it up","smarts",55,{merit:3,karma:8},"The inspector general backed you.",{perf:-12,karma:8},"The officer writes your next review."],["Sign it","karma",60,{perf:4,karma:-8},"Nothing went wrong.",{perf:-10,health:-18,karma:-12},"The brakes failed on a hill."],["Quietly do the check yourself",null,100,{merit:1,stress:6},"It took until midnight."]]},
+ {id:"recruit",t:"The one who can't keep up",x:"A new recruit is failing everything and asks you for help.",c:[["Train them after hours",null,100,{merit:2,karma:6,stress:6},"They passed. Their mother sent cookies."],["Push them harder","fit",50,{merit:1,perf:4},"They got there.",{merit:-2,karma:-8},"They got hurt, and it was your drill."],["Not your job",null,100,{karma:-4},"They were gone by spring."]]},
+ {id:"shift",t:"Extra duty",x:"The duty roster for the holidays is short one name.",c:[["Take the shift",null,100,{merit:1,close:-6,mood:-4},"You ate holiday dinner from a tray."],["Trade a favor to get out of it","charm",55,{close:6,mood:6},"You were home for the whole thing.",{perf:-6},"The favor came back around badly."],["Say you have plans",null,100,{close:4,perf:-3},"It was noted."]]},
+ {id:"ceremony",t:"The night before inspection",x:"The whole squad is heading out the night before a big inspection.",c:[["Go with them","health",55,{mood:10},"You passed inspection on pure luck and coffee.",{merit:-1,perf:-10},"Your boots told on you."],["Stay in and get ready",null,100,{merit:1,perf:4,mood:-4},"The inspector paused, and nodded."]]}];
+function milEvent(){const d=milD(),e=freshEv(d.life||(d.life={}),MIL_EV);queueP({kind:"depl",id:"life",step:"life",ev:e.id,cat:"Military",icon:"star",title:e.t,tone:"friend",text:e.x,choices:opts(...e.c.map(x=>x[0]))})}
+const milEvOdds=o=>o[2]>=100?100:Math.round(Math.max(5,Math.min(95,o[2]+((o[1]==="fit"?C().fit:o[1]==="karma"?C().karma:C().st[o[1]])-55)*.6)));
+function milLife(p,i){const c=C(),j=c.job,d=milD(),o=MIL_EV.find(e=>e.id===p.ev)?.c[i];if(!o||!isMil(j))return;
+ const ok=ch(milEvOdds(o)/100),fx=ok?o[3]:o[5],rows=[],names={merit:"Commendations",perf:"Performance",fit:"Fitness",close:"Family"},sign=v=>(v<0?"−":"+")+Math.abs(v);
+ for(const[k,v]of Object.entries(fx)){if(k==="merit")d.merit=Math.max(0,milMerit()+v);else if(k==="perf")j.perf=clamp(j.perf+v);else if(k==="fit")c.fit=clamp(c.fit+v);else if(k==="close")for(const q of c.people||[])if(q.alive&&/^(mother|father|partner|spouse|child|son|daughter)$/.test(q.rel))q.close=clamp(q.close+v);if(k in names)rows.push([names[k],sign(v)]);else if(k!=="close")add(k,v)}
+ const body=ok?o[4]:o[6];write(body);S.verdict={kicker:"Military",title:ok?"Noted":"That went badly",tone:ok?"yes":"no",art:"medal",rows}}
 
 // ---- Deployments ----
 // Own places and words. [country, flag, where, why]
@@ -8188,7 +8215,7 @@ function milHit(p,i,force){const c=C(),j=c.job,d=milD(),where=milPlace(p),r=rnd(
   card.body=`A mine went off a few steps from you in ${where}. You spent months in a military hospital, and you're cleared to go back to your unit.`}
  milMedal("Wounded in Service Medal",p);return card}
 function milDischarge(why){C().mil=milD();milD().dishonor=why;endJob()}
-function milDesert(){const p=S.pending,c=C();if(p?.kind!=="depl"||p.step==="medal")return;const where=milPlace(p);S.pending=null;milD().log.push({m:p.m,age:c.age,r:"Deserted"});
+function milDesert(){const p=S.pending,c=C();if(p?.kind!=="depl"||p.step==="medal"||p.step==="life")return;const where=milPlace(p);S.pending=null;milD().log.push({m:p.m,age:c.age,r:"Deserted"});
  milDischarge("desertion");add("mood",-12);add("karma",-10);write(`You deserted your post in ${where}.`);
  if(ch(.7)){startTrial("desertion",[1,5],"Military police tracked you down two weeks after you walked away from your post.");return{kicker:"Military",tone:"no",art:"handcuffs",title:"Deserter",body:`You walked away from your post in ${where}. Your service is over, and the military police are coming for you.`}}
  c.record++;logCrime("desertion");c.fugitive=true;c.esc={left:ri(1,3),crime:"desertion"};
@@ -8197,6 +8224,7 @@ function milVerdict(title,tone){S.verdict={kicker:"Military",title,tone,art:"hel
 function milResolve(p,i){const c=C(),j=c.job,d=milD();
  if(p.step==="field"){// only reached by the developer console and test bots: the squad finishes the field
   S.pending=p;if(!p.f.mines)p.f.mines=mfLay(0);milWin(p);return}
+ if(p.step==="life")return milLife(p,i);
  if(p.step==="medal"){const M={age:c.age,n:p.medal,c:MIL_MISSIONS[p.m][0],s:["Worn","Pawned","Refused"][i]};d.medals.push(M);
   if(i===0){add("mood",6);add("charm",2);if(isMil(j))j.boost=true;write(`You pinned on your ${p.medal} and wore it with pride.`,"+6 Mood");milVerdict("Worn With Pride","yes")}
   else if(i===1){const v=ri(120,450);c.money+=v;add("karma",-6);add("mood",-3);if(isMil(j))j.perf=clamp(j.perf-6);write(`You pawned your ${p.medal} for ${money(v)}.`,"Karma down");milVerdict("Sold for Cash","no")}

@@ -406,7 +406,7 @@ function renderModal1(){renderModal0();const m=$("mdl"),x=m&&m.querySelector(".p
  const _a=act,label=act==="caleave"||act==="raceclose"?"Leave":"Never mind";x.remove();
  let o=m.querySelector(".opts");if(!o){o=document.createElement("div");o.className="opts";m.appendChild(o)}
  const b=document.createElement("button");b.className="opt nm";b.setAttribute("data-a",act);b.textContent=label;o.appendChild(b)}
-const pendingArt=p=>p.kind==="coinev"?"tl26_277":p.kind==="depl"?(p.step==="medal"?"medal":"helmet"):p.kind==="legacy"?legacyArt(p.k):p.kind==="fan"?(p.type==="mail"?"actor_fan_mail":"actor_private_security"):p.kind==="judp"?p.art:JUST_ART[p.kind];
+const pendingArt=p=>p.kind==="coinev"?"tl26_277":p.kind==="depl"?(p.step==="medal"||p.step==="life"?"medal":"helmet"):p.kind==="legacy"?legacyArt(p.k):p.kind==="fan"?(p.type==="mail"?"actor_fan_mail":"actor_private_security"):p.kind==="judp"?p.art:JUST_ART[p.kind];
 const JUST_ART={trial:"gavel",arrest:"police_badge",lawyer:"lawyer",plea:"plea",riot:"riot",nolicense:"pulled_over",carpet:"red_carpet",award:"award_trophy",scandal:"paparazzi",fan:"fame_star"};
 function renderModal0(){const m=ui.modal,el=$("modal"),p=!ui.setup&&C().alive!==false?S.pending:null,b=!m&&!p?ui.buy:null,pr=!m&&!p&&!b?ui.pro:null,ex=!m&&!p&&!b&&!pr?ui.exam:null,up=!m&&!p&&!b&&!pr&&!ex?ui.upg:null,ca=!m&&!p&&!b&&!pr&&!ex&&!up?ui.casino:null,ln=!m&&!p&&!b&&!pr&&!ex&&!up&&!ca?ui.loan:null,rc=!m&&!p&&!b&&!pr&&!ex&&!up&&!ca&&!ln?ui.race:null;
  if(ui.back){$("mdl").className="mdl clock";$("mdl").innerHTML=clockHtml();el.hidden=false;return}

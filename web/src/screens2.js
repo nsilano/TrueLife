@@ -416,7 +416,7 @@ Object.assign(ICONS,{
 const nameOf=p=>p.first+(p.last?" "+p.last:"");
 function jobScreen(){const c=C(),j=c.job;if(j?.bench||j?.id==="judge")return judScreen();if(!j)return{title:"Job",html:card(null,`<div class="muted">You don't have a job right now.</div>`)};teamOf();
  let h=li({a:"noop",icon:"briefcase",title:jobTitle(j),sub:"Performance",bar:j.perf,end:" "})
-  +card(null,il("Employer",j.emp||"—")+il("Salary",money(j.salary)+"/yr","var(--green)")+il("Years here",String(j.years))+il("Hours",HOURS[j.hours||"normal"].name))
+  +card(null,il("Employer",j.emp||"—")+il("Salary",money(j.salary)+"/yr","var(--green)")+il("Years here",String(j.years))+il("Hours",HOURS[j.hours||"normal"].name)+(isMil(j)?il("Commendations",String(milMerit()))+(milNeed(j)>milMerit()?il("Needed for the next rank",String(milNeed(j))):""):""))
   +sec("Activities")
   +li({a:"go",x:"coworkers",nav:true,icon:"people",title:"Co-Workers",sub:"Popularity",bar:popularity()})
   +li({a:"go",x:"hours",nav:true,icon:"hourglass",title:"Hours",sub:"Adjust your hours"})

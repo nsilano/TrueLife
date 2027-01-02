@@ -12,7 +12,8 @@ const {chromium}=require("playwright");const path=require("path");
  const title=async()=>pg.textContent("#pgtitle");
  const R={};
  await pg.fill("#fn","Robin");await click('[data-a="born"]');
- for(let i=0;i<19;i++){await click("#age");await choose()}
+ // a random child sometimes dies on the way up: start another life rather than tap AGE under the gravestone
+ for(let i=0;i<19;i++){await click("#age");await choose();if(await pg.isVisible("#cover")){await pg.evaluate(()=>localStorage.clear());await pg.reload();await pg.fill("#fn","Robin");await click('[data-a="born"]');i=-1}}
  await shot("main");
  // Root tabs open full pages with the right titles
  R.titles={};for(const t of ["work","assets","people","activities"]){await click(`nav [data-a="tab"][data-x="${t}"]`);R.titles[t]=await title();await shot(t);await click("#pgb")}

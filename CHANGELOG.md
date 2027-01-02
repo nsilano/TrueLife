@@ -3,12 +3,12 @@
 Everything that has changed in TrueLife, newest first. **Rule:** every push to GitHub adds an entry here covering everything changed in the whole conversation since the previous entry (see `CLAUDE.md`).
 
 ## Handoff (keep this block current; rewrite it on every push)
-_Last updated: 2026-12-30 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
+_Last updated: 2027-01-02 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
-- **Career playtest (2026-12-31):** bugs from it are fixed on this branch; balance findings wait for the owner and are in `/mnt/project-files/playtest-careers/report.md`.
-- **This is the TEST branch `claude/project-thread-oi32fy`, not live.** It holds current dev plus nine special careers, the huge-audience soft limit with separate marketing and reputation, your own crypto coin and the shorter lab popup, all web only and all waiting for the owner's yes. Do not push it to dev until the owner approves. An in-depth career playtest comes next.
-- **Your own crypto coin (web only, waiting for the owner's yes):** Assets > Investments > Launch Your Own Coin. Code is the "Your own coin" block in `web/src/loans.js` (`coinLaunch`, `coinYear`, `coinAction`, `coinPrompt`); screen `invCoinScreen` in `web/src/ui.js`. The coin counts in `invAll()` at what it would sell for, never its listed value. Test: `web/test/own_coin.js` (`BALANCE=1` prints how launches turn out).
+- **Career playtest (2026-12-31):** its bugs and the weak spots the owner approved are fixed and live (2027-01-02). The full report is in `/mnt/project-files/playtest-careers/report.md`.
+- **Live since 2027-01-02 (web only, owner approved "Fix first, then go live"):** nine special careers (Musician, Politician, Pro Athlete, Music Producer, Model, Astronaut, Street Hustler, Dealer, Mafia), the huge-audience soft limit with marketing separate from reputation, your own crypto coin and the shorter lab popup.
+- **Your own crypto coin (web only, live):** Assets > Investments > Launch Your Own Coin. Code is the "Your own coin" block in `web/src/loans.js` (`coinLaunch`, `coinYear`, `coinAction`, `coinPrompt`); screen `invCoinScreen` in `web/src/ui.js`. The coin counts in `invAll()` at what it would sell for, never its listed value. Test: `web/test/own_coin.js` (`BALANCE=1` prints how launches turn out).
 - AI company clients compare rivals with your best live model at their skill (web only).
 - AI computing buildings are listed one row per kind, with details, upgrade and Sell in a popup (web only).
 - Web: Assets → Luxury Lifestyle provides customizable private estates/islands, private vehicle brokers, collectible auctions, wellness, clubs and VIP events, donations and foundations. Estate/collection value, sale, inheritance, annual upkeep and giving are included in personal finances.
@@ -36,22 +36,14 @@ _Last updated: 2026-12-30 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - **iPhone is ON HOLD** (owner, 2026-12-28). Do not port until the owner asks. The waiting list is in `IPHONE_BACKLOG.md`; keep adding to it.
 
 ### In progress / half-done
-- Production company career (films, producers, sets, reviews): built on branch `claude/project-thread-vqfaby` (from the test branch), not live until the owner approves.
-- Mafia special career: built and tested on branch `claude/project-thread-66dc38`, not live until Nic OKs it.
-- Dealer special career: built and tested on branch `claude/project-thread-66dc38`, stacked on the other special careers. Nic wants everything fully tested before any of it goes live.
-- Street Hustler special career: built and tested on branch `claude/project-thread-66dc38`, stacked on the other special careers, waiting for the owner's OK.
-- Astronaut special career: built and tested on branch `claude/project-thread-66dc38`, stacked on the other special careers, waiting for the owner's OK.
-- Model special career: built and tested on branch `claude/project-thread-66dc38`, stacked on the other special careers, waiting for the owner's OK.
-- Music Producer special career: built and tested on branch `claude/project-thread-66dc38`, stacked on the musician, politician and athlete commits, waiting for the owner's OK.
-- Pro Athlete special career: built and tested on branch `claude/project-thread-66dc38`, stacked on the musician and politician commits, waiting for the owner's OK.
-- Politician special career: built and tested on branch `claude/project-thread-66dc38`, stacked on the musician commits, not merged here until the owner approves it (entry below, 2026-12-31).
-- Musician special career: built and tested on branch `claude/project-thread-66dc38`, not merged here until the owner approves it (entry below, 2026-12-31).
+- Production company career (films, producers, sets, reviews): on branch `claude/project-thread-vqfaby`, **not live**, waiting for the owner's yes.
+- Career balance left open: dealer travel is free; golf, tennis and racing entry; athlete comeback record.
 - Owner approved corporate capital spending, personal high-net-worth activities/assets, and more nuanced valuation. Valuation, corporate capital allocation and the personal luxury stage are all complete on web. Extend R&D concepts into other appropriate industries with sector-specific effects in separate approved work.
 - Continue with the unchecked items below. Swift on hold.
 
 ### Known bugs and failing tests
-- `web/test/payroll.js` "a cleaning company earns more with its crew" fails now and then from random staff pay (also on dev), and `web/test/play.js` can time out under load. Both pass on rerun.
-- `web/test/business_ways.js` takes over 10 minutes for all 90; run it with a few ids (`node test/business_ways.js ai cinema`). Its "careless play" checks can fail by chance.
+- `web/test/payroll.js` "a cleaning company earns more with its crew" fails now and then from random staff pay (also on live). `web/test/play.js` can time out under heavy load; a test character dying young no longer fails it.
+- `web/test/business_ways.js` takes over 10 minutes for all 90; run it with a few ids (`node test/business_ways.js ai cinema`). Its "careless play" checks can fail by chance. The brewery one fails about 1 run in 10, on this build and the one before it.
 - `web/test/meet.js` fails now and then when the test character dies.
 - Swift `testDevConsole` and `testFameAndFameEvents` fail now and then by chance.
 
@@ -405,6 +397,50 @@ Older open items: riot mini-game; replace placeholder car, plane and app names b
 **Files touched:** web/src/studio.js, engine.js, ui.js, screens2.js, extras.js, work.js, web/build.py, web/dist, web/test, web/tools, CLAUDE.md, CHANGELOG.md, IPHONE_BACKLOG.md.
 
 **Not done / follow-ups:** round two (TV, ratings, streaming deals), round three (backlots, franchises). Not live: on branch `claude/project-thread-vqfaby` until the owner approves.
+
+### Fixed (second test round on the career fixes; all of it goes live) – 2027-01-02, Claude
+**What the owner asked for:** "Test it all thoroughly."
+
+**What changed for the player:**
+- Mafia, agents event: the answer now reads "Testify and vanish (keep a quarter of your money)". It took three quarters without saying so.
+- Everything listed in the 2027-01-02 "career weak spots" entry below, and the nine careers, soft limit, coin and lab popup, are now on the live game.
+
+**How it works (code):**
+- Web: `mafia.js` answer label. `web/test/play.js` starts a new life if the random child dies during the first 19 years (about 1 in 100 lives, same as before). `web/test/stats_life.js` lives a year again if its character dies while stats are held.
+- Swift: none.
+
+**Web ↔ Swift parity:** web only (already listed in IPHONE_BACKLOG.md).
+
+**Tests:** about 18,000 simulated career lives with no crash or stuck life; military keen/mixed/easy runs; all 1,330 event answer and outcome cases tapped on a 375×667 screen (result popups fit, no broken text or numbers); no new event answer beats all the others for free; full web suite run. A lost gamble can still put a player in debt, and in Street Hustler, Dealer and Mafia an event cost takes only what you have. Swift not compiled.
+
+**Files touched:** web/src/mafia.js, web/test/play.js, web/test/stats_life.js, web/dist, CHANGELOG.md.
+
+**Not done / follow-ups:** None from this round beyond the items in the Handoff block.
+
+### Changed (career weak spots fixed before go-live) – 2027-01-02, Claude
+**What the owner asked for:** on the decision card "Fix the weak spots before today's work goes live?", the owner chose "Fix first, then go live".
+
+**What changed for the player:**
+- Pro Athlete: the broadcast booth only calls stars (a title, MVP, major, 3 All-Star picks or 8 wins) and stops at 65, as does coaching. Booth pay is $90,000 plus $50,000 per All-Star, $150,000 per title, $400,000 per MVP, $300,000 per major, scaled by charm, at most $4M.
+- Model: standing comes from better jobs (catalog about 2, commercial 5, designer campaign 12 a booking; bookings after the third in a year count a quarter). Looks now cap it (38 + (camera grade - 58) x 1.6). A working year costs 1 standing instead of 2, an idle one 3. With an agency and standing 10+, a year with any booking also pays steady work: ($6,000 + $900 per standing) x (1 + 0.2 per agency level).
+- Answers that cost money show it on the button ("($30,000)" or "(may cost $150,000)"), also the athlete surgery, the recount and the producer's lawsuit.
+- Kind answers now cost something (visit the fan, go to the kid, report the trainer, tell the league, hand over the envelope, help the assistant, help the other astronaut).
+- Five new events each for producer, model, street hustler, dealer and mafia; no event repeats within its last several. The band argument names six different styles.
+- Politics: after a lost race you sit out a year, and that seat comes round again on its term (2 to 4 years).
+- Military: 7 life choices about one year in two. Senior ranks (enlisted from Sergeant, officers from their fourth rank) need commendation points, 3 more per rank, shown on the job screen. Old saves are credited for the rank they hold.
+
+**How it works (code):**
+- Web: `work.js` `evOpts(E,cost,capped)`, `freshEv`, `MIL_EV`, `milEvent`, `milLife`, `milMerit`, `milNeed`; `sports.js` `athStar`, `athBoothWhy`; `model.js` `modlCap`, `modlRep`, `modlSteady`; `politics.js` `polCycle`; `screens2.js` job screen rows.
+- Swift: nothing (web only).
+- New optional save fields: `mil.merit`, `mil.life`, `modl.yj`, `recent` on career states, `pol.next`, `pol.rest`.
+
+**Web ↔ Swift parity:** web only.
+
+**Tests:** `web/test/career_fixes.js` extended (pass). Swift not compiled.
+
+**Files touched:** `web/src/{work,sports,model,politics,music,producer,street,dealer,mafia,astro,ui,screens2}.js`, `web/test/career_fixes.js`, `web/dist/*`, `CHANGELOG.md`, `IPHONE_BACKLOG.md`.
+
+**Not done / follow-ups:** dealer travel is still free, golf/tennis/racing still take anyone with the fee, athlete comeback still starts a new record (none were on the card).
 
 ### Fixed (career playtest: events that fit the life, costs you can't pay, confirms, money shown twice-converted) – 2026-12-31, Claude
 **What the owner asked for:** "Run a fully in depth playtest testing out all the special careers please make it as in depth as possible." (Test branch only, nothing live.)

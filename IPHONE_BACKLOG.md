@@ -9,6 +9,7 @@ Swift is level with web `414c60b` (batches 1 to 6).
 - After an Investments change: the same with `node web/tools/invest_fixture.js` and `testInvestmentsMatchTheWeb`.
 
 ## Waiting
+- Nine special careers (musician, politician, athlete, producer, model, astronaut, street hustler, dealer, mafia) and their 2027-01-02 fixes (booth for stars, model looks cap and steady work, price on answers, new events, election waits); your own crypto coin; military life choices and commendations (`MIL_EV`, `milMerit`). See CHANGELOG 2026-12-31 and 2027-01-02. Nothing in Swift.
 - Huge audiences (`crowd*`, `CROWD_EV`), and marketing ("noticed") kept apart from reputation (`bizConduct`, layoff reputation). See CHANGELOG 2026-12-31.
 - Personal Luxury Lifestyle: private islands/estates, amenities, teams, ownership/resale/inheritance, private vehicle brokers, collectible auctions, wellness, clubs/events, donations and foundations with annual accounting.
 - Capital Allocation industry-specific projects, regional hubs, energy/foundry facilities, divisions, executive roster, venture investments, annual accounting and valuation.
