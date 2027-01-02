@@ -36,7 +36,7 @@ _Last updated: 2027-01-02 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - **iPhone is ON HOLD** (owner, 2026-12-28). Do not port until the owner asks. The waiting list is in `IPHONE_BACKLOG.md`; keep adding to it.
 
 ### In progress / half-done
-- Production company career (films, producers, sets, reviews, television and streaming): on branch `claude/project-thread-vqfaby`, **not live**, waiting for the owner's yes.
+- Production company career (films, producers, sets, reviews, television, backlots, franchises): on branch `claude/project-thread-vqfaby`, **not live**, waiting for the owner's yes.
 - Career balance left open: dealer travel is free; golf, tennis and racing entry; athlete comeback record.
 - Owner approved corporate capital spending, personal high-net-worth activities/assets, and more nuanced valuation. Valuation, corporate capital allocation and the personal luxury stage are all complete on web. Extend R&D concepts into other appropriate industries with sector-specific effects in separate approved work.
 - Continue with the unchecked items below. Swift on hold.
@@ -348,6 +348,25 @@ Older open items: riot mini-game; replace placeholder car, plane and app names b
 - Luxury asset values appear in net worth and finances, are liquidated in bankruptcy and included in estate planning/inheritance. Engine tests cover ownership, accounting and UI markup. Browser visual testing unavailable locally.
 
 ## [Unreleased]
+
+### Added (Production company: backlots and franchises, not live) – 2027-01-02, Claude
+**What the owner asked for:** own backlots and sets in different countries; building takes time; a long-running show ties up its lot with ways around it; sets reworked for later projects.
+
+**What changed for the player:**
+- Sets and Crew > Buy a Backlot (companies of level 2 and up; one per shooting country). About $30M at home (varies by country), two stages, about two years; overtime and around-the-clock cost more. Add two stages at a time, up to eight. Upkeep 4% a year; free stages earn rent; sell any time nothing is filming there (a developer may offer too).
+- A set on your lot costs 15% less to build, is 10% quicker, pays no storage and saves 3% of a production's budget. The lot page shows what stands there and until when.
+- Lot full: move a held set off (20% of what it cost; a show's next season may slip a year), share a running show's stage (10%; both come out a little worse), add stages, or use rented ground.
+- Franchises: sequel or movie version and spin-off show from your own films and from shows you licensed (not ones sold outright or made cost-plus). The old audience carries over, fans compare with the last one, and they tire of frequent entries. Original stars can return for more money. Two hits in a series earn toy and merchandise money for up to six years.
+
+**How it works (code):** `studio.js` sections "Backlots" (`PCO_LOT`, `pcoSettle`, `pcoMoveOff`, `pcoLotYear`, `pcoLotScreen`, ops `lot...`) and "Franchises" (`pcoFrPop`, `pcoSource`, `pcoFrRows`, `pcoMerch`, ops `fr`, `frDo`); `screens2.js` screen `pcolot`. New save fields `pco.lots`, `set.lot`, `set.share`, `fr` and `fan` on projects, shows and films; older saves need no migration.
+
+**Web ↔ Swift parity:** web only.
+
+**Tests:** `web/test/studio_more.js` presses every new row and button at 375x667 and 320x568, the full-lot and developer popups, odd play and fourteen sequels in a row.
+
+**Files touched:** web/src/studio.js, web/src/screens2.js, web/test/studio_more.js, web/dist, CHANGELOG.md, IPHONE_BACKLOG.md.
+
+**Not done / follow-ups:** None.
 
 ### Added (Production company: television and streaming deals, not live) – 2027-01-02, Claude
 **What the owner asked for:** produce different TV shows at a time, sign deals with streaming companies, showrunners, every season rated, and a running show holds its stage.
