@@ -78,6 +78,24 @@ Older open items: riot mini-game; replace placeholder car, plane and app names b
 - Pay, prices and money should be based on real life; look them up.
 - One dismiss button per popup. Children appear only in Relationships. Other games' screenshots are layout references only; all text and art original.
 
+### Fixed (jewelry recovery could leave you in debt; one unsteady test) – 2027-01-02, Claude
+**What the owner asked for:** "Test it all thoroughly."
+
+**What changed for the player:**
+- After a break-in, the prompt now says the insurance payout must be repaid if the piece is found. If you can't repay it, the insurer keeps the piece and you keep the payout. Not live: part of the Luxury shops awaiting approval.
+
+**How it works (code):**
+- Web: `luxury.js` (`luxEvents` theft text, `luxResolve` theft).
+- Swift: none.
+
+**Web ↔ Swift parity:** web only (already in the Luxury shops backlog line).
+
+**Tests:** `test/luxshops.js` checks five cash levels (15 runs, all pass). `test/actor_contacts.js` expected exactly +2 mentor skill, but the gain is rounded by chance (it failed about 8% of runs on the live build too); now checks the range (1,000 runs, 0 failures). Swift not compiled.
+
+**Files touched:** web/src/luxury.js, web/test/luxshops.js, web/test/actor_contacts.js, web/dist, CHANGELOG.md.
+
+**Not done / follow-ups:** None.
+
 ### Added (Fight betting, lawsuits and identity, on branch claude/project-thread-66dc38, waiting for Nic's OK) – 2027-01-02, Claude
 **What the owner asked for:** the Activities list from the BitLife screenshots. Everything else on that list already existed.
 
