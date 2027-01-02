@@ -8565,7 +8565,7 @@ function bizYear(){if(C().biz)C().biz.crew??=bizCrew(C().biz);
  const red=Math.round(Math.max(0,-b.capital)*BIZ_OD),interest=Math.round((b.loan||0)*bizRate(b))+red,pre=Math.round(rev-cogs-payroll-rent-salary-interest),tax=Math.max(0,Math.round(pre*.2)),net=pre-tax;
  b.capital+=net+paid;b.net=net+salary;bizPayAfter(b,salary);{const per=bizPer(b);b.rev=Math.round(rev);if(b.run&&bizPer(b)!==per)b.crew=Math.max(0,Math.round(full*bizNeed(b))-b.staff.length)}b.years++;c.money+=salary;c.bizPay=(c.bizPay||0)+salary;
  corpTick(b,capRows);
- const report={corporate:b.corp?{...capFlow,value:corpValue(b),rows:capRows.slice()}:null,age:c.age,year:b.years,name:b.name,rev:Math.round(rev),cogs:Math.round(cogs),payroll,rent,salary,tax,net,interest,pre,extra,paid,goods:play?.goods||"Cost of goods",income:Y?.inc||null,demand:M.d[b.ind],rivalry:M.c[b.ind],events:clone([...(b.wrows||[]),...(Y?.reportRows||Y?.rows||[])].filter(x=>b.ind!=="ai"||!["Paid individual users","Business accounts","Free users","Contracted seats","From ads","From company deals","Regulatory compliance","Computing"].includes(x[0]))),products:b.products.map(p=>({name:p.name||p.type,units:p.units,sold:Math.max(0,p.units-(p.left||0)),sales:p.sales,rating:p.rating,price:p.price,unitCost:p.sup.cost}))};
+ const report={corporate:b.corp?{...capFlow,value:corpValue(b),rows:capRows.slice()}:null,age:c.age,year:b.years,name:b.name,rev:Math.round(rev),cogs:Math.round(cogs),payroll,rent,salary,tax,net,interest,pre,extra,paid,goods:play?.goods||"Cost of goods",income:Y?.inc||null,demand:M.d[b.ind],rivalry:M.c[b.ind],online:b.web?(b.web.only?1:bizWebShare(b)):0,events:clone([...(b.wrows||[]),...(Y?.reportRows||Y?.rows||[])].filter(x=>b.ind!=="ai"||!["Paid individual users","Business accounts","Free users","Contracted seats","From ads","From company deals","Regulatory compliance","Computing"].includes(x[0]))),products:b.products.map(p=>({name:p.name||p.type,units:p.units,sold:Math.max(0,p.units-(p.left||0)),sales:p.sales,rating:p.rating,price:p.price,unitCost:p.sup.cost}))};
  if(aiOpening){const previous=b.reports[0]?.ai?.users||aiOpening;report.ai=aiReportSnapshot(b,previous,Y?.reportFinance)}
  b.reports.unshift(report);
  if(b.comp<2)bizBrand(b,(payWork(b.comp)-1)*20);
@@ -9156,11 +9156,19 @@ function finMarket(b,m){const r=b.reports[0],d=m.d[b.ind],c=m.c[b.ind],move=(now
  const per=y=>y&&y.rev>0?Math.round((y.cogs-(y.extra||0))/y.rev*100):null,now=per(r),was=per(b.reports[1]);
  if(now!=null)rows.push(["Direct cost per $1 of sales",now+"¢"+(was==null||was===now?"":" · was "+was+"¢"),was!=null&&now>was?"coral":""]);
  return rows}
+// Sales by source: the biggest five by name, then the rest, then online against the places themselves.
+function finSales(b,r,total){let L=(r.income||[]).filter(x=>x[1]>=.5).sort((x,y)=>y[1]-x[1]);const sum=L.reduce((t,x)=>t+x[1],0),on=Math.round(total*(r.online||0));
+ if(sum>total)L=L.map(x=>[x[0],x[1]*total/sum]);
+ if(L.length>6)L=[...L.slice(0,5),["Everything else",L.slice(5).reduce((t,x)=>t+x[1],0)]];
+ const rest=total-L.reduce((t,x)=>t+x[1],0);if(L.length&&rest>=1)L.push(["Other sales",rest]);
+ if(!on)return L.length?L:[["Sales",total]];
+ if(r.online>=1)return L.length?L:[["Online sales",total]];
+ return L.length?[...L,["Of that, ordered online",on]]:[["In your "+bizPlaces(bizInd(b.ind)),total-on],["Online",on]]}
 function bizFinScreen(){const c=C(),b=c.biz;if(!b)return bizHomeScreen();const m=bizMarket(),r=b.reports[0],own=bizOwn(b),worth=bizValue(b),debt=(b.loan||0)+Math.max(0,-b.capital),S_=[];
  const lasts=!r?null:b.capital<=0?"No cash left":r.net<0?(b.capital<-r.net?"Under a year at last year's loss":"About "+Math.floor(b.capital/-r.net).toLocaleString()+" years at last year's loss"):"Made money last year";
  S_.push({title:"Where you stand",rows:[["Cash in the company",finMoney(Math.max(0,b.capital))],["Debt",finMoney(debt),debt?"coral":""],["Company value",finMoney(worth)],...(own<100?[["Your "+Math.round(own)+"% is worth",finMoney(worth*own/100)]]:[]),...(lasts?[["How long cash lasts",lasts]]:[])]});
  if(r){const a=r.ai?.finance,k=r.corporate,div=k?.divisionRevenue||0;
-  const inc=a?[["Individual subscriptions",a.individual],["Business accounts",a.business],["Company contracts",a.deals],["Advertising",a.ads],["Technology royalties",a.royalties],["Business divisions",a.corporateRevenue]]:[...(r.income||[["Sales",r.rev-div]]),["Business divisions",div]];
+  const inc=a?[["Individual subscriptions",a.individual],["Business accounts",a.business],["Company contracts",a.deals],["Advertising",a.ads],["Technology royalties",a.royalties],["Business divisions",a.corporateRevenue]]:[...finSales(b,r,r.rev-div),["Business divisions",div]];
   S_.push({title:"Last year's income",rows:[...inc.filter(x=>x[1]).map(x=>[x[0],finMoney(x[1])]),["Total income",finMoney(r.rev),"green"],...(r.paid?[[r.paid>0?"Other money in":"Other money out",finMoney(r.paid),r.paid<0?"coral":"green"]]:[])]});
   const ex=r.extra||0,dv=k?(k.divisionCosts||0)+(k.facilities||0)+(k.payroll||0):0,
    direct=a?[["Rented computing",a.rent],["Data center power",a.power],["Support",a.support],["Global operations",a.globalOps],["Model research staff",a.researchPayroll],["R&D projects",a.rdProjects],["R&D specialists",a.rdPayroll],["Upkeep",a.upkeep],["Research lab",a.lab],["Regulatory compliance",a.reg],["Business divisions",a.corporateCosts]]:[[r.goods||"Cost of goods",r.cogs-ex-dv],["Business divisions",dv]];
@@ -9498,7 +9506,7 @@ function motorSettle(b,M){const p=mkFix(b),X=mkX(b),y0=motorYear(b,M),y=motorYea
  motorLaunch(b,rows);if(X.tech&&ch(.33)){p.tech++;rows.push(["New technology","The standard went up"]);tell("biz","The "+mkOne()+" business moved on. Anything designed before now sells 15% worse.",{h:"The bar just went up",tone:"info",p:40,row:["Older designs","−15% appeal"]})}
  if(p.fab){p.fab--;if(!p.fab){p.lines++;rows.push(["New "+mkLine(),"Finished"])}}
  if(p.boss||b.run)motorBoss(b,rows);
- return{rev:y.rev,cogs:y.cogs,paid:0,word,rows}}
+ return{inc:y.L.map(r=>[r.m.name,r.rev]),rev:y.rev,cogs:y.cogs,paid:0,word,rows}}
 function motorLaunch(b,rows){const p=b.play;for(const m of motorDevs(b)){const old=m.next&&p.models.find(x=>x.id===m.next),fans=old?Math.round((old.buzz*.35+Math.max(0,(old.review||60)-55)*.4)*(p.trade?2:1)):0;if(old){for(const o of p.orders||[])if(o.model===old.id)o.model=m.id;motorGone(b,old)}delete m.next;while(motorOn(b).length>=p.lines){const o=motorOld(b);motorGone(b,o)}m.age=0;const f=motorFit(b,m),n=clamp(Math.round(f*.85+ri(0,15)));m.review=n;m.buzz=clamp(Math.round(15+(b.brand||0)/4+n*.35+fans));
   rows.push(["New: "+m.name,n+"/100 in "+pick(mkD().press)+". \""+cap(motorVerdict(n))+".\""]);if(n>=88&&ch(.5)){bizBrand(b,12);publicFameChange(2);m.buzz=clamp(m.buzz+20);tell("biz","The "+m.name+" by "+b.name+" is "+cap(mkOne())+" of the Year. Brand +12.",{h:cap(mkOne())+" of the Year",tone:"yes",p:58,row:["Award",cap(mkOne())+" of the Year: "+m.name]})}}}
 function motorGone(b,m){b.play.used.push(m.name);b.play.used=b.play.used.slice(-20);b.play.models=b.play.models.filter(x=>x!==m)}
@@ -9697,7 +9705,7 @@ function kitSettle(b,M){const p=b.play,c=C(),tw=kitTwist(b),y=kitYear(b,M,()=>ri
  if(p.chef){const h=p.chef;h.mood=clamp(h.mood+ri(-5,2)-Math.round(h.ego/22)+(p.stars>=70?5:0)+(FOOD_SUP[p.sup][2]<35?-5:FOOD_SUP[p.sup][2]>=88?3:0)+(p.menu.some(m=>kitDish(b,m.n).tags.includes(h.fav))?2:-3));if(h.skill<96&&ch(.6))h.skill++}
  else if(!b.run&&!c.prison){learnTo(c.skills,4,100,"cooking");add("stress",b.locs>2?10:6);rows.push(["You cooked","Cooking skill "+Math.round(c.skills.cooking)+", stress up"])}
  p.hot=p.next;p.next=pick(Object.keys(KITCH.tag).filter(k=>k!==p.hot));p.chefs=[1,2,3].map(()=>kitChef(b));p.seen=null;if(!kitTw(b).keep||ch(.2))p.aim=kitAims(b);
- return{rev:y.rev,cogs:y.food+y.chef+(tw.fee||0),paid:0,word:(p.stars-52)/6+(1/p.price*kitWorth(b)-1)*16+(tw.word||0),rows}}
+ return{inc:y.L.map(r=>[r.m.n,r.rev]),rev:y.rev,cogs:y.food+y.chef+(tw.fee||0),paid:0,word:(p.stars-52)/6+(1/p.price*kitWorth(b)-1)*16+(tw.word||0),rows}}
 // Someone else in charge keeps a cook in the kitchen and fixes the place up now and then.
 function kitAuto(b){const p=b.play,k=p.gear.kitchen<=p.gear.room?"kitchen":"room",n=Math.round(bizK(b)*(KITCH.up[p.gear[k]]||0));if(!p.chef)p.chef=kitChef(b,40,70);if(p.chef.mood<40)p.chef.mood=60;if(n&&b.heir.ready>=50&&b.net>0&&b.capital>n*4){b.capital-=n;p.gear[k]++}}
 // Critics and furious chefs don't wait their turn.
@@ -11619,7 +11627,7 @@ const wUp=[.05,.1,.17],wGear=(b,k)=>b.play.gear?.[k]||0,wGearAll=b=>{const G=wd(
 // Spread out an art list, "a|b|c" rows into objects with the given names. Numbers become numbers.
 const wRead=(keys,text)=>Object.fromEntries(text.trim().split("\n").map(r=>{const x=r.split("|"),o={};keys.split(",").forEach((k,i)=>{const v=x[i+1];o[k]=v===undefined?undefined:/^-?[\d.]+$/.test(v)?+v:/^-?[\d.]+(,-?[\d.]+)+$/.test(v)?v.split(",").map(Number):v});return[x[0],o]}));
 function wStart(b,kind){const W=wayOf(b),D=wd(b);b.play={gear:Object.fromEntries(Object.keys(D.gear||{}).map(k=>[k,0])),boss:true,last:null};W.start(b,b.play,D,kind)}
-function wYear(b,M){const W=wayOf(b),p=b.play,rows=[];if((p.boss||b.run)&&W.auto)W.auto(b,rows);const y=W.sum(b,M,true),was=p.spent||0;p.spent=0;y.cogs+=was;const word=W.turn(b,M,y,rows)||0;p.last=[["Sales",money(y.rev)],[W.costs||"Direct costs",money(y.cogs)],...(y.rows||[])].slice(0,6);return{rev:Math.round(y.rev),cogs:Math.round(y.cogs),paid:was,word,reportFinance:y.reportFinance?{...y.reportFinance,projectSpending:was}:null,reportRows:[...(y.rows||[]),...rows],rows:[...(y.rows||[]).slice(0,2),...rows].slice(0,5)}}
+function wYear(b,M){const W=wayOf(b),p=b.play,rows=[];if((p.boss||b.run)&&W.auto)W.auto(b,rows);const y=W.sum(b,M,true),inc=W.inc?.(b,y),was=p.spent||0;p.spent=0;y.cogs+=was;const word=W.turn(b,M,y,rows)||0;p.last=[["Sales",money(y.rev)],[W.costs||"Direct costs",money(y.cogs)],...(y.rows||[])].slice(0,6);return{inc,rev:Math.round(y.rev),cogs:Math.round(y.cogs),paid:was,word,reportFinance:y.reportFinance?{...y.reportFinance,projectSpending:was}:null,reportRows:[...(y.rows||[]),...rows],rows:[...(y.rows||[]).slice(0,2),...rows].slice(0,5)}}
 function wTail(b){const D=wd(b),W=wayOf(b),p=b.play;return sec(D.shop||"The place")+Object.entries(D.gear||{}).map(([k,g])=>wRow("gear|"+k,g[0],g[1][wGear(b,k)],"wrench",g[3],{bar:Math.round(8+wGear(b,k)*30.6)})).join("")
  +(W.boss?wRow("boss",D.boss||W.boss[0],p.boss?W.boss[1]:"Not hired","id","job_executive"):"")+wRow("last","Last Year",p.last?"Where the money came from":"Ready after your first year","chart","chart_arrow",{off:!p.last})}
 function wAct(b,op,arg,v){const W=wayOf(b),D=wd(b),p=b.play,K=bizK(b),a=String(arg||"");
@@ -12046,8 +12054,8 @@ WAY.casino={bar:"trust with the regulators",matters:"the floor, the odds, high r
  used:b=>Object.values(b.play.floor).reduce((t,n)=>t+n,0),
  // Every extra table of the same game brings in fewer people than the one before.
  crowd(b,k){const n=b.play.floor[k]||0;return n?this.game[k][1]*(1-Math.pow(.74,n))/.26*(b.play.hot===k?1.3:1):0},
- sum(b,M,luck){const p=b.play,O=this.odds[p.odds];let t=0,risk=0,top=null;for(const k in p.floor){const g=this.game[k],c=this.crowd(b,k);if(!c)continue;const e=c*g[2]*(luck?1+ri(-100,100)/100*g[3]:1);t+=e;risk+=c;if(!top||e>top[1])top=[g[0],e]}
-  const rev=wPool(b,M)*1.1*Math.pow(t/5.6,.85)*O[1]*O[2]*(1+wGear(b,"show")*.05)*(.93+p.trust/100*.12),steal=luck&&ch(Math.max(.02,.22-wGear(b,"eyes")*.065))?ri(4,9)/100:0;return{rev:rev*(1-steal),cogs:rev*(.34-wGear(b,"eyes")*.012),steal:rev*steal,rows:[["Best game",top?top[0]:"None"],...(steal?[["Cheats took",money(rev*steal)]]:[])]}},
+ sum(b,M,luck){const p=b.play,O=this.odds[p.odds];let t=0,risk=0,top=null;const by=[];for(const k in p.floor){const g=this.game[k],c=this.crowd(b,k);if(!c)continue;const e=c*g[2]*(luck?1+ri(-100,100)/100*g[3]:1);by.push([g[0],e]);t+=e;risk+=c;if(!top||e>top[1])top=[g[0],e]}
+  const rev=wPool(b,M)*1.1*Math.pow(t/5.6,.85)*O[1]*O[2]*(1+wGear(b,"show")*.05)*(.93+p.trust/100*.12),steal=luck&&ch(Math.max(.02,.22-wGear(b,"eyes")*.065))?ri(4,9)/100:0;return{rev:rev*(1-steal),cogs:rev*(.34-wGear(b,"eyes")*.012),steal:rev*steal,by,rows:[["Best game",top?top[0]:"None"],...(steal?[["Cheats took",money(rev*steal)]]:[])]}},
  turn(b,M,y,rows){const p=b.play,was=p.trust;p.trust=clamp(Math.round(p.trust+this.odds[p.odds][3]*.8+(bizUp(b)-55)/10+(62-p.trust)*.1));p.hot=p.next;p.next=pick(Object.keys(this.game).filter(k=>k!==p.hot));p.whales=this.guests();if(Math.abs(p.trust-was)>=6)rows.push(["Regulators","Trust "+(p.trust>was?"up":"down")+" to "+p.trust]);if(p.trust<28&&ch(.6))p.raid=1;return(this.odds[p.odds][2]-1)*32+wGear(b,"show")+(b.locs>1?0:1)},
  bars:b=>({"Regulators' trust":b.play.trust}),nudge:(b,n)=>{b.play.trust=clamp(b.play.trust+n)},words:b=>({game:b.play?WAY.casino.game[Object.keys(b.play.floor).sort((x,y)=>b.play.floor[y]-b.play.floor[x])[0]][0].toLowerCase():""}),
  screen(b){const p=b.play,free=p.size-this.used(b);return sec("The floor")+wGo("floor","The Casino Floor",this.used(b)+" of "+p.size+" areas in use"+(free?" · room for more":""),"dice","slots_machine")+wRow("odds","The Odds",this.odds[p.odds][0],"scale","scales")+wRow("want","What People Play",this.game[p.hot][0]+" this year","people","chart_arrow")
@@ -12528,8 +12536,8 @@ WAY.guests={bar:"guest reviews",matters:"the right rooms, season prices, stars",
  total:b=>Object.values(b.play.mix).reduce((t,n)=>t+n,0),funs:b=>Object.keys(b.play.fun).length,star:n=>"★".repeat(Math.floor(n))+(n%1?"½":""),
  aim(b){return Math.max(1,Math.min(5,1.2+wGear(b,"bed")*.42+wGear(b,"food")*.42+this.funs(b)*.16+(bizMorale(b)-50)/90+(bizUp(b)-50)/110))},
  want(b,k,s,M){const p=b.play,r=this.room[k],f=this.fee[p.fee[s]][1];return r[2]*Math.pow(p.stars/3,r[3]*2)*this.busy[s]*(1+Math.pow(this.funs(b),.75)*.085+(p.fun[p.want]?.08:0))*(p.hot===k?1.3:1)*(1+(p.rev-55)/260)*Math.pow(f/(rivAvg(rivFix(b))/100),-1.35)*Math.pow(this.total(b)/10,.55)*(wd(b).sail?SAIL[crFix(b).sail][1]:1)},
- sum(b,M,luck){const p=b.play;let t=0;const full=[0,1].map(s=>{let got=0;for(const k in this.room){const n=Math.min(p.mix[k],this.want(b,k,s)*(luck?ri(88,112)/100:1));got+=n;t+=n*this.room[k][1]*this.fee[p.fee[s]][1]}return Math.min(100,Math.round(got/this.total(b)*100))}),D=wd(b),S0=D.sail?SAIL[crFix(b).sail]:null,rev=wPool(b,M)*1.15*Math.pow(t/20.5,.8)*(S0?S0[2]:1);
-  return{rev,cogs:rev*(S0?S0[3]-.06:.205)+bizK(b)*(this.funs(b)*.007+(S0?CLEAN[p.clean][2]:0)),full,rows:D.season.map((n,s)=>[n,full[s]+"% full"])}},
+ sum(b,M,luck){const p=b.play;let t=0;const by={};const full=[0,1].map(s=>{let got=0;for(const k in this.room){const n=Math.min(p.mix[k],this.want(b,k,s)*(luck?ri(88,112)/100:1)),w=n*this.room[k][1]*this.fee[p.fee[s]][1];got+=n;t+=w;by[k]=(by[k]||0)+w}return Math.min(100,Math.round(got/this.total(b)*100))}),D=wd(b),S0=D.sail?SAIL[crFix(b).sail]:null,rev=wPool(b,M)*1.15*Math.pow(t/20.5,.8)*(S0?S0[2]:1);
+  return{rev,cogs:rev*(S0?S0[3]-.06:.205)+bizK(b)*(this.funs(b)*.007+(S0?CLEAN[p.clean][2]:0)),by,full,rows:D.season.map((n,s)=>[n,full[s]+"% full"])}},
  turn(b,M,y,rows){const p=b.play,D=wd(b),aim=this.aim(b),was=p.stars;p.full=y.full;p.stars=Math.max(1,Math.min(5,aim>=was+.35?was+.5:aim<=was-.45?was-.5:was));if(p.stars!==was)rows.push(["The inspector",(p.stars>was?"Up":"Down")+" to "+p.stars+" stars"]);p.rev=clamp(Math.round(p.rev*.6+.4*(35+(bizMorale(b)-50)*.4+p.stars*6+this.funs(b)*1.5+(bizUp(b)-55)*.25-(p.fee[0]+p.fee[1]-4)*7)));p.hot=pick(Object.keys(this.room));p.want=pick(Object.keys(D.fun));rivMove(b,(this.fee[p.fee[0]][1]+this.fee[p.fee[1]][1])*50,rows);
   if(D.sail){crFix(b);const bug=ch(CLEAN[p.clean][1]+(p.sail==="party"?.07:0)),storm=ch(SAIL[p.sail][4]);if(bug){const n=Math.round(y.rev*.12);b.capital-=n;p.rev=clamp(p.rev-16);bizBrand(b,-8);rows.push(["Stomach bug on board","Refunds "+money(n)+", reviews −16"])}if(storm){const n=Math.round(y.rev*.07);b.capital-=n;p.rev=clamp(p.rev-6);rows.push(["A hurricane in the way","Refunds "+money(n)+", reviews −6"])}}
   return(p.rev-50)/6+(p.stars-was)*6},
@@ -12623,7 +12631,7 @@ WAY.fleet={bar:"on-time record",matters:"the right routes, fuel, repairs",goods:
   ride=D.drivers?fltMoney(b)*CAB_HOURS[p.hours][2]*(p.join==="their"?.8:1):1,T0=L.reduce((t,x)=>t+x.rev,0)*(1-(room?done/room:0))*ride+paid,F=L.reduce((t,x)=>t+x.fuel,0)*(D.drivers?fltFill(b):1),pw=Math.pow((T0+.05)/2.4,.68)/((T0+.05)/2.4),u=wPool(b,M)*.42*pw*(D.k||1),broke=p.v.filter(x=>x.broke).length,top=L.slice().sort((x,y)=>y.rev-x.rev)[0],rev=T0*u,fuel=F*u*.21*(.35+this.price(b,luck)/100*1.3)*(1-wGear(b,"plan")*.05);
   const lease=p.v.reduce((t,x)=>t+(x.lease?D.types[x.k].cost:0),0)*LEASE*bizK(b),fine=D.clients&&need>room?(need-room)*2.4*u:0;
   const P=D.speed?PEAK[p.peak||"none"]:null,wage=rev*(D.duty?DUTY[p.duty||"legal"][2]:P?P[2]:0),all=rev*(1+(P?P[1]:0)),full=L.reduce((t,x)=>t+x.want,0)>room;
-  return{rev:all,full,cogs:wage+fuel+lease+fine+p.v.length*bizK(b)*.006+(luck?broke*bizK(b)*.008:0),L,fuel,short:need>room,rows:[["Fuel",money(fuel)],...(wage?[[D.duty?"Second drivers":"Holiday pay",money(wage)]]:[]),...(P&&P[1]?[["The holiday rush","+"+money(all-rev)]]:[]),...(lease?[["Leases",money(lease)]]:[]),...(fine?[["Late delivery fines",money(fine)]]:[]),...(top?[["Best route",D.routes[top.r].n]]:[]),...(luck&&broke?[["Broke down",broke+" of "+p.v.length]]:[])]}},
+  return{con:T0?paid/T0:0,rush:P?P[1]:0,rev:all,full,cogs:wage+fuel+lease+fine+p.v.length*bizK(b)*.006+(luck?broke*bizK(b)*.008:0),L,fuel,short:need>room,rows:[["Fuel",money(fuel)],...(wage?[[D.duty?"Second drivers":"Holiday pay",money(wage)]]:[]),...(P&&P[1]?[["The holiday rush","+"+money(all-rev)]]:[]),...(lease?[["Leases",money(lease)]]:[]),...(fine?[["Late delivery fines",money(fine)]]:[]),...(top?[["Best route",D.routes[top.r].n]]:[]),...(luck&&broke?[["Broke down",broke+" of "+p.v.length]]:[])]}},
  turn(b,M,y,rows){const p=b.play,D=wd(b),R0=Object.keys(D.routes),n=p.v.length,br=p.v.filter(x=>x.broke).length,was=p.fuel;for(const x of p.v){x.wear=clamp(x.wear+(x.r?Math.round(9+D.routes[x.r].far*7):4)+ri(-3,5)+(x.broke?6:0));x.broke=0}p.time=clamp(Math.round(p.time*.7+.3*(82-br/Math.max(1,n)*110+(bizMorale(b)-50)*.35)));
   p.fuel=fltNext(p);delete p.nxf;p.drift=ri(-20,20)+(p.fuel>70?-9:p.fuel<30?9:0);p.lock=0;if(Math.abs(p.fuel-was)>=12)rows.push(["Fuel is",p.fuel>was?"more expensive":"cheaper"]);p.hot=p.next;p.next=pick(R0.filter(k=>k!==p.hot));rivMove(b,p.fare,rows);
   if(D.drivers){p.labor=Math.max(-.2,Math.min(.15,Math.round((p.labor*.5+ri(-14,12)/100)*100)/100));if(!p.join)p.apps=Math.min(70,p.apps+ri(2,7));if(p.hours==="night")for(const x of p.v)x.wear=clamp(x.wear+4);if(p.hours==="rush")for(const x of p.v)x.wear=clamp(x.wear-2)}
@@ -12744,8 +12752,8 @@ WAY.soft={bar:"users",matters:"new features, few bugs, the right price",goods:"S
  good(b){const p=b.play;let t=0;for(const k in p.feat)t+=p.feat[k]*(k===p.hot?1.5:1);return t+wGear(b,"team")*.35+(cineCrew(b,wd(b).maker)-55)/90-p.bar-Math.max(0,(p.old||0)-4)*.18},
  aim(b){const p=softMore(b),M=wd(b).apps?APPMODE[p.mode]:null;return clamp(100/(1+Math.exp(-(this.good(b)*.42-.55+p.buzz/40+(b.brand||0)/110)))*(1-Math.max(0,p.bugs-20)/150)*(M&&!p.price?M[1]:swPull(b)*(M?M[1]:1)))},
  count:(b,u=b.play.users)=>Math.round(Math.pow(u/100,1.7)*wd(b).per*Math.pow(b.locs,.9)*(b.play.hold??1)/10)*10,slots:b=>1+(wGear(b,"team")>=2?1:0),cost:(b,l)=>Math.round(bizK(b)*(.03+.014*l)),
- sum(b,M,luck){const D0=wd(b),p=(swFix(b),softMore(b)),k=p.price?p.price/swFair(b):D0.apps?APPMODE[p.mode][2]:.42,u=Math.max(4,p.users*.55+this.aim(b)*.45)*(luck?ri(94,106)/100:1),held=Math.pow(Math.min(1,p.hold??1),.8),own=wPool(b,M)*held*1.12*Math.pow(u*Math.min(3,k)/33,.72)*(D0.clients?.82:1),big=D0.clients?wPool(b,M)*held*softKept(b):0,rev=own+big,store=D0.apps&&p.mode==="sub"?rev*(u>60?.24:.12):0;
-  return{rev,cogs:rev*(p.legacy?.19:.13)+store+big*.2+wPool(b,M)*Math.pow(u/33,.8)*(.17-wGear(b,"serv")*.025),u,rows:[["Users",this.count(b,u).toLocaleString()],...(store?[["The app store took",money(store)]]:[]),...(big?[["From big clients",money(big)]]:[])]}},
+ sum(b,M,luck){const D0=wd(b),p=(swFix(b),softMore(b)),k=p.price?p.price/swFair(b):D0.apps?APPMODE[p.mode][2]:.42,u=Math.max(4,p.users*.55+this.aim(b)*.45)*(luck?ri(94,106)/100:1),held=Math.pow(Math.min(1,p.hold??1),.8),own=wPool(b,M)*held*1.12*Math.pow(u*Math.min(3,k)/33,.72)*(D0.clients?.82:1),big=D0.clients?wPool(b,M)*held*softKept(b):0,rev=own+big,split=[own,big],store=D0.apps&&p.mode==="sub"?rev*(u>60?.24:.12):0;
+  return{rev,cogs:rev*(p.legacy?.19:.13)+store+big*.2+wPool(b,M)*Math.pow(u/33,.8)*(.17-wGear(b,"serv")*.025),split,u,rows:[["Users",this.count(b,u).toLocaleString()],...(store?[["The app store took",money(store)]]:[]),...(big?[["From big clients",money(big)]]:[])]}},
  turn(b,M,y,rows){const p=(swFix(b),softMore(b)),D=wd(b),was=p.users,F0=Object.keys(D.feats);
   if(D.apps){if(p.mode==="data"&&ch(.16)){p.users=clamp(p.users-14);y.u=Math.max(4,y.u-14);bizBrand(b,-12);rows.push(["In the news","What you sell about people"])}if(p.mode==="web"&&ch(.1)){y.u=Math.max(4,y.u-18);rows.push(["The app store","Pulled you for going around them"])}if(ch(.06+p.buzz/900)){y.u=Math.min(100,y.u+22);p.bugs=clamp(p.bugs+12);rows.push(["It went viral","A crowd, and the servers are sweating"])}}p.users=clamp(Math.round(y.u));for(const x of p.build&&!p.build.ver?[p.build]:[]){p.feat[x.k]=(p.feat[x.k]||0)+1;rows.push(["Finished",D.feats[x.k][0]]);p.bugs=clamp(p.bugs+3);p.buzz=clamp(p.buzz+16)}if(p.build?.ver){p.ver++;p.old=0;p.bugs=16;p.buzz=clamp(p.buzz+30);p.swap=1;rows.push(["Finished","Version "+p.ver])}p.build=null;p.old++;if(p.legacy)p.legacy--;swRivals(b,rows);p.bugs=clamp(p.bugs+ri(3,9)-wGear(b,"serv")*2-Math.round((bizUp(b)-50)/12));p.bar=Math.round((p.bar+.55+p.bar*.03)*100)/100;p.buzz=Math.round(p.buzz*.4);p.ship=0;p.hot=p.next;p.next=pick(F0.filter(k=>k!==p.hot));
   p.bugs=clamp(p.bugs+Math.max(0,p.old-3)*2+(p.legacy?3:0));swBreach(b,rows);
@@ -13652,7 +13660,7 @@ WAY.sun={bar:"how reliable you are",matters:"sunny land, promises you can keep, 
   p.asks=[];while(p.asks.length<3){const F0=D.who.filter(w=>!p.asks.some(a=>a.n===w[0])&&!p.deals.some(a=>a.n===w[0]));if(!F0.length)break;const [n,need,pay,x,night]=pick(F0);p.asks.push({id:uid(),n,need:+need,pay:Math.round((+pay+ri(-8,8)/100)*100)/100,yrs:ri(3,6),x,night:+night||0})}},
  make(b){return b.play.farms.reduce((t,f)=>t+f.size*f.sun/65*(1-f.dust/220),0)*(1+wGear(b,"panel")*.07)*(.92+(cineCrew(b,"Electrician")-50)/400)},need:b=>b.play.deals.reduce((t,d)=>t+d.need,0),
  sum(b,M,luck){const p=b.play,w=luck?ri(88,112)/100:1,m=this.make(b)*w,n=this.need(b),bat=wGear(b,"bat"),short=Math.max(0,n-m),extra=Math.max(0,m-n),v=p.deals.reduce((t,d)=>t+d.need*d.pay*(d.night?.62+bat*.14:1),0)+extra*p.grid*(.8+bat*.12),rev=wPool(b,M)*.94*Math.pow(Math.max(.02,v)/1.6,.5);
-  return{rev,cogs:rev*.2+wPool(b,M)*short*.62+bizK(b)*.005*p.farms.length,m,n,short,extra,rows:[["Power",wPct(Math.min(9,m/Math.max(.1,n)))+" of what you promised"]]}},
+  const sold=extra*p.grid*(.8+bat*.12);return{grid:v?sold/v:0,rev,cogs:rev*.2+wPool(b,M)*short*.62+bizK(b)*.005*p.farms.length,m,n,short,extra,rows:[["Power",wPct(Math.min(9,m/Math.max(.1,n)))+" of what you promised"]]}},
  turn(b,M,y,rows){const p=b.play;p.trust=clamp(Math.round(p.trust+(y.short>.12?-14:3)+(55-p.trust)*.06));if(y.short>.12)rows.push(["You ran out","You bought power to keep your promises"]);for(const f of p.farms)f.dust=clamp(f.dust+ri(8,18));for(const d of p.deals)d.yrs--;for(const d of p.deals.filter(d=>d.yrs<=0))if(p.trust>=52&&ch(.65)){d.yrs=ri(3,5);d.pay=Math.round(d.pay*104)/100;rows.push([d.n,"Stayed with you"])}else rows.push([d.n,"Contract over"]);p.deals=p.deals.filter(d=>d.yrs>0);
   p.grid=Math.round(Math.max(.3,Math.min(1.5,.75+(p.grid-.75)*.4+(Math.random()-.5)*.8))*100)/100;p.law=ch(.4)?pick([-1,0,1]):p.law;this.fresh(b);return(p.trust-52)/8},
  cost(b,f){return Math.round(bizK(b)*.085*f.size*(b.play.law>0?.7:b.play.law<0?1.2:1))},
@@ -14100,6 +14108,22 @@ function milResolve(p,i){const c=C(),j=c.job,d=milD();
  if(j.refused){milDischarge("refusing orders");add("mood",-10);write("You refused deployment orders a second time. You were given a bad conduct discharge.","−10 Mood");milVerdict("Discharged","no");return}
  j.refused=true;const down=j.level>0;if(down){j.level--;j.salary=milPay(j)}j.yal=0;j.perf=clamp(j.perf-25);add("mood",-8);
  write(`You refused your deployment orders.`+(down?` You were reduced in rank to ${jobTitle(j)}.`:" It went on your record."),"−8 Mood");milVerdict("Orders Refused","no")}
+// Where each way of playing gets its sales, for the Finances page: [name, amount] pairs out of the year it just worked out. Read only.
+const finPart=(rev,L,rest=0)=>{const t=L.reduce((a,x)=>a+Math.max(0,x[1]),0)+rest;return t>0?L.map(x=>[x[0],rev*Math.max(0,x[1])/t]):null};
+for(const [k,f] of Object.entries({
+ shelf:(b,y)=>y.L.map(r=>[wd(b).cats[r.k].n,r.rev]),
+ recipe:(b,y)=>finPart(y.rev,y.L.map(r=>[r.x.n,r.d])),
+ casino:(b,y)=>finPart(y.rev,y.by),
+ park(b,y){const f=WAY.park.fee[b.play.fee];return finPart(y.rev,[["Tickets",f[1]*.78],["Snacks and extras",.22+wGear(b,"snack")*.045]])},
+ soft:(b,y)=>y.split[1]?[["Your own sales",y.split[0]],["Big clients",y.split[1]]]:null,
+ fleet(b,y){const D=wd(b),road=y.rev/(1+y.rush),sum=y.L.reduce((t,x)=>t+x.rev,0)||1,by={};for(const x of y.L){const n=D.routes[x.r].n;by[n]=(by[n]||0)+road*(1-y.con)*x.rev/sum}return[...Object.entries(by),["Contracts",road*y.con],["Holiday rush",y.rev-road]]},
+ game:(b,y)=>finPart(y.rev,y.L.map(r=>[r.x.t,r.n]),.3+b.play.fans/400),
+ med:(b,y)=>finPart(y.rev,y.L.map(r=>[r.m.n,r.n]),.16),
+ land(b,y){const by={};for(const r of y.L){const n=r.s.crop&&wd(b).crop[r.s.crop]?.[0];if(n)by[n]=(by[n]||0)+r.n}return finPart(y.rev,Object.entries(by))},
+ sun:(b,y)=>y.grid?[["Power contracts",y.rev*(1-y.grid)],["Sold to the grid",y.rev*y.grid]]:null,
+ guests:(b,y)=>finPart(y.rev,Object.entries(y.by).map(([k,n])=>[cap(WAY.guests.room[k][0])+(wd(b).sail?" cabins":" rooms"),n])),
+ clients(b,y){const p=b.play,x=Object.keys(p.extra).reduce((s,k)=>s+(k===p.hot?.09:.045),0);return x?[["Services",y.rev/(1+x)],["Extras",y.rev*x/(1+x)]]:null},
+}))if(WAY[k])WAY[k].inc=f;
 
 // ===== Musician: its own special career. Practice, write, gig, join or lead a band, sign with a label, release, tour, fall and come back. =====
 const MUS={
@@ -19016,7 +19040,7 @@ document.addEventListener("touchend",ev=>{if(!ui.riot||!riotTouch)return;const t
 
 // A phone can keep an old copy of the game open for days. Coming back to it asks the website for the newest build and reloads if there is one.
 // BUILD is filled in by build.py. The life is saved first, and nothing happens in the middle of a game, an exam or setting up a new life.
-const BUILD="240acb6b931a";
+const BUILD="06c07f3caf06";
 async function freshen(){if(!BUILD||!/^http/.test(location.protocol)||document.hidden||ui.freshing)return;ui.freshing=true;
  try{const r=await fetch("version.txt?"+Date.now(),{cache:"no-store"}),v=r.ok?(await r.text()).trim():"",busy=ui.setup||ui.blank||ui.casino||ui.race||ui.riot||ui.exam||ui.emi||ui.busy||/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName||"");
   // One try per version, so a half-finished deploy can never cause a loop.

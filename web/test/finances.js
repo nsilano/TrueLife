@@ -14,4 +14,5 @@ const sum=await ev(`(()=>{const b=C().biz,r=b.reports[0];return[b.capital,r.rev,
 const before=await ev(`JSON.stringify(C().biz)`);await open();await tap("bizfin");ok("looking changes nothing",before===await ev(`JSON.stringify(C().biz)`));
 for(const x of ["invest","bonus","salary","loan"]){await open();await tap("bizfin");await tap(x);ok(x+" opens from Finances",await ev(`!document.getElementById("modal").hidden`));}
 await ev(`fresh("coffee");const x=C().biz;yr(2);x.heir={name:"Ada Finch",ready:80,smarts:70};x.run=1;0`);await open();await tap("bizfin");ok("an owner with an heir in charge sees it too",/Take Money Out/.test(await text()));
+for(const [id,want] of [["cinema",/Tickets[\s\S]*Snacks/],["hotel",/Simple rooms|Family rooms/],["taxi",/The airport|Downtown/]]){await ev(`fresh("${id}");yr(2)`);await open();await tap("bizfin");ok(id+" splits its sales by source",want.test(await text()),(await text()).slice(0,500));}
 ok("no page errors",!errs.length,errs);fs.unlinkSync(pa);await b.close();process.exit(f?1:0)})();

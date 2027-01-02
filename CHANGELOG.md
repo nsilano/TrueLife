@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2027-01-02 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- Finances splits sales by source (web only).
 - Every company has a Finances page (money, market, past years; web only).
 - **Big money reads short on the main screen only (web only, live 2027-01-02):** the header balance and life story show $1B and up as $1.8T, rounded down. Everywhere else (finances, menus, popups, company pages) is full. Display only (`SHORT_AT`, `bigNum`, `locText` in `web/src/ui.js`). Test `web/test/money.js`.
 - **Live since 2027-01-02 (web only, owner picked "Put everything live"):** the production company career (films, departments, producers, sets, review sites, television and streaming, backlots, franchises; `web/src/studio.js`), Luxury shops (`web/src/luxury.js`), and fight betting, lawsuits and identity changes in Activities (end of `web/src/activities.js`). Tests `studio.js`, `studio_more.js`, `luxshops.js`, `studio_luxury.js`.
@@ -414,6 +415,22 @@ Older open items: riot mini-game; replace placeholder car, plane and app names b
 - Luxury asset values appear in net worth and finances, are liquidated in bankruptcy and included in estate planning/inheritance. Engine tests cover ownership, accounting and UI markup. Browser visual testing unavailable locally.
 
 ## [Unreleased]
+
+### Changed (Finances splits sales by source) – 2027-01-02, Claude
+**What the owner asked for:** follow-up on the Finances page: split the single Sales line where a business has separate sources.
+
+**What changed for the player:** Sales are listed by source: dishes, car and product models, shop categories, recipes, casino games, room types, routes (plus contracts and holiday rush), game titles, medicines, crops, power contracts and grid, tickets and snacks, new releases and back catalog, own sales and big clients, services and extras. Top five then "Everything else". Online against in-store where there is an online shop. Businesses with one source keep "Sales". Splits start with the next year played. Display only.
+
+**How it works (code):** `work.js`: `WAY.<way>.inc` (end of file), `inc` from the kitchen and maker year results, `finSales`; reports save `online`; a few `sum` results return their parts.
+
+**Web ↔ Swift parity:** web only (Swift TODO).
+
+**Tests:** finances (new split checks), business, art_filled, business_ways (casino, toys, truck, taxi, arcade) PASS.
+
+**Files touched:** `web/src/work.js`, `web/test/finances.js`, `web/dist/`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** None.
+
 
 ### Added (a Finances page for every company) – 2027-01-02, Claude
 **What the owner asked for:** "Any company I'm running, I should be able to see finances and economy and how well I'm doing."
