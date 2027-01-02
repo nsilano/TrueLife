@@ -1309,6 +1309,8 @@ function typecast(a=C().actor){const rec=(a?.credits||[]).filter(x=>x.genre&&!SK
 const evOpts=(E,cost=v=>px(Math.round(-v*1000)),capped)=>opts(...E.map(x=>x[0])).map((o,i)=>{const x=E[i],good=x[3]?.money<0?cost(x[3].money):0,bad=x[2]<100&&x[5]?.money<0?cost(x[5].money):0;if(!good&&!bad)return o;
  const sure=good&&(x[2]>=100||bad),low=sure&&bad?Math.min(good,bad):good,tag=!sure?"may cost "+money(good||bad):money(low)+(bad&&bad!==good?" or more":"");
  return x[2]>=100&&good&&!capped&&C().money<good?{...o,text:o.text+" ("+tag+", can't afford)",ok:false}:{...o,text:o.text+" ("+tag+")"}});
+/** A new thing to happen: nothing from the last few times comes round again. */
+function freshEv(st,L){const R=st.recent||[],F=L.filter(e=>!R.includes(e.id)&&e.id!==st.lastEv),e=pick(F.length?F:L);st.lastEv=e.id;st.recent=[e.id,...R].slice(0,Math.max(0,L.length-3));return e}
 const queueP=pd=>{if(S.pending)(S.pq||(S.pq=[])).push(pd);else S.pending=pd};
 const opts=(...t)=>t.map((x,i)=>({i,text:typeof x==="string"?x:x[0],ok:typeof x==="string"?true:x[1]!==false}));
 const buzz=n=>{const a=C().actor;if(a)a.renown=Math.min(100,a.renown+renownGain(a,Math.max(0,Math.round(n/2))));actorFans(Math.max(0,n)*n*60)};
