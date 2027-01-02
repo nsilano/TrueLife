@@ -29,13 +29,13 @@ await tap("rewrite|"+id);await fits("rewrite");await first(/working/i);await clo
 await tap("director|"+id);await fits("director list");await shot("pco_06_directors");await press("hireDir|"+id+"|2");await close();
 for(let i=0;i<3;i++){if(!await p.$(`#pgbody [data-x="cast|${id}|${i}"]`))continue;await tap("cast|"+id+"|"+i);await fits("casting "+i);if(!i)await shot("pco_07_casting");await press("pick|"+id+"|"+i+"|0");await fits("actor "+i);await press("offer|"+id+"|"+i+"|0|1");await close()}
 ok("the parts are filled",await ev(`C().pco.projects[0].cast.every(m=>m.a)&&!!C().pco.projects[0].dir`),await ev(`C().pco.projects[0].cast`));
-await tap("loc|"+id);await fits("locations");await press("locDo|"+id+"|1");await close();
+await tap("loc|"+id);await fits("locations");await p.selectOption("#mdl select","1").catch(()=>{});await press("locDo|"+id);await close();
 await tap("budget|"+id);await fits("budget");await press("budgetDo|"+id);await close();
 await tap("split|"+id);await fits("department budgets");await shot("pco_08_split");await press("splitDo|"+id);await fits("budgets approved");await close();
 await tap("money|"+id);await fits("financing");await shot("pco_09_money");await press("moneyDo|"+id+"|inv");await close();
 await ev(`show([{id:"work"},{id:"production"}])`);await tap("pcodepts");await shot("pco_10_departments");await tap("head|camera");await fits("hire a head");await shot("pco_11_hire");await first(/^Hire /);await close();
 await tap("head|camera");await fits("your head");await press("cancel");await tap("crew");await fits("staff every chair");await first(/Seasoned crew/);await close();
-await ev(`show([{id:"work"},{id:"production"},{id:"pcoproj",arg:"${id}"}])`);await shot("pco_12_ready");await tap("green|"+id);await fits("greenlight");await press("green|"+id+"|1");await close();
+await ev(`show([{id:"work"},{id:"production"},{id:"pcoproj",arg:"${id}"}])`);await shot("pco_12_ready");if(await ev(`pcoReady(C().pco,C().pco.projects[0])==="Split the budget again"`)){ok("new crew fees ask for a new split",true);await tap("split|"+id);await press("splitDo|"+id);await close();await ev(`show([{id:"work"},{id:"production"},{id:"pcoproj",arg:"${id}"}])`)}await tap("green|"+id);await fits("greenlight");await press("green|"+id+"|1");await close();
 ok("filming starts",await ev(`C().pco.projects[0].stage==="shoot"`));
 await ev(`ch=window.__ch;C().age++;C().yr=newYear();ui.modal=null;pcoYear();renderMain();0`);
 await fits("trouble on set");await shot("pco_13_trouble");
@@ -44,7 +44,10 @@ await fits("test screening");await shot("pco_14_screening");await p.click('#mdl 
 await ev(`S.pending=null;S.pq=[];show([{id:"work"},{id:"production"},{id:"pcoproj",arg:"${id}"}])`);await shot("pco_15_cut");
 await tap("release|"+id);await fits("release plan");await shot("pco_16_release");await press("releaseDo|"+id+"|2");await fits("opening weekend");await shot("pco_17_opening");await close();
 ok("the film is in the library",await ev(`C().pco.library.length===1&&!C().pco.projects.length`));
-await ev(`show()`);await shot("pco_18_home");await tap("pcolib");await shot("pco_19_library");await tap("film|0");await fits("library film");await press("cancel");
+await ev(`show()`);await shot("pco_18_home");await tap("pcolib");await shot("pco_19_library");const fid=await ev(`C().pco.library[0].id`);await tap("pcofilm|"+fid);await shot("pco_19b_film");ok("film page opens",await p.isVisible('#pgbody [data-x="site|'+fid+'|0"]'));
+for(let k=0;k<8;k++){await tap("site|"+fid+"|"+k);await fits("review site "+(k+1));if(!k)await shot("pco_19c_reviews");await press("cancel")}
+await tap("who|"+fid+"|d");await fits("director's past films");await press("cancel");
+const m=await ev(`(()=>{const f=C().pco.library[0],x=f.m;return[x.got,x.gross+x.rebate+x.placed-x.invCut-x.bank,pcoWeeks(f).reduce((a,b)=>a+b,0),f.box]})()`);ok("the money adds up",m[0]===m[1]&&m[2]===m[3],JSON.stringify(m));
 await ev(`show()`);await tap("out");await fits("pay yourself");await press("outDo");await close();
 // A book, a commissioned script, your own script, and every other popup.
 await ev(`(()=>{const p=C().pco;p.cash+=5e7;dirD().scripts=[{id:99,title:"The Glass Harbor",line:"A keeper waits.",genre:"Drama",tier:1,tv:false,q:64,budget:5e6}];show()})()`);
