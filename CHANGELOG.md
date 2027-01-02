@@ -36,6 +36,7 @@ _Last updated: 2027-01-02 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - **iPhone is ON HOLD** (owner, 2026-12-28). Do not port until the owner asks. The waiting list is in `IPHONE_BACKLOG.md`; keep adding to it.
 
 ### In progress / half-done
+- Luxury shops: built on branch `claude/project-thread-66dc38`, **not live**, waiting for the owner's yes. Activities list gaps (fight betting, identity, lawsuits) come next.
 - Production company career: round one is on branch `claude/project-thread-vqfaby`, **not live**, waiting for the owner's yes.
 - Career balance left open: dealer travel is free; golf, tennis and racing entry; athlete comeback record.
 - Owner approved corporate capital spending, personal high-net-worth activities/assets, and more nuanced valuation. Valuation, corporate capital allocation and the personal luxury stage are all complete on web. Extend R&D concepts into other appropriate industries with sector-specific effects in separate approved work.
@@ -76,6 +77,31 @@ Older open items: riot mini-game; replace placeholder car, plane and app names b
 - Sliders for amounts, never jumping to huge numbers; no cap on opening locations. Player names their own companies, models and plans. The company page shows products and one "new" row.
 - Pay, prices and money should be based on real life; look them up.
 - One dismiss button per popup. Children appear only in Relationships. Other games' screenshots are layout references only; all text and art original.
+
+### Added (Luxury shops, on branch claude/project-thread-66dc38, waiting for Nic's OK) – 2027-01-02, Claude
+**What the owner asked for:** the Luxury menu from the BitLife screenshots ("Yes" to Luxury shops after the careers). Builds on ChatGPT's Luxury Lifestyle.
+
+**What changed for the player:**
+- Assets → Luxury Lifestyle now has Activities (Philanthropy, Luxury spa, Secret societies, Clubs & VIP events) and Shopping (Curiosity shop, Fine jewelers, Estates & islands, Auction house, Aircraft, Yacht and Car dealerships).
+- Jewelers: 12 pieces ($18,000 to $38,000,000), resale 65% on the day, insurance 1.5% a year (pays 90%), bank vault, wear it out (5% theft risk for pieces over $500,000, else 2%), give it to someone.
+- Curiosity shop: 4 of 16 heirlooms a year; 25% copies, 60% genuine, 15% rare; haggle 15%; appraisal 3%; museum gifts; heirlooms gain 8% per generation.
+- 3 secret societies ($25,000 / $250,000 / $2,000,000 to join; $5,000 / $40,000 / $250,000 a year) with invitations, favors you ask and owe, and consequences.
+- VIP nights (2 new) now give 3 choices each; spa days and island stays ask what you do next; longevity program $250,000.
+- 11 more vehicles, including a submarine, tall ships and a retired jet; commission a bespoke one (+25%, 40% deposit, 1 to 2 years).
+- Random questions: break-in, society calling in a favor, gathering, reporter, a family claiming an antique. Two achievements, developer console group.
+
+**How it works (code):**
+- Web: new `web/src/luxury.js` (`lux2Action`, `lux2Year`, `luxEvents`, `luxResolve`, `luxInherit`, screens). `extras.js`: `luxAction` calls it first; jewels and curios count in `luxWorth`, debt sales and estates. Hooks in `engine.js`, `screens2.js`, `dev.js`.
+- Swift: none.
+- New fields on `c.lux` (jewels, curios, orders, soc, vault, shop); old saves fill them when first opened.
+
+**Web ↔ Swift parity:** web only (Swift TODO in IPHONE_BACKLOG.md).
+
+**Tests:** new `web/test/luxshops.js` (every row and popup tapped, money-farming checks, 200 lives of heavy use): pass. `test/luxury.js`: pass. Swift not compiled.
+
+**Files touched:** web/src/luxury.js, extras.js, engine.js, screens2.js, dev.js; web/build.py; web/test/*, web/tools/export_world.js; web/dist; CLAUDE.md; IPHONE_BACKLOG.md; CHANGELOG.md.
+
+**Not done / follow-ups:** waiting for Nic's OK. Activities gaps next.
 
 ### Added (Mafia special career, on branch claude/project-thread-66dc38, waiting for Nic's OK) – 2026-12-31, Claude
 **What the owner asked for:** "implement all the rest of the special careers that BitLife has... please make it in depth". Ninth one.

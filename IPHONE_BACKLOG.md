@@ -61,3 +61,4 @@ Swift is level with web `414c60b` (batches 1 to 6).
 - Your own crypto coin (web, waiting for the owner's yes): `COIN_KIND`, `COIN_EX`, the `coin...` functions in loans.js, `coinev` prompt, screen invcoin, three launch prompts, tiny-price currency formatting, saves `c.inv.coin/past/heat`, dev buttons.
 - Dealer special career (branch claude/project-thread-66dc38, not live until Nic OKs it, 2026-12-31): all of web/src/dealer.js plus its hooks. Nothing in Swift.
 - Mafia special career (branch claude/project-thread-66dc38, not live until Nic OKs it, 2026-12-31): all of web/src/mafia.js plus its hooks. Nothing in Swift.
+- Luxury shops (branch claude/project-thread-66dc38, not live until Nic OKs it, 2027-01-02): all of web/src/luxury.js plus the Luxury Lifestyle changes in extras.js and screens2.js. Nothing in Swift.

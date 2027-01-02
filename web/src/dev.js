@@ -59,6 +59,10 @@ function devMus(k){const c=C();if(c.age<10||c.prison)return R("Music shortcuts n
  if(S.pending)return R("Answer the event that's waiting first.",false);
  if(k==="event"){const L=MUS_EV.filter(e=>e.need(m));if(!L.length)return R("No music event fits yet. Make me a star first.",false);musQueue(m,pick(L));return R("A music event is waiting.")}
  queueP({kind:"musp",ctx:{id:"award",cat:"Album of the Year",t:"Dev Songs",crit:88,tier:3},cat:"Golden Needle Awards",title:"You're nominated",tone:"friend",text:"\"Dev Songs\" put you up for Album of the Year.",choices:opts("Go to the ceremony","Stay home")});return R("A nomination is waiting.")}
+function devLux(k){const c=C();if(c.age<18||c.prison)return R("Luxury shortcuts need an adult who is free.",false);const l=lux2();
+ if(k==="cash"){c.money+=5e7;return R("Added "+money(5e7)+".")}
+ if(k==="ready"){if(!l.orders.length)return R("Nothing is on order.",false);for(const o of l.orders)o.left=0;return R("Your commissions are ready.")}
+ if(S.pending)return R("Answer the event that's waiting first.",false);if(!l.soc)l.soc={k:0,standing:50,owed:1,since:c.age,favorAge:-9};const was=S.pq?.length;for(let i=0;i<40&&!S.pending;i++)luxEvents();return S.pending?R("Something needs your decision."):R("Nothing happened this time.")}
 function devMob(k){const c=C();if(c.age<18||c.prison)return R("Mafia shortcuts need an adult who is free.",false);
  if(k==="join"){if(mobIn())return R("You're already in a family.",false);mobNew(0);return R("You're in the "+MOB.family[0][0]+" family.")}
  if(!mobIn())return R("Join a family first.",false);
