@@ -61,4 +61,4 @@ Swift is level with web `414c60b` (batches 1 to 6).
 - Dealer special career (branch claude/project-thread-66dc38, not live until Nic OKs it, 2026-12-31): all of web/src/dealer.js plus its hooks. Nothing in Swift.
 - Mafia special career (branch claude/project-thread-66dc38, not live until Nic OKs it, 2026-12-31): all of web/src/mafia.js plus its hooks. Nothing in Swift.
 
-- Production company career (web/src/studio.js), round one. Waiting for the owner's approval on web.
+- Production company career (web/src/studio.js): films, departments, producers, creative choices, sets in ten countries, build crew, review sites and results pages. Waiting for the owner's approval on web.

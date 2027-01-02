@@ -36,7 +36,7 @@ _Last updated: 2026-12-30 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - **iPhone is ON HOLD** (owner, 2026-12-28). Do not port until the owner asks. The waiting list is in `IPHONE_BACKLOG.md`; keep adding to it.
 
 ### In progress / half-done
-- Production company career, round one: built on branch `claude/project-thread-vqfaby` (from the test branch), not live until the owner approves.
+- Production company career (films, producers, sets, reviews): built on branch `claude/project-thread-vqfaby` (from the test branch), not live until the owner approves.
 - Mafia special career: built and tested on branch `claude/project-thread-66dc38`, not live until Nic OKs it.
 - Dealer special career: built and tested on branch `claude/project-thread-66dc38`, stacked on the other special careers. Nic wants everything fully tested before any of it goes live.
 - Street Hustler special career: built and tested on branch `claude/project-thread-66dc38`, stacked on the other special careers, waiting for the owner's OK.
@@ -356,6 +356,30 @@ Older open items: riot mini-game; replace placeholder car, plane and app names b
 - Luxury asset values appear in net worth and finances, are liquidated in bankruptcy and included in estate planning/inheritance. Engine tests cover ownership, accounting and UI markup. Browser visual testing unavailable locally.
 
 ## [Unreleased]
+
+### Added (Production company: producers, creative choices, sets, reviews and results) – 2027-01-02, Claude
+**What the owner asked for:** hire producers who run single films, pay sliders with no maximum and bonuses; practical effects or CGI and other production choices; film sets that take months to build, can be sped up, reused and owned in other countries; 5 to 10 made-up review sites and full money and viewer results for every release; test it all thoroughly. NOT live: waiting for the owner's yes.
+
+**What changed for the player:**
+- Producers (company home): hire, pay (slider that keeps growing or typed amount), one bonus a year that counts, 0–50% profit share, let go. Hand a project to one with an aim and a total budget; they pick director, cast, location, look and budget lines; you greenlight and release. Small shoot problems they settle, big ones come to you with their advice. They grow with each film, ask for raises, bring scripts and passion projects, get poached, quit or die. Room for 2/4/6.
+- Creative choices per film (The Look, The Film): practical/mixed/CGI effects, real locations/built sets/LED stage, digital/film/giant cameras, colour or black and white, age rating, running time, music, product placement.
+- Sets and Crew: build sets (5/9/14/22 months by film size) at normal, overtime (×0.75 time, ×1.25 cost) or around the clock (×0.6, ×1.55), with accidents and delays; store, rework, rent out, sell or tear down. Ten countries, each with its own cost, speed, rebate and looks it suits; yearly upkeep and local problems abroad. A permanent build crew gains experience (up to 20% faster).
+- Reviews: Splatmeter, FlickIndex, Critical Mass, Reelbox, LobbyPoll (opening night grade changes ticket sales), The Evening Ledger, Blaze Reacts, ParentsPeek.
+- A page for each release: money that adds up to profit or loss, weekly ticket chart, home/abroad, audience, past films of director, leads and producer, awards, rank among your films.
+- Changed from round one: a pre-sale now sells the foreign rights only; investors share after marketing is paid back; a streamer sale pays less for ordinary films; backers cover at most 90%; one Best Picture campaign a year; one self-directed film at a time; heirs keep finished films; a closed company's flops lower the next one's standing.
+
+**How it works (code):**
+- Web: `web/src/studio.js` (sections "Creative choices", "Staff producers", "Sets and the build crew", "What the player taps", "Reviews and results"; extra taps go in the `PCO_OPS` table). `web/src/ui.js` text fields accept a `ph` placeholder; `web/src/engine.js` drops a producer prompt if they have left; `web/src/extras.js` heirs; `web/src/screens2.js` three new screens.
+- Swift: none.
+- New save fields under `c.pco` (staff, sets, team, siteXp, talent), `j.opt/w/brief/set/st/tags`, `f.m/tags/lib/abroad`; all optional.
+
+**Web ↔ Swift parity:** Web only.
+
+**Tests:** `web/test/studio.js` (updated) and new `web/test/studio_more.js` (every new row and button at 375x667 and 320x568, producer prompts, odd play). RESULT
+
+**Files touched:** web/src/studio.js, web/src/ui.js, web/src/engine.js, web/src/extras.js, web/src/screens2.js, web/test/studio.js, web/test/studio_more.js, web/dist/index.html, web/dist/version.txt, CHANGELOG.md, IPHONE_BACKLOG.md.
+
+**Not done / follow-ups:** TV and streaming deals (round two), owned backlots and soundstages (round three). Balance left for the owner: a careful player's company compounds into billions and practically never fails.
 
 ### Added (Production company career, round one: films and departments) – 2027-01-01, Claude
 **What the owner asked for:** a production company career with as much realistic detail as possible: buy projects, hire every film department, handle real problems through prompts, release films. Starting one needs some reputation in film, and a well-funded, sensible first film must be able to succeed.
