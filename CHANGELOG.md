@@ -369,6 +369,19 @@ Older open items: riot mini-game; replace placeholder car, plane and app names b
 
 **Not done / follow-ups:** backlots and franchises.
 
+### Changed (Production company: fewer popups a year) – 2027-01-02, Claude
+**What the owner asked for:** test films and TV together for popups piling up.
+
+**What changed for the player:** about 4 popups a year instead of 6 to 11: one on-set event for your own films and one from a producer, one TV event, at most two test screenings. Further screenings lock themselves if they test 60 or more; a poor one waits as "The Test Screening" on the film's page.
+
+**How it works (code):** `studio.js`: `pcoLock`, `PCO_OPS.see/seeDo`, `p.screens`.
+
+**Web ↔ Swift parity:** web only.
+
+**Tests:** studio.js and studio_more.js pass at both sizes; simulated 40-year lives running films and TV had no errors.
+
+**Files touched:** web/src/studio.js, web/test/studio_more.js, web/dist, CHANGELOG.md.
+
 ### Changed (Production company: film money brought close to real studios) – 2027-01-02, Claude
 **What the owner asked for:** realistic money; real figures used without asking. Not live.
 

@@ -47,6 +47,9 @@ for(const[w,h]of(process.env.SIZE?[process.env.SIZE.split("x").map(Number)]:[[37
  // Every prompt a producer can bring, each answer.
  for(const id of["poach","raise","passion"])for(let i=0;i<3;i++){await back(W_);await ev(`pcoStaffPrompt(C().pco,C().pco.staff[0],"${id}");show(${JSON.stringify(W_)});S.pending=S.pending||null;pcoStaffPrompt(C().pco,C().pco.staff[0],"${id}");renderMain();0`);
   if(!await look("prompt "+id)){ok("prompt "+id+" shows",false);continue}pops++;const o=await p.$$('#mdl .opt');if(!o[i])continue;if(await o[i].isEnabled()){await o[i].click();await look("prompt "+id+" answer "+i)}}
+ // A film left waiting after its test screening is decided from its own page.
+ for(const y of[0,1,2]){const cut=[...W_,{id:"pcoproj",arg:""+ids.b}];await back(W_);await ev(`(()=>{const j=pcoProj(${ids.b});j.stage="cut";j.res=55;j.test=50;j.budget=j.need;j.dir={n:"Sam Reed",look:60};j.cast.forEach(m=>m.a=m.a||{n:"Lee Park",pay:1e6,perf:60,fame:30});show(${JSON.stringify(cut)})})()`);
+  await p.click(`#pgbody [data-x="see|${ids.b}"]`);if(!await look("test screening from the page")){ok("test screening opens",false);break}await p.click(`#mdl [data-x="seeDo|${ids.b}|${y}"]`);await look("picture locked "+y);ok("screening answer "+y+" at "+w,await ev(`pcoProj(${ids.b}).stage==="ready"`))}
  // What goes wrong on a show, and a star asking for more.
  for(let e=0;e<await ev(`PCO_TVEV.length`);e++)for(let i=0;i<2;i++){await back(W_);await ev(`(()=>{const q=C().pco,t=pcoShow(q,${ids.h});pcoTvFilm(q,t);t.w=null;pcoTvEvent(q,t,${e});renderMain()})()`);
   if(!await look("tv event "+e)){ok("tv event "+e+" shows",false);continue}pops++;const o=await p.$$('#mdl .opt');if(await o[i].isEnabled()){await o[i].click();await look("tv event "+e+" answer "+i)}}
