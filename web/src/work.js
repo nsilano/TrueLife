@@ -1305,7 +1305,10 @@ const repWord=v=>v>=85?"Respected":v>=65?"Solid":v>=45?"Shaky":v>=20?"Damaged":"
 function genreCounts(a=C().actor){const g={};for(const x of a?.credits||[])if(x.genre&&!SKIP_G.includes(x.role))g[x.genre]=(g[x.genre]||0)+1;return g}
 function typecast(a=C().actor){const rec=(a?.credits||[]).filter(x=>x.genre&&!SKIP_G.includes(x.role)).slice(0,6);if(rec.length<3)return null;const g={};for(const x of rec)g[x.genre]=(g[x.genre]||0)+1;const [k,n]=Object.entries(g).sort((x,y)=>y[1]-x[1])[0];return n>=3&&n*2>=rec.length?k:null}
 /** Event answers that cost a fixed sum (in thousands) are greyed out when you can't pay it. */
-const evOpts=E=>opts(...E.map(x=>x[0])).map((o,i)=>{const n=E[i][2]>=100&&E[i][3]?.money;return n<0&&C().money<px(-n*1000)?{...o,text:o.text+" (can't afford)",ok:false}:o});
+// What an answer can cost is shown on the button. A certain cost you can't pay greys it out, unless the career only takes what you have (capped).
+const evOpts=(E,cost=v=>px(Math.round(-v*1000)),capped)=>opts(...E.map(x=>x[0])).map((o,i)=>{const x=E[i],good=x[3]?.money<0?cost(x[3].money):0,bad=x[2]<100&&x[5]?.money<0?cost(x[5].money):0;if(!good&&!bad)return o;
+ const sure=good&&(x[2]>=100||bad),low=sure&&bad?Math.min(good,bad):good,tag=!sure?"may cost "+money(good||bad):money(low)+(bad&&bad!==good?" or more":"");
+ return x[2]>=100&&good&&!capped&&C().money<good?{...o,text:o.text+" ("+tag+", can't afford)",ok:false}:{...o,text:o.text+" ("+tag+")"}});
 const queueP=pd=>{if(S.pending)(S.pq||(S.pq=[])).push(pd);else S.pending=pd};
 const opts=(...t)=>t.map((x,i)=>({i,text:typeof x==="string"?x:x[0],ok:typeof x==="string"?true:x[1]!==false}));
 const buzz=n=>{const a=C().actor;if(a)a.renown=Math.min(100,a.renown+renownGain(a,Math.max(0,Math.round(n/2))));actorFans(Math.max(0,n)*n*60)};
