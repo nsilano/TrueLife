@@ -7147,7 +7147,7 @@ function siteYear(p,rows){
  }
 }
 // Long sums are shortened on the list only; every confirmation still shows them in full.
-const siteShort=v=>Math.abs(v)>=1e12?bigMoney(v):Math.abs(v)>=1e9?"$"+(+(v/1e9).toFixed(2))+"B":Math.abs(v)>=1e6?"$"+(+(v/1e6).toFixed(1))+"M":money(v);
+const siteShort=v=>Math.abs(v)>=1e9?money(v):Math.abs(v)>=1e6?"$"+(+(v/1e6).toFixed(1))+"M":money(v);
 const siteNoun=["Hall","Center","Campus","Campus"],siteNouns=["halls","centers","campuses","campuses"];
 // What a building needs, most pressing first: its place in the list and the short label on its row.
 function siteNeeds(b,d){if(d.left)return[0,"Building "+d.left+"y"];if(d.up)return[1,"Upgrading"];if(d.chip===1)return[2,"Chips ending"];const q=siteQuote(b,d);return q?[3,["Cooling","Expand","New chips"][q.t]]:[4,""]}

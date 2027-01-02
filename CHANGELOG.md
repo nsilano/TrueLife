@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2027-01-02 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- **Big money reads short (web only, live 2027-01-02):** from $1 billion up, every amount on screen is one decimal and a letter ($1.8T), rounded down. Display only (`locText`/`bigNum` in `web/src/ui.js`). Put `data-full` on an element where the player is setting an exact amount. Test `web/test/money.js`.
 - **Live since 2027-01-02 (web only, owner picked "Put everything live"):** the production company career (films, departments, producers, sets, review sites, television and streaming, backlots, franchises; `web/src/studio.js`), Luxury shops (`web/src/luxury.js`), and fight betting, lawsuits and identity changes in Activities (end of `web/src/activities.js`). Tests `studio.js`, `studio_more.js`, `luxshops.js`, `studio_luxury.js`.
 - **Career playtest (2026-12-31):** its bugs and the weak spots the owner approved are fixed and live (2027-01-02). The full report is in `/mnt/project-files/playtest-careers/report.md`.
 - **Live since 2027-01-02 (web only, owner approved "Fix first, then go live"):** nine special careers (Musician, Politician, Pro Athlete, Music Producer, Model, Astronaut, Street Hustler, Dealer, Mafia), the huge-audience soft limit with marketing separate from reputation, your own crypto coin and the shorter lab popup.
@@ -412,6 +413,28 @@ Older open items: riot mini-game; replace placeholder car, plane and app names b
 - Luxury asset values appear in net worth and finances, are liquidated in bankruptcy and included in estate planning/inheritance. Engine tests cover ownership, accounting and UI markup. Browser visual testing unavailable locally.
 
 ## [Unreleased]
+
+### Changed (Billions and trillions shown short) – 2027-01-02, Claude
+**What the owner asked for:** "when bank accounts get to the billions and trillions, I want the number to be like 1.1b" instead of the full number.
+
+**What changed for the player:**
+- From $1,000,000,000 up, money reads as one decimal and a letter: $1.1B, $2.3T, then Q and Qi. A trailing .0 is dropped ($1B). Under a billion is unchanged.
+- Rounded down, so a balance never shows more than you have ($1,861,167,450,423 is $1.8T; a debt of that size is −$1.9T).
+- Applies to the balance, life story (old saves too), popups, menus and stat changes, in every currency (after conversion). "$X trillion" and two-decimal forms use the same style.
+- Where you are setting an amount (money sliders, split sliders, rent, casino bet) every digit is still shown.
+
+**How it works (code):**
+- Web: ui.js → `LOCRE`, `bigNum`, `locFmt`, `locText`, `locNode` shorten text as it reaches the screen; `data-full` opts out; header no longer needs the `xl` size. engine.js → `moneyShort` defers to `money` from 1e9. work.js → `siteShort`.
+- Swift: none.
+- No save changes: stored values and text keep every digit.
+
+**Web ↔ Swift parity:** web only (Swift TODO: same short form).
+
+**Tests:** new `web/test/money.js` (pass); `open_slider.js` expectation updated (pass). Also passed: ai_company, investments, own_coin, takeover, producer, popup_fit, dev, dev_business, business, studio, business_events, streaming, luxshops, sliders, menus.
+
+**Files touched:** web/src/ui.js, web/src/engine.js, web/src/work.js, web/src/shell.html, web/test/money.js, web/test/open_slider.js, web/dist/*, CHANGELOG.md, IPHONE_BACKLOG.md.
+
+**Not done / follow-ups:** iPhone, see IPHONE_BACKLOG.md.
 
 ### Changed (Production company, luxury shops and activities put live) – 2027-01-02, Claude
 **What the owner asked for:** "Put everything live" on the go-live card.

@@ -65,3 +65,4 @@ Swift is level with web `414c60b` (batches 1 to 6).
 - Production company career (web/src/studio.js): films, departments, producers, creative choices, sets in ten countries, build crew, review sites and results pages, television and streaming deals (shows, showrunners, buyers, seasons), backlots, franchises. Live on web since 2027-01-02.
 - Luxury shops (branch claude/project-thread-66dc38, live since 2027-01-02): all of web/src/luxury.js plus the Luxury Lifestyle changes in extras.js and screens2.js. Nothing in Swift.
 - Fight betting, lawsuits and identity in Activities (branch claude/project-thread-66dc38, live since 2027-01-02): the last section of web/src/activities.js. Nothing in Swift.
+- Big money short form (web, live 2027-01-02): from $1B up show one decimal and B/T/Q, rounded down, display only; amounts being set stay exact (`bigNum`/`locText` in web/src/ui.js). Nothing in Swift.
