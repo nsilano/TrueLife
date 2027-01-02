@@ -15115,7 +15115,7 @@ const PCO_RANK=["Indie company","Production company","Major production company"]
 const pcoMax=p=>[2,3,5][pcoLevel(p)];
 const pcoOverhead=p=>px([6e4,35e4,12e5][pcoLevel(p)]);
 /** What your department heads are paid for one film: a share of its budget, out of that budget. */
-const pcoHeadFee=(h,budget)=>Math.round(Math.max(px(h.min),budget*h.rate));
+const pcoHeadFee=(h,budget)=>Math.round(Math.max(px(h.min),budget*h.rate)*pcoPrice(C().pco));
 const pcoCrew=(p,budget)=>Object.values(p.heads).reduce((n,h)=>n+pcoHeadFee(h,budget),0);
 const pcoPct=r=>+(r*100).toFixed(2)+"% of each budget";
 const pcoActive=p=>p.projects.length;
@@ -15146,16 +15146,16 @@ function pcoDraft(p,t){const W=PCO.writer[t],c=C();return Math.max(20,Math.min(9
 // ---- Directors and cast ----
 function pcoDirPool(p,j){if(j.pool.dir)return j.pool.dir;const L=[],size=j.size,rate=[.02,.035,.05,.08];
  const T=[["First-time director",30,72,2,.5],["Festival favorite",55,84,22,1],["Reliable veteran",58,76,35,1.2],["Acclaimed director",72,90,60,2],["Superstar director",80,97,90,3.2]];
- T.forEach(([kind,lo,hi,fame,m],i)=>{if(i===4&&size<1)return;const g=ch(.5)?"male":"female",gift=i===0&&ch(.18);L.push({n:fname(g)+" "+lname(),kind,skill:gift?ri(76,94):ri(lo,hi),look:clamp(Math.round((lo+hi)/2)+ri(-6,6)),fame:clamp(fame+ri(-2,8)),style:ri(0,PCO.style.length-1),fee:Math.round(Math.max(px([8e3,6e4,25e4,8e5][size]),j.need*rate[size])*m/1000)*1000})});
+ T.forEach(([kind,lo,hi,fame,m],i)=>{if(i===4&&size<1)return;const g=ch(.5)?"male":"female",gift=i===0&&ch(.18);L.push({n:fname(g)+" "+lname(),kind,skill:gift?ri(76,94):ri(lo,hi),look:clamp(Math.round((lo+hi)/2)+ri(-6,6)),fame:clamp(fame+ri(-2,8)),style:ri(0,PCO.style.length-1),fee:Math.round(Math.max(px([8e3,6e4,25e4,8e5][size]),j.need*rate[size])*m*pcoPrice(p)/1000)*1000})});
  return j.pool.dir=L}
 /** Would this director say yes? Names want a company with a name and a good script. */
 const pcoDirOdds=(p,j,x)=>Math.max(4,Math.min(97,Math.round(84+Math.min(14,(pcoStand(p)-x.fame)*.7)+(j.script-55)*.4+(C().st.charm-50)*.2)));
 const pcoFameRange=[[0,16],[4,50],[18,82],[40,99]];
 const pcoAsk_=(f,size,role)=>size===0?Math.round(px(2000+f*f*60)*(role==="Lead"?1:.6)):dirPrice(f,size,role);
 function pcoCastPool(p,j,slot){if(j.pool[slot])return j.pool[slot];const L=[],role=j.cast[slot].role,R=pcoFameRange[j.size],taken=new Set(j.cast.map(x=>x.a?.n));
- for(let i=0;i<5;i++){const g=ch(.5)?"male":"female",f=i===4?ri(0,8):ri(R[0],R[1]),skill=clamp(Math.round(32+f*.33)+ri(-14,28)),n=fname(g)+" "+lname();if(taken.has(n)){i--;continue}taken.add(n);L.push({n,g,age:ri(19,66),skill,fame:f,quirk:pick(DIR.quirk)[0],ask:pcoAsk_(f,j.size,role)})}
+ for(let i=0;i<5;i++){const g=ch(.5)?"male":"female",f=i===4?ri(0,8):ri(R[0],R[1]),skill=clamp(Math.round(32+f*.33)+ri(-14,28)),n=fname(g)+" "+lname();if(taken.has(n)){i--;continue}taken.add(n);L.push({n,g,age:ri(19,66),skill,fame:f,quirk:pick(DIR.quirk)[0],ask:Math.round(pcoAsk_(f,j.size,role)*pcoPrice(p))})}
  for(const q of alive().filter(q=>q.actorContact&&q.occ==="Actor"&&q.close>=45&&q.age>=18&&(q.kept||q.actorRelation||q.rel!=="cast")&&!taken.has(q.first+" "+q.last)).sort((x,y)=>y.close-x.close).slice(slot,slot+1)){if(q.actSkill==null)q.actSkill=clamp(30+Math.round((q.actorFame||20)*.4)+ri(0,25));const f=q.actorFame||10;
-  L.push({n:q.first+" "+q.last,g:q.g,age:q.age,skill:q.actSkill,fame:f,quirk:"kind",ask:Math.round(pcoAsk_(f,j.size,role)*(1-Math.max(0,q.close-40)/150)),pid:q.id})}
+  L.push({n:q.first+" "+q.last,g:q.g,age:q.age,skill:q.actSkill,fame:f,quirk:"kind",ask:Math.round(pcoAsk_(f,j.size,role)*pcoPrice(p)*(1-Math.max(0,q.close-40)/150)),pid:q.id})}
  return j.pool[slot]=L}
 function pcoYes(p,j,x,k){const q=x.pid&&person(x.pid);return Math.max(3,Math.min(97,Math.round(80+Math.min(18,(pcoStand(p)-x.fame)*.6)+(j.script-55)*.35+((j.dir?.fame||0)-x.fame)*.1+(pcoSkill(p,"casting")-40)/4+(C().st.charm-50)*.2+(q?(q.close-50)*.4:0)+[-28,0,16][k])))}
 function pcoSign(p,j,i,x,pay){const c=C(),m=j.cast[i],Q=DIR.quirk.find(q=>q[0]===x.quirk);let q=x.pid&&person(x.pid);if(!q){q=mkPerson("cast",x.g,x.age,null,ri(35,55));const[f,...l]=x.n.split(" ");q.first=f;q.last=l.join(" ");q.occ="Actor";q.actorContact=true;q.actorFame=x.fame;q.actSkill=x.skill;c.people.push(q)}
@@ -15196,7 +15196,7 @@ function pcoQuality(p,j){const st=pcoStyle(p,j),w=pcoRun(p,j),lead=w?(w.skill-72
  const raw=.27*j.script+.22*dirScore+.2*pcoCastScore(j)+.31*pcoCraft(p,j)+j.q+(j.mor-50)/10+(pcoSkill(p,"writing")-40)/14+(pcoSkill(p,"line")-40)/30+st.q+lead;
  // Great gets harder to reach, and no plan survives the shoot exactly.
  return clamp(Math.round((raw>70?70+(raw-70)*.55:raw)+ri(-11,11)))}
-function pcoGreenlight(p,j){const s=pcoSetOf(j);if(s){s.uses++;j.setCost=s.uses===1?s.spent:0}if(p.team){p.team.xp=Math.min(100,Math.round(p.team.xp+(100-p.team.xp)*.06))}j.crew=pcoCrew(p,j.budget);const own=pcoOwnPart(j),rebate=Math.round(j.budget*PCO.loc[j.loc][1]);p.cash-=own;p.cash+=0;j.stage="shoot";j.mine=own;j.rebate=rebate;j.years=j.size===3?2:1;
+function pcoGreenlight(p,j){{const n=pcoOverCost(p,j);p.cash-=n;j.sunk+=n}const s=pcoSetOf(j);if(s){s.uses++;j.setCost=s.uses===1?s.spent:0}if(p.team){p.team.xp=Math.min(100,Math.round(p.team.xp+(100-p.team.xp)*.06))}j.crew=pcoCrew(p,j.budget);const own=pcoOwnPart(j),rebate=Math.round(j.budget*PCO.loc[j.loc][1]);p.cash-=own;p.cash+=0;j.stage="shoot";j.mine=own;j.rebate=rebate;j.years=j.size===3?2:1;
  const st=j.dir.style;j.mor=clamp(60+PCO.loc[j.loc][3]+(st===4?-14:st===5?10:0)+Math.round((C().karma-50)/6));j.q+=PCO.loc[j.loc][2]+(st===1?4:st===3?2:0)+(st===2?1:0);
  if(st===2)for(const m of j.cast)m.a.perf=clamp(m.a.perf+6);if(st===1)j.sunk+=Math.round(j.budget*.05);if(j.loc===4)j.sunk+=Math.round(j.budget*.08);if(st===1||j.loc===4)p.cash-=Math.round(j.budget*((st===1?.05:0)+(j.loc===4?.08:0)))}
 /** Extra costs during the shoot. A good line producer trims them, and the completion bond pays anything over 12% of the budget. */
@@ -15220,29 +15220,42 @@ function pcoScreening(p,j){if(j.set){j.opts_set=1;j.res=j.res??pcoQuality(p,j);p
  queueP({kind:"pcop",ctx:{id:"screen",j:j.id},cat:"Test screening",title:"The first audience",tone:"friend",text:j.title+" has been shown to a room of strangers. "+pick(PCO_TEST[j.test>=75?0:j.test>=60?1:j.test>=45?2:3]),rows:[["Lock it","No cost"],["Reshoot","Costs "+money(reshoot)+" · usually better"],["Cut it faster","Buzz +5 · quality −3"]],meters:[["Audience score",j.test]],choices:opts("Lock the picture","Order reshoots · "+money(reshoot),"Cut it faster")})}
 
 // ---- Release ----
-const pcoPA=(p,j,level)=>Math.round(Math.max(px([6e4,15e5,1e7,45e6][j.size]),j.need*.5)*[.4,1,1.8][level]);
+const pcoPA=(p,j,level)=>Math.round(pcoPrice(p)*Math.max(px([6e4,15e5,1e7,45e6][j.size]),j.need*.5)*[.4,1,1.8][level]);
 const pcoMarketing=(p,j,spend)=>clamp(Math.round(100*(1-Math.exp(-1.7*spend/Math.max(1,pcoPA(p,j,1))))+(pcoSkill(p,"marketing")-40)/5));
 /** The film meets the public. route: 0 sell to a streamer, 1 a distributor, 2 release it yourself. */
+// ---- What success costs. Real studios lose money on many films and live on a few big ones. ----
+const PCO_ECON={box:1.07,tired:.15,same:3,clash:.13,clashCut:.68,over:.03,overStep:.004,overMax:.14};
+/** Your own films fight each other: each one already out this year takes from the next. */
+const pcoTired=p=>Math.max(.45,1-PCO_ECON.tired*p.library.filter(f=>f.age===C().age).length);
+/** The same kind of story again so soon. */
+const pcoSame=(p,g)=>Math.min(9,PCO_ECON.same*p.library.filter(f=>f.genre===g&&C().age-f.age<=1).length);
+/** Offices, lawyers, development and interest, charged to each film. It grows with the company. */
+const pcoOverRate=p=>PCO_ECON.over+Math.min(PCO_ECON.overMax-PCO_ECON.over,(p.released+p.hits)*PCO_ECON.overStep);
+const pcoOverCost=(p,j)=>Math.round(j.budget*(1-(j.fin?.inv||0))*pcoOverRate(p));
+/** Names and department heads ask more of a company that keeps winning. */
+const pcoPrice=p=>1+Math.min(.6,(p?.hits||0)*.025);
 function pcoPublic(p,j,win,level,route){const q=j.res,W=PCO.win[win],fit=W[1].includes(j.genre)?W[2]:W[3],spend=pcoPA(p,j,level),mk=pcoMarketing(p,j,spend),
- lucky=ch(.06),flopped=ch(Math.max(.08,.24+(q<45?.2:q>=75?-.1:q>=62?-.06:0)+(j.size===3?.03:0)));
- const st=j.st||{pop:0,mult:1,tail:1};let pop=Math.round(.52*q+.17*pcoStarPower(j)+.16*mk+.15*p.heat[j.genre]+j.buzz+j.brand*.4+fit+st.pop+ri(-16,14));if(pop>74)pop=Math.round(74+(pop-74)*.6);if(flopped&&!lucky)pop-=ri(12,26);else if(lucky)pop+=ri(8,18);pop=clamp(pop);
- const small=[1.6,1.2,.98,.9][j.size],spentOn=Math.min(j.budget,j.need*1.5);let mult=1;
+ lucky=ch(.06),flopped=ch(Math.max(.16,.26+(q<45?.2:q>=75?-.07:q>=62?-.04:0)+(j.size===3?.05:j.size===2?.02:0)));
+ const st=j.st||{pop:0,mult:1,tail:1};let pop=Math.round(.52*q+.17*pcoStarPower(j)+.16*mk+.15*p.heat[j.genre]+j.buzz+j.brand*.4+fit+st.pop-pcoSame(p,j.genre)+ri(-16,14));if(pop>74)pop=Math.round(74+(pop-74)*.6);if(flopped&&!lucky)pop-=ri(12,26);else if(lucky)pop+=ri(8,18);pop=clamp(pop);
+ const small=[1.6,1.2,.98,.9][j.size],spentOn=j.budget<=j.need?j.budget:j.need+(Math.min(j.budget,j.need*1.5)-j.need)*.65;let mult=1;
  if(!flopped&&j.size<=1&&q>=68&&pop>=60&&ch(q>=78?.24:.13))mult=ri(28,90)/10;else if(!flopped&&pop>=72&&q>=70&&ch(.12))mult=ri(14,22)/10;
  // The opening night grade decides how long it runs, and now and then a video review catches fire.
- const viral=ch(.08)?(q>=60?1:-1):0;
- const box=Math.round(spentOn*Math.max(.05,(pop-36)/17+ri(-25,25)/100)*small*(.55+.45*Math.min(85,mk)/70)*mult*st.mult*PCO_LEGS[pcoGradeAt(pop)]*(1+viral*.08));
- return{viral,pop,box,mult,mk,spend,flopped:flopped&&!lucky,why:flopped&&!lucky?pick(DIR_FLOP):mult>=2.5?"It became a phenomenon. People went back to see it again and again.":lucky?"Word of mouth turned it into a surprise hit.":""}}
+ const viral=ch(.08)?(q>=60?1:-1):0,clash=ch(PCO_ECON.clash+(j.size>=2?.06:0));
+ const box=Math.round(spentOn*Math.max(.05,(pop-36)/17+ri(-25,25)/100)*small*(.55+.45*Math.min(85,mk)/70)*mult*st.mult*PCO_LEGS[pcoGradeAt(pop)]*(1+viral*.08)*pcoTired(p)*(clash?PCO_ECON.clashCut:1)*PCO_ECON.box);
+ return{viral,pop,box,mult,mk,spend,flopped:flopped&&!lucky,why:flopped&&!lucky?pick(DIR_FLOP):clash?"A rival's big release landed the same weekend.":mult>=2.5?"It became a phenomenon. People went back to see it again and again.":lucky?"Word of mouth turned it into a surprise hit.":""}}
 /** What a film should still earn from streaming, television and home viewing. */
 const PCO_TAIL=[.42,.2,.12,.09,.07,.06,.04];
 const pcoLeft=f=>PCO_TAIL.reduce((n,x,i)=>n+(i<(f.yr||0)?0:pcoYr(f,i)),0);
 /** A streamer pays more than it cost only for a film that is clearly good. */
-const pcoSaleOffer=(p,j)=>Math.round(j.budget*Math.max(.3,Math.min(1.35,.32+(j.res-45)/42+(pcoStarPower(j)-30)/220+j.buzz/120)));
+const pcoSaleOffer=(p,j)=>Math.round((.4+.6*pcoTired(p))*j.budget*Math.max(.3,Math.min(1.35,.32+(j.res-45)/42+(pcoStarPower(j)-30)/220+j.buzz/120)));
 /** The share of ticket sales that comes from other countries. */
 const pcoAbroad=j=>Math.max(.15,Math.min(.75,PCO_ABROADSHARE[j.genre]+pcoHash(j.id+"|"+j.title+"ab")%13/100-.06));
 const pcoAdvance=(p,j)=>Math.round(j.budget*Math.max(.08,Math.min(.55,(j.res-35)/110+pcoStarPower(j)/400)));
 /** Every receipt is shared: investors take their percentage, then the bank is paid back, and the company keeps the rest. */
+/** Investors' slice of the takings: a bit less than their slice of the budget, the rest is your fee for making it. */
+const pcoTheirs=j=>(j.fin.inv||0)*.85;
 /** Marketing you paid comes back off the top before investors take their share. */
-function pcoPay(p,j,gross,pa=0){const inv=Math.round(Math.max(0,gross-pa)*(j.fin.inv||0));let mine=gross-inv;const debt=j.debt??Math.round((j.fin.loan||0)*1.12),paid=Math.min(debt,mine);j.debt=debt-paid;mine-=paid;p.cash+=mine;return{inv,paid,mine}}
+function pcoPay(p,j,gross,pa=0){const inv=Math.round(Math.max(0,gross-pa)*pcoTheirs(j));let mine=gross-inv;const debt=j.debt??Math.round((j.fin.loan||0)*1.12),paid=Math.min(debt,mine);j.debt=debt-paid;mine-=paid;p.cash+=mine;return{inv,paid,mine}}
 function pcoRelease(p,j,route,win=1,level=1){const c=C(),sale=route===0,offer=pcoSaleOffer(p,j),r=sale?{pop:clamp(Math.round(j.res*.7+pcoStarPower(j)*.2+j.buzz)),box:0,mult:1,mk:0,spend:0,flopped:false,why:""}:pcoPublic(p,j,win,level,route);
  const pre=!!j.fin.pre,rentals=Math.round(r.box*.5);let theater=0,pa=0,keep=1,tail=0;
  // A pre-sale gives away the foreign half: you keep what the film earns at home.
@@ -15255,14 +15268,14 @@ function pcoRelease(p,j,route,win=1,level=1){const c=C(),sale=route===0,offer=pc
  const rebate=j.rebate||0,placed=pcoPlaced(j),paid=pcoPay(p,j,theater+rebate+placed,pa);
  if(!sale)tail=Math.round((r.box*.42+j.budget*.1*r.pop/70)*(j.st?.tail||1));
  const debt=j.debt||0;p.cash-=debt;j.debt=0;
- const cost=(j.mine||0)+j.sunk+pa,got=paid.mine-debt,later=PCO_TAIL.reduce((n,x)=>n+Math.round(tail*x*keep*(1-(j.fin.inv||0))),0),profit=got+later-cost,flop=profit<-.15*Math.max(cost,j.budget*.3),hit=profit>.2*Math.max(cost,j.budget*.3)&&r.pop>=50;
- const f={id:j.id,title:j.title,line:j.line,genre:j.genre,size:j.size,age:c.age,q:j.res,pop:r.pop,box:r.box,budget:j.budget,tail,keep:keep*(1-(j.fin.inv||0)),yr:0,earned:got,lib:0,cost,profit,hit,flop,blow:r.mult>=2.5,sold:sale?offer:0,route,dir:j.dir.n,cast:j.cast.map(m=>m.a.n),self:j.dir.self?1:0,
+ const cost=(j.mine||0)+j.sunk+pa,got=paid.mine-debt,later=PCO_TAIL.reduce((n,x)=>n+Math.round(tail*x*keep*(1-pcoTheirs(j))),0),profit=got+later-cost,flop=profit<-.15*Math.max(cost,j.budget*.3),hit=profit>.2*Math.max(cost,j.budget*.3)&&r.pop>=50;
+ const f={id:j.id,title:j.title,line:j.line,genre:j.genre,size:j.size,age:c.age,q:j.res,pop:r.pop,box:r.box,budget:j.budget,tail,keep:keep*(1-pcoTheirs(j)),yr:0,earned:got,lib:0,cost,profit,hit,flop,blow:r.mult>=2.5,sold:sale?offer:0,route,dir:j.dir.n,cast:j.cast.map(m=>m.a.n),self:j.dir.self?1:0,
   tags:(j.tags||[]).concat(j.overrun>j.budget*.1?["messy"]:[]).filter((x,i,a)=>a.indexOf(x)===i),script:j.script,dirS:j.dir.self?dirYou(dirD(),j.genre):j.dir.skill,perf:j.cast[0].a.perf,rate:pcoOpts(j).rate,viral:r.viral||0,pre:pre?1:0,mk:r.spend,abroad:Math.round(r.box*abroad),
   m:{gross:theater,rebate,placed,invCut:paid.inv,bank:paid.paid+debt,got,mine:j.mine||0,sunk:j.sunk,pa,inv:Math.round(j.budget*(j.fin.inv||0)),pre:j.fin.pre||0,loan:j.fin.loan||0}};
  const maker=pcoRun(p,j);if(maker){f.by=maker.n;f.cut=pcoGrow(p,maker,j,f);maker.earned=f.hit?1:0}
  p.library.unshift(f);p.projects=p.projects.filter(x=>x!==j);p.released++;if(hit)p.hits++;if(flop)p.flops++;
  const was=p.rep;pcoRep(p,(j.res-52)/5+(f.blow?14:hit?7:flop?-7:1));
- for(const k in p.heads){const h=p.heads[k];h.films=(h.films||0)+1;h.skill=Math.min(97,h.skill+ri(1,3)+(hit?1:0))}
+ for(const k in p.heads){const h=p.heads[k];h.films=(h.films||0)+1;h.skill=Math.min(94,h.skill+(h.skill>=80?ch(hit?.5:.2)?1:0:ri(0,2)+(hit?1:0)))}
  for(const m of j.cast)if(m.a.id){const w=person(m.a.id);if(w?.alive){w.close=clamp(w.close+(hit?6:flop?-3:2));w.actorFame=clamp((w.actorFame||0)+(hit?ri(3,9):0))}}
  pcoCredit(p,j,f);add("mood",f.blow?12:hit?7:flop?-9:1);if(f.blow)add("stress",-5);
  if(!sale&&j.res>=74&&ch(Math.min(.8,(j.res-70)/20)))(p.noms||(p.noms=[])).push({t:f.title,q:j.res,age:c.age});
@@ -15466,12 +15479,12 @@ function pcoAction(cmd,v){v=v||{};return act(0,()=>{
   const cur=j.alloc?j.alloc.map(x=>left?Math.round(x/left*100):0):PCO.want[j.genre].map(w=>Math.round(w*.88));
   return pcoAsk("Department Budgets",j.genre+" needs: "+PCO.group.map((g,i)=>[i,PCO.want[j.genre][i]]).sort((a,b)=>b[1]-a[1]).slice(0,2).map(([i])=>PCO.group[i][0].toLowerCase()).join(", then ")+".",[["To split",money(left)]],[["Approve","splitDo|"+j.id],["Never mind","cancel"]],{cat:"Money",form:[{type:"split",id:"sp",label:"Held back for surprises",total:left,rate:1,items:PCO.group.map((g,i)=>[g[0],cur[i],pcoCares(j,i)])}]})}
  if(op==="money"||op==="moneyDo"){if(!j.budget)return pcoNo("Set the budget first.");const inv=Math.round(j.budget*pcoInvMax(p)/2);
-  if(op==="money")return pcoAsk("Financing","Other people's money lowers your risk and your share.",[["Budget",money(j.budget)],["You pay now",money(pcoOwnPart(j))],["Company has",money(p.cash)],["Investors","Up to "+Math.round(pcoInvMax(p)*100)+"%, same share of earnings"],["Pre-sale","Up to "+money(pcoPreSale(p,j))+", sells foreign rights"],["Bank loan","Up to "+money(pcoLoanMax(j))+" at 12%"]],[["Add investors","moneyDo|"+j.id+"|inv"],["Pre-sell to a distributor","moneyDo|"+j.id+"|pre"],["Take a bank loan","moneyDo|"+j.id+"|loan"],["Pay it all yourself","moneyDo|"+j.id+"|none"],["Never mind","cancel"]],{cat:"Money"});
+  if(op==="money")return pcoAsk("Financing","Other people's money lowers your risk and your share.",[["Budget",money(j.budget)],["You pay now",money(pcoOwnPart(j))],["Company has",money(p.cash)],["Investors","Up to "+Math.round(pcoInvMax(p)*100)+"%, for a bit less of the earnings"],["Pre-sale","Up to "+money(pcoPreSale(p,j))+", sells foreign rights"],["Bank loan","Up to "+money(pcoLoanMax(j))+" at 12%"]],[["Add investors","moneyDo|"+j.id+"|inv"],["Pre-sell to a distributor","moneyDo|"+j.id+"|pre"],["Take a bank loan","moneyDo|"+j.id+"|loan"],["Pay it all yourself","moneyDo|"+j.id+"|none"],["Never mind","cancel"]],{cat:"Money"});
   const f=j.fin;if(a2==="none")j.fin={inv:0,loan:0,pre:0};else if(a2==="inv")f.inv=f.inv>=pcoInvMax(p)?0:Math.min(pcoInvMax(p),f.inv+pcoInvMax(p)/2);else if(a2==="pre")f.pre=f.pre?0:pcoPreSale(p,j);else if(a2==="loan")f.loan=f.loan?0:pcoLoanMax(j);
   pcoCapFin(j);
   return pcoDone("Financing","You'd pay "+money(pcoOwnPart(j))+".","yes",{rows:[["Investors",Math.round(j.fin.inv*100)+"%"],["Pre-sale",money(j.fin.pre)],["Bank loan",money(j.fin.loan)],["You pay",money(pcoOwnPart(j))]]})}
- if(op==="green"){const why=pcoReady(p,j);if(why)return pcoNo(why+".");const own=pcoOwnPart(j),rights=j.rights||0;if(p.cash<own+rights)return pcoNo("The company needs "+money(own+rights)+". Put money in or bring in backers.");
-  if(a2!=="1")return pcoAsk("Greenlight "+j.title,"Once the cameras roll the money is spent.",[["Budget",money(j.budget)],["You pay now",money(own+rights)],["Shoots",PCO.loc[j.loc][0]],["Takes",j.size===3?"Two years":"A year"]],[["Start filming · "+money(own+rights),"green|"+j.id+"|1"],["Never mind","cancel"]],{cat:"Greenlight",meters:[["Script",j.script],["Craft",pcoCraft(p,j)]]});
+ if(op==="green"){const why=pcoReady(p,j);if(why)return pcoNo(why+".");const own=pcoOwnPart(j),rights=(j.rights||0),fixed=pcoOverCost(p,j);if(p.cash<own+rights+fixed)return pcoNo("The company needs "+money(own+rights+fixed)+". Put money in or bring in backers.");
+  if(a2!=="1")return pcoAsk("Greenlight "+j.title,"Once the cameras roll the money is spent.",[["Budget",money(j.budget)],["You pay now",money(own+rights)],["Company overhead",money(fixed)],["Shoots",PCO.loc[j.loc][0]],["Takes",j.size===3?"Two years":"A year"]],[["Start filming · "+money(own+rights+fixed),"green|"+j.id+"|1"],["Never mind","cancel"]],{cat:"Greenlight",meters:[["Script",j.script],["Craft",pcoCraft(p,j)]]});
   p.cash-=rights;j.sunk+=rights;j.option=0;pcoGreenlight(p,j);add("stress",5);write(p.name+" started filming "+j.title+".");return pcoDone("Rolling",j.title+" is in production. Age up to see how the shoot goes.")}
  return pcoNo("Nothing to do.")})}
 /** Dev console. */
@@ -15527,7 +15540,7 @@ const PCO_BRIEF=[["Play to the crowd","More buzz, less art"],["Make it great","B
 const pcoStaff=p=>p.staff||(p.staff=[]);
 const pcoMan=(p,id)=>pcoStaff(p).find(w=>w.id===+id);
 const pcoRun=(p,j)=>j.w?pcoMan(p,j.w):null;
-const pcoRate_=w=>px(Math.round(12e4*Math.exp((w.skill-35)/18.5)/1e3)*1e3);
+const pcoRate_=w=>px(Math.round(8e4*Math.exp((w.skill-35)/24)/1e3)*1e3);
 const pcoReach=w=>w.skill>=74?3:w.skill>=58?2:1;
 const pcoRankOf=w=>w.skill>=74?"Senior producer":w.skill>=58?"Producer":"Junior producer";
 const pcoSlots=p=>pcoMax(p)+Math.min(pcoStaff(p).length,[1,3,5][pcoLevel(p)]);
@@ -18426,7 +18439,7 @@ document.addEventListener("touchend",ev=>{if(!ui.riot||!riotTouch)return;const t
 
 // A phone can keep an old copy of the game open for days. Coming back to it asks the website for the newest build and reloads if there is one.
 // BUILD is filled in by build.py. The life is saved first, and nothing happens in the middle of a game, an exam or setting up a new life.
-const BUILD="4981e50cf69c";
+const BUILD="f998a7079733";
 async function freshen(){if(!BUILD||!/^http/.test(location.protocol)||document.hidden||ui.freshing)return;ui.freshing=true;
  try{const r=await fetch("version.txt?"+Date.now(),{cache:"no-store"}),v=r.ok?(await r.text()).trim():"",busy=ui.setup||ui.blank||ui.casino||ui.race||ui.riot||ui.exam||ui.emi||ui.busy||/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName||"");
   // One try per version, so a half-finished deploy can never cause a loop.

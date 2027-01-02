@@ -349,6 +349,27 @@ Older open items: riot mini-game; replace placeholder car, plane and app names b
 
 ## [Unreleased]
 
+### Changed (Production company: film money brought close to real studios) – 2027-01-02, Claude
+**What the owner asked for:** realistic money; real figures used without asking. Not live.
+
+**What changed for the player:**
+- Many films now lose money or roughly break even. Careful first film: hit 58/48/40/40% (micro/indie/mid/tentpole; was 63/53/47/49), flop 19–25%, loses money 33–38%.
+- Each film already released this year takes 15% from the next (floor 45%); the same genre again within a year loses up to 9 audience points; 13% chance (19% big films) a rival release takes 32% of ticket sales.
+- Flop chance floor 16%; spending over the usual budget counts at 65%.
+- Company overhead at greenlight: 3% of your share of the budget, rising 0.4 points per film and per hit to 14%. Stars, directors, department heads and marketing cost up to 60% more as hits pile up (2.5% a hit).
+- Investors take 85% of their budget share from the takings. Department heads improve more slowly (cap 94). Producers ask less pay.
+- Careful company over 30 years: about 11–14x its money (was 150–200x), top tenth about 40–60x.
+
+**How it works (code):** `web/src/studio.js` → `PCO_ECON`, `pcoTired`, `pcoSame`, `pcoOverRate`, `pcoPrice`, `pcoTheirs`; `pcoPublic`, `pcoSaleOffer`, `pcoGreenlight`, `pcoRate_`. No new save fields. Swift: none.
+
+**Web ↔ Swift parity:** Web only.
+
+**Tests:** studio.js (now prints the share of films losing money) and studio_more.js pass.
+
+**Files touched:** web/src/studio.js, web/test/studio.js, web/dist/index.html, web/dist/version.txt, CHANGELOG.md.
+
+**Not done / follow-ups:** TV (next).
+
 ### Added (Production company: producers, creative choices, sets, reviews and results) – 2027-01-02, Claude
 **What the owner asked for:** hire producers who run single films, pay sliders with no maximum and bonuses; practical effects or CGI and other production choices; film sets that take months to build, can be sped up, reused and owned in other countries; 5 to 10 made-up review sites and full money and viewer results for every release; test it all thoroughly. NOT live: waiting for the owner's yes.
 
