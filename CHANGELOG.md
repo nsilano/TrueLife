@@ -6,7 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2027-01-02 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
-- **Big money reads short (web only, live 2027-01-02):** from $1 billion up, every amount on screen is one decimal and a letter ($1.8T), rounded down. Display only (`locText`/`bigNum` in `web/src/ui.js`). Put `data-full` on an element where the player is setting an exact amount. Test `web/test/money.js`.
+- **Big money reads short on the main screen only (web only, live 2027-01-02):** the header balance and life story show $1B and up as $1.8T, rounded down. Everywhere else (finances, menus, popups, company pages) is full. Display only (`SHORT_AT`, `bigNum`, `locText` in `web/src/ui.js`). Test `web/test/money.js`.
 - **Live since 2027-01-02 (web only, owner picked "Put everything live"):** the production company career (films, departments, producers, sets, review sites, television and streaming, backlots, franchises; `web/src/studio.js`), Luxury shops (`web/src/luxury.js`), and fight betting, lawsuits and identity changes in Activities (end of `web/src/activities.js`). Tests `studio.js`, `studio_more.js`, `luxshops.js`, `studio_luxury.js`.
 - **Career playtest (2026-12-31):** its bugs and the weak spots the owner approved are fixed and live (2027-01-02). The full report is in `/mnt/project-files/playtest-careers/report.md`.
 - **Live since 2027-01-02 (web only, owner approved "Fix first, then go live"):** nine special careers (Musician, Politician, Pro Athlete, Music Producer, Model, Astronaut, Street Hustler, Dealer, Mafia), the huge-audience soft limit with marketing separate from reputation, your own crypto coin and the shorter lab popup.
@@ -413,6 +413,26 @@ Older open items: riot mini-game; replace placeholder car, plane and app names b
 - Luxury asset values appear in net worth and finances, are liquidated in bankruptcy and included in estate planning/inheritance. Engine tests cover ownership, accounting and UI markup. Browser visual testing unavailable locally.
 
 ## [Unreleased]
+
+### Changed (Short money only on the main screen) – 2027-01-02, Claude
+**What the owner asked for:** "If I go to my finances tab, though, I want it to be the full number... I only want it to apply to the main screen, so it's organized."
+
+**What changed for the player:**
+- The header balance on the main screen and the life story (with the stat line under each entry) show $1B and up short ($1.8T), rounded down.
+- Everywhere else is back to the full number: Finances, menus and their header, company pages, popups. Amounts that were already short before 2027-01-02 look as they did then.
+- With $1B or more, the Finances popup uses slightly smaller rows so each stays on one line. Full amounts in detail rows no longer spill out of their box.
+
+**How it works (code):**
+- Web: reverted the previous entry's changes to `moneyShort`, `siteShort`, `bigMoney`, sliders, `data-full`. ui.js → `SHORT_AT` ("#hdr .bank,#log") is the only short place; `locText(s,J,tiny)`, `bigNum`, `locSym`; `il` marks money values `cash`. shell.html → `#hdr .bank b.xl`, `.frs.wide`, `.il b.cash`.
+- Swift: none. No save changes.
+
+**Web ↔ Swift parity:** web only (Swift TODO: short form on the main screen only).
+
+**Tests:** `money.js` rewritten (pass: main screen short, finances, popup, header and company report full and fitting at 320 px). Also pass: open_slider, popup_fit, menus, business, takeover, investments, own_coin, annual_reports_ui.
+
+**Files touched:** web/src/ui.js, web/src/engine.js, web/src/work.js, web/src/shell.html, web/test/money.js, web/test/open_slider.js, web/dist/*, CHANGELOG.md, IPHONE_BACKLOG.md.
+
+**Not done / follow-ups:** iPhone, see IPHONE_BACKLOG.md.
 
 ### Changed (Billions and trillions shown short) – 2027-01-02, Claude
 **What the owner asked for:** "when bank accounts get to the billions and trillions, I want the number to be like 1.1b" instead of the full number.
