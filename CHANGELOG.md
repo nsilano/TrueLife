@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2027-01-02 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- Every company has a Finances page (money, market, past years; web only).
 - **Big money reads short on the main screen only (web only, live 2027-01-02):** the header balance and life story show $1B and up as $1.8T, rounded down. Everywhere else (finances, menus, popups, company pages) is full. Display only (`SHORT_AT`, `bigNum`, `locText` in `web/src/ui.js`). Test `web/test/money.js`.
 - **Live since 2027-01-02 (web only, owner picked "Put everything live"):** the production company career (films, departments, producers, sets, review sites, television and streaming, backlots, franchises; `web/src/studio.js`), Luxury shops (`web/src/luxury.js`), and fight betting, lawsuits and identity changes in Activities (end of `web/src/activities.js`). Tests `studio.js`, `studio_more.js`, `luxshops.js`, `studio_luxury.js`.
 - **Career playtest (2026-12-31):** its bugs and the weak spots the owner approved are fixed and live (2027-01-02). The full report is in `/mnt/project-files/playtest-careers/report.md`.
@@ -413,6 +414,24 @@ Older open items: riot mini-game; replace placeholder car, plane and app names b
 - Luxury asset values appear in net worth and finances, are liquidated in bankruptcy and included in estate planning/inheritance. Engine tests cover ownership, accounting and UI markup. Browser visual testing unavailable locally.
 
 ## [Unreleased]
+
+### Added (a Finances page for every company) – 2027-01-02, Claude
+**What the owner asked for:** "Any company I'm running, I should be able to see finances and economy and how well I'm doing."
+
+**What changed for the player:**
+- A "Finances" row on every company page (near the top) opens one shared page: a line on how it's doing and why; cash, debt, value, your stake, how long cash lasts; last year's income and costs by source with profit or loss; bills due this year; the market (demand, competition, share or world rank, biggest rivals, direct cost per $1 of sales); Bonus/Take Money Out, Salary, Invest, Company Loan; a profit chart and past years; each product or owned company, best first.
+- Full numbers. No balance change.
+
+**How it works (code):** `work.js` `bizFinRow`, `bizFinScreen`, `finVerdict`, `finMarket`; yearly reports now also save `income`, `demand`, `rivalry`; cinema, talent and streaming year results return `inc`. `screens2.js` `finView(f)` is a shared renderer (the production company can use it). Old reports show "Sales" as one line.
+
+**Web ↔ Swift parity:** web only (Swift TODO).
+
+**Tests:** new `test/finances.js` PASS (all businesses). ai_company, business, art_filled, payroll, capacity, news_cards, kitchens, talent, business_sites, takeover, business_ways (cinema, publishing, recipe) PASS.
+
+**Files touched:** `web/src/work.js`, `web/src/screens2.js`, `web/test/finances.js`, `web/dist/`, `CHANGELOG.md`, `IPHONE_BACKLOG.md`.
+
+**Not done / follow-ups:** The production company has its own Finances tab, built separately.
+
 
 ### Changed (Short money only on the main screen) – 2027-01-02, Claude
 **What the owner asked for:** "If I go to my finances tab, though, I want it to be the full number... I only want it to apply to the main screen, so it's organized."

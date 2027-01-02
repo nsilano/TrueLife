@@ -66,3 +66,4 @@ Swift is level with web `414c60b` (batches 1 to 6).
 - Luxury shops (branch claude/project-thread-66dc38, live since 2027-01-02): all of web/src/luxury.js plus the Luxury Lifestyle changes in extras.js and screens2.js. Nothing in Swift.
 - Fight betting, lawsuits and identity in Activities (branch claude/project-thread-66dc38, live since 2027-01-02): the last section of web/src/activities.js. Nothing in Swift.
 - Big money short form (web, live 2027-01-02): only the main screen (header balance and life story) shows $1B+ as one decimal and B/T/Q, rounded down; everywhere else stays full (`SHORT_AT`/`bigNum`/`locText` in web/src/ui.js). Nothing in Swift.
+- Finances page for every company (`bizFinScreen`, `finView`); reports save income, demand, rivalry.
