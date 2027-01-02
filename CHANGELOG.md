@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2027-01-02 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- **Live since 2027-01-02 (web only, owner picked "Put everything live"):** the production company career (films, departments, producers, sets, review sites, television and streaming, backlots, franchises; `web/src/studio.js`), Luxury shops (`web/src/luxury.js`), and fight betting, lawsuits and identity changes in Activities (end of `web/src/activities.js`). Tests `studio.js`, `studio_more.js`, `luxshops.js`, `studio_luxury.js`.
 - **Career playtest (2026-12-31):** its bugs and the weak spots the owner approved are fixed and live (2027-01-02). The full report is in `/mnt/project-files/playtest-careers/report.md`.
 - **Live since 2027-01-02 (web only, owner approved "Fix first, then go live"):** nine special careers (Musician, Politician, Pro Athlete, Music Producer, Model, Astronaut, Street Hustler, Dealer, Mafia), the huge-audience soft limit with marketing separate from reputation, your own crypto coin and the shorter lab popup.
 - **Your own crypto coin (web only, live):** Assets > Investments > Launch Your Own Coin. Code is the "Your own coin" block in `web/src/loans.js` (`coinLaunch`, `coinYear`, `coinAction`, `coinPrompt`); screen `invCoinScreen` in `web/src/ui.js`. The coin counts in `invAll()` at what it would sell for, never its listed value. Test: `web/test/own_coin.js` (`BALANCE=1` prints how launches turn out).
@@ -36,8 +37,6 @@ _Last updated: 2027-01-02 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - **iPhone is ON HOLD** (owner, 2026-12-28). Do not port until the owner asks. The waiting list is in `IPHONE_BACKLOG.md`; keep adding to it.
 
 ### In progress / half-done
-- Production company career (films, producers, sets, reviews, television, backlots, franchises): on branch `claude/project-thread-vqfaby`, **not live**, waiting for the owner's yes.
-- Luxury shops: built on branch `claude/project-thread-66dc38`, **not live**, waiting for the owner's yes. Fight betting, lawsuits and identity are built on the same branch, also waiting.
 - Career balance left open: dealer travel is free; golf, tennis and racing entry; athlete comeback record.
 - Owner approved corporate capital spending, personal high-net-worth activities/assets, and more nuanced valuation. Valuation, corporate capital allocation and the personal luxury stage are all complete on web. Extend R&D concepts into other appropriate industries with sector-specific effects in separate approved work.
 - Continue with the unchecked items below. Swift on hold.
@@ -96,7 +95,7 @@ Older open items: riot mini-game; replace placeholder car, plane and app names b
 
 **Not done / follow-ups:** None.
 
-### Added (Fight betting, lawsuits and identity, on branch claude/project-thread-66dc38, waiting for Nic's OK) – 2027-01-02, Claude
+### Added (Fight betting, lawsuits and identity, live since 2027-01-02) – 2027-01-02, Claude
 **What the owner asked for:** the Activities list from the BitLife screenshots. Everything else on that list already existed.
 
 **What changed for the player:**
@@ -117,7 +116,7 @@ Older open items: riot mini-game; replace placeholder car, plane and app names b
 
 **Not done / follow-ups:** changing gender is not in Identity, because births and fertility depend on it; that is the owner's call.
 
-### Added (Luxury shops, on branch claude/project-thread-66dc38, waiting for Nic's OK) – 2027-01-02, Claude
+### Added (Luxury shops, live since 2027-01-02) – 2027-01-02, Claude
 **What the owner asked for:** the Luxury menu from the BitLife screenshots ("Yes" to Luxury shops after the careers). Builds on ChatGPT's Luxury Lifestyle.
 
 **What changed for the player:**
@@ -140,7 +139,7 @@ Older open items: riot mini-game; replace placeholder car, plane and app names b
 
 **Files touched:** web/src/luxury.js, extras.js, engine.js, screens2.js, dev.js; web/build.py; web/test/*, web/tools/export_world.js; web/dist; CLAUDE.md; IPHONE_BACKLOG.md; CHANGELOG.md.
 
-**Not done / follow-ups:** waiting for Nic's OK. Activities gaps next.
+**Not done / follow-ups:** None (live since 2027-01-02).
 
 ### Added (Mafia special career, on branch claude/project-thread-66dc38, waiting for Nic's OK) – 2026-12-31, Claude
 **What the owner asked for:** "implement all the rest of the special careers that BitLife has... please make it in depth". Ninth one.
@@ -414,7 +413,22 @@ Older open items: riot mini-game; replace placeholder car, plane and app names b
 
 ## [Unreleased]
 
-### Added (Production company: backlots and franchises, not live) – 2027-01-02, Claude
+### Changed (Production company, luxury shops and activities put live) – 2027-01-02, Claude
+**What the owner asked for:** "Put everything live" on the go-live card.
+
+**What changed for the player:** the production company, Luxury shops, fight betting, lawsuits and identity changes are now in the live web game. A recovered stolen jewel no longer leaves you below zero when the insurer takes its payout back. The entries below describe each feature.
+
+**How it works (code):** both feature branches merged onto the development branch; only file lists and one-line spots conflicted.
+
+**Web ↔ Swift parity:** web only (listed in `IPHONE_BACKLOG.md`).
+
+**Tests:** full web test run on the combined build before the push; new `web/test/studio_luxury.js`.
+
+**Files touched:** web/src, web/test, web/tools, web/build.py, web/dist, CHANGELOG.md, IPHONE_BACKLOG.md.
+
+**Not done / follow-ups:** None.
+
+### Added (Production company: backlots and franchises, live since 2027-01-02) – 2027-01-02, Claude
 **What the owner asked for:** own backlots and sets in different countries; building takes time; a long-running show ties up its lot with ways around it; sets reworked for later projects.
 
 **What changed for the player:**
@@ -433,7 +447,7 @@ Older open items: riot mini-game; replace placeholder car, plane and app names b
 
 **Not done / follow-ups:** None.
 
-### Added (Production company: television and streaming deals, not live) – 2027-01-02, Claude
+### Added (Production company: television and streaming deals, live since 2027-01-02) – 2027-01-02, Claude
 **What the owner asked for:** produce different TV shows at a time, sign deals with streaming companies, showrunners, every season rated, and a running show holds its stage.
 
 **What changed for the player:**
