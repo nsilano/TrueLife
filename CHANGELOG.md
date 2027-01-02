@@ -36,6 +36,7 @@ _Last updated: 2026-12-30 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - **iPhone is ON HOLD** (owner, 2026-12-28). Do not port until the owner asks. The waiting list is in `IPHONE_BACKLOG.md`; keep adding to it.
 
 ### In progress / half-done
+- Production company career, round one: built on branch `claude/project-thread-vqfaby` (from the test branch), not live until the owner approves.
 - Mafia special career: built and tested on branch `claude/project-thread-66dc38`, not live until Nic OKs it.
 - Dealer special career: built and tested on branch `claude/project-thread-66dc38`, stacked on the other special careers. Nic wants everything fully tested before any of it goes live.
 - Street Hustler special career: built and tested on branch `claude/project-thread-66dc38`, stacked on the other special careers, waiting for the owner's OK.
@@ -355,6 +356,31 @@ Older open items: riot mini-game; replace placeholder car, plane and app names b
 - Luxury asset values appear in net worth and finances, are liquidated in bankruptcy and included in estate planning/inheritance. Engine tests cover ownership, accounting and UI markup. Browser visual testing unavailable locally.
 
 ## [Unreleased]
+
+### Added (Production company career, round one: films and departments) – 2027-01-01, Claude
+**What the owner asked for:** a production company career with as much realistic detail as possible: buy projects, hire every film department, handle real problems through prompts, release films. Starting one needs some reputation in film, and a well-funded, sensible first film must be able to succeed.
+
+**What changed for the player:**
+- Special Careers > Production Company (age 18, a name in film of 12 or more from acting, directing or writing, $25,000).
+- Company bank account (put money in, pay yourself, close), reputation, three levels (2, 3 and 5 projects at once), yearly office bills $60k / $350k / $1.2M.
+- Find a Project: six spec scripts a year (some with bidding wars), three book or other rights with a two-year option, commissioned scripts (three writer tiers), your own director-career scripts. Rewrites up to three drafts.
+- Director (five kinds, or yourself), cast (or yourself), 14 department heads (paid 0.2% / 0.4% / 0.8% of each film's budget), five shooting locations with tax rebates, budget and five department budget lines, investors, pre-sale, bank loan at 12%, insurance and bond 4%.
+- Filming: up to two trouble prompts a year from 20 events; tentpoles shoot for two years. Test screening (lock, reshoot, recut). Release: sell to a streamer, use a distributor, or release it yourself with an opening date and marketing level. Library earns for 7 years. Best Picture nominations with a campaign choice. Company events (lawsuit, strike, tax audit, poached head, streaming lunch, out of money).
+- Company counts in net worth and passes to an adult heir; a child gets its value.
+- Simulated first films, careful player: hit 42-65%, flop 12-19%. Best of everything: hit 80-89%. Careless and underfunded: flop 74-90%.
+
+**How it works (code):**
+- Web: new `web/src/studio.js` (`PCO` tables, `pco...` functions, `c.pco`). Hooks in engine.js (year, prompts, net worth, income, occupation), ui.js (`pco` taps, split ratings, gravestone), screens2.js (screens, dev console), extras.js (estate, heirs), work.js (arrest). `build.py` and test/tool file lists include studio.js.
+- Swift: None.
+- New save fields: `c.pco`, `c.pcoPast`, `c.pcoPay`. Old saves need no migration.
+
+**Web ↔ Swift parity:** web only (Swift TODO: the whole career).
+
+**Tests:** new `web/test/studio.js` (taps every row and popup at 375x667, every event both ways, heirs, simulations): pass. art_filled, dev, generations, menus, director, musician, mafia, business, old_saves, popup_fit, fuzz, actor_engine: pass.
+
+**Files touched:** web/src/studio.js, engine.js, ui.js, screens2.js, extras.js, work.js, web/build.py, web/dist, web/test, web/tools, CLAUDE.md, CHANGELOG.md, IPHONE_BACKLOG.md.
+
+**Not done / follow-ups:** round two (TV, ratings, streaming deals), round three (backlots, franchises). Not live: on branch `claude/project-thread-vqfaby` until the owner approves.
 
 ### Fixed (career playtest: events that fit the life, costs you can't pay, confirms, money shown twice-converted) – 2026-12-31, Claude
 **What the owner asked for:** "Run a fully in depth playtest testing out all the special careers please make it as in depth as possible." (Test branch only, nothing live.)

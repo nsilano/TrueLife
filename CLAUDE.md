@@ -51,6 +51,7 @@ Web files are in `web/src/`, Swift files in `TrueLife/Core/`.
 | Street hustler | `street.js` (`HUS`, `hus...`) | not ported |
 | Dealer | `dealer.js` (`DLR`, `dlr...`) | not ported |
 | Mafia | `mafia.js` (`MOB`, `mob...`) | not ported |
+| Production company | `studio.js` (`PCO`, `pco...`) | not ported |
 | Business and CEO, shared parts | `work.js` (`biz...`) | `Business`, `BusinessDepth`, `BizSites`, `CareerLife` |
 | Businesses with their own way to play | `work.js` (`BIZ_PLAY`, `WAY`, `MAKE`, `CINE`, `MOTOR`, `KITCH`, `TAL`, `STREAM`) | `BizPlay`, `BizWay`, `Way*`, `Cinema`, `CarMaker`, `Kitchen`, `Talent`, `Streaming*` |
 | Loans, investments | `loans.js` | `Loans`, `Invest`, `InvestMenu` |
