@@ -37,6 +37,7 @@ _Last updated: 2027-01-02 by Claude · branch `claude/youthful-edison-smj6nu` ·
 
 ### In progress / half-done
 - Production company career (films, producers, sets, reviews, television, backlots, franchises): on branch `claude/project-thread-vqfaby`, **not live**, waiting for the owner's yes.
+- Luxury shops: built on branch `claude/project-thread-66dc38`, **not live**, waiting for the owner's yes. Fight betting, lawsuits and identity are built on the same branch, also waiting.
 - Career balance left open: dealer travel is free; golf, tennis and racing entry; athlete comeback record.
 - Owner approved corporate capital spending, personal high-net-worth activities/assets, and more nuanced valuation. Valuation, corporate capital allocation and the personal luxury stage are all complete on web. Extend R&D concepts into other appropriate industries with sector-specific effects in separate approved work.
 - Continue with the unchecked items below. Swift on hold.
@@ -76,6 +77,52 @@ Older open items: riot mini-game; replace placeholder car, plane and app names b
 - Sliders for amounts, never jumping to huge numbers; no cap on opening locations. Player names their own companies, models and plans. The company page shows products and one "new" row.
 - Pay, prices and money should be based on real life; look them up.
 - One dismiss button per popup. Children appear only in Relationships. Other games' screenshots are layout references only; all text and art original.
+
+### Added (Fight betting, lawsuits and identity, on branch claude/project-thread-66dc38, waiting for Nic's OK) – 2027-01-02, Claude
+**What the owner asked for:** the Activities list from the BitLife screenshots. Everything else on that list already existed.
+
+**What changed for the player:**
+- Fight Betting (18+, where gambling is legal): 3 fight nights a year, real records and odds (the house keeps 7%), a $500 tip that is right 75% of the time, stakes to $1,000,000, and fixing a fight (stake to $200,000, 35% chance of a fraud arrest, once a year).
+- Lawsuit (18+): one a year against your employer, a tabloid (fame 40+) or an adult in your life; three lawyers ($3,500, $20,000, $75,000); settle, go to trial or drop it. Suing costs you the relationship.
+- Identity (13+): who you're attracted to, who you've told (reactions depend on closeness), and a legal name change at 18 ($400).
+
+**How it works (code):**
+- Web: `activities.js` (`cageOpen`, `cageAction`, `cageFix`, `sueOpen`, `sueAction`, `identOpen`, `identAction`, three rows in `ACTS`); `ui.js` handlers `cage`, `sue`, `ident`.
+- Swift: none.
+- New fields `c.cage`, `c.suit`, `c.out`; old saves need no migration.
+
+**Web ↔ Swift parity:** web only (Swift TODO in IPHONE_BACKLOG.md).
+
+**Tests:** new `web/test/acts.js` (every popup tapped, farming checks, 600 random runs): pass. Swift not compiled.
+
+**Files touched:** web/src/activities.js, ui.js; web/test/acts.js; web/dist; CLAUDE.md; IPHONE_BACKLOG.md; CHANGELOG.md.
+
+**Not done / follow-ups:** changing gender is not in Identity, because births and fertility depend on it; that is the owner's call.
+
+### Added (Luxury shops, on branch claude/project-thread-66dc38, waiting for Nic's OK) – 2027-01-02, Claude
+**What the owner asked for:** the Luxury menu from the BitLife screenshots ("Yes" to Luxury shops after the careers). Builds on ChatGPT's Luxury Lifestyle.
+
+**What changed for the player:**
+- Assets → Luxury Lifestyle now has Activities (Philanthropy, Luxury spa, Secret societies, Clubs & VIP events) and Shopping (Curiosity shop, Fine jewelers, Estates & islands, Auction house, Aircraft, Yacht and Car dealerships).
+- Jewelers: 12 pieces ($18,000 to $38,000,000), resale 65% on the day, insurance 1.5% a year (pays 90%), bank vault, wear it out (5% theft risk for pieces over $500,000, else 2%), give it to someone.
+- Curiosity shop: 4 of 16 heirlooms a year; 25% copies, 60% genuine, 15% rare; haggle 15%; appraisal 3%; museum gifts; heirlooms gain 8% per generation.
+- 3 secret societies ($25,000 / $250,000 / $2,000,000 to join; $5,000 / $40,000 / $250,000 a year) with invitations, favors you ask and owe, and consequences.
+- VIP nights (2 new) now give 3 choices each; spa days and island stays ask what you do next; longevity program $250,000.
+- 11 more vehicles, including a submarine, tall ships and a retired jet; commission a bespoke one (+25%, 40% deposit, 1 to 2 years).
+- Random questions: break-in, society calling in a favor, gathering, reporter, a family claiming an antique. Two achievements, developer console group.
+
+**How it works (code):**
+- Web: new `web/src/luxury.js` (`lux2Action`, `lux2Year`, `luxEvents`, `luxResolve`, `luxInherit`, screens). `extras.js`: `luxAction` calls it first; jewels and curios count in `luxWorth`, debt sales and estates. Hooks in `engine.js`, `screens2.js`, `dev.js`.
+- Swift: none.
+- New fields on `c.lux` (jewels, curios, orders, soc, vault, shop); old saves fill them when first opened.
+
+**Web ↔ Swift parity:** web only (Swift TODO in IPHONE_BACKLOG.md).
+
+**Tests:** new `web/test/luxshops.js` (every row and popup tapped, money-farming checks, 200 lives of heavy use): pass. `test/luxury.js`: pass. Swift not compiled.
+
+**Files touched:** web/src/luxury.js, extras.js, engine.js, screens2.js, dev.js; web/build.py; web/test/*, web/tools/export_world.js; web/dist; CLAUDE.md; IPHONE_BACKLOG.md; CHANGELOG.md.
+
+**Not done / follow-ups:** waiting for Nic's OK. Activities gaps next.
 
 ### Added (Mafia special career, on branch claude/project-thread-66dc38, waiting for Nic's OK) – 2026-12-31, Claude
 **What the owner asked for:** "implement all the rest of the special careers that BitLife has... please make it in depth". Ninth one.
