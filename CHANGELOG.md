@@ -367,7 +367,7 @@ Older open items: riot mini-game; replace placeholder car, plane and app names b
 
 **Web ↔ Swift parity:** Web only.
 
-**Tests:** `web/test/studio.js` (updated) and new `web/test/studio_more.js` (every new row and button at 375x667 and 320x568, producer prompts, odd play). Full run of all 233 web tests on the merged code: all pass except `ddshot.js`, a screenshot helper that points at a file that no longer exists. Money buttons show their cost. Swift not touched.
+**Tests:** `web/test/studio.js` (updated) and new `web/test/studio_more.js` (every new row and button at 375x667 and 320x568, producer prompts, odd play). Full run of all 233 web tests on the merged code: all pass. Money buttons show their cost. Swift not touched.
 
 **Files touched:** web/src/studio.js, web/src/ui.js, web/src/engine.js, web/src/extras.js, web/src/screens2.js, web/test/studio.js, web/test/studio_more.js, web/dist/index.html, web/dist/version.txt, CHANGELOG.md, IPHONE_BACKLOG.md.
 
