@@ -958,7 +958,7 @@ function stalePrompt(p){const c=C(),x=p.ctx||{};
  if(p.kind==="depl")return p.step!=="medal"&&(!!c.prison||!isMil(c.job));
  if(p.kind==="judp")return!!c.prison||!onBench();
  if(p.kind==="astp")return!c.astro||!!c.prison||(x.id==="mission"&&!c.astro.seat)||(x.id==="seat"&&!astActive());
- if(p.kind==="pcop")return!c.pco||!!c.prison||!!c.fugitive||x.id==="set"&&!pcoProj(x.j)||x.id==="screen"&&pcoProj(x.j)?.stage!=="cut"||x.id==="date"&&pcoProj(x.j)?.stage!=="ready"||!!x.w&&!pcoMan(c.pco,x.w);
+ if(p.kind==="pcop")return!c.pco||!!c.prison||!!c.fugitive||x.id==="set"&&!pcoProj(x.j)||x.id==="screen"&&pcoProj(x.j)?.stage!=="cut"||x.id==="date"&&pcoProj(x.j)?.stage!=="ready"||!!x.w&&!pcoMan(c.pco,x.w)||!!x.s&&!pcoShow(c.pco,x.s);
  if(p.kind==="mobp")return!c.mob||c.mob.stage!=="in"||!!c.prison;
  if(p.kind==="dlrp")return!c.dlr||c.dlr.quit||!!c.prison;
  if(p.kind==="husp")return!c.hust||!!c.prison;

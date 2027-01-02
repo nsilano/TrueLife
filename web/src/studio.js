@@ -73,8 +73,8 @@ const pcoPct=r=>+(r*100).toFixed(2)+"% of each budget";
 const pcoActive=p=>p.projects.length;
 const pcoProj=id=>C().pco?.projects.find(x=>x.id===+id);
 /** What the company is worth: its cash, what its films should still earn and half of what's sunk into unfinished ones, less loans. */
-function pcoWorth(p=C().pco){if(!p)return 0;return Math.round(p.cash+p.library.reduce((n,f)=>n+pcoLeft(f)*.7,0)+p.projects.reduce((n,j)=>n+(j.stage==="dev"?0:(j.mine||0)*.5-(j.fin?.loan||0)),0))}
-function pcoNew(name){const c=C(),old=(c.pcoPast||[]).at(-1);c.pco={name,rep:Math.max(5,Math.min(40,pcoName())-(old?Math.max(0,(old.flops||0)-old.hits)*4:0)),cash:0,projects:[],library:[],heads:{},staff:[],sets:[],age:c.age,sid:0,released:0,hits:0,flops:0,wins:0,paid:0,heat:{},last:[]};pcoHeat(c.pco);return c.pco}
+function pcoWorth(p=C().pco){if(!p)return 0;return Math.round(p.cash+p.library.reduce((n,f)=>n+pcoLeft(f)*.7,0)+p.projects.reduce((n,j)=>n+(j.stage==="dev"?0:(j.mine||0)*.5-(j.fin?.loan||0)),0)+pcoShows(p).reduce((n,s)=>n+pcoTvLeft(s)*.7+(s.run?s.run.cost*.5:0),0))}
+function pcoNew(name){const c=C(),old=(c.pcoPast||[]).at(-1);c.pco={name,rep:Math.max(5,Math.min(40,pcoName())-(old?Math.max(0,(old.flops||0)-old.hits)*4:0)),cash:0,projects:[],library:[],heads:{},staff:[],sets:[],shows:[],age:c.age,sid:0,released:0,hits:0,flops:0,wins:0,paid:0,heat:{},last:[]};pcoHeat(c.pco);return c.pco}
 function pcoHeat(p){for(const g of pcoGenres())p.heat[g]=p.heat[g]==null?ri(30,85):Math.max(12,Math.min(95,Math.round(p.heat[g]+(52-p.heat[g])*.2)+ri(-15,15)))}
 function pcoRep(p,n){if(n>0)n=Math.max(1,Math.round(n*(1-p.rep/130)));p.rep=clamp(p.rep+Math.round(n))}
 const pcoSkill=(p,k)=>p.heads[k]?.skill??40;
@@ -249,7 +249,7 @@ function pcoYear(){const c=C(),p=c.pco;if(!p)return;const note=(h,t,tone="")=>te
  // Money from films already out, then the year's bills.
  p.reports=[];let royalty=0;for(const f of p.library){if((f.yr||0)<PCO_TAIL.length&&f.age<c.age){const n=pcoYr(f,f.yr||0);royalty+=n;f.earned+=n;f.lib=(f.lib||0)+n;f.yr=(f.yr||0)+1}}
  const bills=pcoOverhead(p);p.cash+=royalty-bills;p.lastYear={royalty,bills:bills+pcoStaff(p).reduce((n,w)=>n+w.pay,0)};
- pcoSetYear(p);pcoStaffYear(p);
+ pcoSetYear(p);pcoStaffYear(p);pcoTvYear(p);
  if(c.prison||c.fugitive)return;
  for(const j of p.projects)if(j.option&&j.stage==="dev"&&c.age-j.made>=2){note("An option ran out","Your option on "+j.title+" expired, and the rights went back to the owner.","no");j.dead=1}
  p.projects=p.projects.filter(j=>!j.dead);
@@ -283,6 +283,7 @@ function pcoResolve(q,i){const c=C(),p=c.pco,x=q.ctx;if(!p)return;const done=(ti
   if(i===1){const n=pcoOver(p,j,8),ok=ch(.72);if(!ok)(j.tags||(j.tags=[])).push("messy");j.res=clamp(j.res+(ok?ri(4,10):-2));text=(ok?"The new scenes fixed the slow stretch.":"The new scenes don't match the old ones.")+" Reshoots cost "+money(n)+"."}
   else if(i===2){j.res=clamp(j.res-3);j.buzz+=5;(j.tags||(j.tags=[])).push("messy");text="It's twenty minutes shorter and much louder."}
   j.stage="ready";return done("Picture locked",text+" Choose how "+j.title+" meets the public from "+p.name+".",i===1?"yes":"",[["Next","Release plan"]],[["Quality",j.res]])}
+ if(x.s)return pcoTvAnswer(p,x,i,done);
  if(x.w)return pcoStaffAnswer(p,x,i,done);
  if(x.id==="date"){if(!j||j.stage!=="ready"||i===0&&j.fin.pre)return;if(i===2){j.buzz-=4;if(j.fin.loan){j.debt=Math.round((j.debt??j.fin.loan*1.12)*1.08)}return done("Still waiting",j.title+" stays on the shelf. Buzz fades.","no",[["Buzz","−4"]])}
   const r=pcoRelease(p,j,i,0,1);write(r.body);return}
@@ -295,7 +296,7 @@ function pcoResolve(q,i){const c=C(),p=c.pco,x=q.ctx;if(!p)return;const done=(ti
  if(x.id==="red"){const need=-p.cash;if(need<=0)return;if(i===0&&c.money>=need){c.money-=need;p.cash=0;return done("You covered it","You paid "+money(need)+" of "+p.name+"'s bills from your own pocket.","")}
   if(i===1){const sale=p.library.reduce((n,f)=>n+Math.round(pcoLeft(f)*.6),0);if(sale>=need){p.cash+=sale;for(const f of p.library){f.lib=(f.lib||0)+Math.round(pcoLeft(f)*.6);f.tail=0;f.keep=0}return done("Library sold","The rights to your old films went for "+money(sale)+".","no")}}
   pcoClose();S.verdict={kicker:"Production",title:"The company closed",tone:"no",icon:"film",art:null};return}}
-function pcoClose(){const c=C(),p=c.pco;if(!p)return 0;const lib=Math.round(p.library.reduce((n,f)=>n+pcoLeft(f),0)*.6),out=Math.max(0,p.cash+lib);c.money+=out+(p.cash+lib>=0?(p.sets||[]).reduce((n,s)=>n+pcoSetSale(s),0):0);write(p.name+" closed after "+p.released+" release"+(p.released===1?"":"s")+"."+(out?" You walked away with "+money(out)+".":""));(c.pcoPast||(c.pcoPast=[])).push({name:p.name,released:p.released,hits:p.hits,flops:p.flops,wins:p.wins});c.pco=null;return out}
+function pcoClose(){const c=C(),p=c.pco;if(!p)return 0;const lib=Math.round((p.library.reduce((n,f)=>n+pcoLeft(f),0)+pcoShows(p).reduce((n,s)=>n+pcoTvLeft(s),0))*.6),out=Math.max(0,p.cash+lib);c.money+=out+(p.cash+lib>=0?(p.sets||[]).reduce((n,s)=>n+pcoSetSale(s),0):0);write(p.name+" closed after "+p.released+" release"+(p.released===1?"":"s")+"."+(out?" You walked away with "+money(out)+".":""));(c.pcoPast||(c.pcoPast=[])).push({name:p.name,released:p.released,hits:p.hits,flops:p.flops,wins:p.wins});c.pco=null;return out}
 function pcoArrest(prison){const p=C().pco;if(!p)return;pcoRep(p,prison?-14:-5)}
 function pcoFacts(){const c=C(),p=c.pco||c.pcoPast?.[c.pcoPast.length-1];if(!p)return[];return[["Company",p.name],["Films released",p.released],["Hits",p.hits],...(p.wins?[["Best Picture wins",p.wins]]:[])]}
 
@@ -312,7 +313,7 @@ function pcoScreen(){const c=C(),stop=pcoStop(),p=c.pco;
  if(stop)return{title:"Production Company",html:h+card(null,esc(stop))};
  h+=sec("Projects ("+p.projects.length+" of "+pcoSlots(p)+")")+p.projects.map(j=>pcoGo("pcoproj|"+j.id,j.title,j.genre+" · "+pcoStageName(p,j))).join("")
   +pcoGo("pcofind","Find a Project",p.projects.length>=pcoSlots(p)?"Your slate is full":"Scripts, books and writers",{off:p.projects.length>=pcoSlots(p)});
- h+=sec("The company")+pcoGo("pcostaff","Producers",pcoStaff(p).length?pcoStaff(p).length+" on staff":"Hire someone to run films")+pcoGo("pcosets","Sets and Crew",pcoSets(p).length?pcoSets(p).length+" set"+(pcoSets(p).length===1?"":"s"):"Build, store and rework sets")+pcoGo("pcodepts","Departments",Object.keys(p.heads).length+" of "+PCO.head.length+" heads hired")+pcoGo("pcolib","Film Library",p.library.length?p.library.length+" film"+(p.library.length===1?"":"s"):"Nothing released yet",{off:!p.library.length})
+ h+=sec("The company")+pcoGo("pcotv","Television",pcoLive(p).length?pcoLive(p).length+" show"+(pcoLive(p).length===1?"":"s")+" running or in the works":"Make shows for streamers and networks")+pcoGo("pcostaff","Producers",pcoStaff(p).length?pcoStaff(p).length+" on staff":"Hire someone to run films")+pcoGo("pcosets","Sets and Crew",pcoSets(p).length?pcoSets(p).length+" set"+(pcoSets(p).length===1?"":"s"):"Build, store and rework sets")+pcoGo("pcodepts","Departments",Object.keys(p.heads).length+" of "+PCO.head.length+" heads hired")+pcoGo("pcolib","Film Library",p.library.length?p.library.length+" film"+(p.library.length===1?"":"s"):"Nothing released yet",{off:!p.library.length})
   +pcoRow("in","Put Money In",money(c.money)+" of your own",{off:c.money<px(1000)})+pcoRow("out","Pay Yourself",p.cash>0?"Take money out of the company":"The account is empty",{off:p.cash<=0})+pcoRow("close","Close the Company","Sell the library and take what's left");
  return{title:"Production Company",html:h}}
 function pcoFindScreen(){const c=C(),p=c.pco;if(!p||pcoStop())return pcoScreen();const m=pcoMarket(),d=c.dir,mine=(d?.scripts||[]).filter(s=>!s.tv&&!s.deal);
@@ -361,7 +362,7 @@ function pcoAction(cmd,v){v=v||{};return act(0,()=>{
  if(op==="out"||op==="outDo"){const hi=Math.floor(p.cash);if(hi<=0)return pcoNo("The account is empty.");
   if(op==="out")return pcoAsk("Pay Yourself","Take money out of "+p.name+" as its owner.",[["In the company",money(p.cash)],["Yearly bills",money(pcoOverhead(p))]],[["Take it","outDo"],["Never mind","cancel"]],{form:[{type:"range",id:"pf1",label:"Amount",min:1,max:hi,step:1,log:1,val:Math.max(1,Math.round(hi/4))}]});
   const n=N("pf1",0,hi);p.cash-=n;c.money+=n;p.paid+=n;const back=Math.min(n,p.put||0);p.put=(p.put||0)-back;c.pcoPay=(c.pcoPay||0)+n-back;return pcoDone("Paid","You took "+money(n)+" out of "+p.name+".")}
- if(op==="close"||op==="closeDo"){if(p.projects.some(j=>j.stage!=="dev"))return pcoNo("Release your unfinished films first.");if(op==="close")return pcoAsk("Close the Company","Sell the film library and shut the doors. You can't undo this.",[["You'd walk away with",money(Math.max(0,p.cash+Math.round(p.library.reduce((n,f)=>n+pcoLeft(f),0)*.6)))]],[["Close it","closeDo"],["Never mind","cancel"]]);
+ if(op==="close"||op==="closeDo"){if(p.projects.some(j=>j.stage!=="dev")||pcoShows(p).some(s=>s.stage==="film"))return pcoNo("Finish what you are filming first.");if(op==="close")return pcoAsk("Close the Company","Sell the film library and shut the doors. You can't undo this.",[["You'd walk away with",money(Math.max(0,p.cash+Math.round((p.library.reduce((n,f)=>n+pcoLeft(f),0)+pcoShows(p).reduce((n,s)=>n+pcoTvLeft(s),0))*.6)))]],[["Close it","closeDo"],["Never mind","cancel"]]);
   const out=pcoClose();return pcoDone("Closed","You walked away with "+money(out)+".","",{closed:1})}
  // ---- Finding a project ----
  const full=p.projects.length>=pcoSlots(p);
@@ -483,8 +484,8 @@ function pcoStyle(p,j){const o=pcoOpts(j),g=j.genre,spec=PCO_SPECTACLE.includes(
  if(pcoShown(j,"ads")&&o.ads){if(o.ads===2){out.q-=5;out.pop-=4;tag("ads")}else out.q-=.5}
  return out}
 /** The two popups that hold the choices. */
-function pcoStylePopup(j,which){const o=pcoOpts(j),keys=(which==="look"?PCO_LOOK:PCO_FILM).filter(k=>pcoShown(j,k));
- return pcoAsk(which==="look"?"The Look":"The Film",keys.map(k=>PCO_OPT[k][1][o[k]]).filter(x=>x[2]).slice(0,2).map(x=>x[0]+": "+x[2].toLowerCase()+".").join(" "),[["Extra cost now",money(pcoStyleCost(j))+(j.budget?"":" · set the budget first")]],[["Save","styleDo|"+j.id+"|"+which],["Never mind","cancel"]],{cat:"Creative choices",form:keys.map(k=>({type:"select",id:"o_"+k,label:PCO_OPT[k][0],val:o[k],opts:PCO_OPT[k][1].map((x,i)=>[i,x[0]+(x[1]?" · "+(x[1]>0?"+":"−")+(Math.abs(x[1])*100).toFixed(1)+"% cost":"")]).filter(([i])=>pcoAllowed(j,k,i))}))})}
+function pcoStylePopup(j,which,cmd="styleDo"){const o=pcoOpts(j),keys=(which==="look"?PCO_LOOK:PCO_FILM).filter(k=>pcoShown(j,k));
+ return pcoAsk(which==="look"?"The Look":"The Film",keys.map(k=>PCO_OPT[k][1][o[k]]).filter(x=>x[2]).slice(0,2).map(x=>x[0]+": "+x[2].toLowerCase()+".").join(" "),[["Extra cost now",money(pcoStyleCost(j))+(j.budget?"":" · set the budget first")]],[["Save",cmd+"|"+j.id+"|"+which],["Never mind","cancel"]],{cat:"Creative choices",form:keys.map(k=>({type:"select",id:"o_"+k,label:PCO_OPT[k][0],val:o[k],opts:PCO_OPT[k][1].map((x,i)=>[i,x[0]+(x[1]?" · "+(x[1]>0?"+":"−")+(Math.abs(x[1])*100).toFixed(1)+"% cost":"")]).filter(([i])=>pcoAllowed(j,k,i))}))})}
 
 // ===== Staff producers: they run one project each. In television the same people are showrunners. =====
 const PCO_TASTE=[["Crowd-pleasers",{fx:1,rate:1,len:0,ads:1,music:2}],["Awards hopefuls",{fx:0,len:2,music:1,cam:1,ads:0}],["Penny pinchers",{fx:2,ads:1,cam:0,music:0,len:0,place:0}],["Craft first",{fx:0,cam:1,music:1,place:1}],["Big spectacle",{fx:1,cam:2,place:2,music:0,rate:1}]];
@@ -496,7 +497,7 @@ const pcoRate_=w=>px(Math.round(8e4*Math.exp((w.skill-35)/24)/1e3)*1e3);
 const pcoReach=w=>w.skill>=74?3:w.skill>=58?2:1;
 const pcoRankOf=w=>w.skill>=74?"Senior producer":w.skill>=58?"Producer":"Junior producer";
 const pcoSlots=p=>pcoMax(p)+Math.min(pcoStaff(p).length,[1,3,5][pcoLevel(p)]);
-const pcoFreeMen=(p,j)=>pcoStaff(p).filter(w=>!w.job&&j.size<=pcoReach(w));
+const pcoFreeMen=(p,j)=>pcoStaff(p).filter(w=>!w.job&&!pcoShows(p).some(s=>s.w===w.id&&s.stage!=="ended")&&j.size<=pcoReach(w));
 function pcoNewMan(p,lo,hi){const g=ch(.5)?"male":"female",skill=ri(lo,hi),likes=[pick(pcoGenres())];while(likes.length<2){const x=pick(pcoGenres());if(!likes.includes(x))likes.push(x)}
  return{id:++p.sid,n:fname(g)+" "+lname(),g,age:ri(27,58),skill,rep:clamp(skill-ri(8,25)),likes,taste:ri(0,PCO_TASTE.length-1),pay:0,share:0,loyal:50,films:0,hits:0,flops:0,job:null,past:[0,1].map(()=>{const G=pick(likes),q=clamp(skill+ri(-22,14));return[pcoStory(G,new Set())[0],q,clamp(q+ri(-14,14))]})}}
 function pcoTalent(p){const c=C();if(p.talent?.age===c.age)return p.talent.list;const st=pcoStand(p);p.talent={age:c.age,list:[pcoNewMan(p,30,52),pcoNewMan(p,45,64),pcoNewMan(p,58,76),st>=45?pcoNewMan(p,72,90):pcoNewMan(p,50,70)]};return p.talent.list}
@@ -586,7 +587,7 @@ const pcoTeamWage=(p)=>px([2e5,9e5,3e6][pcoLevel(p)]);
 /** A year passes for every set and for the crew. */
 function pcoSetYear(p){const note=(t,tone="")=>pcoReport(p,t),T=p.team;
  // A film that stopped for any reason lets go of its set and its producer.
- const live=new Set(p.projects.map(j=>j.id));for(const s of pcoSets(p))if(s.job&&!live.has(s.job))s.job=null;for(const w of pcoStaff(p))if(w.job&&!live.has(w.job))w.job=null;
+ const live=new Set([...p.projects.map(j=>j.id),...pcoLive(p).map(s=>"s"+s.id)]);for(const s of pcoSets(p))if(s.job&&!live.has(s.job))s.job=null;for(const w of pcoStaff(p))if(w.job&&!live.has(w.job))w.job=null;
  for(const s of pcoSets(p).slice()){
   if(s.left>0){const P=PCO_PACE[s.pace];s.left=Math.max(0,s.left-12);
    const xp=pcoXp(p,s.loc);if(s.loc&&ch(.18-xp*.001)){const A=pick(PCO_ABROAD),bill=Math.round(s.spent*A[1]);p.cash-=bill;s.spent+=bill;s.left+=A[2];note(A[0]+" in "+PCO.loc[s.loc][0]+": "+(A[2]?A[2]+" more months and ":"")+money(bill)+".","no")}
@@ -601,11 +602,13 @@ function pcoSetYear(p){const note=(t,tone="")=>pcoReport(p,t),T=p.team;
 
 // ---- What the player taps: sets and crew ----
 const PCO_OPS={};
+/** The film or show a set is held by. */
+function pcoHolder(p,s){if(!s.job)return null;const t=pcoLive(p).find(x=>"s"+x.id===s.job);return t?{title:t.title,tv:true}:p.projects.find(x=>x.id===s.job)}
 function pcoSetsScreen(){const p=C().pco;if(!p||pcoStop())return pcoScreen();const T=p.team;
  let h=card(null,'<div class="muted">Sets take months to build. A film holds its set until filming ends. Stored sets cost money every year and can be reworked.</div>')
   +sec("Build crew")+pcoRow("team",T?"Your Build Crew":"Keep a Build Crew",T?pcoTeamWord(T.xp)+" · "+money(T.pay)+" a year":"Freelancers build your sets now",T?{bar:T.xp}:{});
  if(T)h+=card(null,il("Experience",T.xp+"/100")+il("Builds faster by",Math.round(T.xp*.2)+"%")+il("Loyalty",T.loyal+"/100"));
- const byLoc=pcoSets(p).slice().sort((a,b)=>(a.loc||0)-(b.loc||0));let at=null;h+=sec("Schedule")+(byLoc.map(s=>{const head=(s.loc||0)!==at?(at=s.loc||0,card(null,"<b>"+esc(pcoPlace(at))+"</b>"+(at?il("Local crew experience",pcoXp(p,at)+"/100"):""))):"";const j=s.job&&p.projects.find(x=>x.id===s.job);return head+pcoRow("setOne|"+s.id,pcoSetName(s),(s.left?"Building · ready at age "+pcoReadyAge(s.left):j?"Held by "+j.title+" until filming ends":s.out?"In storage, up for rent":"In storage")+" · "+PCO.size[s.size],{bar:s.q})}).join("")||card(null,"No sets yet. Choose Built Sets on a project to order one."));
+ const byLoc=pcoSets(p).slice().sort((a,b)=>(a.loc||0)-(b.loc||0));let at=null;h+=sec("Schedule")+(byLoc.map(s=>{const head=(s.loc||0)!==at?(at=s.loc||0,card(null,"<b>"+esc(pcoPlace(at))+"</b>"+(at?il("Local crew experience",pcoXp(p,at)+"/100"):""))):"";const j=pcoHolder(p,s);return head+pcoRow("setOne|"+s.id,pcoSetName(s),(s.left?"Building · ready at age "+pcoReadyAge(s.left):j?"Held by "+j.title+(j.tv?" until the show ends":" until filming ends"):s.out?"In storage, up for rent":"In storage")+" · "+PCO.size[s.size],{bar:s.q})}).join("")||card(null,"No sets yet. Choose Built Sets on a project to order one."));
  return{title:"Sets and Crew",html:h}}
 PCO_OPS.team=(p)=>{const T=p.team,w=pcoTeamWage(p),pay=T?T.pay:w;return pcoAsk(T?"Your Build Crew":"Keep a Build Crew","Carpenters, painters and riggers on your payroll. Every build together makes them quicker and more careful.",[["Going rate a year",money(w)],...(T?[["You pay",money(T.pay)],["Experience",T.xp+"/100"]]:p.oldTeam?[["Your old crew","Some would come back"]]:[])],[[T?"Change their pay":"Hire them","teamDo"],...(T?[["Let them go","teamLet"]]:[]),["Never mind","cancel"]],{cat:"Crew",form:[{type:"range",id:"pf1",label:"Pay a year",min:0,max:Math.max(w*3,pay*3),step:1000,val:pay},{type:"text",id:"pf2",label:"Or type an exact amount",val:"",max:12,ph:"Amount"}]})};
 const pcoTyped=v=>{const t=String(v.pf2||"").replace(/[^0-9.]/g,""),n=t?Math.round(+t):Math.round(+v.pf1||0);return Number.isFinite(n)?Math.max(0,n):0};
@@ -614,8 +617,8 @@ PCO_OPS.teamDo=(p,a1,a2,v)=>{const pay=pcoUnlocal(v,pcoTyped(v));if(pay<=0)retur
  if(p.team){p.team.pay=pay;return pcoDone("Pay changed","The crew now costs "+money(pay)+" a year.")}
  const o=p.oldTeam,xp=o?Math.max(0,Math.round(o.xp*.75-5*(C().age-o.age))):0;p.team={pay,xp,loyal:60};delete p.oldTeam;return pcoDone("A crew of your own",(xp?"Much of the old team came back. ":"")+"They cost "+money(pay)+" a year, working or not.")};
 PCO_OPS.teamLet=p=>{if(!p.team)return pcoNo("You have no crew.");p.oldTeam={xp:p.team.xp,age:C().age};delete p.team;return pcoDone("Crew let go","Some will find other jobs. The team loses part of its edge.","")};
-PCO_OPS.setOne=(p,a1)=>{const s=pcoSet(p,a1);if(!s)return pcoNo("That set is gone.");const j=s.job&&p.projects.find(x=>x.id===s.job),free=!s.left&&!j;
- return pcoAsk(pcoSetName(s),s.left?"Still under construction.":j?j.title+" is using it. It's yours again when filming ends.":"Standing in storage.",[["Country",pcoPlace(s.loc||0)],["Built for",PCO.size[s.size]+" films"],["Spent on it",money(s.spent)],["Times used",String(s.uses)],...(s.left?[["Ready at age",String(pcoReadyAge(s.left))]]:[["Storage a year",money(pcoStore(s))],["Would sell for",money(pcoSetSale(s))]])],
+PCO_OPS.setOne=(p,a1)=>{const s=pcoSet(p,a1);if(!s)return pcoNo("That set is gone.");const j=pcoHolder(p,s),free=!s.left&&!j;
+ return pcoAsk(pcoSetName(s),s.left?"Still under construction.":j?j.title+" is using it. It's yours again when "+(j.tv?"the show ends.":"filming ends."):"Standing in storage.",[["Country",pcoPlace(s.loc||0)],["Built for",PCO.size[s.size]+" films"],["Spent on it",money(s.spent)],["Times used",String(s.uses)],...(s.left?[["Ready at age",String(pcoReadyAge(s.left))]]:[["Storage a year",money(pcoStore(s))],["Would sell for",money(pcoSetSale(s))]])],
   [...(free?[["Rework it","rework|"+s.id],[s.out?"Stop renting it out":"Offer it for rent","rentSet|"+s.id],["Sell it","sellSet|"+s.id],["Tear it down","tearSet|"+s.id]]:[]),["Close","cancel"]],{cat:"Sets",meters:[["Set quality",s.q]]})};
 PCO_OPS.rentSet=(p,a1)=>{const s=pcoSet(p,a1);if(!s||s.job||s.left)return pcoNo("It isn't free.");s.out=s.out?0:1;return pcoDone(s.out?"Up for rent":"Off the market",s.out?"Some years someone will take it.":"It stays in storage.","")};
 PCO_OPS.sellSet=(p,a1)=>{const s=pcoSet(p,a1);if(!s||s.job||s.left)return pcoNo("It isn't free.");const n=pcoSetSale(s);p.cash+=n;p.sets=p.sets.filter(x=>x!==s);return pcoDone("Sold","The set went for "+money(n)+".","")};
@@ -639,7 +642,7 @@ PCO_OPS.styleDo=(p,a1,which,v)=>{const j=pcoProj(a1);if(!j||j.stage!=="dev")retu
 // ---- What the player taps: producers ----
 function pcoStaffScreen(){const p=C().pco;if(!p||pcoStop())return pcoScreen();
  return{title:"Producers",html:card(null,'<div class="muted">A producer runs one film at a time: director, cast and budget lines. You still greenlight and release. They grow with each film and want to be paid for it.</div>')
-  +pcoStaff(p).map(w=>{const j=w.job&&p.projects.find(x=>x.id===w.job);return pcoRow("man|"+w.id,w.n,pcoRankOf(w)+" · "+(j?"on "+j.title:"free")+" · "+money(w.pay),{bar:w.skill})}).join("")
+  +pcoStaff(p).map(w=>{const j=w.job&&p.projects.find(x=>x.id===w.job),tv=pcoLive(p).find(s=>s.w===w.id);return pcoRow("man|"+w.id,w.n,pcoRankOf(w)+" · "+(j?"on "+j.title:tv?"running "+tv.title:"free")+" · "+money(w.pay),{bar:w.skill})}).join("")
   +sec("Looking for work")+pcoTalent(p).filter(w=>!pcoMan(p,w.id)).map(w=>pcoRow("meet|"+w.id,w.n,pcoRankOf(w)+" · asks about "+money(pcoRate_(w)),{bar:w.skill})).join("")}}
 const pcoPast=w=>w.past.map(x=>x[0]+" ("+x[1]+"/"+x[2]+")").join(", ");
 const pcoManRows=w=>[["Likes",w.likes.join(", ")+" · "+PCO_TASTE[w.taste][0].toLowerCase()],["Runs up to",PCO.size[pcoReach(w)]+" films"],[w.films?"Films for you":"Past films (critics/crowd)",w.films?w.films+" · "+w.hits+" hits, "+w.flops+" flops":w.past[0][0]+" ("+w.past[0][1]+"/"+w.past[0][2]+")"]];
@@ -757,3 +760,155 @@ PCO_OPS.who=(p,a1,a2)=>{const f=pcoFilm(a1);if(!f)return pcoNo("That film is gon
  const mine=p.library.filter(x=>x!==f&&(a2==="d"?x.dir===name:a2==="p"?x.by===name:x.cast.includes(name))).slice(0,4).map(x=>[x.title,"critics "+x.q+" · crowd "+x.pop]);
  const before=mine.length<2&&name!==C().first+" "+C().last?[0,1].map(i=>{const h=pcoHash(name+i),W=DIR.word[f.genre],q=35+h%50;return["The "+W[0][h%W[0].length]+" "+W[1][(h>>>5)%W[1].length],"critics "+q+" · crowd "+(35+(h>>>9)%50)+" · before you"]}):[];
  return pcoAsk(name,"Earlier films and how they were received.",mine.concat(before).slice(0,4),[["Close","cancel"]],{cat:"Track record"})};
+
+// ===== Television and streaming. A show runs season by season; the producer who runs it is its showrunner. =====
+/** [name, episodes, usual cost of one episode, the film scale its cast and craft compare to] */
+const PCO_TV=[["Half-hour comedy or drama",10,6e5,1],["Hour-long drama",8,3e6,2],["Event series",8,9e6,3]];
+/** Made-up buyers: [name, how much they pay, how patient they are, what they like] */
+const PCO_BUYER=[["Streamly",1.04,.4,["Comedy","Romance","Family","Thriller"]],["Vantage+",1,.6,["Drama","Crime","Mystery","Medical"]],["Northstar Network",.96,.75,["Medical","Comedy","Family","Crime"]],["Kinetiq",1.08,.3,["Action","Sci-fi","Fantasy","Horror"]]];
+const PCO_DEAL={plus:["Cost-plus","They pay the season's cost and a small fee, and own the show"],lic:["License","They pay part of the cost. You keep the rights and sell it later"]};
+const pcoShows=p=>p.shows||(p.shows=[]);
+const pcoShow=(p,id)=>pcoShows(p).find(s=>s.id===+id);
+const pcoLive=p=>pcoShows(p).filter(s=>s.stage!=="ended");
+const pcoShowMax=p=>[1,2,4][pcoLevel(p)]+Math.min(2,pcoStaff(p).length);
+const pcoShowStop=p=>pcoLive(p).length>=pcoShowMax(p)?"You're running as many shows as the company can carry.":null;
+const pcoRunner=(p,s)=>s.w?pcoMan(p,s.w):null;
+const pcoSeasonNo=s=>s.seasons.length+1;
+function pcoIdeas(){const c=C(),p=c.pco;if(p.ideas?.age===c.age)return p.ideas.list;const used=new Set([...pcoUsed(p),...pcoShows(p).map(s=>s.title)]),list=[0,1,2].map(i=>{const g=pick(pcoGenres()),[title,line]=pcoStory(g,used);used.add(title);const q=Math.max(30,Math.min(94,ri(35,78)+Math.round(pcoStand(p)/9))),scale=[0,1,ri(0,2)][i];return{k:i,title,line,genre:g,scale,script:q,est:clamp(q+Math.round(ri(-100,100)*(110-c.st.smarts)/900)),price:px(Math.round([4e4,2e5,8e5][scale]*(.3+(q/65)**3)/1e3)*1e3)}});p.ideas={age:c.age,list};return list}
+function pcoNewShow(p,x){const T=PCO_TV[x.scale],need=px(T[2])*T[1];const s={id:++p.sid,title:x.title,line:x.line,genre:x.genre,scale:x.scale,size:T[3],script:x.script,need,budget:Math.round(need),stage:"dev",seasons:[],cast:[{role:"Lead",a:null},{role:"Co-lead",a:null}],pool:{},loc:0,q:0,buzz:0,mor:60,brand:0,deal:null,buyer:null,w:null,drop:1,made:C().age};pcoShows(p).push(s);return s}
+/** The budget split the genre calls for, so craft is judged the same way as on a film. */
+function pcoTvAlloc(s){const L=Math.max(0,s.budget*.6);s.alloc=PCO.want[s.genre].map(w=>Math.floor(L*w/100*.98))}
+const pcoTvCost=s=>s.budget+Math.round(s.budget*pcoStyleShare(s));
+const pcoTvOver=(p,s)=>Math.round(s.budget*pcoOverRate(p));
+const pcoTvReady=s=>!s.cast[0].a?"Cast the lead first":null;
+/** How good a script, a showrunner and a cast look to a buyer. */
+function pcoPitch(p,s){const w=pcoRunner(p,s),run=w?w.skill:40,lead=s.cast[0].a;return clamp(Math.round(.42*s.script+.25*run+.18*(lead?lead.skill:40)+.15*pcoStand(p)))}
+/** Offers for a new show. The same pitch gets the same answers all year. */
+function pcoOffers(p,s){if(s.offers?.age===C().age&&s.offers.for===s.budget+"|"+(s.w||0))return s.offers.list;const v=pcoPitch(p,s)+(p.heat[s.genre]-50)/6+((s.cast[0].a?.fame||0)-30)/8,big=s.budget>s.need*1.25,list=[];
+ PCO_BUYER.forEach((B,i)=>{const want=v+(B[3].includes(s.genre)?8:-4)-(s.scale===2?6:0)-(big?8:0)+ri(-12,12)-(p.cold?.[i]>C().age?25:0);if(want<50)return;const pilot=want<64&&s.scale>0;
+  list.push({b:i,k:"plus",pilot,fee:Math.round((.08+Math.min(.07,Math.max(0,want-55)/400))*B[1]*1000)/1000});if(want>=56)list.push({b:i,k:"lic",pilot,share:Math.round(Math.min(.88,(.6+(want-56)/200)*B[1])*100)/100})});
+ const best=[...list.filter(o=>o.k==="plus").slice(0,2),...list.filter(o=>o.k==="lic").slice(0,2)];s.offers={age:C().age,for:s.budget+"|"+(s.w||0),list:best};return best}
+const pcoOfferText=(s,o)=>(o.k==="plus"?"cost + "+Math.round(o.fee*100)+"%":"pays "+Math.round(o.share*100)+"% of cost")+(o.pilot?" · pilot first":"");
+/** Start filming a season (or the pilot). The company pays now; the buyer pays on delivery. */
+function pcoTvFilm(p,s){const pilot=s.deal.pilot&&!s.seasons.length&&!s.piloted,eps=PCO_TV[s.scale][1],cost=pilot?Math.round(pcoTvCost(s)/eps*1.6):pcoTvCost(s),over=pilot?0:pcoTvOver(p,s);p.cash-=cost+over;pcoTvAlloc(s);s.run={cost,over,extra:0,pilot};s.stage="film";s.q=0;s.buzz=0;s.mor=60;const set=pcoSetOf(s);if(set)set.uses++;const w=pcoRunner(p,s);if(w)w.job="s"+s.id;if(p.team)p.team.xp=Math.min(100,Math.round(p.team.xp+(100-p.team.xp)*.04))}
+const pcoTvNow=s=>{const pilot=s.deal.pilot&&!s.seasons.length&&!s.piloted,eps=PCO_TV[s.scale][1],cost=pilot?Math.round(pcoTvCost(s)/eps*1.6):pcoTvCost(s);return{pilot,cost,over:pilot?0:pcoTvOver(C().pco,s)}};
+function pcoTvQuality(p,s){const st=pcoStyle(p,s),w=pcoRunner(p,s),lead=s.cast[0].a,co=s.cast[1].a,acting=lead.perf*.65+(co?co.perf:40)*.35,runner=w?w.skill+(w.likes.includes(s.genre)?5:-3):42;
+ const raw=.3*s.script+.24*runner+.2*acting+.26*pcoCraft(p,s)+s.q+st.q+(s.mor-60)/10-Math.max(0,s.seasons.length-3)*2.5;return{st,q:clamp(Math.round((raw>70?70+(raw-70)*.55:raw)+ri(-10,10)))}}
+/** Viewers per episode, in millions, from how much the audience liked it and where it plays. */
+const pcoViewers=(pop,fame,scale,b,drop)=>Math.max(.1,Math.round((.25+Math.max(0,pop-35)**1.7/95)*[.8,1,1.4][scale]*(1+fame/200)*[1,.95,1.05,1][b]*(drop?1:1.08)*10)/10);
+/** What a licensed season will bring in later, from sales abroad and reruns. Long runs sell for more. */
+const pcoTvTail=(s,q,pop)=>Math.round(s.budget*Math.max(0,Math.min(.9,(q*.4+pop*.6-38)/45))*(1+Math.min(.6,.15*s.seasons.length)));
+function pcoDeliver(p,s){const c=C(),run=s.run,o=s.deal,w=pcoRunner(p,s),{st,q}=pcoTvQuality(p,s),lead=s.cast[0].a;delete s.run;if(w&&w.job==="s"+s.id)w.job=null;
+ let pop=Math.round(.5*q+.16*lead.fame+.14*p.heat[s.genre]+.14*(s.seasons.at(-1)?.pop??52)+s.buzz+st.pop+5-pcoSame(p,s.genre)/2+ri(-13,13));if(ch(.1))pop-=ri(10,22);else if(ch(.06))pop+=ri(10,20);pop=clamp(pop>76?Math.round(76+(pop-76)*.6):pop);
+ const paid=Math.round(run.cost*(o.k==="plus"?1+o.fee:o.share))+pcoPlaced(s);
+ if(run.pilot){s.piloted=1;p.cash+=paid;const pass=ch(Math.max(.08,Math.min(.92,(q*.6+pop*.4-48)/28)));if(pass){s.stage="go";s.pilotNet=paid-run.cost;pcoReport(p,PCO_BUYER[o.b][0]+" liked the pilot of "+s.title+" and ordered a full season.")}else{pcoEndShow(p,s,"passed");pcoReport(p,PCO_BUYER[o.b][0]+" passed on the pilot of "+s.title+".")}return}
+ p.cash+=paid;const n=pcoSeasonNo(s),tail=o.k==="lic"?pcoTvTail(s,q,pop):0,cost=run.cost+run.over+run.extra,viewers=pcoViewers(pop,lead.fame,s.scale,o.b,s.drop),net=paid+(s.pilotNet||0)-cost;delete s.pilotNet;
+ const season={n,age:c.age,q,pop,viewers,cost,over:run.over+run.extra,paid,tail,yr:0,lib:0,net,drop:s.drop,buyer:o.b,deal:o.k,tags:st.tags,script:s.script,dirS:w?w.skill:42,perf:lead.perf,rate:pcoOpts(s).rate,cast:s.cast.filter(m=>m.a).map(m=>m.a.n),by:w?w.n:"",cliff:s.cliff?1:0};
+ s.seasons.push(season);if(s.seasons.length===4){season.bonus=Math.round(s.budget*.5*(o.k==="lic"?1:.15)*Math.max(0,(pop-45)/30));p.cash+=season.bonus;season.net+=season.bonus}
+ const hit=viewers>=[3,4.5,7][s.scale],flop=viewers<[1.1,1.8,3][s.scale];pcoRep(p,(q-55)/9+(hit?6:flop?-5:0));
+ if(w){w.films++;if(hit)w.hits++;if(flop)w.flops++;w.skill=Math.min(94,w.skill+(w.skill>=80?ch(.4)?1:0:ri(1,2)));w.rep=clamp(w.rep+(hit?7:flop?-4:1));w.loyal=clamp(w.loyal+(hit?5:flop?-4:2));const cut=season.net>0&&w.share?Math.round(season.net*w.share/100):0;if(cut){p.cash-=cut;season.cut=cut;season.net-=cut}w.earned=hit?1:0}
+ for(const m of s.cast)if(m.a?.id){const h=person(m.a.id);if(h?.alive&&hit)h.actorFame=clamp((h.actorFame||0)+ri(2,6))}
+ // Renewal: viewers against what they cost, and how patient the buyer is.
+ const odds=Math.max(.05,Math.min(.95,.35+(viewers/[1.6,2.4,4][s.scale]-.8)*.45+(q-60)/100+PCO_BUYER[o.b][2]*.2+(s.cliff?.07:0)-Math.max(0,n-4)*.08)),renewed=ch(odds);season.renewed=renewed?1:0;s.cliff=0;
+ const head=s.title+" season "+n+": "+viewers+" million viewers an episode, critics "+q+", audience "+pop+". ";
+ if(renewed){s.stage="go";for(const m of s.cast)if(m.a&&n>=2&&!m.a.self)m.a.want=Math.round(m.a.pay*(hit?1.4:1.15));pcoReport(p,head+PCO_BUYER[o.b][0]+" renewed it.")}
+ else{if(season.cliff){pcoRep(p,-4);season.angry=1}pcoEndShow(p,s,"cancelled");pcoReport(p,head+PCO_BUYER[o.b][0]+" cancelled it."+(season.angry?" The cliffhanger will never be answered, and fans are furious.":""))}}
+function pcoEndShow(p,s,why){s.stage="ended";s.why=why;pcoFreeSet(p,s);const w=pcoRunner(p,s);if(w&&w.job==="s"+s.id)w.job=null;delete s.run;s.pool={};delete s.offers}
+const pcoTvLeft=s=>s.seasons.reduce((n,x)=>n+PCO_TAIL.reduce((a,r,i)=>a+(i<x.yr?0:Math.round((x.tail||0)*r)),0),0);
+/** What a season has made: what has come in and what is still expected, less what it cost. */
+const pcoSeasonNet=x=>x.net+(x.lib||0)+PCO_TAIL.reduce((a,r,i)=>a+(i<x.yr?0:Math.round((x.tail||0)*r)),0);
+const pcoShowScore=s=>{const L=s.seasons,avg=k=>Math.round(L.reduce((n,x)=>n+x[k],0)/L.length);return{q:avg("q"),pop:avg("pop")}};
+/** What goes wrong on a show: [title, text, [answer, effect, chance, effect if not, good news, bad news]] */
+const PCO_TVEV=[
+ ["The writers' room is at war","Two of the staff writers on {t} will not sit at the same table.",[["Let them fight it out",{},55,{q:-5,mor:-6},"The scripts got sharper for it.","One walked, and took an arc along."],["Bring in a script doctor",{cost:3,q:2},100,null,"A calm voice and clean drafts."]]],
+ ["Scripts are running late","Episode six of {t} does not exist, and it shoots in nine days.",[["Shut down for two weeks",{cost:5},100,null,"Expensive, and the pages arrived."],["Shoot what you have",{},45,{q:-7,mor:-5},"Nobody could tell.","It shows on screen."]]],
+ ["Notes from the buyer","The buyer of {t} wants it lighter, faster and with a dog.",[["Take the notes",{q:-3,pop:4},100,null,"It is a friendlier show now."],["Push back",{q:3},55,{pop:-4,mor:-3},"They gave in.","They stopped promoting it."]]],
+ ["Your lead wants out early","{l} has a film offer that overlaps the last two episodes of {t}.",[["Write around it",{q:-3},70,{q:-7,pop:-4},"The other characters carried it.","The finale feels empty."],["Move the schedule",{cost:6},100,null,"Everyone waited. The finale is whole."]]],
+ ["A leak","The ending of {t} is all over the internet.",[["Reshoot the ending",{cost:5,buzz:3},100,null,"The new ending is better kept."],["Leave it",{pop:-4},40,{pop:3,buzz:4},"It hurt a little.","The talk only made people curious."]]],
+ ["Burnout","The crew on {t} has been working fourteen-hour days for a month.",[["Add a second unit",{cost:4,mor:8},100,null,"People are sleeping again."],["Push through",{},50,{mor:-12,q:-4,karma:-3},"They made the dates.","Two quit and one collapsed."]]],
+ ["The director of the week","The director hired for episode four of {t} is shooting it like a perfume advert.",[["Replace them",{cost:3},100,null,"The next one understood the show."],["Let it be different",{},40,{q:-4,pop:-3},"Critics called it the best hour of the year.","Viewers thought their screens were broken."]]],
+ ["A fire on the stage","A lamp fell and the main set of {t} is scorched.",[["Rebuild it properly",{cost:6},100,null,"It looks better than before."],["Paint over it",{},55,{q:-5,pop:-3},"Under the lights nobody sees.","Viewers noticed by episode two."]]]];
+function pcoTvApply(p,s,fx){const rows=[];for(const[k,v]of Object.entries(fx||{})){if(!v)continue;if(k==="cost"){const n=Math.round((s.run?.cost||s.budget)*v/100);p.cash-=n;if(s.run)s.run.extra+=n;rows.push(["Money","−"+money(n)])}else if(k==="q"){s.q+=v;rows.push(["Quality",(v>0?"+":"−")+Math.abs(v)])}else if(k==="pop"||k==="buzz"){s.buzz+=v;rows.push(["Buzz",(v>0?"+":"−")+Math.abs(v)])}else if(k==="mor"){s.mor=clamp(s.mor+v);rows.push(["Crew morale",(v>0?"+":"−")+Math.abs(v)])}else{add(k,v);rows.push([cap(k),(v>0?"+":"−")+Math.abs(v)])}}return rows}
+function pcoTvEvent(p,s,i=ri(0,PCO_TVEV.length-1)){const e=PCO_TVEV[i],w=pcoRunner(p,s),fill=t=>t.replaceAll("{t}",s.title).replaceAll("{l}",s.cast[0].a.n);
+ // A showrunner deals with most things and tells you after.
+ if(w&&ch(.75)){const x=e[2][ch(w.skill/100)?(e[2][1][2]===100?1:0):ri(0,1)],ok=x[2]>=100||ch(x[2]/100);pcoTvApply(p,s,ok?x[1]:x[3]);pcoReport(p,s.title+": "+e[0].toLowerCase()+". "+w.n+" chose to "+x[0].toLowerCase()+". "+(ok?x[4]:x[5]));return false}
+ queueP({kind:"pcop",ctx:{id:"tv",s:s.id,e:i},cat:w?w.n+" calls":"On your show",title:e[0],tone:"friend",text:fill(e[1]),rows:e[2].map(x=>[x[0],x[2]>=100?"Certain":x[2]+"% it goes well"]),choices:opts(...e[2].map(x=>{const pct=Math.max(x[1]?.cost||0,x[3]?.cost||0);return x[0]+(pct?" · "+money(Math.round(s.run.cost*pct/100)):"")}))});return true}
+function pcoTvAnswer(p,x,i,done){const s=pcoShow(p,x.s);if(!s)return;
+ if(x.id==="tv"){const e=PCO_TVEV[x.e],o=e?.[2][i];if(!o||s.stage!=="film")return;const ok=o[2]>=100||ch(o[2]/100),rows=pcoTvApply(p,s,ok?o[1]:o[3]),n=(p.reports||[]).length;pcoDeliver(p,s);const after=p.reports.splice(n).join(" ");return done(ok?"Back to work":"Trouble on the show",(ok?o[4]:o[5])+(after?" "+after:""),ok?"yes":"no",rows)}
+ const m=s.cast[x.m];if(x.id!=="tvraise"||!m?.a)return;const ask=m.a.want;delete m.a.want;
+ if(i===0){m.a.pay=ask;return done("A raise",m.a.n+" is back at "+money(ask)+" a season.","yes")}
+ if(i===1&&ch(.45))return done("They stayed",m.a.n+" took the old pay, and remembers it.","yes");
+ const n=m.a.n;m.a=null;s.buzz-=5;s.left=1;return done("Written out",n+" leaves "+s.title+". Cast someone new before the next season.","no")}
+/** A year of television. One news card covers every show. */
+function pcoTvYear(p){const c=C();let asked=0;
+ for(const s of pcoShows(p))for(const x of s.seasons)if(x.tail&&x.yr<PCO_TAIL.length&&x.age<c.age){const n=Math.round(x.tail*PCO_TAIL[x.yr]);p.cash+=n;x.lib+=n;x.yr++;p.lastYear.royalty+=n}
+ if(c.prison||c.fugitive){for(const s of pcoShows(p))if(s.stage==="film"){pcoEndShow(p,s,"shut down");note("A show shut down","With you gone, "+s.title+" was shut down. The money spent is lost.","no")}return}
+ for(const s of pcoLive(p)){
+  if(s.stage==="film"){if(!s.run.asked&&asked<2&&ch(.45)&&!s.run.pilot&&pcoTvEvent(p,s)){asked++;s.run.asked=1}else pcoDeliver(p,s)}
+  else if(s.stage==="go"){s.wait=(s.wait||0)+1;if(s.wait>=2){pcoEndShow(p,s,"lapsed");pcoReport(p,"You left "+s.title+" waiting too long, and the order lapsed.");continue}
+   const i=s.cast.findIndex(m=>m.a?.want);if(i>=0){const m=s.cast[i];queueP({kind:"pcop",ctx:{id:"tvraise",s:s.id,m:i},cat:s.title,title:m.a.n+" wants more",tone:"friend",text:"The show is a fixture now, and "+m.a.n+" knows it.",rows:[["Paid now",money(m.a.pay)+" a season"],["Asks",money(m.a.want)]],choices:opts("Pay it · "+money(m.a.want)+" a season","Ask them to stay as they are","Write them out")})}}}
+ // Streamers fall out of love with a genre now and then.
+ if(ch(.12)){const b=ri(0,PCO_BUYER.length-1);(p.cold||(p.cold={}))[b]=c.age+2;if(pcoLive(p).length)pcoReport(p,PCO_BUYER[b][0]+" is cutting what it buys for the next two years.")}}
+
+// ---- What the player taps: television ----
+function pcoTvScreen(){const p=C().pco;if(!p||pcoStop())return pcoScreen();const live=pcoLive(p),past=pcoShows(p).filter(s=>s.stage==="ended"&&s.seasons.length);
+ return{title:"Television",html:card(null,'<div class="muted">A show is sold to a buyer and filmed a season at a time. Cost-plus is safe. A license costs you money now and can pay for years.</div>')
+  +sec("Your shows ("+live.length+" of "+pcoShowMax(p)+")")+(live.map(s=>pcoGo("pcoshow|"+s.id,s.title,pcoTvStage(s))).join("")||card(null,"Nothing on the air or in the works."))
+  +sec("Pitches this year")+(pcoShowStop(p)?card(null,'<div class="muted">'+pcoShowStop(p)+" End one to take on another.</div>"):"")+pcoIdeas().filter(x=>!pcoShows(p).some(s=>s.title===x.title)).map(x=>pcoRow("idea|"+x.k,x.title,x.genre+" · "+PCO_TV[x.scale][0].toLowerCase()+" · "+money(x.price),{bar:x.est,off:!!pcoShowStop(p)})).join("")
+  +(past.length?sec("Past shows")+past.map(s=>pcoGo("pcoshow|"+s.id,s.title,s.seasons.length+" season"+(s.seasons.length>1?"s":"")+" · "+s.why)).join(""):"")}}
+const pcoTvStage=s=>s.stage==="dev"?(s.deal?PCO_BUYER[s.deal.b][0]+" ordered "+(s.deal.pilot&&!s.piloted?"a pilot":"it"):"In development"):s.stage==="film"?"Filming "+(s.run.pilot?"the pilot":"season "+pcoSeasonNo(s)):s.stage==="go"?"Season "+pcoSeasonNo(s)+" is ordered":s.why;
+PCO_OPS.idea=(p,a1)=>{const x=pcoIdeas().find(y=>y.k===+a1);if(!x||pcoShows(p).some(s=>s.title===x.title))return pcoNo("That pitch is gone.");return pcoAsk(x.title,x.line,[["Genre",x.genre],["Format",PCO_TV[x.scale][0]+", "+PCO_TV[x.scale][1]+" episodes"],["Usual cost a season",money(px(PCO_TV[x.scale][2])*PCO_TV[x.scale][1])],["Price",money(x.price)]],[["Buy it · "+money(x.price),"ideaBuy|"+x.k],["Never mind","cancel"]],{cat:"Television",meters:[["Script, as you read it",x.est]]})};
+PCO_OPS.ideaBuy=(p,a1)=>{const x=pcoIdeas().find(y=>y.k===+a1),why=pcoShowStop(p);if(why)return pcoNo(why);if(!x||pcoShows(p).some(s=>s.title===x.title))return pcoNo("That pitch is gone.");if(p.cash<x.price)return pcoNo("The company needs "+money(x.price)+".");p.cash-=x.price;pcoNewShow(p,x);return pcoDone("Yours",x.title+" is in development. Cast it, then pitch it to buyers.")};
+function pcoShowScreen(id){const p=C().pco,s=p&&pcoShow(p,id);if(!s||pcoStop())return pcoTvScreen();const x=s.id,w=pcoRunner(p,s),free=s.stage==="dev"||s.stage==="go",set=pcoSetOf(s),score=s.seasons.length&&pcoShowScore(s);
+ let h=card(s.title,'<div class="muted">'+esc(s.line)+'</div>'+il("Genre",s.genre)+il("Format",PCO_TV[s.scale][0])+il("Status",cap(pcoTvStage(s)))+(s.deal?il("Buyer",PCO_BUYER[s.deal.b][0]+" · "+pcoOfferText(s,s.deal)):""));
+ if(score)h+=sec("The show overall")+pcoSites(pcoSeasonFilm(s,null)).slice(0,4).map((v,i)=>pcoRow("tvsite|"+x+"|0|"+i,v.n,v.score)).join("")+sec("Seasons")+s.seasons.map(y=>pcoGo("pcoseason|"+x+"|"+y.n,"Season "+y.n,y.viewers+" million viewers · critics "+y.q+" · "+(pcoSeasonNet(y)>=0?"profit ":"loss ")+money(Math.abs(pcoSeasonNet(y))),{bar:y.pop})).join("");
+ if(free){h+=sec("People")+pcoRow("tvrunner|"+x,w?w.n:"Choose a Showrunner",w?"Showrunner · skill "+w.skill:"Without one, a hired hand runs it",w?{bar:w.skill}:{})
+   +s.cast.map((m,i)=>pcoRow("tvcast|"+x+"|"+i,m.a?m.a.n:"Cast the "+m.role.toLowerCase(),m.a?m.role+" · "+money(m.a.pay)+" a season":"Nobody yet",m.a?{bar:m.a.perf,off:!!s.seasons.length}:{})).join("")
+   +sec("How it's made")+pcoRow("tvmoney|"+x,"Season Budget",money(s.budget)+" · "+(s.drop?"an episode a week":"all at once"),{off:!!s.deal&&!s.seasons.length})+pcoRow("tvstyle|"+x+"|look","The Look",PCO_LOOK.filter(k=>pcoShown(s,k)).map(k=>PCO_OPT[k][1][pcoOpts(s)[k]][0]).slice(0,2).join(" · "))+pcoRow("tvstyle|"+x+"|film","The Show",PCO_OPT.rate[1][pcoOpts(s).rate][0]+(s.cliff?" · ends on a cliffhanger":""))
+   +pcoRow("tvset|"+x,"Its Stage",set?pcoSetName(set)+(set.left?" · ready at age "+pcoReadyAge(set.left):" · held until the show ends"):"A rented stage");
+  h+=sec("Start");if(!s.deal)h+=pcoRow("pitch|"+x,"Pitch It to Buyers",pcoTvReady(s)||"See who wants it",{off:!!pcoTvReady(s)});
+  else{const N=pcoTvNow(s),why=pcoTvReady(s)||(set?.left?"The set is still being built":null);h+=pcoRow("tvgo|"+x,N.pilot?"Film the Pilot":"Film Season "+pcoSeasonNo(s),why||"Costs "+money(N.cost+N.over)+" now",{off:!!why})}
+  h+=pcoRow("tvend|"+x,s.seasons.length?"End the Show":"Drop the Show",s.seasons.length?"Fans will not thank you":"What you've spent is gone")}
+ else if(s.stage==="film")h+=card(null,"The cameras are rolling. Age up to see how it goes.")+(w?card(null,il("Showrunner",w.n)):"");
+ return{title:s.title,html:h}}
+const pcoDevShow=(p,id)=>{const s=pcoShow(p,id);return s&&(s.stage==="dev"||s.stage==="go")?s:null};
+PCO_OPS.tvrunner=(p,a1)=>{const s=pcoDevShow(p,a1);if(!s)return pcoNo("That show is busy.");const L=pcoStaff(p).filter(w=>!w.job&&w.id!==s.w&&!pcoShows(p).some(o=>o!==s&&o.w===w.id&&o.stage!=="ended")&&pcoReach(w)>=s.scale+1);
+ if(!L.length&&!s.w)return pcoNo(pcoStaff(p).length?"No free producer is big enough to run it.":"Hire a producer first.");
+ return pcoAsk("Showrunner","They run every season and keep the room together.",L.slice(0,4).map(w=>[w.n,"skill "+w.skill+" · "+(w.likes.includes(s.genre)?"loves "+s.genre.toLowerCase():"not their genre")]),[...L.slice(0,4).map(w=>[w.n,"tvrun|"+s.id+"|"+w.id]),...(s.w?[["No showrunner","tvrun|"+s.id+"|0"]]:[]),["Never mind","cancel"]],{cat:"Television"})};
+PCO_OPS.tvrun=(p,a1,a2)=>{const s=pcoDevShow(p,a1);if(!s)return pcoNo("That show is busy.");const old=pcoRunner(p,s);if(old&&s.seasons.length){old.loyal=clamp(old.loyal-10);s.buzz-=3}const w=+a2?pcoMan(p,a2):null;if(+a2&&(!w||w.job))return pcoNo("They're busy.");s.w=w?w.id:null;delete s.offers;return pcoDone("Decided",w?w.n+" will run "+s.title+".":"Nobody is running it now.","")};
+PCO_OPS.tvcast=(p,a1,a2)=>{const s=pcoDevShow(p,a1),m=s?.cast[+a2];if(!m)return pcoNo("That show is busy.");if(m.a){if(s.seasons.length)return pcoNo("The audience knows them now.");m.a=null;delete s.offers;return pcoDone("Recast","The part is open again.","")}
+ const L=pcoCastPool(p,s,+a2).slice(0,5);return pcoAsk("Cast the "+m.role,s.title+". Pay is for one season.",L.map(x=>[x.n,"skill "+x.skill+" · fame "+x.fame+" · "+money(x.ask)]),[...L.map((x,k)=>[x.n+" · "+pcoYes(p,s,x,1)+"% yes","tvpick|"+s.id+"|"+a2+"|"+k]),["Never mind","cancel"]],{cat:"Casting"})};
+PCO_OPS.tvpick=(p,a1,a2,v,a3)=>{const s=pcoDevShow(p,a1),m=s?.cast[+a2],x=s?.pool[+a2]?.[+a3];if(!x||m.a)return pcoNo("They've taken other work.");if(!ch(pcoYes(p,s,x,1)/100)){s.pool[+a2].splice(+a3,1);return pcoNo(x.n+" turned it down.")}pcoSign(p,s,+a2,x,x.ask);delete s.offers;return pcoDone("Cast",x.n+" is your "+m.role.toLowerCase()+".")};
+PCO_OPS.tvmoney=(p,a1)=>{const s=pcoDevShow(p,a1);if(!s)return pcoNo("That show is busy.");if(s.deal&&!s.seasons.length)return pcoNo("The buyer approved this budget.");return pcoAsk("Season Budget",PCO_TV[s.scale][1]+" episodes. Buyers balk at a budget far above the usual one.",[["Shows like this cost","about "+money(s.need)]],[["Set it","tvmoneyDo|"+s.id],["Never mind","cancel"]],{cat:"Money",form:[{type:"range",id:"pf1",label:"Budget a season",min:Math.round(s.need*.5/1000)*1000,max:Math.round(s.need*2/1000)*1000,step:1000,val:s.budget},{type:"select",id:"pd",label:"How it comes out",val:s.drop,opts:[[1,"An episode a week · talk builds"],[0,"All at once · more viewers at first"]]}]})};
+PCO_OPS.tvmoneyDo=(p,a1,a2,v)=>{const s=pcoDevShow(p,a1);if(!s)return pcoNo("That show is busy.");s.budget=Math.max(Math.round(s.need*.5),Math.min(Math.round(s.need*2),Math.round(+v.pf1||s.budget)));s.drop=+v.pd?1:0;delete s.offers;return pcoDone("Budget set",money(s.budget)+" a season.")};
+PCO_OPS.tvstyle=(p,a1,which)=>{const s=pcoDevShow(p,a1);if(!s)return pcoNo("That show is busy.");const r=pcoStylePopup(s,which,"tvstyleDo");if(which==="film"&&r.ask)r.ask.form.push({type:"select",id:"cliff",label:"How the season ends",val:s.cliff?1:0,opts:[[0,"Wrap it up"],[1,"On a cliffhanger · renewal likelier, fans angry if cancelled"]]});return r};
+PCO_OPS.tvstyleDo=(p,a1,which,v)=>{const s=pcoDevShow(p,a1);if(!s)return pcoNo("That show is busy.");const o=pcoOpts(s);for(const k of which==="look"?PCO_LOOK:PCO_FILM){const i=+v["o_"+k];if(v["o_"+k]!=null&&PCO_OPT[k][1][i]&&pcoAllowed(s,k,i))o[k]=i}if(v.cliff!=null)s.cliff=+v.cliff?1:0;return pcoDone("Decided",s.title+" will be made that way.")};
+PCO_OPS.tvset=(p,a1)=>{const s=pcoDevShow(p,a1);if(!s)return pcoNo("That show is busy.");const set=pcoSetOf(s),looks=PCO_GLOOK[s.genre]||["city","home"];
+ if(set)return pcoAsk(pcoSetName(set),"A running show holds its set. Moving out frees it for other work, but rebuilding elsewhere can hurt a season.",[["Country",pcoPlace(set.loc||0)],["Set quality",set.q+"/100"]],[["Move the show out","tvunset|"+s.id],["Keep it here","cancel"]],{cat:"Sets"});
+ const free=pcoSets(p).filter(x=>!x.left&&!x.job&&looks.includes(x.look));return pcoAsk("Its Stage","A rented stage costs nothing extra. Your own set is held for as long as the show runs.",free.slice(0,2).map(x=>[pcoSetName(x),pcoPlace(x.loc||0)+" · quality "+x.q]),[...free.slice(0,2).map(x=>["Use my "+pcoSetName(x).toLowerCase(),"tvuse|"+s.id+"|"+x.id]),...looks.slice(0,3).map(k=>["Build: "+PCO_LOOKS[k][0].toLowerCase(),"tvbuild|"+s.id+"|"+k]),["Keep renting","cancel"]],{cat:"Sets"})};
+PCO_OPS.tvuse=(p,a1,a2)=>{const s=pcoDevShow(p,a1),x=pcoSet(p,a2);if(!s||s.set||!x||x.job||x.left)return pcoNo("That set isn't free.");x.job="s"+s.id;x.out=0;s.set=x.id;s.loc=x.loc||0;pcoOpts(s).place=1;return pcoDone("Booked","The "+pcoSetName(x).toLowerCase()+" is held for "+s.title+".")};
+PCO_OPS.tvbuild=(p,a1,look)=>{const s=pcoDevShow(p,a1);if(!s||s.set||!PCO_LOOKS[look])return pcoNo("That can't be built now.");return pcoPacePopup(p,s.size,look,"tvbuildDo|"+s.id+"|"+look,null,s.loc)};
+PCO_OPS.tvbuildDo=(p,a1,look,v,pace)=>{const s=pcoDevShow(p,a1),P=+pace;if(!s||s.set||!PCO_LOOKS[look]||!PCO_PACE[P])return pcoNo("That can't be built now.");const Q=pcoQuote(p,s.size,look,P,null,s.loc);if(p.cash<Q.cost)return pcoNo("The company needs "+money(Q.cost)+".");const{s:x}=pcoBuild(p,s.size,look,P,null,s.loc);x.job="s"+s.id;s.set=x.id;pcoOpts(s).place=1;return pcoDone("Ground broken","Ready at age "+pcoReadyAge(x.left)+".")};
+PCO_OPS.tvunset=(p,a1)=>{const s=pcoDevShow(p,a1);if(!s||!s.set)return pcoNo("There's nothing to move.");pcoFreeSet(p,s);if(s.seasons.length&&ch(.4)){s.buzz-=6;return pcoDone("Moved","The new stage never quite matches. Viewers may notice.","no")}return pcoDone("Moved","The set is free for other work.","")};
+PCO_OPS.pitch=(p,a1)=>{const s=pcoDevShow(p,a1);if(!s||s.deal)return pcoNo("It's already sold.");const why=pcoTvReady(s);if(why)return pcoNo(why+".");const L=pcoOffers(p,s);if(!L.length)return pcoNo("Nobody made an offer. Try a better showrunner, cast or budget, or come back next year.");
+ return pcoAsk("Offers for "+s.title,"Cost-plus: "+PCO_DEAL.plus[1].replace("They","they")+". License: "+PCO_DEAL.lic[1].replace("They","they")+".",L.map(o=>[PCO_BUYER[o.b][0],PCO_DEAL[o.k][0]+": "+pcoOfferText(s,o)]),[...L.map((o,i)=>[PCO_BUYER[o.b][0]+" · "+PCO_DEAL[o.k][0].toLowerCase(),"sell|"+s.id+"|"+i]),["Turn them down","cancel"]],{cat:"Television"})};
+PCO_OPS.sell=(p,a1,a2)=>{const s=pcoDevShow(p,a1),o=s?.offers?.list[+a2];if(!o||s.deal)return pcoNo("That offer is gone.");s.deal=o;delete s.offers;return pcoDone("Sold",PCO_BUYER[o.b][0]+" takes "+s.title+(o.pilot?", starting with a pilot.":"."),"yes")};
+PCO_OPS.tvgo=(p,a1,a2)=>{const s=pcoDevShow(p,a1);if(!s||!s.deal||pcoTvReady(s)||pcoSetOf(s)?.left)return pcoNo("It isn't ready.");const N=pcoTvNow(s),all=N.cost+N.over;if(p.cash<all)return pcoNo("The company needs "+money(all)+".");
+ if(a2!=="1")return pcoAsk(N.pilot?"Film the Pilot":"Film Season "+pcoSeasonNo(s),"The buyer pays when you deliver.",[["Production",money(N.cost)],...(N.over?[["Company overhead",money(N.over)]]:[]),["Buyer will pay","about "+money(Math.round(N.cost*(s.deal.k==="plus"?1+s.deal.fee:s.deal.share)))]],[["Start filming · "+money(all),"tvgo|"+s.id+"|1"],["Never mind","cancel"]],{cat:"Greenlight"});
+ const w=pcoRunner(p,s);if(w&&w.job&&w.job!=="s"+s.id)return pcoNo(w.n+" is on another project.");s.wait=0;for(const m of s.cast)if(m.a)delete m.a.want;pcoTvFilm(p,s);add("stress",3);return pcoDone("Rolling",s.title+" is filming. Age up to deliver it.")};
+PCO_OPS.tvend=(p,a1,a2)=>{const s=pcoDevShow(p,a1);if(!s)return pcoNo("That show is busy.");if(a2!=="1")return pcoAsk((s.seasons.length?"End ":"Drop ")+s.title,s.seasons.length?"There will be no more seasons.":"Walk away from it.",[],[[s.seasons.length?"End the show":"Drop it","tvend|"+s.id+"|1"],["Never mind","cancel"]],{cat:"Television"});
+ const last=s.seasons.at(-1),angry=last?.cliff&&last.renewed;if(s.stage==="go")pcoRep(p,angry?-6:-2);if(!s.seasons.length&&!s.deal){p.shows=p.shows.filter(x=>x!==s);pcoFreeSet(p,s);return pcoDone("Dropped",s.title+" is back in a drawer.","",{gone:1})}pcoEndShow(p,s,"ended by you");return pcoDone("Ended",s.title+" is over."+(angry?" The fans are furious about the cliffhanger.":""),"")};
+
+// ---- A season's page ----
+/** A season, or the whole show, in the shape the review sites read. */
+function pcoSeasonFilm(s,x){const y=x||{...s.seasons.at(-1),...pcoShowScore(s)};return{id:s.id*100+(x?x.n:0),title:s.title,age:y.age,genre:s.genre,q:y.q,pop:y.pop,tags:y.tags,dir:y.by||"The showrunner",cast:y.cast,rate:y.rate,script:y.script,perf:y.perf,dirS:y.dirS,box:Math.round(y.viewers*px(5e5))}}
+PCO_OPS.tvsite=(p,a1,a2,v,a3)=>{const s=pcoShow(p,a1),x=s&&+a2?s.seasons[+a2-1]:null;if(!s||!s.seasons.length)return pcoNo("That page is gone.");const site=pcoSites(pcoSeasonFilm(s,x))[+a3];if(!site)return pcoNo("That page is gone.");return pcoAsk(site.n,"",site.rows,[["Close","cancel"]],{cat:"Reviews",desc:(x?"Season "+x.n:"The whole show")+": "+site.score})};
+/** Viewers episode by episode, in millions. */
+function pcoEpisodes(s,x){const n=PCO_TV[s.scale][1],grow=(x.pop-60)/400,raw=Array.from({length:n},(_,i)=>x.drop?Math.max(.35,1+grow*i-(i&&i<3?.06:0)+(i===n-1?.08:0)):Math.max(.25,1.7*(.86**i))),avg=raw.reduce((a,b)=>a+b,0)/n;return raw.map(v=>Math.round(x.viewers*v/avg*10)/10)}
+function pcoSeasonScreen(arg){const[a,b]=String(arg).split("|"),p=C().pco,s=p&&pcoShow(p,a),x=s?.seasons[+b-1];if(!x)return pcoTvScreen();const net=pcoSeasonNet(x),left=pcoSeasonNet(x)-x.net-(x.lib||0),E=pcoEpisodes(s,x);
+ let h=card(s.title+": season "+x.n,il("Buyer",PCO_BUYER[x.buyer][0]+" · "+PCO_DEAL[x.deal][0].toLowerCase())+il("Aired at your age",x.age)+il("Viewers an episode",x.viewers+" million")+il(net>=0?"Profit":"Loss",money(Math.abs(net)),net>=0?"var(--green)":"var(--coral)")+il("Renewed",x.renewed?"Yes":"No"));
+ h+=sec("Reviews")+pcoSites(pcoSeasonFilm(s,x)).map((v,i)=>pcoRow("tvsite|"+s.id+"|"+x.n+"|"+i,v.n,v.score)).join("");
+ h+=sec("Money")+card(null,il("Cost of the season",money(x.cost))+(x.over?il("Of which overhead and overruns",money(x.over)):"")+il("Buyer paid",money(x.paid))+(x.bonus?il("Rerun package sold",money(x.bonus)):"")+(x.cut?il("Showrunner's profit share",money(x.cut)):"")+(x.deal==="lic"?il("Sales abroad so far",money(x.lib||0))+il("Still expected",money(left)):"")+il(net>=0?"Profit":"Loss",money(Math.abs(net))));
+ h+=sec("Who watched")+card("Millions, episode by episode",pcoBars(E.map((v,i)=>["Episode "+(i+1),v,v+" million"])));
+ h+=card("Made by",il("Showrunner",x.by||"A hired hand")+il("Starring",x.cast.join(", ")));
+ return{title:"Season "+x.n,html:h}}

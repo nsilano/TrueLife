@@ -36,7 +36,7 @@ _Last updated: 2027-01-02 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - **iPhone is ON HOLD** (owner, 2026-12-28). Do not port until the owner asks. The waiting list is in `IPHONE_BACKLOG.md`; keep adding to it.
 
 ### In progress / half-done
-- Production company career (films, producers, sets, reviews): on branch `claude/project-thread-vqfaby`, **not live**, waiting for the owner's yes.
+- Production company career (films, producers, sets, reviews, television and streaming): on branch `claude/project-thread-vqfaby`, **not live**, waiting for the owner's yes.
 - Career balance left open: dealer travel is free; golf, tennis and racing entry; athlete comeback record.
 - Owner approved corporate capital spending, personal high-net-worth activities/assets, and more nuanced valuation. Valuation, corporate capital allocation and the personal luxury stage are all complete on web. Extend R&D concepts into other appropriate industries with sector-specific effects in separate approved work.
 - Continue with the unchecked items below. Swift on hold.
@@ -348,6 +348,26 @@ Older open items: riot mini-game; replace placeholder car, plane and app names b
 - Luxury asset values appear in net worth and finances, are liquidated in bankruptcy and included in estate planning/inheritance. Engine tests cover ownership, accounting and UI markup. Browser visual testing unavailable locally.
 
 ## [Unreleased]
+
+### Added (Production company: television and streaming deals, not live) – 2027-01-02, Claude
+**What the owner asked for:** produce different TV shows at a time, sign deals with streaming companies, showrunners, every season rated, and a running show holds its stage.
+
+**What changed for the player:**
+- Company > Television. Three pitches a year (half-hour, hour-long drama, event series; usual season cost $6M, $24M, $72M). Shows at once: 1 / 2 / 4 by company size, plus up to 2 for producers on staff.
+- Made-up buyers: Streamly, Vantage+, Northstar Network, Kinetiq. Deals: cost-plus (cost plus about 8 to 15%, they own it) or license (about 60 to 88% of cost, you keep the rights and earn sales for years). Weaker pitches get a pilot order first.
+- A showrunner (a producer on staff) or a hired hand; lead and co-lead; season budget 50 to 200% of usual; weekly or all-at-once; the look and rating choices from films; cliffhanger; a rented stage or your own set, held until the show ends.
+- Each age-up delivers the ordered season: viewers per episode, critics and audience on the eight review sites (per season and for the show), money page, episode chart, renewal or cancellation. A fourth season can sell a rerun package.
+- Events: writers' room, late scripts, buyer notes, lead leaving, leaks, burnout, guest directors, stage fire, cast raises. Showrunners handle most. Buyers sometimes cut back for two years. An order left two years lapses.
+
+**How it works (code):** Web: `studio.js` "Television and streaming" section (`PCO_TV`, `PCO_BUYER`, `PCO_TVEV`, `pcoOffers`, `pcoTvFilm`, `pcoDeliver`, `pcoTvYear`, `pcoTvScreen`, `pcoShowScreen`, `pcoSeasonScreen`); `screens2.js` screens `pcotv`, `pcoshow`, `pcoseason`; stale-prompt check in `engine.js`. New save fields `pco.shows`, `pco.ideas`, `pco.cold`; older saves need no migration. Sets, sets screen, producers, net worth and closing the company know about shows.
+
+**Web ↔ Swift parity:** web only (listed in `IPHONE_BACKLOG.md`).
+
+**Tests:** `web/test/studio_more.js` now presses every television row and button at 375x667 and 320x568, every show event, and odd play (prison, broke, showrunner gone, closing, old save). Swift not touched.
+
+**Files touched:** web/src/studio.js, web/src/screens2.js, web/src/engine.js, web/test/studio_more.js, web/dist, CHANGELOG.md, IPHONE_BACKLOG.md.
+
+**Not done / follow-ups:** backlots and franchises.
 
 ### Changed (Production company: film money brought close to real studios) – 2027-01-02, Claude
 **What the owner asked for:** realistic money; real figures used without asking. Not live.
