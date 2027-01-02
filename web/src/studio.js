@@ -842,7 +842,7 @@ function pcoTvAnswer(p,x,i,done){const s=pcoShow(p,x.s);if(!s)return;
 /** A year of television. One news card covers every show. */
 function pcoTvYear(p){const c=C();let asked=0;
  for(const s of pcoShows(p))for(const x of s.seasons)if(x.tail&&x.yr<PCO_TAIL.length&&x.age<c.age){const n=Math.round(x.tail*PCO_TAIL[x.yr]);p.cash+=n;x.lib+=n;x.yr++;p.lastYear.royalty+=n}
- if(c.prison||c.fugitive){for(const s of pcoShows(p))if(s.stage==="film"){pcoEndShow(p,s,"shut down");note("A show shut down","With you gone, "+s.title+" was shut down. The money spent is lost.","no")}return}
+ if(c.prison||c.fugitive){for(const s of pcoShows(p))if(s.stage==="film"){pcoEndShow(p,s,"shut down");tell("work","With you gone, "+s.title+" was shut down. The money spent is lost.",{k:p.name,ic:"film",h:"A show shut down",p:62,tone:"no"})}return}
  for(const s of pcoLive(p)){
   if(s.stage==="film"){if(!s.run.asked&&asked<2&&ch(.45)&&!s.run.pilot&&pcoTvEvent(p,s)){asked++;s.run.asked=1}else pcoDeliver(p,s)}
   else if(s.stage==="go"){s.wait=(s.wait||0)+1;if(s.wait>=2){pcoEndShow(p,s,"lapsed");pcoReport(p,"You left "+s.title+" waiting too long, and the order lapsed.");continue}
