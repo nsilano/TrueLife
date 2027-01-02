@@ -356,6 +356,31 @@ Older open items: riot mini-game; replace placeholder car, plane and app names b
 
 ## [Unreleased]
 
+### Changed (career weak spots fixed before go-live) – 2027-01-02, Claude
+**What the owner asked for:** on the decision card "Fix the weak spots before today's work goes live?", the owner chose "Fix first, then go live".
+
+**What changed for the player:**
+- Pro Athlete: the broadcast booth only calls stars (a title, MVP, major, 3 All-Star picks or 8 wins) and stops at 65, as does coaching. Booth pay is $90,000 plus $50,000 per All-Star, $150,000 per title, $400,000 per MVP, $300,000 per major, scaled by charm, at most $4M.
+- Model: standing comes from better jobs (catalog about 2, commercial 5, designer campaign 12 a booking; bookings after the third in a year count a quarter). Looks now cap it (38 + (camera grade - 58) x 1.6). A working year costs 1 standing instead of 2, an idle one 3. With an agency and standing 10+, a year with any booking also pays steady work: ($6,000 + $900 per standing) x (1 + 0.2 per agency level).
+- Answers that cost money show it on the button ("($30,000)" or "(may cost $150,000)"), also the athlete surgery, the recount and the producer's lawsuit.
+- Kind answers now cost something (visit the fan, go to the kid, report the trainer, tell the league, hand over the envelope, help the assistant, help the other astronaut).
+- Five new events each for producer, model, street hustler, dealer and mafia; no event repeats within its last several. The band argument names six different styles.
+- Politics: after a lost race you sit out a year, and that seat comes round again on its term (2 to 4 years).
+- Military: 7 life choices about one year in two. Senior ranks (enlisted from Sergeant, officers from their fourth rank) need commendation points, 3 more per rank, shown on the job screen. Old saves are credited for the rank they hold.
+
+**How it works (code):**
+- Web: `work.js` `evOpts(E,cost,capped)`, `freshEv`, `MIL_EV`, `milEvent`, `milLife`, `milMerit`, `milNeed`; `sports.js` `athStar`, `athBoothWhy`; `model.js` `modlCap`, `modlRep`, `modlSteady`; `politics.js` `polCycle`; `screens2.js` job screen rows.
+- Swift: nothing (web only).
+- New optional save fields: `mil.merit`, `mil.life`, `modl.yj`, `recent` on career states, `pol.next`, `pol.rest`.
+
+**Web ↔ Swift parity:** web only.
+
+**Tests:** `web/test/career_fixes.js` extended (pass). Swift not compiled.
+
+**Files touched:** `web/src/{work,sports,model,politics,music,producer,street,dealer,mafia,astro,ui,screens2}.js`, `web/test/career_fixes.js`, `web/dist/*`, `CHANGELOG.md`, `IPHONE_BACKLOG.md`.
+
+**Not done / follow-ups:** dealer travel is still free, golf/tennis/racing still take anyone with the fee, athlete comeback still starts a new record (none were on the card).
+
 ### Fixed (career playtest: events that fit the life, costs you can't pay, confirms, money shown twice-converted) – 2026-12-31, Claude
 **What the owner asked for:** "Run a fully in depth playtest testing out all the special careers please make it as in depth as possible." (Test branch only, nothing live.)
 
