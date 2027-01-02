@@ -56,6 +56,7 @@ Web files are in `web/src/`, Swift files in `TrueLife/Core/`.
 | Loans, investments | `loans.js` | `Loans`, `Invest`, `InvestMenu` |
 | Social media, fame, generations, gravestone, achievements | `extras.js` | `Extras`, `Fame`, `Generations`, `Grave`, `Achievements` |
 | Shopping | `market.js` | `Market` |
+| Fight betting, lawsuits, identity | `activities.js` (`cage...`, `sue...`, `ident...`) | not ported |
 | Luxury shops, societies, nights out | `luxury.js` (`lux...`), older parts in `extras.js` and `screens2.js` | not ported |
 | Meeting people, pets | `meet.js`, `pets.js` | `Meet`, `People`, `Pets` |
 | Casino, horse races, martial arts | `casino.js`, `races.js`, `martial.js` | `Casino`, `Races`, `Martial` |

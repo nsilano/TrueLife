@@ -4701,12 +4701,93 @@ const ACTS=[
  {id:"volunteer",lim:1,grp:null,t:()=>"Volunteer",s:()=>"Do some good",e:15,min:10,icon:"heart",fn:volunteer},
  {id:"track",exam:1,grp:null,t:()=>"Race Tracks",s:()=>"Go to a race track",e:0,min:18,icon:"dice",fn:raceOpen},
  {id:"sweepstakes",grp:null,t:()=>"Sweepstakes",s:()=>"Free entry, once a year",e:0,min:18,icon:"gift",fn:sweepstakes},
+ {id:"cage",grp:null,t:()=>"Fight Betting",s:()=>"Put money on Cage Night",e:0,min:18,icon:"dice",fn:cageOpen},
+ {id:"lawsuit",grp:null,t:()=>"Lawsuit",s:()=>"Take someone to court",e:0,min:18,icon:"scale",fn:sueOpen},
+ {id:"identity",grp:null,t:()=>"Identity",s:()=>"Who you are and who knows",e:0,min:13,icon:"face",fn:identOpen},
  {id:"adopt",grp:null,t:()=>"Adoption",s:()=>`Adopt a child · ${money(px(15000))}`,e:10,get min(){return CI().adopt},icon:"baby",fn:adoptChild},
  {id:"fertility",grp:"fertility",lim:2,rows:()=>[["donate","Donate Sperm","Earn a little cash"],["ivf","IVF",`${money(hx(15000))} · better odds, maybe twins`],["surrogate","Surrogate",`${money(hx(50000))} · a surrogate carries your baby`],["vasectomy","Vasectomy",`${money(hx(500))} · permanent`],["treat","Fertility Treatment",`${money(hx(8000))} · the standard clinic`]].filter(r=>C().g==="male"||!["donate","vasectomy"].includes(r[0])),e:10,min:18,icon:"heart",fn:fertility},
  {id:"license",exam:1,grp:null,hidden:true,t:()=>"Driving Test",s:()=>"Get your license",e:10,min:16,icon:"car",fn:drivingTest},
  {id:"bar",exam:1,grp:null,hidden:true,t:()=>"Bar Exam",s:()=>`${money(px(1000))}`,e:20,min:21,icon:"scale",fn:barExam},
  {id:"boating",exam:1,grp:null,hidden:true,t:()=>"Boating Test",s:()=>`${money(px(100))}`,e:10,min:16,icon:"vehicle",fn:boatingTest},
  {id:"pilot",exam:1,grp:null,hidden:true,t:()=>"Flight Training",s:()=>`${money(px(12000))}`,e:15,min:18,icon:"plane",fn:pilotLicense}];
+
+// ----- Fight betting, lawsuits and identity -----
+const actAsk=(a,cat,title,desc,rows,buttons,x)=>R("",true,null,{ask:Object.assign({a,title,cat,icon:"star",desc,rows,buttons},x||{})});
+const actPop=(cat,title,msg,tone="yes",rows)=>R(msg,true,{kicker:cat,title,body:msg,tone,art:null,icon:"star",rows},{title,tone});
+const actNo=msg=>R(msg,false,{kicker:"Not now",title:"Not right now",body:msg,tone:"no",art:null,icon:"star"});
+const CAGE_NAMES=["Bruno Vance","Kofi Adair","Lena Ortiz","Mako Reyes","Dmitri Sokol","Tess Harlan","Ivo Marek","Rosa Quintero","Big Sam Oyelaran","Nina Volkov","Jax Moreno","Priya Rao"];
+const CAGE_STYLE=["wrestler","boxer","kickboxer","submission artist","brawler"];
+const CAGE_MAX=1000000,CAGE_EDGE=.93;
+/** Two fighters and what the house pays. The real chance is hidden; the price gives the house its cut. */
+function cageCard(){const c=C();if(!c.cage||c.cage.yr!==c.age||c.cage.done){const n=[...CAGE_NAMES].sort(()=>rnd()-.5),p=ri(22,78)/100,f=(name,q)=>({name,style:pick(CAGE_STYLE),w:Math.round(6+q*18)+ri(-2,2),l:Math.max(0,Math.round(12-q*11)+ri(-2,2)),pays:Math.max(1.08,Math.floor(CAGE_EDGE/q*100)/100)});
+  c.cage={yr:c.age,p,f:[f(n[0],p),f(n[1],1-p)],tip:null,done:false}}return c.cage}
+function cageStop(){const g=gambleStop();if(g)return g;if(C().prison)return"Not from in here.";if(yrCount("cage")>=3)return"That's three fight nights this year. Enough.";return""}
+const cageRows=k=>k.f.map(f=>[f.name,`${f.w} wins, ${f.l} losses · ${f.style} · pays ${f.pays}×`]);
+function cageOpen(){const stop=cageStop();if(stop)return actNo(stop);const k=cageCard();
+ return actAsk("cage","Cage Night","Tonight's main event",k.tip==null?"Back a fighter, or pay a gym rat for a word about their camps.":`The gym rat says ${k.f[k.tip].name} looks the sharper one this week.`,cageRows(k),[["Back "+k.f[0].name,"pick|0"],["Back "+k.f[1].name,"pick|1"],...(k.tip==null?[["Buy a tip ("+money(px(500))+")","tip"]]:[]),["Never mind","cancel"]])}
+function cageAction(x,v={}){const c=C(),[op,a]=x.split("|"),i=+a,stop=cageStop();if(stop)return actNo(stop);const k=cageCard();
+ if(op==="tip"){const n=px(500);if(k.tip!=null)return cageOpen();if(c.money<n)return actNo("A tip costs "+money(n)+".");c.money-=n;k.tip=ch(.75)?(k.p>=.5?0:1):(k.p>=.5?1:0);return cageOpen()}
+ if(op==="pick"&&k.f[i]){const max=Math.min(CAGE_MAX,Math.floor(c.money));if(max<10)return actNo("You need at least $10.");
+  return actAsk("cage","Cage Night","Back "+k.f[i].name,`A win pays ${k.f[i].pays} times your stake.`,[["Your cash",money(c.money)]],[["Place the bet","bet|"+i],...(max>=5000&&!yrCount("cagefix")?[["Fix the fight","fix|"+i]]:[]),["Never mind","cancel"]],{form:[{id:"cagestake",type:"range",label:"Stake",min:10,max,val:Math.min(max,100),log:1}]})}
+ const stake=Math.round(+v.cagestake);if(!k.f[i]||!(stake>=10)||stake>Math.min(CAGE_MAX,c.money))return actNo("You can't cover that stake.");
+ if(op==="bet")return act(0,()=>cageFight(k,i,stake,k.p));
+ if(op==="fix"){const s=Math.min(stake,2e5),bribe=Math.max(2000,Math.round(s*.3));if(c.money<s+bribe)return actNo("You need the stake plus "+money(bribe)+" for the other corner.");
+  return actAsk("cage","Cage Night","Buy the other corner",`You pay ${k.f[1-i].name}'s cornerman to leave their fighter flat. People go to prison for this.`,[["Stake",money(s)],["The cornerman",money(bribe)]],[["Do it","fixdo|"+i+"|"+s],["Walk away","cancel"]])}
+ return actNo("That isn't on offer.")}
+function cageFix(x){const c=C(),[,a,b]=x.split("|"),i=+a,s=+b,stop=cageStop(),k=cageCard(),bribe=Math.max(2000,Math.round(s*.3));if(stop)return actNo(stop);
+ if(!k.f[i]||!(s>=10&&s<=2e5)||c.money<s+bribe||yrCount("cagefix"))return actNo("The deal is off.");
+ return act(0,()=>{yrBump("cagefix");c.money-=bribe;add("karma",-8);add("stress",8);
+  if(ch(.35)){yrBump("cage");k.done=true;c.money-=s;c.record++;startTrial("fraud",[1,5],"The cornerman was wearing a wire. You were arrested for fixing a fight.");return actPop("Cage Night","A wire","The cornerman was already working with the police.","no",[["Lost",money(s+bribe)]])}
+  return cageFight(k,i,s,i===0?Math.max(k.p,.85):Math.min(k.p,.15))})}
+function cageFight(k,i,stake,p){const c=C(),win=ch(p)?0:1,W=k.f[win];yrBump("cage");k.done=true;c.addict.gambling=clamp(c.addict.gambling+2);
+ const how=pick(["by knockout in the second round","by submission in the first","on the judges' cards","when the doctor stopped it in the third"]);
+ if(win===i){const got=Math.round(stake*k.f[i].pays)-stake;c.money+=got;add("mood",ri(5,10));return actPop("Cage Night",W.name+" wins",`${W.name} won ${how}. Your ticket is good.`,"yes",[["You won",money(got)]])}
+ c.money-=stake;add("mood",-ri(3,8));return actPop("Cage Night",W.name+" wins",`${W.name} won ${how}. You tore up your ticket.`,"no",[["You lost",money(stake)]])}
+// Lawsuits: one a year. Fees are paid up front, and most grievances are weaker than they feel.
+const SUE_LAWYERS=[["A strip-mall lawyer",3500,0],["A respected firm",20000,.1],["The best litigator in town",75000,.18]];
+const SUE_WHY={person:["an unpaid loan","damage to your property","something they said about you","an injury they caused"],work:["unpaid wages","a hostile workplace","being passed over unfairly"],press:["a story that was made up","photographs taken over your wall"]};
+const sueWord=s=>s>=.65?"Strong":s>=.45?"Arguable":s>=.25?"Thin":"Very weak";
+function sueTargets(){const c=C(),L=[];if(c.job&&c.job.salary>0)L.push({k:"work",name:c.job.employer||c.job.company||"Your employer"});if(fame()>=40)L.push({k:"press",name:"The Daily Flare tabloid"});
+ for(const p of alive())if(p.rel!=="pet"&&p.age>=18&&L.length<4&&!["child","partner"].includes(p.rel))L.push({k:"person",id:p.id,name:p.first+(p.last?" "+p.last:"")+" ("+p.rel+")"});return L}
+function sueOpen(){const c=C();if(c.prison)return actNo("Not from in here.");if(c.age<18)return actNo("You have to be an adult to sue.");const s=c.suit;
+ if(s&&s.yr===c.age&&s.offer!=null)return sueOffer();
+ const L=sueTargets();if(!L.length)return actNo("There's nobody to sue.");if(yrCount("sue"))return actNo("One lawsuit a year is plenty.");
+ return actAsk("sue","The courts","File a lawsuit","Who wronged you?",[],L.map((t,i)=>[t.name,"who|"+i]).concat([["Never mind","cancel"]]))}
+function sueAction(x){const c=C(),[op,a,b]=x.split("|"),i=+a;if(c.prison||c.age<18)return actNo("Not possible now.");
+ const T=sueTargets();
+ if(op==="who"&&T[i])return actAsk("sue","The courts",T[i].name,"Your complaint is "+SUE_WHY[T[i].k][(c.age+i)%SUE_WHY[T[i].k].length]+". Who argues it?",SUE_LAWYERS.map(([n,f])=>[n,money(px(f))]),SUE_LAWYERS.map(([n],j)=>[n,"file|"+i+"|"+j]).concat([["Never mind","cancel"]]));
+ if(op==="file"&&T[i]&&SUE_LAWYERS[+b]){const t=T[i],[ln,fee,edge]=SUE_LAWYERS[+b],cost=px(fee);if(yrCount("sue"))return actNo("One lawsuit a year is plenty.");if(c.money<cost)return actNo(ln+" wants "+money(cost)+" up front.");
+  return act(0,()=>{yrBump("sue");c.money-=cost;add("stress",8);const why=SUE_WHY[t.k][(c.age+i)%SUE_WHY[t.k].length];
+   const p=t.id!=null?person(t.id):null,worth=t.k==="work"?Math.round(c.job.salary*ri(5,15)/10):t.k==="press"?px(ri(40,400)*1000):px(Math.round((p?.wealth??40)**2*ri(8,30)));
+   const str=Math.max(.05,Math.min(.85,rnd()*rnd()*.9+.08+edge+(c.st.smarts-60)/600));
+   c.suit={yr:c.age,name:t.name,k:t.k,id:t.id??null,why,str,worth,offer:Math.round(worth*str*(ri(40,70)/100)),fee:cost};
+   if(p)p.close=clamp(p.close-35);if(t.k==="work")c.job.perf=clamp((c.job.perf??60)-15);
+   return sueOffer()})}
+ const s=c.suit;if(!s||s.yr!==c.age||s.offer==null)return actNo("That case is closed.");
+ if(op==="settle")return act(0,()=>{const n=s.offer;c.money+=n;s.offer=null;add("mood",5);return actPop("The courts","Settled","They paid to make you go away.","yes",[["You got",money(n)]])});
+ if(op==="trial")return act(0,()=>{s.offer=null;if(ch(s.str)){c.money+=s.worth;add("mood",12);if(s.k==="press")publicFameChange(2);return actPop("The courts","You won",`The court agreed about ${s.why}.`,"yes",[["Awarded",money(s.worth)]])}
+   const costs=Math.min(Math.max(0,c.money),Math.round(s.fee*(s.str<.25?1.5:.6)));c.money-=costs;add("mood",-14);add("stress",10);if(s.str<.25&&s.k!=="work")publicFameChange(-3);return actPop("The courts","You lost",s.str<.25?"The judge called it a waste of the court's time.":"The jury wasn't persuaded.","no",[["Their costs",money(costs)]])});
+ if(op==="drop")return act(0,()=>{s.offer=null;return R("You dropped the case. The fee is gone.")});
+ return actNo("That isn't on offer.")}
+function sueOffer(){const s=C().suit;return actAsk("sue","The courts","Their offer",`Your lawyer calls your case against ${s.name} ${sueWord(s.str).toLowerCase()}.`,[["They offer",money(s.offer)],["If you win",money(s.worth)],["Your chances",sueWord(s.str)]],[["Take the money","settle"],["Go to trial","trial"],["Drop it","drop"]])}
+// Identity: who you're drawn to, who knows, and what you're called.
+const ORIENT={straight:"Straight",gay:"Gay",bi:"Bisexual"};
+function identOpen(){const c=C();if(c.age<13)return actNo("There's time for all that.");
+ return actAsk("ident","You","Identity","This is yours to define.",[["Name",c.first+" "+c.last],["Attracted to",ORIENT[c.orient||"straight"]],...((c.orient||"straight")!=="straight"?[["Who knows",c.out?.length?c.out.length+" "+(c.out.length===1?"person":"people"):"Nobody yet"]]:[])],[["Who I'm attracted to","orient"],...((c.orient||"straight")!=="straight"?[["Tell someone","tell"]]:[]),...(c.age>=18?[["Change my name","name"]]:[]),["Never mind","cancel"]])}
+const identPeople=()=>alive().filter(p=>p.rel!=="pet"&&p.age>=12&&!(C().out||[]).includes(p.id)).slice(0,4);
+function identAction(x,v={}){const c=C(),[op,a]=x.split("|");if(c.age<13)return actNo("There's time for all that.");
+ if(op==="orient")return actAsk("ident","You","Who are you drawn to?","You can change this whenever it changes.",[],Object.entries(ORIENT).filter(([k])=>k!==(c.orient||"straight")).map(([k,n])=>[n,"set|"+k]).concat([["Never mind","cancel"]]));
+ if(op==="set"&&ORIENT[a]){if(yrCount("orient"))return actNo("Give it a year before deciding again.");return act(0,()=>{yrBump("orient");c.orient=a;c.out=[];add("mood",4);return actPop("You",ORIENT[a],"Saying it to yourself was the first part.")})}
+ if(op==="tell"){const P=identPeople();if(!P.length)return actNo("Everyone close to you already knows.");return actAsk("ident","You","Tell someone","Who do you want to know?",[],P.map(p=>[p.first+" ("+p.rel+")","told|"+p.id]).concat([["Never mind","cancel"]]))}
+ if(op==="told"){const p=person(a);if(!p||!p.alive||(c.out||[]).includes(p.id))return actNo("Not them, not now.");if(yrCount("told")>=3)return actNo("That's enough big conversations for one year.");
+  return act(0,()=>{yrBump("told");(c.out=c.out||[]).push(p.id);const warm=p.close/100*.7+(100-(p.crazy??40))/100*.3+.15;
+   if(ch(warm)){p.close=clamp(p.close+12);add("mood",12);add("stress",-10);return actPop("You","They're glad you told them",p.first+" hugged you and asked if you're happy.","yes",[[p.first,"+12 closeness"]])}
+   if(ch(.6)){add("mood",2);return actPop("You","Quiet",p.first+" needs some time with it.","")}
+   p.close=clamp(p.close-18);add("mood",-10);add("stress",10);return actPop("You","It went badly",p.first+" said things that will take a while to forget.","no",[[p.first,"−18 closeness"]])})}
+ if(op==="name"){if(c.age<18)return actNo("You can change it at 18.");return actAsk("ident","You","Change your name",`The court fee is ${money(px(400))}.`,[],[["Make it legal","named"],["Never mind","cancel"]],{form:[{id:"idfirst",type:"text",label:"First name",val:c.first,max:20},{id:"idlast",type:"text",label:"Last name",val:c.last,max:20}]})}
+ if(op==="named"){const clean=s=>String(s||"").replace(/[<>&"]/g,"").trim().slice(0,20),f=clean(v.idfirst)||c.first,l=clean(v.idlast)||c.last,n=px(400);if(c.age<18)return actNo("You can change it at 18.");if(f===c.first&&l===c.last)return actNo("That's already your name.");if(yrCount("rename"))return actNo("Once a year is enough.");if(c.money<n)return actNo("The court wants "+money(n)+".");
+  return act(0,()=>{yrBump("rename");c.money-=n;const was=c.first+" "+c.last;c.first=f;c.last=l;return actPop("You","It's official",`${was} is now ${f} ${l}.`)})}
+ return actNo("That isn't on offer.")}
 
 // ---------- Organic meetings: love interests and new friends ----------
 const JOBS_NPC=["Barista","Nurse","Electrician","Teacher","Accountant","Software developer","Line cook","Paralegal","Personal trainer","Graphic designer","Mechanic","Sales rep","Photographer","Bartender","Civil engineer","Dental hygienist","Pilot","Journalist","Librarian","Carpenter","Pharmacist","Realtor","Paramedic","Florist"];
@@ -17146,6 +17227,9 @@ const H={
   const r=x==="news"?(mkt(),R("",false,null,{ask:{a:"inv",title:"Headlines",cat:"Investing",icon:"doc",art:"job_reporter",desc:"The top money stories this year.",rows:[],buttons:[["Put it down","cancel"]],paper:true}})):invAction(x,v);if(r.ok||r.ask)save();out(r)},
  coin:x=>{const v={};for(const q of ui.buy?.form||[]){const e=document.getElementById(q.id);if(e)v[q.id]=sliderVal(e)}ui.buy=null;if(x==="cancel"){renderMain();return}const r=coinAction(x,v);if(r.ok||r.ask)save();out(r)},
  coinrange:x=>{inv().range=+x||0;renderMain()},
+ cage:x=>{const v={};for(const q of ui.buy?.form||[]){const e=document.getElementById(q.id);if(e)v[q.id]=sliderVal(e)}ui.buy=null;if(x==="cancel"){renderMain();return}out(x.startsWith("fixdo")?cageFix(x):cageAction(x,v))},
+ sue:x=>{ui.buy=null;if(x==="cancel"){renderMain();return}out(sueAction(x))},
+ ident:x=>{const v={};for(const q of ui.buy?.form||[]){const e=document.getElementById(q.id);if(e)v[q.id]=e.value}ui.buy=null;if(x==="cancel"){renderMain();return}out(identAction(x,v))},
  lux:x=>{const v={};for(const q of ui.buy?.form||[]){const e=document.getElementById(q.id);if(e)v[q.id]=sliderVal(e)}ui.buy=null;if(x==="cancel"){renderMain();return}out(luxAction(x,v))},
  biz:x=>{const f=ui.buy?.form||[],v={};for(const q of f){const e=document.getElementById(q.id);if(e)v[q.id]=sliderVal(e)}ui.buy=null;if(x==="cancel"){renderMain();return}if(x==="ovage"){C().biz.overOk=1;return H.age()}if(x.startsWith("ovgo|")){const v2=x.slice(5);ui.stack=[{id:"work"},{id:"biz"},...(v2?[{id:"bizway",arg:v2}]:[])];renderMain();return}const had=!!C().biz,r=bizAction(x,v);if(had!==!!C().biz){ui.stack=C().biz?[{id:"work"},{id:"biz"}]:[{id:"work"}];$("pgbody").scrollTop=0}if(r.ok||r.ask)save();out(r)},
  casting:x=>{ui.buy=null;if(x==="cancel"){renderMain();return}const was=activeProduction(),r=actorAction(x);const top=ui.stack[ui.stack.length-1];if(top?.id==="project"&&!(top.arg==="tv"?C().actor?.show:C().actor?.film))ui.stack.pop();if(r.ok&&!was&&activeProduction()){ui.stack=[{id:"work"},{id:"actor"}];$("pgbody").scrollTop=0}if(r.ask)save();out(r)},
@@ -17846,7 +17930,7 @@ document.addEventListener("touchend",ev=>{if(!ui.riot||!riotTouch)return;const t
 
 // A phone can keep an old copy of the game open for days. Coming back to it asks the website for the newest build and reloads if there is one.
 // BUILD is filled in by build.py. The life is saved first, and nothing happens in the middle of a game, an exam or setting up a new life.
-const BUILD="cc7afbe0482e";
+const BUILD="b66f3d032503";
 async function freshen(){if(!BUILD||!/^http/.test(location.protocol)||document.hidden||ui.freshing)return;ui.freshing=true;
  try{const r=await fetch("version.txt?"+Date.now(),{cache:"no-store"}),v=r.ok?(await r.text()).trim():"",busy=ui.setup||ui.blank||ui.casino||ui.race||ui.riot||ui.exam||ui.emi||ui.busy||/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName||"");
   // One try per version, so a half-finished deploy can never cause a loop.

@@ -36,7 +36,7 @@ _Last updated: 2027-01-02 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - **iPhone is ON HOLD** (owner, 2026-12-28). Do not port until the owner asks. The waiting list is in `IPHONE_BACKLOG.md`; keep adding to it.
 
 ### In progress / half-done
-- Luxury shops: built on branch `claude/project-thread-66dc38`, **not live**, waiting for the owner's yes. Activities list gaps (fight betting, identity, lawsuits) come next.
+- Luxury shops: built on branch `claude/project-thread-66dc38`, **not live**, waiting for the owner's yes. Fight betting, lawsuits and identity are built on the same branch, also waiting.
 - Production company career: round one is on branch `claude/project-thread-vqfaby`, **not live**, waiting for the owner's yes.
 - Career balance left open: dealer travel is free; golf, tennis and racing entry; athlete comeback record.
 - Owner approved corporate capital spending, personal high-net-worth activities/assets, and more nuanced valuation. Valuation, corporate capital allocation and the personal luxury stage are all complete on web. Extend R&D concepts into other appropriate industries with sector-specific effects in separate approved work.
@@ -77,6 +77,27 @@ Older open items: riot mini-game; replace placeholder car, plane and app names b
 - Sliders for amounts, never jumping to huge numbers; no cap on opening locations. Player names their own companies, models and plans. The company page shows products and one "new" row.
 - Pay, prices and money should be based on real life; look them up.
 - One dismiss button per popup. Children appear only in Relationships. Other games' screenshots are layout references only; all text and art original.
+
+### Added (Fight betting, lawsuits and identity, on branch claude/project-thread-66dc38, waiting for Nic's OK) – 2027-01-02, Claude
+**What the owner asked for:** the Activities list from the BitLife screenshots. Everything else on that list already existed.
+
+**What changed for the player:**
+- Fight Betting (18+, where gambling is legal): 3 fight nights a year, real records and odds (the house keeps 7%), a $500 tip that is right 75% of the time, stakes to $1,000,000, and fixing a fight (stake to $200,000, 35% chance of a fraud arrest, once a year).
+- Lawsuit (18+): one a year against your employer, a tabloid (fame 40+) or an adult in your life; three lawyers ($3,500, $20,000, $75,000); settle, go to trial or drop it. Suing costs you the relationship.
+- Identity (13+): who you're attracted to, who you've told (reactions depend on closeness), and a legal name change at 18 ($400).
+
+**How it works (code):**
+- Web: `activities.js` (`cageOpen`, `cageAction`, `cageFix`, `sueOpen`, `sueAction`, `identOpen`, `identAction`, three rows in `ACTS`); `ui.js` handlers `cage`, `sue`, `ident`.
+- Swift: none.
+- New fields `c.cage`, `c.suit`, `c.out`; old saves need no migration.
+
+**Web ↔ Swift parity:** web only (Swift TODO in IPHONE_BACKLOG.md).
+
+**Tests:** new `web/test/acts.js` (every popup tapped, farming checks, 600 random runs): pass. Swift not compiled.
+
+**Files touched:** web/src/activities.js, ui.js; web/test/acts.js; web/dist; CLAUDE.md; IPHONE_BACKLOG.md; CHANGELOG.md.
+
+**Not done / follow-ups:** changing gender is not in Identity, because births and fertility depend on it; that is the owner's call.
 
 ### Added (Luxury shops, on branch claude/project-thread-66dc38, waiting for Nic's OK) – 2027-01-02, Claude
 **What the owner asked for:** the Luxury menu from the BitLife screenshots ("Yes" to Luxury shops after the careers). Builds on ChatGPT's Luxury Lifestyle.
